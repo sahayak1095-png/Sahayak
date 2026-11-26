@@ -1,0 +1,340 @@
+import { useState } from 'react'
+import { useLanguage } from '../contexts/LanguageContext'
+
+type ModuleKey = 'everyday' | 'property'
+type RoleKey = 'customer' | 'technician' | 'buyer' | 'owner' | 'agent'
+
+const copy = {
+  en: {
+    eyebrow: 'ONE ACCOUNT. MORE WAYS TO GET THINGS DONE.',
+    title: 'Welcome to Sahayak',
+    intro: 'Create one account and choose the services you want to use. You can select one module or both.',
+    phoneTitle: 'Start with your mobile number',
+    phoneSub: 'We will use this number for account verification and updates.',
+    phoneLabel: 'Mobile number',
+    phonePlaceholder: 'Enter 10-digit mobile number',
+    otpTitle: 'Verify your number',
+    otpSub: 'Enter the 6-digit code shown in this UI preview.',
+    otpLabel: 'One-time password',
+    otpPlaceholder: '123456',
+    demo: 'Preview mode: OTP delivery is not connected yet. Use any 6 digits to continue.',
+    profileTitle: 'A little about you',
+    profileSub: 'These details will be used across the modules you choose.',
+    name: 'Full name',
+    namePlaceholder: 'Your name',
+    email: 'Email address (optional)',
+    emailPlaceholder: 'you@example.com',
+    city: 'City / town',
+    cityPlaceholder: 'e.g. Bengaluru',
+    moduleTitle: 'What would you like to use Sahayak for?',
+    moduleSub: 'Choose Everyday Services, Property, or both. You can change these later.',
+    everyday: 'Everyday Services',
+    everydayDesc: 'Book trusted help for home and everyday tasks, or offer your services as a technician.',
+    property: 'Property',
+    propertyDesc: 'Discover properties, buy or sell, list your property, or work as an agent.',
+    selected: 'Selected',
+    roleTitle: 'Set up your roles',
+    roleSub: 'Select all the roles that apply. Your account can support more than one role.',
+    everydayRoles: 'Everyday Services roles',
+    customer: 'Customer',
+    customerDesc: 'I want to book services and get help.',
+    technician: 'Technician / service partner',
+    technicianDesc: 'I want to offer services and receive work requests.',
+    propertyRoles: 'Property roles',
+    buyer: 'Buyer',
+    buyerDesc: 'I am looking to buy a property.',
+    owner: 'Seller / property owner',
+    ownerDesc: 'I want to list or sell a property I own.',
+    agent: 'Agent / broker',
+    agentDesc: 'I help clients buy, sell or find properties.',
+    finishTitle: 'Your Sahayak account is ready to take shape',
+    finishSub: 'Here is the setup you selected. This preview does not create an account or submit data yet.',
+    account: 'Account details',
+    modules: 'Selected modules',
+    roles: 'Selected roles',
+    done: 'Setup preview complete',
+    back: 'Back',
+    continue: 'Continue',
+    create: 'Review my setup',
+    restart: 'Start again',
+    home: 'Back to home',
+    required: 'Please complete the required fields.',
+    chooseModule: 'Select at least one module to continue.',
+    chooseRole: 'Select at least one role for the module(s) you chose.',
+    step: 'STEP',
+    of: 'OF'
+  },
+  kn: {
+    eyebrow: 'ಒಂದೇ ಖಾತೆ. ಇನ್ನಷ್ಟು ಸೇವೆಗಳು.',
+    title: 'ಸಹಾಯಕಕ್ಕೆ ಸ್ವಾಗತ',
+    intro: 'ಒಂದೇ ಖಾತೆ ರಚಿಸಿ. ನಿಮಗೆ ಬೇಕಾದ ಸೇವೆಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಒಂದು ಅಥವಾ ಎರಡೂ ವಿಭಾಗಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಬಹುದು.',
+    phoneTitle: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯಿಂದ ಪ್ರಾರಂಭಿಸಿ',
+    phoneSub: 'ಖಾತೆ ಪರಿಶೀಲನೆ ಮತ್ತು ಅಪ್‌ಡೇಟ್‌ಗಳಿಗೆ ಈ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸುತ್ತೇವೆ.',
+    phoneLabel: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ',
+    phonePlaceholder: '10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ',
+    otpTitle: 'ನಿಮ್ಮ ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ',
+    otpSub: 'ಈ UI ಪೂರ್ವವೀಕ್ಷಣೆಯಲ್ಲಿ 6 ಅಂಕಿಯ ಕೋಡ್ ನಮೂದಿಸಿ.',
+    otpLabel: 'ಒನ್-ಟೈಮ್ ಪಾಸ್‌ವರ್ಡ್',
+    otpPlaceholder: '123456',
+    demo: 'ಪೂರ್ವವೀಕ್ಷಣೆ: OTP ಕಳುಹಿಸುವ ವ್ಯವಸ್ಥೆ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. ಮುಂದುವರಿಯಲು ಯಾವುದೇ 6 ಅಂಕಿಗಳನ್ನು ಬಳಸಿ.',
+    profileTitle: 'ನಿಮ್ಮ ಬಗ್ಗೆ ಸ್ವಲ್ಪ ಮಾಹಿತಿ',
+    profileSub: 'ನೀವು ಆಯ್ಕೆಮಾಡುವ ಎಲ್ಲಾ ವಿಭಾಗಗಳಲ್ಲಿ ಈ ವಿವರಗಳನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.',
+    name: 'ಪೂರ್ಣ ಹೆಸರು',
+    namePlaceholder: 'ನಿಮ್ಮ ಹೆಸರು',
+    email: 'ಇಮೇಲ್ (ಐಚ್ಛಿಕ)',
+    emailPlaceholder: 'you@example.com',
+    city: 'ನಗರ / ಊರು',
+    cityPlaceholder: 'ಉದಾ. ಬೆಂಗಳೂರು',
+    moduleTitle: 'ಸಹಾಯಕವನ್ನು ಯಾವುದಕ್ಕಾಗಿ ಬಳಸಲು ಬಯಸುತ್ತೀರಿ?',
+    moduleSub: 'ದೈನಂದಿನ ಸೇವೆಗಳು, ಆಸ್ತಿ ಅಥವಾ ಎರಡನ್ನೂ ಆಯ್ಕೆಮಾಡಿ. ನಂತರವೂ ಬದಲಾಯಿಸಬಹುದು.',
+    everyday: 'ದೈನಂದಿನ ಸೇವೆಗಳು',
+    everydayDesc: 'ಮನೆ ಮತ್ತು ದೈನಂದಿನ ಕೆಲಸಗಳಿಗೆ ಸಹಾಯ ಬುಕ್ ಮಾಡಿ ಅಥವಾ ತಂತ್ರಜ್ಞರಾಗಿ ಸೇವೆ ನೀಡಿ.',
+    property: 'ಆಸ್ತಿ',
+    propertyDesc: 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ, ಖರೀದಿ ಅಥವಾ ಮಾರಾಟ ಮಾಡಿ, ಪಟ್ಟಿ ಮಾಡಿ ಅಥವಾ ಏಜೆಂಟ್ ಆಗಿ ಕೆಲಸ ಮಾಡಿ.',
+    selected: 'ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ',
+    roleTitle: 'ನಿಮ್ಮ ಪಾತ್ರಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+    roleSub: 'ನಿಮಗೆ ಅನ್ವಯಿಸುವ ಎಲ್ಲಾ ಪಾತ್ರಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಪಾತ್ರ ಇರಬಹುದು.',
+    everydayRoles: 'ದೈನಂದಿನ ಸೇವೆಗಳ ಪಾತ್ರಗಳು',
+    customer: 'ಗ್ರಾಹಕ',
+    customerDesc: 'ನಾನು ಸೇವೆಗಳನ್ನು ಬುಕ್ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ.',
+    technician: 'ತಂತ್ರಜ್ಞ / ಸೇವಾ ಪಾಲುದಾರ',
+    technicianDesc: 'ನಾನು ಸೇವೆ ನೀಡಿ ಕೆಲಸದ ವಿನಂತಿಗಳನ್ನು ಪಡೆಯಲು ಬಯಸುತ್ತೇನೆ.',
+    propertyRoles: 'ಆಸ್ತಿ ವಿಭಾಗದ ಪಾತ್ರಗಳು',
+    buyer: 'ಖರೀದಿದಾರ',
+    buyerDesc: 'ನಾನು ಆಸ್ತಿ ಖರೀದಿಸಲು ಹುಡುಕುತ್ತಿದ್ದೇನೆ.',
+    owner: 'ಮಾರಾಟಗಾರ / ಆಸ್ತಿ ಮಾಲೀಕ',
+    ownerDesc: 'ನನ್ನ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡಲು ಅಥವಾ ಮಾರಾಟ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ.',
+    agent: 'ಏಜೆಂಟ್ / ಬ್ರೋಕರ್',
+    agentDesc: 'ಗ್ರಾಹಕರಿಗೆ ಆಸ್ತಿ ಖರೀದಿ, ಮಾರಾಟ ಅಥವಾ ಹುಡುಕಲು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.',
+    finishTitle: 'ನಿಮ್ಮ ಸಹಾಯಕ ಖಾತೆ ಸಿದ್ಧವಾಗುತ್ತಿದೆ',
+    finishSub: 'ನೀವು ಆಯ್ಕೆಮಾಡಿದ ವಿವರಗಳು ಇಲ್ಲಿವೆ. ಈ ಪೂರ್ವವೀಕ್ಷಣೆ ಖಾತೆ ರಚಿಸುವುದಿಲ್ಲ ಅಥವಾ ಡೇಟಾ ಸಲ್ಲಿಸುವುದಿಲ್ಲ.',
+    account: 'ಖಾತೆ ವಿವರಗಳು',
+    modules: 'ಆಯ್ಕೆಮಾಡಿದ ವಿಭಾಗಗಳು',
+    roles: 'ಆಯ್ಕೆಮಾಡಿದ ಪಾತ್ರಗಳು',
+    done: 'ಪೂರ್ವವೀಕ್ಷಣೆ ಪೂರ್ಣಗೊಂಡಿದೆ',
+    back: 'ಹಿಂದೆ',
+    continue: 'ಮುಂದುವರಿಸಿ',
+    create: 'ನನ್ನ ಆಯ್ಕೆಯನ್ನು ಪರಿಶೀಲಿಸಿ',
+    restart: 'ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ',
+    home: 'ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ',
+    required: 'ದಯವಿಟ್ಟು ಅಗತ್ಯವಿರುವ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.',
+    chooseModule: 'ಮುಂದುವರಿಯಲು ಕನಿಷ್ಠ ಒಂದು ವಿಭಾಗ ಆಯ್ಕೆಮಾಡಿ.',
+    chooseRole: 'ಆಯ್ಕೆಮಾಡಿದ ವಿಭಾಗಗಳಿಗೆ ಕನಿಷ್ಠ ಒಂದು ಪಾತ್ರ ಆಯ್ಕೆಮಾಡಿ.',
+    step: 'ಹಂತ',
+    of: '/'
+  }
+}
+
+export default function NewAccountPage({ onNavigate }: { onNavigate: (page: string) => void }) {
+  const { lang } = useLanguage()
+  const t = copy[lang]
+  const [step, setStep] = useState(0)
+  const [phone, setPhone] = useState('')
+  const [otp, setOtp] = useState('')
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [city, setCity] = useState('')
+  const [modules, setModules] = useState<ModuleKey[]>([])
+  const [roles, setRoles] = useState<RoleKey[]>([])
+  const [error, setError] = useState('')
+
+  const toggleModule = (value: ModuleKey) => {
+    setModules(current => current.includes(value) ? current.filter(item => item !== value) : [...current, value])
+    setError('')
+  }
+
+  const toggleRole = (value: RoleKey) => {
+    setRoles(current => current.includes(value) ? current.filter(item => item !== value) : [...current, value])
+    setError('')
+  }
+
+  const next = () => {
+    setError('')
+    if (step === 0) {
+      if (!/^\d{10}$/.test(phone)) { setError(t.required); return }
+      setStep(1)
+      return
+    }
+    if (step === 1) {
+      if (!/^\d{6}$/.test(otp)) { setError(t.required); return }
+      setStep(2)
+      return
+    }
+    if (step === 2) {
+      if (!name.trim() || !city.trim()) { setError(t.required); return }
+      setStep(3)
+      return
+    }
+    if (step === 3) {
+      if (modules.length === 0) { setError(t.chooseModule); return }
+      setStep(4)
+      return
+    }
+    if (step === 4) {
+      if (roles.length === 0) { setError(t.chooseRole); return }
+      setStep(5)
+    }
+  }
+
+  const back = () => {
+    setError('')
+    setStep(current => Math.max(0, current - 1))
+  }
+
+  const roleOptions: { key: RoleKey; title: string; description: string; icon: string }[] = [
+    { key: 'customer', title: t.customer, description: t.customerDesc, icon: '🛎️' },
+    { key: 'technician', title: t.technician, description: t.technicianDesc, icon: '🧰' },
+    { key: 'buyer', title: t.buyer, description: t.buyerDesc, icon: '🔎' },
+    { key: 'owner', title: t.owner, description: t.ownerDesc, icon: '🏡' },
+    { key: 'agent', title: t.agent, description: t.agentDesc, icon: '🤝' }
+  ]
+
+  const moduleNames = modules.map(item => item === 'everyday' ? t.everyday : t.property)
+  const roleNames = roles.map(item => roleOptions.find(option => option.key === item)?.title ?? item)
+  const progress = Math.round(((step + 1) / 6) * 100)
+
+  return (
+    <section className="page active account-page">
+      <div className="account-hero">
+        <div className="account-hero-glow" />
+        <div className="account-container">
+          <div className="account-intro">
+            <span className="account-eyebrow"><span className="account-eyebrow-dot" />{t.eyebrow}</span>
+            <h1>{t.title}</h1>
+            <p>{t.intro}</p>
+            <div className="account-trust">
+              <span>🔒 {lang === 'kn' ? 'ಸುರಕ್ಷಿತ ಖಾತೆ' : 'One secure account'}</span>
+              <span>✦ {lang === 'kn' ? 'ನಿಮ್ಮ ಆಯ್ಕೆ, ನಿಮ್ಮ ನಿಯಂತ್ರಣ' : 'Your choice, your control'}</span>
+            </div>
+          </div>
+
+          <div className="account-card">
+            <div className="account-progress-head">
+              <span>{t.step} {Math.min(step + 1, 6)} {t.of} 6</span>
+              <span>{progress}%</span>
+            </div>
+            <div className="account-progress"><span style={{ width: progress + '%' }} /></div>
+
+            {step === 0 && (
+              <div className="account-step">
+                <span className="account-step-icon">📱</span>
+                <h2>{t.phoneTitle}</h2>
+                <p>{t.phoneSub}</p>
+                <label className="account-label" htmlFor="account-phone">{t.phoneLabel}</label>
+                <div className="account-phone-field">
+                  <span>+91</span>
+                  <input id="account-phone" type="tel" inputMode="numeric" maxLength={10} value={phone} onChange={event => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))} placeholder={t.phonePlaceholder} />
+                </div>
+              </div>
+            )}
+
+            {step === 1 && (
+              <div className="account-step">
+                <span className="account-step-icon">✉️</span>
+                <h2>{t.otpTitle}</h2>
+                <p>{t.otpSub} <strong>+91 {phone}</strong></p>
+                <label className="account-label" htmlFor="account-otp">{t.otpLabel}</label>
+                <input className="account-input account-otp-input" id="account-otp" type="text" inputMode="numeric" maxLength={6} value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder={t.otpPlaceholder} />
+                <div className="account-demo-note">{t.demo}</div>
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="account-step">
+                <span className="account-step-icon">👋</span>
+                <h2>{t.profileTitle}</h2>
+                <p>{t.profileSub}</p>
+                <label className="account-label" htmlFor="account-name">{t.name}</label>
+                <input className="account-input" id="account-name" value={name} onChange={event => setName(event.target.value)} placeholder={t.namePlaceholder} />
+                <label className="account-label" htmlFor="account-email">{t.email}</label>
+                <input className="account-input" id="account-email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder={t.emailPlaceholder} />
+                <label className="account-label" htmlFor="account-city">{t.city}</label>
+                <input className="account-input" id="account-city" value={city} onChange={event => setCity(event.target.value)} placeholder={t.cityPlaceholder} />
+              </div>
+            )}
+
+            {step === 3 && (
+              <div className="account-step">
+                <span className="account-step-icon">🧭</span>
+                <h2>{t.moduleTitle}</h2>
+                <p>{t.moduleSub}</p>
+                <div className="account-module-grid">
+                  <button type="button" className={'account-choice account-module-choice' + (modules.includes('everyday') ? ' is-selected' : '')} onClick={() => toggleModule('everyday')} aria-pressed={modules.includes('everyday')}>
+                    <span className="account-choice-icon">🛠️</span>
+                    <span className="account-choice-copy"><strong>{t.everyday}</strong><small>{t.everydayDesc}</small></span>
+                    <span className="account-choice-check">{modules.includes('everyday') ? '✓' : '+'}</span>
+                  </button>
+                  <button type="button" className={'account-choice account-module-choice' + (modules.includes('property') ? ' is-selected' : '')} onClick={() => toggleModule('property')} aria-pressed={modules.includes('property')}>
+                    <span className="account-choice-icon">🏘️</span>
+                    <span className="account-choice-copy"><strong>{t.property}</strong><small>{t.propertyDesc}</small></span>
+                    <span className="account-choice-check">{modules.includes('property') ? '✓' : '+'}</span>
+                  </button>
+                </div>
+                {modules.length > 0 && <p className="account-selection-note">{t.selected}: {moduleNames.join(' + ')}</p>}
+              </div>
+            )}
+
+            {step === 4 && (
+              <div className="account-step">
+                <span className="account-step-icon">🧩</span>
+                <h2>{t.roleTitle}</h2>
+                <p>{t.roleSub}</p>
+                {modules.includes('everyday') && (
+                  <div className="account-role-group">
+                    <h3>{t.everydayRoles}</h3>
+                    <div className="account-role-grid">
+                      {roleOptions.filter(option => option.key === 'customer' || option.key === 'technician').map(option => (
+                        <button type="button" key={option.key} className={'account-choice account-role-choice' + (roles.includes(option.key) ? ' is-selected' : '')} onClick={() => toggleRole(option.key)} aria-pressed={roles.includes(option.key)}>
+                          <span className="account-choice-icon">{option.icon}</span>
+                          <span className="account-choice-copy"><strong>{option.title}</strong><small>{option.description}</small></span>
+                          <span className="account-choice-check">{roles.includes(option.key) ? '✓' : '+'}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {modules.includes('property') && (
+                  <div className="account-role-group">
+                    <h3>{t.propertyRoles}</h3>
+                    <div className="account-role-grid">
+                      {roleOptions.filter(option => option.key === 'buyer' || option.key === 'owner' || option.key === 'agent').map(option => (
+                        <button type="button" key={option.key} className={'account-choice account-role-choice' + (roles.includes(option.key) ? ' is-selected' : '')} onClick={() => toggleRole(option.key)} aria-pressed={roles.includes(option.key)}>
+                          <span className="account-choice-icon">{option.icon}</span>
+                          <span className="account-choice-copy"><strong>{option.title}</strong><small>{option.description}</small></span>
+                          <span className="account-choice-check">{roles.includes(option.key) ? '✓' : '+'}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {step === 5 && (
+              <div className="account-step account-finish">
+                <span className="account-finish-icon">✓</span>
+                <h2>{t.finishTitle}</h2>
+                <p>{t.finishSub}</p>
+                <div className="account-summary">
+                  <div><span>{t.account}</span><strong>{name}</strong><small>+91 {phone} · {city}</small></div>
+                  <div><span>{t.modules}</span><strong>{moduleNames.join(' + ')}</strong></div>
+                  <div><span>{t.roles}</span><strong>{roleNames.join(', ')}</strong></div>
+                </div>
+                <span className="account-preview-status">{t.done}</span>
+              </div>
+            )}
+
+            {error && <div className="account-error" role="alert">{error}</div>}
+            <div className="account-actions">
+              {step > 0 && step < 5 ? <button type="button" className="account-back" onClick={back}>← {t.back}</button> : <span />}
+              {step < 4 && <button type="button" className="account-next" onClick={next}>{t.continue} <span>→</span></button>}
+              {step === 4 && <button type="button" className="account-next" onClick={next}>{t.create} <span>→</span></button>}
+              {step === 5 && <button type="button" className="account-next" onClick={() => { setStep(0); setPhone(''); setOtp(''); setName(''); setEmail(''); setCity(''); setModules([]); setRoles([]); setError('') }}>{t.restart}</button>}
+            </div>
+            {step === 5 && <button type="button" className="account-home-link" onClick={() => onNavigate('home')}>{t.home}</button>}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

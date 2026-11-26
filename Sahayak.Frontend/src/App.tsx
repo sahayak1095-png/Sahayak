@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage'
 import AboutPage from './pages/AboutPage'
 import ServicesPage from './pages/ServicesPage'
 import RegisterPage from './pages/RegisterPage'
+import NewAccountPage from './pages/NewAccountPage'
 import ConfirmationPage from './pages/ConfirmationPage'
 import AdminPage from './pages/AdminPage'
 import Footer from './components/Footer'
@@ -40,6 +41,7 @@ function App() {
         {currentPage === 'home' && <HomePage onNavigate={setCurrentPage} />}
         {currentPage === 'about' && <AboutPage />}
         {currentPage === 'services' && <ServicesPage onNavigate={navigateTo} />}
+        {currentPage === 'onboarding' && <NewAccountPage onNavigate={setCurrentPage} />}
         {currentPage === 'register' && <RegisterPage onNavigate={setCurrentPage} onConfirm={setConfirmationData} initialService={selectedService} initialCategory={selectedServiceCategory} />}
         {currentPage === 'confirm' && <ConfirmationPage data={confirmationData} onNavigate={setCurrentPage} />}
         {currentPage === 'admin' && <AdminPage onNavigate={setCurrentPage} />}

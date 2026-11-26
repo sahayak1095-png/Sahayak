@@ -10,6 +10,7 @@ const MENU_OPTIONS = [
   { page: 'home', labelKey: 'nav.home' },
   { page: 'services', labelKey: 'nav.services' },
   { page: 'register', labelKey: 'nav.register' },
+  { page: 'onboarding', labelKey: 'nav.getStarted' },
   { page: 'admin', labelKey: 'nav.admin' }
 ]
 
