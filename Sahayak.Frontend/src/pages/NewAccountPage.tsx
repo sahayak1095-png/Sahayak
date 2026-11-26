@@ -139,7 +139,13 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const [error, setError] = useState('')
 
   const toggleModule = (value: ModuleKey) => {
-    setModules(current => current.includes(value) ? current.filter(item => item !== value) : [...current, value])
+    const removing = modules.includes(value)
+    setModules(current => removing ? current.filter(item => item !== value) : [...current, value])
+    if (removing) {
+      setRoles(current => current.filter(role => value === 'everyday'
+        ? role !== 'customer' && role !== 'technician'
+        : role !== 'buyer' && role !== 'owner' && role !== 'agent'))
+    }
     setError('')
   }
 

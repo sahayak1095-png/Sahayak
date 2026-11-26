@@ -9,6 +9,7 @@ const translations: Record<string, { en: string; kn: string }> = {
   'nav.home': { en: 'Home', kn: 'ಮುಖಪುಟ' },
   'nav.services': { en: 'Services', kn: 'ಸೇವೆಗಳು' },
   'nav.register': { en: 'Register', kn: 'ರಿಜಿಸ್ಟರ್' },
+  'nav.getStarted': { en: 'Create account', kn: 'ಖಾತೆ ರಚಿಸಿ' },
   'nav.admin': { en: 'Admin', kn: 'ಅಡ್ಮಿನ್' },
   'nav.about': { en: 'About Us', kn: 'ನಮ್ಮ ಬಗ್ಗೆ' },
   'nav.menu': { en: 'menu', kn: 'ಮೆನು' },
