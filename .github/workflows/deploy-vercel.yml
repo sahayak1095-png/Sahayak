@@ -45,7 +45,7 @@ jobs:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_PROJECT_ID: prj_u3x3OpUSvcgndU8vJBSW8etJ6PXq
           VERCEL_GIT_NAME: ${{ secrets.VERCEL_GIT_NAME }}
           VERCEL_GIT_EMAIL: ${{ secrets.VERCEL_GIT_EMAIL }}
         run: |
@@ -61,7 +61,7 @@ jobs:
         working-directory: ./Sahayak.Frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_PROJECT_ID: prj_u3x3OpUSvcgndU8vJBSW8etJ6PXq
           VERCEL_DOMAIN: ${{ secrets.VERCEL_DOMAIN }}
         run: |
           if [ -z "$VERCEL_DOMAIN" ]; then
