@@ -31,6 +31,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, user.PreferredLanguage, Roles = user.Roles.Select(x => x.Role).ToList() });
     }
 
+    [Authorize]
     [HttpPost("users")]
     public async Task<IActionResult> UpsertUser(UpsertMarketplaceUserDto dto)
     {
