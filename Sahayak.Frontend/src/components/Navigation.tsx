@@ -9,6 +9,7 @@ interface NavigationProps {
 const MENU_OPTIONS = [
   { page: 'home', labelKey: 'nav.home' },
   { page: 'services', labelKey: 'nav.services' },
+  { page: 'request', labelKey: 'nav.bookService' },
   { page: 'property', labelKey: 'nav.property' },
   { page: 'onboarding', labelKey: 'nav.getStarted' }
 ]
