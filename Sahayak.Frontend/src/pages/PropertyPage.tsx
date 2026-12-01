@@ -4,7 +4,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import PropertyListingForm from '../components/PropertyListingForm'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
 
-interface PropertyPageProps { onNavigate: (page: string) => void }
+interface PropertyPageProps { onNavigate: (page: string) => void; selectedLocation: string }
 
 const propertyTypes = ['All properties', 'Residential plots', 'Agricultural land', 'Houses', 'Commercial']
 const locations = ['All locations', 'Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Ankola']
@@ -15,11 +15,12 @@ const propertyCards: { icon: VisualIconName; title: string; sub: string; filter:
   { icon: 'building', title: 'Commercial property', sub: 'Shops, offices and business spaces', filter: 'Commercial' }
 ]
 
-export default function PropertyPage({ onNavigate }: PropertyPageProps) {
+export default function PropertyPage({ onNavigate, selectedLocation }: PropertyPageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const [type, setType] = useState(propertyTypes[0])
-  const [location, setLocation] = useState(locations[0])
+  const [location, setLocation] = useState(selectedLocation)
+  useEffect(() => { setLocation(selectedLocation) }, [selectedLocation])
   const [intent, setIntent] = useState<'buy' | 'sell'>('buy')
   const [listings, setListings] = useState<PropertyListing[]>([])
   const [loading, setLoading] = useState(true)
@@ -53,7 +54,7 @@ export default function PropertyPage({ onNavigate }: PropertyPageProps) {
         <label><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><select value={location} onChange={event => setLocation(event.target.value)}>{locations.map(value => <option key={value}>{value}</option>)}</select></label>
         <button className="new-btn new-btn-primary" onClick={() => document.getElementById(intent === 'sell' ? 'property-listing' : 'property-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{intent === 'buy' ? (kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ' : 'Find properties') : (kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List my property')} <VisualIcon name="arrow" size={17} /></button>
       </section>
-      {intent === 'sell' && <div id="property-listing"><PropertyListingForm onNavigate={onNavigate} /></div>}
+      {intent === 'sell' && <div id="property-listing"><PropertyListingForm onNavigate={onNavigate} defaultCity={selectedLocation} /></div>}
       <section className="new-inner-section" id="property-results">
         <div className="new-results-heading"><div><span className="new-eyebrow"><i />{kn ? 'ಆಸ್ತಿ ವಿಭಾಗಗಳು' : 'EXPLORE PROPERTY'}</span><h2>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕ ಆಸ್ತಿ' : 'Explore by property type.'}</h2></div></div>
         <div className="property-type-grid">
