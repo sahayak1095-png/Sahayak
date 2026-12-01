@@ -256,8 +256,7 @@ export interface PropertyListing {
 }
 
 export interface CreatePropertyListingDTO {
-  ownerFirebaseUid: string;
-  title: string;
+title: string;
   propertyType: string;
   listingType: string;
   description?: string;
