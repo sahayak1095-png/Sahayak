@@ -484,3 +484,45 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 .property-type-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; color: #0d6757; background: #edf5ef; }
 .property-type-card strong { color: #145b4d; font-size: 16px; }
+
+
+/* Complete user-flow refinements */
+.account-profile-note {
+  margin-top: 16px;
+  padding: 13px 15px;
+  border: 1px solid rgba(23, 107, 91, .12);
+  border-radius: 12px;
+  background: #f2f7f2;
+  color: #58716a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.nav-links .navlink[aria-current="page"] {
+  color: var(--primary, #176b5b);
+  font-weight: 750;
+}
+.nav-links .navlink:focus-visible,
+.hamburger:focus-visible,
+.nav-cta:focus-visible {
+  outline: 3px solid rgba(224, 160, 73, .48);
+  outline-offset: 3px;
+}
+.property-form-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--text, #153b36);
+  line-height: 1.6;
+}
+.property-listing-form button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+#property-listing, #property-results {
+  scroll-margin-top: 90px;
+}
+@media (max-width: 640px) {
+  .account-profile-note { font-size: 11px; }
+  .property-listing-form .new-btn { width: 100%; justify-content: center; }
+}
