@@ -127,9 +127,10 @@ jobs:
             -H "Content-Type: application/json" \
             -d "{\"name\":\"$DOMAIN\"}")
           if [ "$STATUS_CODE" = "200" ] || [ "$STATUS_CODE" = "201" ] || [ "$STATUS_CODE" = "409" ]; then
-            python3 - <<'PY'
-import json, sys
-resp = json.load(open("$RESPONSE_FILE"))
+            RESPONSE_FILE="$RESPONSE_FILE" python3 - <<'PY'
+import json, os
+with open(os.environ["RESPONSE_FILE"], encoding="utf-8") as f:
+    resp = json.load(f)
 print('Domain registration response:')
 print('  name:', resp.get('name'))
 if 'dnsRecords' in resp:
