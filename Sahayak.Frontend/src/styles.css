@@ -486,10 +486,8 @@ h3,
   width: 620px;
   height: 560px;
   border-radius: 18px;
-  background-image: url('/hero-illustration.svg');
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-position: center right;
+  /* Self-contained fallback artwork; avoids referencing a missing public SVG asset. */
+  background: radial-gradient(circle at 72% 34%, rgba(242, 169, 59, 0.22), transparent 22%), radial-gradient(circle at 42% 62%, rgba(29, 114, 104, 0.18), transparent 34%), linear-gradient(140deg, rgba(251, 247, 240, 0.15), rgba(238, 241, 235, 0.45));
   pointer-events: none;
   z-index: 0;
   filter: drop-shadow(0 36px 68px rgba(15,61,57,0.18));
