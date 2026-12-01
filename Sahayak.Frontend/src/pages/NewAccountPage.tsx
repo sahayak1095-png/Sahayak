@@ -138,6 +138,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const [roles, setRoles] = useState<RoleKey[]>([])
   const [error, setError] = useState('')
   const [isBusy, setIsBusy] = useState(false)
+  const [isExistingAccount, setIsExistingAccount] = useState(false)
 
   const toggleModule = (value: ModuleKey) => {
     const removing = modules.includes(value)
@@ -175,7 +176,21 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
       setIsBusy(true)
       try {
         await verifyPhoneCode(otp)
-        setStep(2)
+        try {
+          const profile = await marketplaceAPI.getMyProfile()
+          const roleMap: Record<string, RoleKey> = { Customer: 'customer', Provider: 'technician', Buyer: 'buyer', Seller: 'owner', Agent: 'agent' }
+          const savedRoles = profile.roles.map(role => roleMap[role]).filter((role): role is RoleKey => Boolean(role))
+          setName(profile.displayName || '')
+          setRoles(savedRoles)
+          setModules([...(savedRoles.some(role => role === 'customer' || role === 'technician') ? ['everyday' as ModuleKey] : []), ...(savedRoles.some(role => role === 'buyer' || role === 'owner' || role === 'agent') ? ['property' as ModuleKey] : [])])
+          setIsExistingAccount(true)
+          setStep(savedRoles.length > 0 ? 5 : 2)
+        } catch (profileError) {
+          if (profileError instanceof Error && profileError.message === 'PROFILE_NOT_FOUND') {
+            setIsExistingAccount(false)
+            setStep(2)
+          } else { throw profileError }
+        }
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'The verification code is invalid or expired.')
       } finally {
@@ -341,8 +356,8 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
             {step === 5 && (
               <div className="account-step account-finish">
                 <span className="account-finish-icon">✓</span>
-                <h2>{t.finishTitle}</h2>
-                <p>{t.finishSub}</p>
+                <h2>{isExistingAccount ? (lang === 'kn' ? 'ಮರಳಿ ಸ್ವಾಗತ' : 'Welcome back to Sahayak') : t.finishTitle}</h2>
+                <p>{isExistingAccount ? (lang === 'kn' ? 'ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಹಿಂದಿನ ಖಾತೆ ವಿವರಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಿದೆ.' : 'Your mobile number is verified. We found your existing account and loaded your saved details.') : t.finishSub}</p>
                 <div className="account-summary">
                   <div><span>{t.account}</span><strong>{name}</strong><small>+91 {phone}</small></div>
                   <div><span>{t.modules}</span><strong>{moduleNames.join(' + ')}</strong></div>
@@ -357,9 +372,9 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
               {step > 0 && step < 5 ? <button type="button" className="account-back" onClick={back}>← {t.back}</button> : <span />}
               {step < 4 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ದಯವಿಟ್ಟು ಕಾಯಿರಿ…' : 'Please wait…') : t.continue} <span>→</span></button>}
               {step === 4 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ಉಳಿಸಲಾಗುತ್ತಿದೆ…' : 'Saving…') : t.create} <span>→</span></button>}
-              {step === 5 && <button type="button" className="account-next" onClick={() => { setStep(0); setPhone(''); setOtp(''); setName(''); setModules([]); setRoles([]); setError(''); setIsBusy(false) }}>{t.restart}</button>}
+              {step === 5 && <button type="button" className="account-next" onClick={() => { const destination = localStorage.getItem('sahayak-intended-page') || 'home'; localStorage.removeItem('sahayak-intended-page'); onNavigate(destination) }}>{t.continue} <span>→</span></button>}
             </div>
-            {step === 5 && <button type="button" className="account-home-link" onClick={() => onNavigate('home')}>{t.home}</button>}
+            {step === 5 && <button type="button" className="account-home-link" onClick={() => { const destination = localStorage.getItem('sahayak-intended-page') || 'home'; localStorage.removeItem('sahayak-intended-page'); onNavigate(destination) }}>{t.home} →</button>}
           </div>
         </div>
       </div>

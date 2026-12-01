@@ -7,6 +7,7 @@ import PropertyPage from './pages/PropertyPage'
 import ServiceRequestPage from './pages/ServiceRequestPage'
 import NewAccountPage from './pages/NewAccountPage'
 import Footer from './components/Footer'
+import { getCurrentFirebaseUser } from './services/firebaseAuth'
 import './new-experience.css'
 
 function App() {
@@ -17,6 +18,15 @@ function App() {
     localStorage.setItem('sahayak-location', selectedLocation)
   }, [selectedLocation])
 
+  const navigate = (page: string) => {
+    if (['services', 'request', 'property'].includes(page) && !getCurrentFirebaseUser()) {
+      localStorage.setItem('sahayak-intended-page', page)
+      setCurrentPage('onboarding')
+      return
+    }
+    setCurrentPage(page)
+  }
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [currentPage])
@@ -24,13 +34,13 @@ function App() {
   return (
     <LanguageProvider>
       <div className="app">
-        <Navigation currentPage={currentPage} onPageChange={setCurrentPage} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
+        <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <main>
-          {currentPage === 'home' && <HomePage onNavigate={setCurrentPage} />}
-          {currentPage === 'services' && <ServicesPage onNavigate={setCurrentPage} />}
-          {currentPage === 'request' && <ServiceRequestPage onNavigate={setCurrentPage} selectedLocation={selectedLocation} />}
-          {currentPage === 'property' && <PropertyPage onNavigate={setCurrentPage} selectedLocation={selectedLocation} />}
-          {currentPage === 'onboarding' && <NewAccountPage onNavigate={setCurrentPage} />}
+          {currentPage === 'home' && <HomePage onNavigate={navigate} />}
+          {currentPage === 'services' && <ServicesPage onNavigate={navigate} />}
+          {currentPage === 'request' && <ServiceRequestPage onNavigate={navigate} selectedLocation={selectedLocation} />}
+          {currentPage === 'property' && <PropertyPage onNavigate={navigate} selectedLocation={selectedLocation} />}
+          {currentPage === 'onboarding' && <NewAccountPage onNavigate={navigate} />}
         </main>
         <Footer />
       </div>

@@ -277,7 +277,13 @@ export const marketplaceAPI = {
     if (!response.ok) throw new Error('Failed to fetch marketplace categories');
     return response.json();
   },
-  saveUser: async (data: { phone: string; displayName: string; preferredLanguage: string; roles: string[] }) => {
+  getMyProfile: async (): Promise<{ id: number; firebaseUid: string; phone: string; displayName: string; preferredLanguage: string; roles: string[] }> => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/users/me`, { headers: await authHeaders() });
+    if (response.status === 404) throw new Error('PROFILE_NOT_FOUND');
+    if (!response.ok) throw new Error('Unable to load your account profile. Please try again.');
+    return response.json();
+  },
+    saveUser: async (data: { phone: string; displayName: string; preferredLanguage: string; roles: string[] }) => {
     const response = await fetch(`${API_BASE_URL}/marketplace/users`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
