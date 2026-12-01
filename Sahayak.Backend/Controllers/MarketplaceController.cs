@@ -86,6 +86,20 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         return Ok(await q.OrderByDescending(x => x.CreatedAt).Take(100).ToListAsync());
     }
 
+    [Authorize]
+    [HttpGet("properties/mine")]
+    public async Task<IActionResult> MyProperties()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var listings = await db.PropertyListings.AsNoTracking()
+            .Where(x => x.OwnerFirebaseUid == uid)
+            .OrderByDescending(x => x.CreatedAt)
+            .Take(100)
+            .ToListAsync();
+        return Ok(listings);
+    }
+
     [HttpGet("properties/{id:int}")]
     public async Task<IActionResult> Property(int id)
     {
