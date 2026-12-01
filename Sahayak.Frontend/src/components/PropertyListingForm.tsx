@@ -3,14 +3,14 @@ import { marketplaceAPI, type CreatePropertyListingDTO } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 
-export default function PropertyListingForm({ onNavigate }: { onNavigate?: (page: string) => void }) {
+export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' }: { onNavigate?: (page: string) => void; defaultCity?: string }) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [form, setForm] = useState<CreatePropertyListingDTO>({
     title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0,
-    landAreaUnit: 'gunta', city: 'Kumta', locality: '', contactPhone: '', description: ''
+    landAreaUnit: 'gunta', city: defaultCity, locality: '', contactPhone: '', description: ''
   })
   const update = (key: keyof CreatePropertyListingDTO, value: string | number | undefined) =>
     setForm(current => ({ ...current, [key]: value }))
