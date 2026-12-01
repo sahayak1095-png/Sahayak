@@ -184,7 +184,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
           setRoles(savedRoles)
           setModules([...(savedRoles.some(role => role === 'customer' || role === 'technician') ? ['everyday' as ModuleKey] : []), ...(savedRoles.some(role => role === 'buyer' || role === 'owner' || role === 'agent') ? ['property' as ModuleKey] : [])])
           setIsExistingAccount(true)
-          setStep(5)
+          setStep(savedRoles.length > 0 ? 5 : 2)
         } catch (profileError) {
           if (profileError instanceof Error && profileError.message === 'PROFILE_NOT_FOUND') {
             setIsExistingAccount(false)
