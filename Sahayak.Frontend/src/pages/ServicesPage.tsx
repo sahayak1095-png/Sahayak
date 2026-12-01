@@ -1,232 +1,47 @@
-import { useState, useEffect, useRef } from 'react'
+import { useMemo, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
-import { categoriesAPI, serviceItemsAPI, ServiceCategory } from '../services/api'
 
-interface ServicesPageProps {
-  onNavigate: (page: string, payload?: { service?: string; category?: string }) => void
-}
+interface ServicesPageProps { onNavigate: (page: string) => void }
 
-const ICONS: Record<string, string> = {
-  errand: '🚗',
-  heart: '❤️',
-  broom: '🧹',
-  wrench: '🔧',
-  pot: '🍲',
-  book: '📚',
-  paw: '🐾',
-  spa: '✨',
-  box: '📦',
-  chip: '💻',
-  'party-popper': '🎉',
-  home: '🏠',
-  scale: '⚖️',
-  wallet: '💳',
-  leaf: '🌿',
-  shield: '🛡️',
-  camera: '📷',
-  globe: '🌍',
-  briefcase: '💼'
-}
+const categories = [
+  { icon: '⚡', name: 'Electrical', items: ['Electrical repairs', 'Wiring & installation', 'Lighting & fans'] },
+  { icon: '🚰', name: 'Plumbing', items: ['Leak repairs', 'Tap & fitting installation', 'Bathroom plumbing'] },
+  { icon: '❄️', name: 'AC & Appliance Repair', items: ['AC service', 'Refrigerator repair', 'Washing machine repair'] },
+  { icon: '🧹', name: 'Home Cleaning', items: ['Deep cleaning', 'Kitchen cleaning', 'Bathroom cleaning'] },
+  { icon: '🪚', name: 'Carpentry', items: ['Furniture repair', 'Door & lock work', 'Custom woodwork'] },
+  { icon: '🎨', name: 'Painting & Home Maintenance', items: ['Interior painting', 'Exterior painting', 'General maintenance'] },
+  { icon: '🚗', name: 'Vehicle Care', items: ['Car wash', 'Two-wheeler care', 'Basic vehicle maintenance'] },
+  { icon: '🌱', name: 'Gardening', items: ['Garden maintenance', 'Plant care', 'Lawn care'] },
+  { icon: '📚', name: 'Education & Personal Assistance', items: ['Home tutoring', 'Personal assistance', 'Everyday errands'] },
+  { icon: '📦', name: 'Moving & Shifting', items: ['House shifting', 'Packing assistance', 'Loading & unloading'] }
+]
 
 export default function ServicesPage({ onNavigate }: ServicesPageProps) {
-  const [categories, setCategories] = useState<ServiceCategory[]>([])
-  const [selectedCategory, setSelectedCategory] = useState<ServiceCategory | null>(null)
-  const [selectedCategoryItems, setSelectedCategoryItems] = useState<string[]>([])
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedService, setSelectedService] = useState<string | null>(null)
-  const selectedCategoryRef = useRef<HTMLDivElement | null>(null)
-
-  useEffect(() => {
-    categoriesAPI.getAll()
-      .then(setCategories)
-      .catch(err => {
-        console.error('Failed to load categories:', err)
-      })
-  }, [])
-
-  const filterCategories = () => {
-    const lowerQuery = searchQuery.trim().toLowerCase()
-    return categories.filter(cat => {
-      if (!lowerQuery) {
-        return true
-      }
-      if (cat.name.toLowerCase().includes(lowerQuery)) {
-        return true
-      }
-      return cat.items?.some(item => item.toLowerCase().includes(lowerQuery))
-    })
-  }
-
-  const handleSearch = (query: string) => {
-    setSearchQuery(query)
-    setSelectedCategory(null)
-    setSelectedCategoryItems([])
-  }
-
-  useEffect(() => {
-    if (selectedCategoryRef.current) {
-      selectedCategoryRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-  }, [selectedCategory])
-
-  const handleCategoryClick = (cat: ServiceCategory) => {
-    setSelectedCategory(cat)
-    setSearchQuery('')
-    setSelectedCategoryItems([])
-    setSelectedService(null)
-
-    serviceItemsAPI.getByCategoryId(cat.id)
-      .then(items => setSelectedCategoryItems(items.map(item => item.name)))
-      .catch(err => console.error('Failed to load category items:', err))
-  }
-
-  const handleServiceClick = (service: string, categoryName?: string) => {
-    setSelectedService(service)
-    if (categoryName) {
-      const matched = categories.find(cat => cat.name === categoryName)
-      if (matched) {
-        setSelectedCategory(matched)
-      }
-    }
-  }
-
-  const visibleCategories = filterCategories()
-  const displayedSelectedItems = selectedCategory ?
-    (selectedCategoryItems.length > 0 ? selectedCategoryItems : selectedCategory.items)
-      .filter(item => !searchQuery.trim() || item.toLowerCase().includes(searchQuery.toLowerCase()))
-    : []
-
-  const { t } = useLanguage()
-  const totalServices = categories.reduce((sum, category) => sum + (category.items?.length ?? 0), 0)
+  const { lang } = useLanguage()
+  const kn = lang === 'kn'
+  const [search, setSearch] = useState('')
+  const [selected, setSelected] = useState<string | null>(null)
+  const visible = useMemo(() => categories.filter(category => (category.name + ' ' + category.items.join(' ')).toLowerCase().includes(search.toLowerCase())), [search])
 
   return (
-    <section className="page active">
-      <div className="services-redesigned">
-        {/* Header with hero */}
-        <div className="services-hero">
-          <div className="wrap">
-            <div className="hero-content">
-              <div className="eyebrow">
-                <span className="dot"></span>
-                {t('services.heading')}
-              </div>
-              <h1>{t('services.hero')}</h1>
-              <p>{t('services.subheading')}</p>
-            </div>
-          </div>
+    <div className="new-inner-page">
+      <section className="new-page-hero">
+        <span className="new-eyebrow"><i />{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'EVERYDAY SERVICES'}</span>
+        <h1>{kn ? 'ನಿಮ್ಮ ದಿನನಿತ್ಯದ ಕೆಲಸಗಳಿಗೆ ವಿಶ್ವಾಸಾರ್ಹ ಸಹಾಯ.' : 'Trusted help for your everyday tasks.'}</h1>
+        <p>{kn ? 'ನಿಮಗೆ ಬೇಕಾದ ಸೇವೆಯನ್ನು ಹುಡುಕಿ ಮತ್ತು ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ಪ್ರಾರಂಭಿಸಿ.' : 'Explore service categories and find the right kind of help for your home and routine.'}</p>
+        <label className="new-search"><span>⌕</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder={kn ? 'ಸೇವೆಯನ್ನು ಹುಡುಕಿ...' : 'Search services or categories...'} /></label>
+      </section>
+      <section className="new-inner-section">
+        <div className="new-results-heading"><div><span className="new-eyebrow"><i />{kn ? 'ಸೇವಾ ವಿಭಾಗಗಳು' : 'SERVICE CATEGORIES'}</span><h2>{kn ? 'ನಿಮಗೆ ಬೇಕಾದುದನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'What can we help you with?'}</h2></div><span className="new-result-count">{visible.length} {kn ? 'ವಿಭಾಗಗಳು' : 'categories'}</span></div>
+        <div className="new-service-grid">
+          {visible.map(category => <button key={category.name} className={`new-service-card ${selected === category.name ? 'selected' : ''}`} onClick={() => setSelected(selected === category.name ? null : category.name)}>
+            <span className="new-category-icon">{category.icon}</span><span className="new-service-copy"><b>{category.name}</b><small>{category.items.join(' · ')}</small></span><span className="category-chevron">{selected === category.name ? '−' : '+'}</span>
+            {selected === category.name && <span className="new-service-detail">{category.items.map(item => <span key={item}>✓ {item}</span>)}<span className="new-detail-action" onClick={event => { event.stopPropagation(); onNavigate('onboarding') }}>{kn ? 'ಮುಂದುವರಿಸಿ' : 'Continue to get started'} →</span></span>}
+          </button>)}
         </div>
-
-        {/* Search bar — full width, sticky */}
-        <div className="services-search-section">
-          <div className="wrap">
-            <div className="search-bar search-bar-service">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="11" cy="11" r="7" />
-                <path d="M21 21l-4.3-4.3" />
-              </svg>
-              <input
-                placeholder={t('services.searchPlaceholder')}
-                value={searchQuery}
-                onChange={(e) => handleSearch(e.target.value)}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Categories Grid */}
-        <div className="section">
-          <div className="wrap">
-            <div className="services-section-head">
-              <div>
-                <div className="eyebrow">
-                  <span className="dot"></span>
-                  {t('services.popular')}
-                </div>
-                <h2>{t('services.topCategories')}</h2>
-              </div>
-              <div className="services-total">
-                <strong>{totalServices}</strong>
-                <span>{t('services.stats.services')}</span>
-              </div>
-            </div>
-
-            <div className="categories-grid-redesigned">
-              {visibleCategories.slice(0, 12).map(cat => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  className={`category-tile ${selectedCategory?.id === cat.id ? 'active' : ''}`}
-                  onClick={() => handleCategoryClick(cat)}
-                >
-                  <div className="tile-icon">{ICONS[cat.icon] || '•'}</div>
-                  <div className="tile-body">
-                    <h3>{cat.name}</h3>
-                    <p>{cat.items[0] ?? t('services.trustedHelper')}</p>
-                    <span className="tile-count">{cat.items.length} services</span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Selected Category Items */}
-        {selectedCategory && (
-          <div className="section services-items-section">
-            <div className="wrap">
-              <div className="services-items-head">
-                <h3>{selectedCategory.name}</h3>
-                <button 
-                  className="btn-close"
-                  onClick={() => {
-                    setSelectedCategory(null)
-                    setSelectedService(null)
-                  }}
-                >
-                  ✕
-                </button>
-              </div>
-              <div className="services-items-grid" ref={selectedCategoryRef}>
-                {displayedSelectedItems.map((item, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    className={`service-item ${selectedService === item ? 'selected' : ''}`}
-                    onClick={() => handleServiceClick(item, selectedCategory.name)}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* CTA Section */}
-        <div className="section services-cta-section">
-          <div className="wrap">
-            <div className="cta-card">
-              {selectedService ? (
-                <div>
-                  <p className="cta-text">
-                    Ready to book <strong>{selectedService}</strong>?
-                  </p>
-                  <button
-                    className="btn-primary btn-large"
-                    onClick={() => onNavigate('register', { service: selectedService ?? undefined, category: selectedCategory?.name ?? undefined })}
-                  >
-                    {t('services.btnRegister')}
-                  </button>
-                </div>
-              ) : (
-                <div>
-                  <p className="cta-text">Choose a service to get started</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+        {visible.length === 0 && <div className="new-empty-state"><span>⌕</span><h3>{kn ? 'ಯಾವುದೇ ಸೇವೆ ಕಂಡುಬಂದಿಲ್ಲ' : 'No matching services'}</h3><p>{kn ? 'ಬೇರೆ ಪದ ಬಳಸಿ ಹುಡುಕಿ.' : 'Try another keyword or browse all categories.'}</p></div>}
+      </section>
+      <section className="new-bottom-cta"><div><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಸೇವೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿ' : 'GET THE HELP YOU NEED'}</span><h2>{kn ? 'ಸಹಾಯ ಬೇಕೇ? ಸಹಾಯಕದೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಿ.' : 'Need a hand? Start with Sahayak.'}</h2><p>{kn ? 'ನಿಮ್ಮ ಖಾತೆ ರಚಿಸಿ ಮತ್ತು ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Create one account and choose the roles that fit you.'}</p></div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>{kn ? 'ಪ್ರಾರಂಭಿಸಿ' : 'Get started'} →</button></section>
+    </div>
   )
 }
