@@ -13,6 +13,7 @@ namespace Sahayak.Backend.Controllers;
 public class MarketplaceController(SahayakContext db) : ControllerBase
 {
     private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    private bool IsAdmin => User.HasClaim("admin", "true");
 
     [HttpGet("categories")]
     public async Task<IActionResult> Categories() =>
@@ -67,6 +68,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         if (!hasProviderRole) return Forbid();
         var p = await db.ServiceProviderProfiles.SingleOrDefaultAsync(x => x.FirebaseUid == uid);
         if (p == null) { p = new ServiceProviderProfile { FirebaseUid = uid }; db.ServiceProviderProfiles.Add(p); }
+        if (p.Status == "Suspended") return Forbid();
         p.DisplayName = dto.DisplayName;
         p.PrimaryCategory = dto.PrimaryCategory;
         p.ServiceAreasJson = System.Text.Json.JsonSerializer.Serialize(dto.ServiceAreas);
@@ -75,6 +77,82 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         await db.SaveChangesAsync();
         return Ok(new { p.Id, p.VerificationStatus, p.Status });
     }
+
+    // Admin-only seller and provider management. The admin custom claim is issued by trusted Firebase administration.
+    [Authorize]
+    [HttpGet("admin/sellers")]
+    public async Task<IActionResult> AdminSellers([FromQuery] string? status, [FromQuery] string? search)
+    {
+        if (!IsAdmin) return Forbid();
+        var q = db.MarketplaceUsers.AsNoTracking().Where(u => u.Roles.Any(r => r.Role == "Seller" || r.Role == "Agent"));
+        if (!string.IsNullOrWhiteSpace(status) && status != "All")
+            q = q.Where(u => u.SellerVerificationStatus == status || u.SellerStatus == status);
+        if (!string.IsNullOrWhiteSpace(search))
+            q = q.Where(u => u.DisplayName.ToLower().Contains(search.ToLower()) || u.Phone.Contains(search));
+        var users = await q.OrderByDescending(u => u.CreatedAt).Take(200).ToListAsync();
+        var uids = users.Select(u => u.FirebaseUid).ToList();
+        var counts = await db.PropertyListings.AsNoTracking().Where(p => uids.Contains(p.OwnerFirebaseUid))
+            .GroupBy(p => p.OwnerFirebaseUid).Select(g => new { Uid = g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Uid, x => x.Count);
+        return Ok(users.Select(u => new { u.Id, u.FirebaseUid, u.DisplayName, u.Phone, Roles = u.Roles.Select(r => r.Role), VerificationStatus = u.SellerVerificationStatus, Status = u.SellerStatus, ListingCount = counts.GetValueOrDefault(u.FirebaseUid), u.CreatedAt, u.UpdatedAt }));
+    }
+
+    [Authorize]
+    [HttpPut("admin/sellers/{uid}/moderation")]
+    public async Task<IActionResult> ModerateSeller(string uid, ModerateMarketplaceAccountDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (!ValidModeration(dto)) return BadRequest("Unsupported verification or account status.");
+        var user = await db.MarketplaceUsers.Include(u => u.Roles)
+            .SingleOrDefaultAsync(u => u.FirebaseUid == uid && u.Roles.Any(r => r.Role == "Seller" || r.Role == "Agent"));
+        if (user == null) return NotFound();
+        user.SellerVerificationStatus = dto.VerificationStatus;
+        user.SellerStatus = dto.Status;
+        user.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return Ok(new { user.FirebaseUid, user.SellerVerificationStatus, user.SellerStatus, user.UpdatedAt });
+    }
+
+    [Authorize]
+    [HttpGet("admin/providers")]
+    public async Task<IActionResult> AdminProviders([FromQuery] string? status, [FromQuery] string? search, [FromQuery] string? category)
+    {
+        if (!IsAdmin) return Forbid();
+        var q = from p in db.ServiceProviderProfiles.AsNoTracking()
+                join u in db.MarketplaceUsers.AsNoTracking() on p.FirebaseUid equals u.FirebaseUid
+                where u.Roles.Any(r => r.Role == "Provider")
+                select new { Profile = p, User = u };
+        if (!string.IsNullOrWhiteSpace(status) && status != "All")
+            q = q.Where(x => x.Profile.VerificationStatus == status || x.Profile.Status == status);
+        if (!string.IsNullOrWhiteSpace(category) && category != "All")
+            q = q.Where(x => x.Profile.PrimaryCategory == category);
+        if (!string.IsNullOrWhiteSpace(search))
+            q = q.Where(x => x.Profile.DisplayName.ToLower().Contains(search.ToLower()) ||
+                x.User.Phone.Contains(search) || x.Profile.PrimaryCategory.ToLower().Contains(search.ToLower()));
+        var items = await q.OrderByDescending(x => x.Profile.CreatedAt).Take(200)
+            .Select(x => new { x.Profile.Id, x.Profile.FirebaseUid, x.Profile.DisplayName, x.User.Phone, x.Profile.PrimaryCategory, x.Profile.ServiceAreasJson, x.Profile.Bio, VerificationStatus = x.Profile.VerificationStatus, Status = x.Profile.Status, x.Profile.CreatedAt, x.Profile.UpdatedAt })
+            .ToListAsync();
+        return Ok(items);
+    }
+
+    [Authorize]
+    [HttpPut("admin/providers/{uid}/moderation")]
+    public async Task<IActionResult> ModerateProvider(string uid, ModerateMarketplaceAccountDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (!ValidModeration(dto)) return BadRequest("Unsupported verification or account status.");
+        var profile = await db.ServiceProviderProfiles.SingleOrDefaultAsync(p =>
+            p.FirebaseUid == uid && db.MarketplaceUserRoles.Any(r => r.User.FirebaseUid == uid && r.Role == "Provider"));
+        if (profile == null) return NotFound();
+        profile.VerificationStatus = dto.VerificationStatus;
+        profile.Status = dto.Status;
+        profile.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return Ok(new { profile.FirebaseUid, profile.VerificationStatus, profile.Status, profile.UpdatedAt });
+    }
+
+    private static bool ValidModeration(ModerateMarketplaceAccountDto dto) =>
+        new[] { "Pending", "Verified", "Rejected" }.Contains(dto.VerificationStatus) &&
+        new[] { "Active", "Suspended" }.Contains(dto.Status);
 
     [HttpGet("properties")]
     public async Task<IActionResult> Properties([FromQuery] string? city, [FromQuery] string? type,
@@ -97,9 +175,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var listings = await db.PropertyListings.AsNoTracking()
             .Where(x => x.OwnerFirebaseUid == uid)
-            .OrderByDescending(x => x.CreatedAt)
-            .Take(100)
-            .ToListAsync();
+            .OrderByDescending(x => x.CreatedAt).Take(100).ToListAsync();
         return Ok(listings);
     }
 
@@ -116,41 +192,30 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
     {
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var owner = await db.MarketplaceUsers.SingleOrDefaultAsync(x => x.FirebaseUid == uid);
         var canListProperty = await db.MarketplaceUserRoles.AnyAsync(x =>
             x.User.FirebaseUid == uid && (x.Role == "Seller" || x.Role == "Agent"));
         if (!canListProperty) return Forbid();
+        if (owner?.SellerStatus == "Suspended") return Forbid();
         var p = new PropertyListing
         {
             ReferenceId = "SH-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
-            OwnerFirebaseUid = uid,
-            Title = dto.Title,
-            PropertyType = dto.PropertyType,
-            ListingType = dto.ListingType,
-            Description = dto.Description ?? "",
-            Price = dto.Price,
-            LandArea = dto.LandArea,
-            LandAreaUnit = dto.LandAreaUnit,
-            City = dto.City,
-            Locality = dto.Locality,
-            Address = dto.Address ?? "",
-            PinCode = dto.PinCode ?? "",
-            Latitude = dto.Latitude,
-            Longitude = dto.Longitude,
-            ContactPhone = dto.ContactPhone,
-            ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls),
-            Status = "Pending"
+            OwnerFirebaseUid = uid, Title = dto.Title, PropertyType = dto.PropertyType, ListingType = dto.ListingType,
+            Description = dto.Description ?? "", Price = dto.Price, LandArea = dto.LandArea, LandAreaUnit = dto.LandAreaUnit,
+            City = dto.City, Locality = dto.Locality, Address = dto.Address ?? "", PinCode = dto.PinCode ?? "",
+            Latitude = dto.Latitude, Longitude = dto.Longitude, ContactPhone = dto.ContactPhone,
+            ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls), Status = "Pending"
         };
         db.PropertyListings.Add(p);
         await db.SaveChangesAsync();
         return Created("/api/marketplace/properties/" + p.Id, new { p.Id, p.ReferenceId, p.Status });
     }
 
-
     [Authorize]
     [HttpPut("properties/{id:int}/moderation")]
     public async Task<IActionResult> ModerateProperty(int id, ModeratePropertyDto dto)
     {
-        if (!User.HasClaim("admin", "true")) return Forbid();
+        if (!IsAdmin) return Forbid();
         var listing = await db.PropertyListings.FindAsync(id);
         if (listing == null) return NotFound();
         if (dto.Status != "Published" && dto.Status != "Rejected" && dto.Status != "NeedsChanges") return BadRequest("Unsupported moderation status.");
@@ -182,12 +247,8 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         if (!await db.PropertyListings.AnyAsync(x => x.Id == id && x.Status == "Published")) return NotFound();
         var v = new PropertyVisit
         {
-            PropertyListingId = id,
-            VisitorFirebaseUid = uid,
-            Name = dto.Name,
-            Phone = dto.Phone,
-            PreferredDate = DateTime.SpecifyKind(dto.PreferredDate, DateTimeKind.Utc),
-            PreferredTime = dto.PreferredTime
+            PropertyListingId = id, VisitorFirebaseUid = uid, Name = dto.Name, Phone = dto.Phone,
+            PreferredDate = DateTime.SpecifyKind(dto.PreferredDate, DateTimeKind.Utc), PreferredTime = dto.PreferredTime
         };
         db.PropertyVisits.Add(v);
         await db.SaveChangesAsync();
@@ -208,6 +269,11 @@ public class UpsertProviderDto
     [Required, MaxLength(100)] public string PrimaryCategory { get; set; } = "";
     public List<string> ServiceAreas { get; set; } = new();
     [MaxLength(1000)] public string? Bio { get; set; }
+}
+public class ModerateMarketplaceAccountDto
+{
+    [Required] public string VerificationStatus { get; set; } = "Pending";
+    [Required] public string Status { get; set; } = "Active";
 }
 public class CreatePropertyDto
 {
@@ -240,5 +306,4 @@ public class PropertyVisitDto
     public DateTime PreferredDate { get; set; }
     [Required, MaxLength(40)] public string PreferredTime { get; set; } = "";
 }
-
 public class ModeratePropertyDto { [Required] public string Status { get; set; } = ""; }
