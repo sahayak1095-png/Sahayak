@@ -20,7 +20,6 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
             .Select(x => new { x.Id, x.Name, x.Icon }).ToListAsync());
 
     [Authorize]
-    [Authorize]
     [HttpGet("users/me")]
     public async Task<IActionResult> MyProfile()
     {
