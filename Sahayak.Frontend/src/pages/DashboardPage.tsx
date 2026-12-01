@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { marketplaceAPI, type PropertyListing } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
+import AdminManagementPage from './AdminManagementPage'
 
 type Role = 'Customer' | 'Provider' | 'Buyer' | 'Seller' | 'Agent'
 
@@ -105,6 +106,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   if (error && !profile) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-alert" role="alert">{error}</div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Verify phone / sign in</button></div></section>
 
   const current = activeRole ? roleLabels[activeRole] : null
+  if (isAdmin) return <AdminManagementPage />
   return <section className="new-inner-page">
     <div className="dashboard-shell">
       <div className="dashboard-heading">
