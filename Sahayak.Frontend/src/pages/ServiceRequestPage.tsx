@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { requestsAPI, type CreateServiceRequestDTO, type ServiceRequest } from '../services/api'
 
@@ -21,16 +21,18 @@ const emptyForm = {
   preferredTime: '', notes: ''
 }
 
-export default function ServiceRequestPage({ onNavigate }: { onNavigate: (page: string) => void }) {
+export default function ServiceRequestPage({ onNavigate, selectedLocation }: { onNavigate: (page: string) => void; selectedLocation: string }) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
-  const [form, setForm] = useState(emptyForm)
+  const [form, setForm] = useState({ ...emptyForm, city: selectedLocation })
   const [category, setCategory] = useState('')
   const [selectedServices, setSelectedServices] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [request, setRequest] = useState<ServiceRequest | null>(null)
   const selectedCategory = serviceOptions.find(option => option.name === category)
+
+  useEffect(() => { setForm(current => ({ ...current, city: selectedLocation })) }, [selectedLocation])
 
   const update = (field: keyof typeof emptyForm, value: string) => {
     setForm(current => ({ ...current, [field]: value }))
@@ -125,7 +127,7 @@ export default function ServiceRequestPage({ onNavigate }: { onNavigate: (page: 
           <h2>{kn ? 'ನಾವು ನಿಮ್ಮನ್ನು ಹೇಗೆ ಸಂಪರ್ಕಿಸಬೇಕು?' : 'How can we reach you?'}</h2>
           <div className="request-fields-grid">
             <label className="request-field"><span>{kn ? 'ಪೂರ್ಣ ಹೆಸರು' : 'Full name'} *</span><input value={form.name} onChange={event => update('name', event.target.value)} required /></label>
-            <label className="request-field"><span>{kn ? 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ' : 'Mobile number'} *</span><div className="request-phone"><span>+91</span><input value={form.phone} onChange={event => update('phone', event.target.value.replace(/\\D/g, '').slice(0, 10))} inputMode="numeric" maxLength={10} required /></div></label>
+            <label className="request-field"><span>{kn ? 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ' : 'Mobile number'} *</span><div className="request-phone"><span>+91</span><input value={form.phone} onChange={event => update('phone', event.target.value.replace(/\D/g, '').slice(0, 10))} inputMode="numeric" maxLength={10} required /></div></label>
           </div>
         </div>
 
@@ -138,7 +140,7 @@ export default function ServiceRequestPage({ onNavigate }: { onNavigate: (page: 
             <label className="request-field request-field-wide"><span>{kn ? 'ರಸ್ತೆ / ವಿಳಾಸ' : 'Street / address'} *</span><input value={form.street} onChange={event => update('street', event.target.value)} required /></label>
             <label className="request-field"><span>{kn ? 'ಪ್ರದೇಶ' : 'Area / locality'} *</span><input value={form.area} onChange={event => update('area', event.target.value)} required /></label>
             <label className="request-field"><span>{kn ? 'ನಗರ / ಊರು' : 'City / town'} *</span><input value={form.city} onChange={event => update('city', event.target.value)} required /></label>
-            <label className="request-field"><span>{kn ? 'ಪಿನ್ ಕೋಡ್' : 'PIN code'} *</span><input value={form.pinCode} onChange={event => update('pinCode', event.target.value.replace(/\\D/g, '').slice(0, 6))} inputMode="numeric" maxLength={6} required /></label>
+            <label className="request-field"><span>{kn ? 'ಪಿನ್ ಕೋಡ್' : 'PIN code'} *</span><input value={form.pinCode} onChange={event => update('pinCode', event.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" maxLength={6} required /></label>
             <label className="request-field"><span>{kn ? 'ಹತ್ತಿರದ ಗುರುತು' : 'Landmark'}</span><input value={form.landmark} onChange={event => update('landmark', event.target.value)} /></label>
           </div>
         </div>

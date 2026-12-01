@@ -11,6 +11,11 @@ import './new-experience.css'
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
+  const [selectedLocation, setSelectedLocation] = useState(() => localStorage.getItem('sahayak-location') || 'Bengaluru')
+
+  useEffect(() => {
+    localStorage.setItem('sahayak-location', selectedLocation)
+  }, [selectedLocation])
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
@@ -19,12 +24,12 @@ function App() {
   return (
     <LanguageProvider>
       <div className="app">
-        <Navigation currentPage={currentPage} onPageChange={setCurrentPage} />
+        <Navigation currentPage={currentPage} onPageChange={setCurrentPage} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <main>
           {currentPage === 'home' && <HomePage onNavigate={setCurrentPage} />}
           {currentPage === 'services' && <ServicesPage onNavigate={setCurrentPage} />}
-          {currentPage === 'request' && <ServiceRequestPage onNavigate={setCurrentPage} />}
-          {currentPage === 'property' && <PropertyPage onNavigate={setCurrentPage} />}
+          {currentPage === 'request' && <ServiceRequestPage onNavigate={setCurrentPage} selectedLocation={selectedLocation} />}
+          {currentPage === 'property' && <PropertyPage onNavigate={setCurrentPage} selectedLocation={selectedLocation} />}
           {currentPage === 'onboarding' && <NewAccountPage onNavigate={setCurrentPage} />}
         </main>
         <Footer />
