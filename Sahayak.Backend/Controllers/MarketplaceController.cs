@@ -20,6 +20,18 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
             .Select(x => new { x.Id, x.Name, x.Icon }).ToListAsync());
 
     [Authorize]
+    [Authorize]
+    [HttpGet("users/me")]
+    public async Task<IActionResult> MyProfile()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var user = await db.MarketplaceUsers.AsNoTracking().Include(x => x.Roles)
+            .SingleOrDefaultAsync(x => x.FirebaseUid == uid);
+        if (user == null) return NotFound();
+        return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, user.PreferredLanguage, Roles = user.Roles.Select(x => x.Role).ToList() });
+    }
+
     [HttpPost("users")]
     public async Task<IActionResult> UpsertUser(UpsertMarketplaceUserDto dto)
     {
