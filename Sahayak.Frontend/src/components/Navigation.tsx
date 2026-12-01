@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 
 interface NavigationProps {
@@ -16,6 +16,15 @@ const MENU_OPTIONS = [
 export default function Navigation({ currentPage, onPageChange }: NavigationProps) {
   const { lang, setLang, t } = useLanguage()
   const [navOpen, setNavOpen] = useState(false)
+
+  useEffect(() => {
+    if (!navOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setNavOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [navOpen])
 
   const handleNavigate = (page: string) => {
     onPageChange(page)
@@ -40,21 +49,22 @@ export default function Navigation({ currentPage, onPageChange }: NavigationProp
           aria-controls="main-nav"
           onClick={() => setNavOpen(open => !open)}
         >
-          <span className="menu-icon">☰</span>
+          <span className="menu-icon" aria-hidden="true">{navOpen ? '×' : '☰'}</span>
           <span className="menu-label">{t('nav.menu')}</span>
         </button>
 
-        <div className={`nav-links ${navOpen ? 'open' : ''}`} id="main-nav">
+        <nav className={`nav-links ${navOpen ? 'open' : ''}`} id="main-nav" aria-label={lang === 'kn' ? 'ಮುಖ್ಯ ನ್ಯಾವಿಗೇಶನ್' : 'Main navigation'}>
           {MENU_OPTIONS.map(option => (
             <button
               key={option.page}
               className={`navlink ${currentPage === option.page ? 'on' : ''}`}
+              aria-current={currentPage === option.page ? 'page' : undefined}
               onClick={() => handleNavigate(option.page)}
             >
               {t(option.labelKey)}
             </button>
           ))}
-        </div>
+        </nav>
 
         <button className="nav-cta" onClick={() => handleNavigate('onboarding')}>
           {t('nav.getStarted')}
