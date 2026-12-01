@@ -755,3 +755,38 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .property-photo-review img { width:62px; height:62px; border-radius:8px; object-fit:cover; }
 .property-upload-status { color:var(--teal); font-size:12px; font-weight:700; }
 @media(max-width:520px) { .property-photo-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .property-photo-uploader { padding:12px; } }
+
+/* Admin seller and provider management */
+.admin-management-shell { max-width: 1120px; }
+.admin-management-tabs { display:flex; gap:8px; overflow-x:auto; padding:5px; margin:18px 0; border:1px solid var(--line); border-radius:13px; background:#f7faf8; }
+.admin-management-tabs button { flex:1; min-width:max-content; padding:10px 14px; border:0; border-radius:9px; background:transparent; color:var(--ink-faint); font-weight:750; cursor:pointer; }
+.admin-management-tabs button.active { background:#fff; color:var(--teal); box-shadow:0 2px 8px rgba(20,50,40,.08); }
+.admin-management-tabs button span { margin-left:5px; padding:2px 7px; border-radius:20px; background:#e8f1eb; font-size:11px; }
+.admin-count-grid { grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:16px; }
+.admin-count-grid .dashboard-card { min-height:88px; padding:14px; }
+.admin-count-grid .dashboard-card small { color:var(--ink-faint); font-size:11px; }
+.admin-count-grid .dashboard-card strong { display:block; margin-top:7px; color:var(--ink); font-size:25px; }
+.admin-management-filters { display:grid; grid-template-columns:minmax(0,1fr) 170px 220px; gap:10px; margin:15px 0; }
+.admin-management-filters input,.admin-management-filters select { width:100%; min-width:0; min-height:43px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
+.admin-accounts-panel { overflow:hidden; }
+.admin-account-row { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.admin-account-main { display:flex; align-items:center; gap:12px; min-width:0; }
+.admin-account-avatar { display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px; border-radius:50%; background:#e8f2ed; color:var(--teal); font-weight:850; }
+.admin-account-info { display:grid; gap:4px; min-width:0; }
+.admin-account-info b { color:var(--ink); font-size:13px; }
+.admin-account-info small { color:var(--ink-faint); font-size:11px; overflow-wrap:anywhere; }
+.admin-account-controls { display:flex; align-items:flex-end; flex-direction:column; gap:7px; flex-shrink:0; }
+.admin-account-actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+.admin-account-actions .new-btn { min-height:34px; padding:0 10px; font-size:11px; }
+.dashboard-status.pending { color:#946200; background:#fff3d6; }
+.dashboard-status.verified,.dashboard-status.active { color:#14734f; background:#e5f5ec; }
+.dashboard-status.rejected { color:#b42318; background:#fdebea; }
+.dashboard-status.suspended { color:#a04b16; background:#fff0e4; }
+@media(max-width:700px) {
+ .admin-management-filters { grid-template-columns:1fr 1fr; }
+ .admin-management-filters input { grid-column:1/-1; }
+ .admin-account-row { align-items:flex-start; flex-direction:column; }
+ .admin-account-controls { width:100%; align-items:flex-start; }
+ .admin-account-actions { justify-content:flex-start; }
+}
+@media(max-width:440px) { .admin-count-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-management-tabs button { padding:9px 10px; font-size:12px; } }
