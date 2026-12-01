@@ -1,9 +1,16 @@
+import { getCurrentFirebaseUser } from './firebaseAuth'
 const rawApiBaseUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim() ?? '';
 const defaultApiBaseUrl = import.meta.env.DEV ? 'http://localhost:4000' : 'https://api.saha-yak.in';
 const normalizedApiBaseUrl = rawApiBaseUrl
   ? rawApiBaseUrl.replace(/\/+$|\/api$/, '')
   : defaultApiBaseUrl;
 const API_BASE_URL = `${normalizedApiBaseUrl}/api`;
+
+async function authHeaders() {
+  const user = getCurrentFirebaseUser();
+  if (!user) throw new Error('Please verify your mobile number and sign in first.');
+  return { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` };
+}
 
 export interface ServiceCategory {
   id: number;
@@ -274,7 +281,7 @@ export const marketplaceAPI = {
   },
   saveUser: async (data: { firebaseUid: string; phone: string; displayName: string; preferredLanguage: string; roles: string[] }) => {
     const response = await fetch(`${API_BASE_URL}/marketplace/users`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+      method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
     if (!response.ok) throw new Error('Failed to save account profile');
     return response.json();
@@ -290,21 +297,21 @@ export const marketplaceAPI = {
   },
   createProperty: async (data: CreatePropertyListingDTO) => {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+      method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
     if (!response.ok) throw new Error('Failed to submit property listing');
     return response.json();
   },
   createEnquiry: async (id: number, data: { firebaseUid: string; name: string; phone: string; message?: string }) => {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/enquiries`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+      method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
     if (!response.ok) throw new Error('Failed to submit property enquiry');
     return response.json();
   },
   requestVisit: async (id: number, data: { firebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string }) => {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/visits`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+      method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
     if (!response.ok) throw new Error('Failed to request a property visit');
     return response.json();
