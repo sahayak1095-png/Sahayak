@@ -26,7 +26,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const currentUser = getCurrentFirebaseUser()
-  const [form, setForm] = useState({ ...emptyForm, city: selectedLocation, name: currentUser?.displayName || '', phone: currentUser?.phoneNumber?.replace(/\\D/g, '').slice(-10) || '' })
+  const [form, setForm] = useState({ ...emptyForm, city: selectedLocation, name: currentUser?.displayName || '', phone: currentUser?.phoneNumber?.replace(/\D/g, '').slice(-10) || '' })
   const [category, setCategory] = useState('')
   const [selectedServices, setSelectedServices] = useState<string[]>([])
   const [step, setStep] = useState(0)
@@ -48,11 +48,11 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
       setError(kn ? 'ದಯವಿಟ್ಟು ಸೇವೆ ಮತ್ತು ಕೆಲಸವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Choose a service category and at least one task.')
       return false
     }
-    if (step === 1 && (!form.street.trim() || !form.area.trim() || !form.city.trim() || !/^\\d{6}$/.test(form.pinCode))) {
+    if (step === 1 && (!form.street.trim() || !form.area.trim() || !form.city.trim() || !/^\d{6}$/.test(form.pinCode))) {
       setError(kn ? 'ದಯವಿಟ್ಟು ವಿಳಾಸ, ಪ್ರದೇಶ, ನಗರ ಮತ್ತು ಸರಿಯಾದ ಪಿನ್ ಕೋಡ್ ನಮೂದಿಸಿ.' : 'Enter your street, area, city and a valid 6-digit PIN code.')
       return false
     }
-    if (step === 2 && (!form.name.trim() || !/^\\d{10}$/.test(form.phone))) {
+    if (step === 2 && (!form.name.trim() || !/^\d{10}$/.test(form.phone))) {
       setError(kn ? 'ದಯವಿಟ್ಟು ಹೆಸರು ಮತ್ತು ಸರಿಯಾದ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.' : 'Enter your name and a valid 10-digit mobile number.')
       return false
     }
@@ -133,7 +133,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
             <label className="request-field request-field-wide"><span>{kn ? 'ರಸ್ತೆ / ವಿಳಾಸ' : 'Street / address'} *</span><input autoComplete="street-address" value={form.street} onChange={event => update('street', event.target.value)} /></label>
             <label className="request-field"><span>{kn ? 'ಪ್ರದೇಶ' : 'Area / locality'} *</span><input value={form.area} onChange={event => update('area', event.target.value)} /></label>
             <label className="request-field"><span>{kn ? 'ನಗರ / ಊರು' : 'City / town'} *</span><input value={form.city} onChange={event => update('city', event.target.value)} /></label>
-            <label className="request-field"><span>{kn ? 'ಪಿನ್ ಕೋಡ್' : 'PIN code'} *</span><input value={form.pinCode} onChange={event => update('pinCode', event.target.value.replace(/\\D/g, '').slice(0, 6))} inputMode="numeric" maxLength={6} /></label>
+            <label className="request-field"><span>{kn ? 'ಪಿನ್ ಕೋಡ್' : 'PIN code'} *</span><input value={form.pinCode} onChange={event => update('pinCode', event.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" maxLength={6} /></label>
             <label className="request-field"><span>{kn ? 'ಹತ್ತಿರದ ಗುರುತು' : 'Landmark (optional)'}</span><input value={form.landmark} onChange={event => update('landmark', event.target.value)} /></label>
             <label className="request-field"><span>{kn ? 'ಕಟ್ಟಡ / ಮನೆ' : 'Building / house (optional)'}</span><input value={form.building} onChange={event => update('building', event.target.value)} /></label>
             <label className="request-field"><span>{kn ? 'ಮಹಡಿ / ಫ್ಲಾಟ್' : 'Floor / flat (optional)'}</span><input value={form.floor} onChange={event => update('floor', event.target.value)} /></label>
@@ -145,7 +145,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
           <h2>{kn ? 'ಯಾವಾಗ ಮತ್ತು ಯಾರನ್ನು ಸಂಪರ್ಕಿಸಬೇಕು?' : 'When should we contact you?'}</h2>
           <div className="request-fields-grid">
             <label className="request-field"><span>{kn ? 'ಪೂರ್ಣ ಹೆಸರು' : 'Your name'} *</span><input autoComplete="name" value={form.name} onChange={event => update('name', event.target.value)} /></label>
-            <label className="request-field"><span>{kn ? 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ' : 'Mobile number'} *</span><div className="request-phone"><span>+91</span><input autoComplete="tel-national" value={form.phone} onChange={event => update('phone', event.target.value.replace(/\\D/g, '').slice(0, 10))} inputMode="numeric" maxLength={10} /></div></label>
+            <label className="request-field"><span>{kn ? 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ' : 'Mobile number'} *</span><div className="request-phone"><span>+91</span><input autoComplete="tel-national" value={form.phone} onChange={event => update('phone', event.target.value.replace(/\D/g, '').slice(0, 10))} inputMode="numeric" maxLength={10} /></div></label>
             <label className="request-field"><span>{kn ? 'ಯಾವ ದಿನ ಬೇಕು?' : 'Preferred date (optional)'}</span><input type="date" min={new Date().toISOString().slice(0, 10)} value={form.preferredDate} onChange={event => update('preferredDate', event.target.value)} /></label>
             <label className="request-field"><span>{kn ? 'ಯಾವ ಸಮಯ?' : 'Preferred time (optional)'}</span><select value={form.preferredTime} onChange={event => update('preferredTime', event.target.value)}><option value="">{kn ? 'ಯಾವುದೇ ಸಮಯ' : 'Any time'}</option><option value="Morning">{kn ? 'ಬೆಳಗ್ಗೆ' : 'Morning'}</option><option value="Afternoon">{kn ? 'ಮಧ್ಯಾಹ್ನ' : 'Afternoon'}</option><option value="Evening">{kn ? 'ಸಂಜೆ' : 'Evening'}</option></select></label>
           </div>
