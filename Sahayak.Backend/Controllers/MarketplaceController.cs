@@ -27,7 +27,11 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var user = await db.MarketplaceUsers.Include(x => x.Roles).SingleOrDefaultAsync(x => x.FirebaseUid == uid);
         if (user == null) { user = new MarketplaceUser { FirebaseUid = uid }; db.MarketplaceUsers.Add(user); }
-        user.Phone = dto.Phone;
+        var verifiedPhone = User.FindFirst("phone_number")?.Value;
+        if (string.IsNullOrWhiteSpace(verifiedPhone) ||
+            !string.Equals(verifiedPhone, dto.Phone, StringComparison.Ordinal))
+            return BadRequest("The profile phone number must match the Firebase-verified phone number.");
+        user.Phone = verifiedPhone;
         user.DisplayName = dto.DisplayName;
         user.PreferredLanguage = dto.PreferredLanguage == "kn" ? "kn" : "en";
         user.UpdatedAt = DateTime.UtcNow;
