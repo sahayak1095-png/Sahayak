@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
+import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 
 interface NavigationProps {
   currentPage: string
@@ -119,7 +120,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
               aria-current={currentPage === option.page ? 'page' : undefined}
               onClick={() => handleNavigate(option.page)}
             >
-              {t(option.labelKey)}
+              {option.page === 'dashboard' ? (lang === 'kn' ? 'ನನ್ನ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'My dashboard') : t(option.labelKey)}
             </button>
           ))}
         </nav>
