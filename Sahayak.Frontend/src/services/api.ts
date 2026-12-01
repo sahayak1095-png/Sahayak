@@ -294,6 +294,7 @@ export const marketplaceAPI = {
     const response = await fetch(`${API_BASE_URL}/marketplace/providers`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
+    if (response.status === 403) throw new Error('Your account needs the Service Provider role. Add it from your dashboard first.');
     if (!response.ok) throw new Error('Unable to save provider profile');
     return response.json() as Promise<{ id: number; verificationStatus: string; status: string }>;
   },
@@ -315,6 +316,7 @@ export const marketplaceAPI = {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
+    if (response.status === 403) throw new Error('Your account needs the Seller or Agent role to list a property. Add it from your dashboard first.');
     if (!response.ok) throw new Error('Failed to submit property listing');
     return response.json();
   },
