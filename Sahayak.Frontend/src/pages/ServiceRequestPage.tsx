@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { requestsAPI, type CreateServiceRequestDTO, type ServiceRequest } from '../services/api'
 
@@ -42,11 +42,11 @@ export default function ServiceRequestPage({ onNavigate }: { onNavigate: (page: 
       : [...current, value])
   }
 
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError('')
-    if (!form.name.trim() || !/^\\d{10}$/.test(form.phone) || !form.street.trim() ||
-      !form.area.trim() || !form.city.trim() || !/^\\d{6}$/.test(form.pinCode) ||
+    if (!form.name.trim() || !/^\d{10}$/.test(form.phone) || !form.street.trim() ||
+      !form.area.trim() || !form.city.trim() || !/^\d{6}$/.test(form.pinCode) ||
       !category || selectedServices.length === 0) {
       setError(kn ? 'ದಯವಿಟ್ಟು ಅಗತ್ಯವಿರುವ ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ಸರಿಯಾಗಿ ನಮೂದಿಸಿ.' : 'Please complete all required fields and select at least one service.')
       return
