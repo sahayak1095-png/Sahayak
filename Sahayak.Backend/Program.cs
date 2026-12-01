@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Npgsql;
 using Sahayak.Backend.Data;
 using Sahayak.Backend.Services;
@@ -141,6 +143,30 @@ builder.Services.AddScoped<IAreaService, AreaService>();
 builder.Services.AddScoped<IServiceLogService, ServiceLogService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 
+
+var firebaseProjectId = builder.Configuration["Firebase:ProjectId"] ?? Environment.GetEnvironmentVariable("FIREBASE_PROJECT_ID");
+if (!string.IsNullOrWhiteSpace(firebaseProjectId))
+{
+    var firebaseIssuer = $"https://securetoken.google.com/{firebaseProjectId}";
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options =>
+        {
+            options.Authority = firebaseIssuer;
+            options.Audience = firebaseProjectId;
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidIssuer = firebaseIssuer,
+                ValidateAudience = true,
+                ValidAudience = firebaseProjectId,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                NameClaimType = "user_id"
+            };
+        });
+}
+builder.Services.AddAuthorization();
+
 builder.Services.AddControllers();
 
 builder.Services.AddCors(options =>
@@ -183,6 +209,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("AllowFrontend");
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
