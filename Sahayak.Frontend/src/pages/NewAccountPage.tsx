@@ -176,7 +176,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
       if (!/^\d{6}$/.test(otp)) { setError(t.required); return }
       setIsBusy(true)
       try {
-        const user = await verifyPhoneCode(otp)
+        await verifyPhoneCode(otp)
         setStep(2)
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'The verification code is invalid or expired.')
