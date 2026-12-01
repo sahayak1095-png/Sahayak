@@ -10,7 +10,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
   const [message, setMessage] = useState('')
   const [form, setForm] = useState<CreatePropertyListingDTO>({
     title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0,
-    landAreaUnit: 'gunta', city: defaultCity, locality: '', contactPhone: '', description: ''
+    landAreaUnit: 'gunta', city: defaultCity, locality: '', contactPhone: getCurrentFirebaseUser()?.phoneNumber?.replace(/\D/g, '').slice(-10) || '', description: ''
   })
   useEffect(() => { setForm(current => ({ ...current, city: defaultCity })) }, [defaultCity])
   const update = (key: keyof CreatePropertyListingDTO, value: string | number | undefined) =>
