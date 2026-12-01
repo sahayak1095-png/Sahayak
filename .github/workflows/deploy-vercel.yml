@@ -50,7 +50,7 @@ jobs:
           VERCEL_GIT_EMAIL: ${{ secrets.VERCEL_GIT_EMAIL }}
         run: |
           if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
-            echo "::error::Missing required Vercel deployment secrets (VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID)."
+            echo "::error::Missing required Vercel deployment secrets (VERCEL_TOKEN or VERCEL_ORG_ID)."
             exit 1
           fi
           if [ -n "$VERCEL_GIT_NAME" ]; then git config user.name "$VERCEL_GIT_NAME"; fi
