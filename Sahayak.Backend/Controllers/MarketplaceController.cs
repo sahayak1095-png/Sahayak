@@ -35,6 +35,8 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         foreach (var role in dto.Roles.Distinct(StringComparer.OrdinalIgnoreCase))
             if (allowed.Contains(role, StringComparer.OrdinalIgnoreCase) && !user.Roles.Any(x => x.Role.Equals(role, StringComparison.OrdinalIgnoreCase)))
                 user.Roles.Add(new MarketplaceUserRole { Role = role });
+        if (user.Roles.Any(x => x.Role == "Provider") && !await db.ServiceProviderProfiles.AnyAsync(x => x.FirebaseUid == uid))
+            db.ServiceProviderProfiles.Add(new ServiceProviderProfile { FirebaseUid = uid, DisplayName = user.DisplayName, PrimaryCategory = "Unassigned" });
         await db.SaveChangesAsync();
         return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, Roles = user.Roles.Select(x => x.Role) });
     }
@@ -106,6 +108,21 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         db.PropertyListings.Add(p);
         await db.SaveChangesAsync();
         return Created("/api/marketplace/properties/" + p.Id, new { p.Id, p.ReferenceId, p.Status });
+    }
+
+
+    [Authorize]
+    [HttpPut("properties/{id:int}/moderation")]
+    public async Task<IActionResult> ModerateProperty(int id, ModeratePropertyDto dto)
+    {
+        if (!User.HasClaim("admin", "true")) return Forbid();
+        var listing = await db.PropertyListings.FindAsync(id);
+        if (listing == null) return NotFound();
+        if (dto.Status != "Published" && dto.Status != "Rejected" && dto.Status != "NeedsChanges") return BadRequest("Unsupported moderation status.");
+        listing.Status = dto.Status;
+        listing.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return Ok(new { listing.Id, listing.ReferenceId, listing.Status, listing.UpdatedAt });
     }
 
     [Authorize]
@@ -188,3 +205,5 @@ public class PropertyVisitDto
     public DateTime PreferredDate { get; set; }
     [Required, MaxLength(40)] public string PreferredTime { get; set; } = "";
 }
+
+public class ModeratePropertyDto { [Required] public string Status { get; set; } = ""; }
