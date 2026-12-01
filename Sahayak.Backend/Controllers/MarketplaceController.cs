@@ -63,6 +63,8 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
     {
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var hasProviderRole = await db.MarketplaceUserRoles.AnyAsync(x => x.User.FirebaseUid == uid && x.Role == "Provider");
+        if (!hasProviderRole) return Forbid();
         var p = await db.ServiceProviderProfiles.SingleOrDefaultAsync(x => x.FirebaseUid == uid);
         if (p == null) { p = new ServiceProviderProfile { FirebaseUid = uid }; db.ServiceProviderProfiles.Add(p); }
         p.DisplayName = dto.DisplayName;
@@ -114,6 +116,9 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
     {
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var canListProperty = await db.MarketplaceUserRoles.AnyAsync(x =>
+            x.User.FirebaseUid == uid && (x.Role == "Seller" || x.Role == "Agent"));
+        if (!canListProperty) return Forbid();
         var p = new PropertyListing
         {
             ReferenceId = "SH-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
