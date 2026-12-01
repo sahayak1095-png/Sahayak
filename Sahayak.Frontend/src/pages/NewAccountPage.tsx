@@ -238,6 +238,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
               <span>{progress}%</span>
             </div>
             <div className="account-progress"><span style={{ width: progress + '%' }} /></div>
+            <div id="recaptcha-container" />
 
             {step === 0 && (
               <div className="account-step">
