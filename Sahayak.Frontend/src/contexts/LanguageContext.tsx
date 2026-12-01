@@ -8,6 +8,7 @@ const translations: Record<string, { en: string; kn: string }> = {
   'brand.sub': { en: 'your everyday helper', kn: 'ನಿಮ್ಮ ದೈನಂದಿನ ಸಹಾಯಕ' },
   'nav.home': { en: 'Home', kn: 'ಮುಖಪುಟ' },
   'nav.services': { en: 'Services', kn: 'ಸೇವೆಗಳು' },
+  'nav.property': { en: 'Property', kn: 'ಆಸ್ತಿ' },
   'nav.register': { en: 'Register', kn: 'ರಿಜಿಸ್ಟರ್' },
   'nav.getStarted': { en: 'Create account', kn: 'ಖಾತೆ ರಚಿಸಿ' },
   'nav.admin': { en: 'Admin', kn: 'ಅಡ್ಮಿನ್' },
