@@ -9,9 +9,8 @@ interface NavigationProps {
 const MENU_OPTIONS = [
   { page: 'home', labelKey: 'nav.home' },
   { page: 'services', labelKey: 'nav.services' },
-  { page: 'register', labelKey: 'nav.register' },
-  { page: 'onboarding', labelKey: 'nav.getStarted' },
-  { page: 'admin', labelKey: 'nav.admin' }
+  { page: 'property', labelKey: 'nav.property' },
+  { page: 'onboarding', labelKey: 'nav.getStarted' }
 ]
 
 export default function Navigation({ currentPage, onPageChange }: NavigationProps) {
@@ -25,7 +24,7 @@ export default function Navigation({ currentPage, onPageChange }: NavigationProp
 
   return (
     <div className="nav">
-      <button className="brand" onClick={() => onPageChange('home')}>
+      <button className="brand" onClick={() => handleNavigate('home')} aria-label="Sahayak home">
         <div className="brand-mark">ಸ</div>
         <div className="brand-copy">
           <span className="brand-name">{t('brand.name')}</span>
@@ -33,15 +32,13 @@ export default function Navigation({ currentPage, onPageChange }: NavigationProp
         </div>
       </button>
 
-      {/* center graphic removed — moved to right side */}
-
       <div className="controls">
         <button
           className={`hamburger ${navOpen ? 'open' : ''}`}
           aria-label={t('nav.menu')}
           aria-expanded={navOpen}
           aria-controls="main-nav"
-          onClick={() => setNavOpen(o => !o)}
+          onClick={() => setNavOpen(open => !open)}
         >
           <span className="menu-icon">☰</span>
           <span className="menu-label">{t('nav.menu')}</span>
@@ -59,19 +56,17 @@ export default function Navigation({ currentPage, onPageChange }: NavigationProp
           ))}
         </div>
 
-        <button className="nav-cta" onClick={() => handleNavigate('about')}>
-          {t('nav.about')}
+        <button className="nav-cta" onClick={() => handleNavigate('onboarding')}>
+          {t('nav.getStarted')}
         </button>
 
         <div className="language-picker">
-          <select value={lang} onChange={(e) => setLang(e.target.value as 'en' | 'kn')} aria-label="Select language">
+          <select value={lang} onChange={event => setLang(event.target.value as 'en' | 'kn')} aria-label="Select language">
             <option value="en">English</option>
-            <option value="kn">Kannada</option>
+            <option value="kn">ಕನ್ನಡ</option>
           </select>
         </div>
       </div>
-
-      {/* mobile/menu handled by the .nav-links inside .controls */}
     </div>
   )
 }
