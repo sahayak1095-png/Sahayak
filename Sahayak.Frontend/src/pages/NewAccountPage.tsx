@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { sendPhoneVerification, verifyPhoneCode } from '../services/firebaseAuth'
+import { marketplaceAPI } from '../services/api'
 
 type ModuleKey = 'everyday' | 'property'
 type RoleKey = 'customer' | 'technician' | 'buyer' | 'owner' | 'agent'
@@ -49,11 +50,11 @@ const copy = {
     agent: 'Agent / broker',
     agentDesc: 'I help clients buy, sell or find properties.',
     finishTitle: 'Your Sahayak account is ready to take shape',
-    finishSub: 'Here is the setup you selected. This preview does not create an account or submit data yet.',
+    finishSub: 'Your verified mobile number and selected roles will be saved to your Sahayak account.',
     account: 'Account details',
     modules: 'Selected modules',
     roles: 'Selected roles',
-    done: 'Setup preview complete',
+    done: 'Your account has been saved',
     back: 'Back',
     continue: 'Continue',
     create: 'Review my setup',
@@ -108,11 +109,11 @@ const copy = {
     agent: 'ಏಜೆಂಟ್ / ಬ್ರೋಕರ್',
     agentDesc: 'ಗ್ರಾಹಕರಿಗೆ ಆಸ್ತಿ ಖರೀದಿ, ಮಾರಾಟ ಅಥವಾ ಹುಡುಕಲು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.',
     finishTitle: 'ನಿಮ್ಮ ಸಹಾಯಕ ಖಾತೆ ಸಿದ್ಧವಾಗುತ್ತಿದೆ',
-    finishSub: 'ನೀವು ಆಯ್ಕೆಮಾಡಿದ ವಿವರಗಳು ಇಲ್ಲಿವೆ. ಈ ಪೂರ್ವವೀಕ್ಷಣೆ ಖಾತೆ ರಚಿಸುವುದಿಲ್ಲ ಅಥವಾ ಡೇಟಾ ಸಲ್ಲಿಸುವುದಿಲ್ಲ.',
+    finishSub: 'ನಿಮ್ಮ ಪರಿಶೀಲಿಸಿದ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಆಯ್ಕೆಮಾಡಿದ ಪಾತ್ರಗಳನ್ನು ನಿಮ್ಮ ಸಹಾಯಕ ಖಾತೆಯಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ.',
     account: 'ಖಾತೆ ವಿವರಗಳು',
     modules: 'ಆಯ್ಕೆಮಾಡಿದ ವಿಭಾಗಗಳು',
     roles: 'ಆಯ್ಕೆಮಾಡಿದ ಪಾತ್ರಗಳು',
-    done: 'ಪೂರ್ವವೀಕ್ಷಣೆ ಪೂರ್ಣಗೊಂಡಿದೆ',
+    done: 'ನಿಮ್ಮ ಖಾತೆ ಉಳಿಸಲಾಗಿದೆ',
     back: 'ಹಿಂದೆ',
     continue: 'ಮುಂದುವರಿಸಿ',
     create: 'ನನ್ನ ಆಯ್ಕೆಯನ್ನು ಪರಿಶೀಲಿಸಿ',
@@ -159,7 +160,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const next = async () => {
     setError('')
     if (step === 0) {
-      if (!/^\\d{10}$/.test(phone)) { setError(t.required); return }
+      if (!/^\d{10}$/.test(phone)) { setError(t.required); return }
       setIsBusy(true)
       try {
         await sendPhoneVerification(phone)
@@ -172,10 +173,10 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
       return
     }
     if (step === 1) {
-      if (!/^\\d{6}$/.test(otp)) { setError(t.required); return }
+      if (!/^\d{6}$/.test(otp)) { setError(t.required); return }
       setIsBusy(true)
       try {
-        await verifyPhoneCode(otp)
+        const user = await verifyPhoneCode(otp)
         setStep(2)
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'The verification code is invalid or expired.')
@@ -196,7 +197,14 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
     }
     if (step === 4) {
       if (roles.length === 0) { setError(t.chooseRole); return }
-      setStep(5)
+      setIsBusy(true)
+      try {
+        const backendRoles = roles.map(role => ({ customer: 'Customer', technician: 'Provider', buyer: 'Buyer', owner: 'Seller', agent: 'Agent' }[role]))
+        await marketplaceAPI.saveUser({ phone: '+91' + phone, displayName: name.trim(), preferredLanguage: lang, roles: backendRoles })
+        setStep(5)
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : t.required)
+      } finally { setIsBusy(false) }
     }
   }
 
@@ -353,7 +361,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
             <div className="account-actions">
               {step > 0 && step < 5 ? <button type="button" className="account-back" onClick={back}>← {t.back}</button> : <span />}
               {step < 4 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ದಯವಿಟ್ಟು ಕಾಯಿರಿ…' : 'Please wait…') : t.continue} <span>→</span></button>}
-              {step === 4 && <button type="button" className="account-next" onClick={next}>{t.create} <span>→</span></button>}
+              {step === 4 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ಉಳಿಸಲಾಗುತ್ತಿದೆ…' : 'Saving…') : t.create} <span>→</span></button>}
               {step === 5 && <button type="button" className="account-next" onClick={() => { setStep(0); setPhone(''); setOtp(''); setName(''); setEmail(''); setCity(''); setModules([]); setRoles([]); setError(''); setIsBusy(false) }}>{t.restart}</button>}
             </div>
             {step === 5 && <button type="button" className="account-home-link" onClick={() => onNavigate('home')}>{t.home}</button>}
