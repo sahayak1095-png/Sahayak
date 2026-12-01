@@ -6,6 +6,7 @@ import ServicesPage from './pages/ServicesPage'
 import PropertyPage from './pages/PropertyPage'
 import ServiceRequestPage from './pages/ServiceRequestPage'
 import NewAccountPage from './pages/NewAccountPage'
+import DashboardPage from './pages/DashboardPage'
 import Footer from './components/Footer'
 import { getCurrentFirebaseUser } from './services/firebaseAuth'
 import './new-experience.css'
@@ -19,7 +20,7 @@ function App() {
   }, [selectedLocation])
 
   const navigate = (page: string) => {
-    if (['services', 'request', 'property'].includes(page) && !getCurrentFirebaseUser()) {
+    if (['services', 'request', 'property', 'dashboard'].includes(page) && !getCurrentFirebaseUser()) {
       localStorage.setItem('sahayak-intended-page', page)
       setCurrentPage('onboarding')
       return
@@ -41,6 +42,7 @@ function App() {
           {currentPage === 'request' && <ServiceRequestPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'property' && <PropertyPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'onboarding' && <NewAccountPage onNavigate={navigate} />}
+          {currentPage === 'dashboard' && <DashboardPage onNavigate={navigate} selectedLocation={selectedLocation} />}
         </main>
         <Footer />
       </div>
