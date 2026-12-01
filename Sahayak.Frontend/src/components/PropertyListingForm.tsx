@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { marketplaceAPI, type CreatePropertyListingDTO } from '../services/api'
-import { getCurrentFirebaseUser } from '../services/firebaseAuth'
+import { getCurrentFirebaseUser, uploadPropertyImage } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 
 const propertyTypes = [
@@ -17,6 +17,34 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
   const [message, setMessage] = useState('')
   const [reference, setReference] = useState('')
   const [step, setStep] = useState(0)
+  const [selectedPhotos, setSelectedPhotos] = useState<File[]>([])
+  const [photoPreviews, setPhotoPreviews] = useState<string[]>([])
+  const [uploadedPhotoUrls, setUploadedPhotoUrls] = useState<string[]>([])
+  const [uploadProgress, setUploadProgress] = useState<Record<number, number>>({})
+  useEffect(() => {
+    const urls = selectedPhotos.map(file => URL.createObjectURL(file))
+    setPhotoPreviews(urls)
+    return () => urls.forEach(url => URL.revokeObjectURL(url))
+  }, [selectedPhotos])
+  const addPhotos = (files: FileList | null) => {
+    if (!files?.length) return
+    const incoming = Array.from(files)
+    const allowed = incoming.filter(file => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= 8 * 1024 * 1024)
+    if (allowed.length !== incoming.length) setMessage(kn ? 'JPG, PNG ಅಥವಾ WebP ಫೋಟೋಗಳನ್ನು ಮಾತ್ರ ಸೇರಿಸಿ. ಪ್ರತಿ ಫೋಟೋ 8 MB ಒಳಗಿರಬೇಕು.' : 'Only JPG, PNG or WebP photos up to 8 MB each are allowed.')
+    const remaining = Math.max(0, 8 - selectedPhotos.length)
+    if (incoming.length > remaining) setMessage(kn ? 'ಗರಿಷ್ಠ 8 ಫೋಟೋಗಳನ್ನು ಮಾತ್ರ ಸೇರಿಸಬಹುದು.' : 'You can add up to 8 photos.')
+    const accepted = allowed.slice(0, remaining)
+    if (accepted.length) {
+      setSelectedPhotos(current => [...current, ...accepted])
+      setUploadedPhotoUrls(current => [...current, ...accepted.map(() => '')])
+      setUploadProgress({})
+    }
+  }
+  const removePhoto = (index: number) => {
+    setSelectedPhotos(current => current.filter((_, i) => i !== index))
+    setUploadedPhotoUrls(current => current.filter((_, i) => i !== index))
+    setUploadProgress({})
+  }
   const [form, setForm] = useState<CreatePropertyListingDTO>({
     title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0,
     landAreaUnit: 'gunta', city: defaultCity, locality: '',
@@ -63,7 +91,16 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
     setBusy(true)
     setMessage('')
     try {
-      const result = await marketplaceAPI.createProperty(form)
+      const imageUrls = [...uploadedPhotoUrls]
+      for (let index = 0; index < selectedPhotos.length; index++) {
+        if (!imageUrls[index]) {
+          imageUrls[index] = await uploadPropertyImage(selectedPhotos[index], percent =>
+            setUploadProgress(current => ({ ...current, [index]: percent }))
+          )
+          setUploadedPhotoUrls([...imageUrls])
+        }
+      }
+      const result = await marketplaceAPI.createProperty({ ...form, imageUrls: imageUrls.filter(Boolean) })
       setReference(result.referenceId)
       setMessage(kn ? 'ನಿಮ್ಮ ಆಸ್ತಿ ಪರಿಶೀಲನೆಗೆ ಸಲ್ಲಿಸಲಾಗಿದೆ.' : 'Your property has been submitted for review.')
     } catch (error) {
@@ -115,6 +152,20 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
           <label className="property-wizard-field"><span>{kn ? 'ಅಳತೆಯ ಘಟಕ' : 'Area unit'}</span><select value={form.landAreaUnit || 'gunta'} onChange={e => update('landAreaUnit', e.target.value)}><option value="gunta">Gunta</option><option value="acre">Acre</option><option value="sqft">Sq. ft.</option><option value="sqyd">Sq. yd.</option></select></label>
         </div>
         <label className="property-wizard-field"><span>{kn ? 'ಆಸ್ತಿಯ ವಿವರಣೆ' : 'Description (optional)'}</span><textarea rows={5} maxLength={3000} value={form.description || ''} onChange={e => update('description', e.target.value)} placeholder={kn ? 'ರಸ್ತೆ ಸಂಪರ್ಕ, ನೀರು, ವಿದ್ಯುತ್, ದಾಖಲೆಗಳು ಮತ್ತು ಹತ್ತಿರದ ಸೌಲಭ್ಯಗಳ ಬಗ್ಗೆ ತಿಳಿಸಿ.' : 'Mention road access, water, electricity, documents, nearby facilities and other useful details.'} /><small>{(form.description || '').length}/3000</small></label>
+        <div className="property-photo-uploader">
+          <div className="property-photo-heading"><div><strong>{kn ? 'ಆಸ್ತಿ ಫೋಟೋಗಳು' : 'Property photos'}</strong><small>{kn ? 'ಖರೀದಿದಾರರಿಗೆ ಆಸ್ತಿಯನ್ನು ತೋರಿಸಿ · ಗರಿಷ್ಠ 8 ಫೋಟೋಗಳು' : 'Help buyers see the property · Up to 8 photos'}</small></div><span>{selectedPhotos.length}/8</span></div>
+          <label className="property-photo-pick">
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={selectedPhotos.length >= 8 || busy} onChange={event => { addPhotos(event.target.files); event.currentTarget.value = '' }} />
+            <span>＋</span><strong>{kn ? 'ಫೋಟೋಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'Choose photos'}</strong><small>{kn ? 'JPG, PNG, WebP · ಪ್ರತಿ ಫೋಟೋ 8 MB ವರೆಗೆ' : 'JPG, PNG or WebP · up to 8 MB each'}</small>
+          </label>
+          {photoPreviews.length > 0 && <div className="property-photo-grid">{photoPreviews.map((src, index) => <div className="property-photo-item" key={src}>
+            <img src={src} alt={kn ? `ಆಸ್ತಿ ಫೋಟೋ ${index + 1}` : `Property photo ${index + 1}`} />
+            <button type="button" aria-label={kn ? 'ಫೋಟೋ ತೆಗೆದುಹಾಕಿ' : 'Remove photo'} onClick={() => removePhoto(index)} disabled={busy}>×</button>
+            {uploadProgress[index] !== undefined && <small>{uploadProgress[index] === 100 ? (kn ? 'ಅಪ್‌ಲೋಡ್ ಆಯಿತು' : 'Uploaded') : (kn ? 'ಅಪ್‌ಲೋಡ್' : 'Uploading')} · {uploadProgress[index]}%</small>}
+          </div>)}</div>}
+          <p>{kn ? 'ಸ್ಪಷ್ಟವಾದ ಹಗಲು ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿ. ಅಪ್‌ಲೋಡ್ ಸಲ್ಲಿಸುವಾಗ ನಡೆಯುತ್ತದೆ.' : 'Use clear daylight photos. Photos upload securely when you submit the listing.'}</p>
+        </div>
+
       </div>}
 
       {step === 2 && <div className="property-wizard-step">
@@ -139,6 +190,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
           <div><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><strong>{form.locality}, {form.city}</strong><small>{form.pinCode || ''}{form.address ? ' · ' + form.address : ''}</small></div>
           <div><span>{kn ? 'ಸಂಪರ್ಕ ಸಂಖ್ಯೆ' : 'CONTACT NUMBER'}</span><strong>+91 {form.contactPhone}</strong></div>
           {form.description && <div><span>{kn ? 'ವಿವರಣೆ' : 'DESCRIPTION'}</span><small>{form.description}</small></div>}
+          {photoPreviews.length > 0 && <div className="property-photo-review"><span>{kn ? 'ಫೋಟೋಗಳು' : 'PHOTOS'} · {photoPreviews.length}</span><div>{photoPreviews.map((src, index) => <img key={src} src={src} alt={`Property ${index + 1}`} />)}</div></div>}
         </div>
         <label className="property-wizard-field property-contact-field"><span>{kn ? 'ಸಂಪರ್ಕ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ' : 'Contact mobile number'} *</span><div className="property-contact-input"><span>+91</span><input required type="tel" inputMode="numeric" maxLength={10} value={form.contactPhone} onChange={e => update('contactPhone', e.target.value.replace(/\D/g, '').slice(0, 10))} /></div></label>
         <p className="property-review-note">{kn ? 'ಸಲ್ಲಿಸಿದ ನಂತರ ನಿಮ್ಮ ಪಟ್ಟಿ ಪರಿಶೀಲನೆಗೆ ಹೋಗುತ್ತದೆ. ಅನುಮೋದನೆಯಾದ ಬಳಿಕ ಪ್ರಕಟಿಸಲಾಗುತ್ತದೆ.' : 'After submission, your listing goes through review. It will be published once approved.'}</p>
@@ -151,6 +203,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
           ? <button type="button" className="new-btn new-btn-primary" onClick={next}>{kn ? 'ಮುಂದುವರಿಸಿ' : 'Continue'} →</button>
           : <button type="submit" className="new-btn new-btn-primary" disabled={busy}>{busy ? (kn ? 'ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ…' : 'Submitting…') : (kn ? 'ಪರಿಶೀಲನೆಗೆ ಸಲ್ಲಿಸಿ' : 'Submit for review')} →</button>}
       </div>
+      {busy && selectedPhotos.length > 0 && <p className="property-upload-status" role="status">{kn ? 'ಫೋಟೋಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Uploading property photos…'} {Object.values(uploadProgress).filter(value => value === 100).length}/{selectedPhotos.length}</p>}
       <p className="property-form-footnote">{kn ? 'ನಿಮ್ಮ ವಿವರಗಳನ್ನು ನಿಮ್ಮ ಆಸ್ತಿ ಪಟ್ಟಿಯನ್ನು ನಿರ್ವಹಿಸಲು ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ.' : 'Your contact details are used to coordinate enquiries about this property.'}</p>
     </form>
   </section>
