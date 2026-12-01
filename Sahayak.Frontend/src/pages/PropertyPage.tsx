@@ -42,7 +42,7 @@ export default function PropertyPage({ onNavigate }: PropertyPageProps) {
       <section className="property-search-panel">
         <label><span>{kn ? 'ಆಸ್ತಿ ಪ್ರಕಾರ' : 'PROPERTY TYPE'}</span><select value={type} onChange={event => setType(event.target.value)}>{propertyTypes.map(value => <option key={value}>{value}</option>)}</select></label>
         <label><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><select value={location} onChange={event => setLocation(event.target.value)}>{locations.map(value => <option key={value}>{value}</option>)}</select></label>
-        <button className="new-btn new-btn-primary" onClick={() => intent === 'buy' ? window.scrollTo({ top: 650, behavior: 'smooth' }) : onNavigate('onboarding')}>{intent === 'buy' ? (kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ' : 'Find properties') : (kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List my property')} →</button>
+        <button className="new-btn new-btn-primary" onClick={() => window.scrollTo({ top: 650, behavior: 'smooth' })}>{intent === 'buy' ? (kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ' : 'Find properties') : (kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List my property')} →</button>
       </section>
       {intent === 'sell' && <PropertyListingForm />}
       <section className="new-inner-section">
