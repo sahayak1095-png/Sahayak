@@ -84,7 +84,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
     public async Task<IActionResult> AdminSellers([FromQuery] string? status, [FromQuery] string? search)
     {
         if (!IsAdmin) return Forbid();
-        var q = db.MarketplaceUsers.AsNoTracking().Where(u => u.Roles.Any(r => r.Role == "Seller" || r.Role == "Agent"));
+        var q = db.MarketplaceUsers.AsNoTracking().Include(u => u.Roles).Where(u => u.Roles.Any(r => r.Role == "Seller" || r.Role == "Agent"));
         if (!string.IsNullOrWhiteSpace(status) && status != "All")
             q = q.Where(u => u.SellerVerificationStatus == status || u.SellerStatus == status);
         if (!string.IsNullOrWhiteSpace(search))
