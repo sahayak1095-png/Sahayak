@@ -15,7 +15,7 @@ const firebaseConfig = {
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET
 }
 
-const isConfigured = Object.values(firebaseConfig).every(value => typeof value === 'string' && value.trim().length > 0)
+const isConfigured = [firebaseConfig.apiKey, firebaseConfig.authDomain, firebaseConfig.projectId, firebaseConfig.appId].every(value => typeof value === 'string' && value.trim().length > 0)
 
 let confirmation: ConfirmationResult | null = null
 let verifier: RecaptchaVerifier | null = null
