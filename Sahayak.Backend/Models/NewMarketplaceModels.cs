@@ -28,7 +28,7 @@ public class ServiceProviderProfile
     public int Id { get; set; }
     [Required, MaxLength(128)] public string FirebaseUid { get; set; } = string.Empty;
     [Required, MaxLength(120)] public string DisplayName { get; set; } = string.Empty;
-    [MaxLength(30)] public string PrimaryCategory { get; set; } = string.Empty;
+    [MaxLength(100)] public string PrimaryCategory { get; set; } = string.Empty;
     public string ServiceAreasJson { get; set; } = "[]";
     [MaxLength(1000)] public string Bio { get; set; } = string.Empty;
     [MaxLength(20)] public string VerificationStatus { get; set; } = "Pending";
