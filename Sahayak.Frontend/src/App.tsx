@@ -7,6 +7,7 @@ import PropertyPage from './pages/PropertyPage'
 import ServiceRequestPage from './pages/ServiceRequestPage'
 import NewAccountPage from './pages/NewAccountPage'
 import Footer from './components/Footer'
+import { getCurrentFirebaseUser } from './services/firebaseAuth'
 import './new-experience.css'
 
 function App() {
@@ -18,7 +19,7 @@ function App() {
   }, [selectedLocation])
 
   const navigate = (page: string) => {
-    if (['services', 'request', 'property'].includes(page)) {
+    if (['services', 'request', 'property'].includes(page) && !getCurrentFirebaseUser()) {
       localStorage.setItem('sahayak-intended-page', page)
       setCurrentPage('onboarding')
       return
