@@ -526,3 +526,31 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .account-profile-note { font-size: 11px; }
   .property-listing-form .new-btn { width: 100%; justify-content: center; }
 }
+
+
+/* Location selection flow */
+.location-picker { position: relative; }
+.location-trigger { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 5px 10px; border: 1px solid var(--line-soft, #e4e9e5); border-radius: 12px; background: #fff; color: var(--text, #153b36); cursor: pointer; text-align: left; }
+.location-pin { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: #edf5ef; color: #0d6757; font-size: 20px; }
+.location-trigger-copy { display: grid; gap: 1px; min-width: 0; }
+.location-trigger-copy small { color: #78877f; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
+.location-trigger-copy strong { max-width: 120px; overflow: hidden; color: #174d42; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.location-panel { position: absolute; z-index: 30; top: calc(100% + 12px); right: 0; width: min(330px, calc(100vw - 28px)); padding: 17px; border: 1px solid #e4eae5; border-radius: 17px; background: #fff; box-shadow: 0 18px 55px rgba(15,48,39,.16); }
+.location-panel-heading { display: flex; justify-content: space-between; align-items: center; color: #173f36; font-size: 15px; }
+.location-panel-heading button { width: 30px; height: 30px; border: 0; border-radius: 8px; background: #f1f5f1; color: #34564c; font-size: 20px; cursor: pointer; }
+.location-panel p { margin: 5px 0 13px; color: #718078; font-size: 11px; line-height: 1.5; }
+.location-search { width: 100%; height: 43px; padding: 0 12px; border: 1px solid #dce5df; border-radius: 10px; color: #173f36; font: inherit; outline: none; }
+.location-search:focus { border-color: #176b5b; box-shadow: 0 0 0 3px rgba(23,107,91,.1); }
+.location-options { display: grid; gap: 5px; max-height: 240px; overflow: auto; margin: 10px 0; }
+.location-options button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border: 1px solid transparent; border-radius: 9px; background: #fff; color: #31574d; cursor: pointer; text-align: left; font-size: 13px; }
+.location-options button > b { margin-left: auto; color: #0d6757; }
+.location-options button:hover, .location-options button.selected { border-color: #dcebe1; background: #f1f7f1; }
+.location-options .location-custom { display: block; background: #f7f8f4; }
+.location-coverage { display: block; padding-top: 10px; border-top: 1px solid #edf0ed; color: #7a8981; font-size: 10px; }
+@media (max-width: 640px) {
+  .location-trigger { min-height: 38px; padding: 4px 7px; gap: 5px; }
+  .location-pin { width: 27px; height: 27px; }
+  .location-trigger-copy strong { max-width: 78px; font-size: 11px; }
+  .location-trigger-copy small { font-size: 7px; }
+  .location-panel { right: -105px; }
+}
