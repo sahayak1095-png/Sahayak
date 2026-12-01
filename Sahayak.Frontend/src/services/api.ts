@@ -271,7 +271,54 @@ title: string;
   imageUrls?: string[];
 }
 
+export interface AdminMarketplaceAccount {
+  id: number;
+  firebaseUid: string;
+  displayName: string;
+  phone: string;
+  roles?: string[];
+  verificationStatus: string;
+  status: string;
+  listingCount?: number;
+  primaryCategory?: string;
+  serviceAreasJson?: string;
+  bio?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export const marketplaceAPI = {
+  getAdminSellers: async (filters: { status?: string; search?: string } = {}): Promise<AdminMarketplaceAccount[]> => {
+    const params = new URLSearchParams();
+    if (filters.status) params.set('status', filters.status);
+    if (filters.search) params.set('search', filters.search);
+    const response = await fetch(`${API_BASE_URL}/marketplace/admin/sellers?${params}`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load sellers.');
+    return response.json();
+  },
+  moderateSeller: async (uid: string, data: { verificationStatus: string; status: string }) => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/admin/sellers/${encodeURIComponent(uid)}/moderation`, {
+      method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to update seller account.');
+    return response.json();
+  },
+  getAdminProviders: async (filters: { status?: string; search?: string; category?: string } = {}): Promise<AdminMarketplaceAccount[]> => {
+    const params = new URLSearchParams();
+    if (filters.status) params.set('status', filters.status);
+    if (filters.search) params.set('search', filters.search);
+    if (filters.category) params.set('category', filters.category);
+    const response = await fetch(`${API_BASE_URL}/marketplace/admin/providers?${params}`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load service providers.');
+    return response.json();
+  },
+  moderateProvider: async (uid: string, data: { verificationStatus: string; status: string }) => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/admin/providers/${encodeURIComponent(uid)}/moderation`, {
+      method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to update provider account.');
+    return response.json();
+  },
   getCategories: async (): Promise<Array<{ id: number; name: string; icon: string }>> => {
     const response = await fetch(`${API_BASE_URL}/marketplace/categories`);
     if (!response.ok) throw new Error('Failed to fetch marketplace categories');
