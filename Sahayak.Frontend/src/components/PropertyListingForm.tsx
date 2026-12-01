@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { marketplaceAPI, type CreatePropertyListingDTO } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
@@ -12,6 +12,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
     title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0,
     landAreaUnit: 'gunta', city: defaultCity, locality: '', contactPhone: '', description: ''
   })
+  useEffect(() => { setForm(current => ({ ...current, city: defaultCity })) }, [defaultCity])
   const update = (key: keyof CreatePropertyListingDTO, value: string | number | undefined) =>
     setForm(current => ({ ...current, [key]: value }))
   const submit = async (event: FormEvent<HTMLFormElement>) => {
