@@ -134,8 +134,6 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
   const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [city, setCity] = useState('')
   const [modules, setModules] = useState<ModuleKey[]>([])
   const [roles, setRoles] = useState<RoleKey[]>([])
   const [error, setError] = useState('')
@@ -186,7 +184,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
       return
     }
     if (step === 2) {
-      if (!name.trim() || !city.trim()) { setError(t.required); return }
+      if (!name.trim()) { setError(t.required); return }
       setStep(3)
       return
     }
@@ -256,7 +254,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
                 <label className="account-label" htmlFor="account-phone">{t.phoneLabel}</label>
                 <div className="account-phone-field">
                   <span>+91</span>
-                  <input id="account-phone" type="tel" inputMode="numeric" maxLength={10} value={phone} onChange={event => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))} placeholder={t.phonePlaceholder} />
+                  <input id="account-phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={phone} onChange={event => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))} placeholder={t.phonePlaceholder} />
                 </div>
               </div>
             )}
@@ -267,7 +265,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
                 <h2>{t.otpTitle}</h2>
                 <p>{t.otpSub} <strong>+91 {phone}</strong></p>
                 <label className="account-label" htmlFor="account-otp">{t.otpLabel}</label>
-                <input className="account-input account-otp-input" id="account-otp" type="text" inputMode="numeric" maxLength={6} value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder={t.otpPlaceholder} />
+                <input className="account-input account-otp-input" id="account-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder={t.otpPlaceholder} />
                 <div className="account-demo-note">{t.demo}</div>
               </div>
             )}
@@ -279,10 +277,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
                 <p>{t.profileSub}</p>
                 <label className="account-label" htmlFor="account-name">{t.name}</label>
                 <input className="account-input" id="account-name" value={name} onChange={event => setName(event.target.value)} placeholder={t.namePlaceholder} />
-                <label className="account-label" htmlFor="account-email">{t.email}</label>
-                <input className="account-input" id="account-email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder={t.emailPlaceholder} />
-                <label className="account-label" htmlFor="account-city">{t.city}</label>
-                <input className="account-input" id="account-city" value={city} onChange={event => setCity(event.target.value)} placeholder={t.cityPlaceholder} />
+                <div className="account-profile-note">{lang === 'kn' ? 'ನಿಮ್ಮ ಹೆಸರು ಖಾತೆಯಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ. ನಿಮ್ಮ ಸ್ಥಳ ಮತ್ತು ಇತರ ವಿವರಗಳನ್ನು ನಂತರ ಸೇರಿಸಬಹುದು.' : 'Your name will be saved to your account. You can add your location and other details later.'}</div>
               </div>
             )}
 
@@ -349,7 +344,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
                 <h2>{t.finishTitle}</h2>
                 <p>{t.finishSub}</p>
                 <div className="account-summary">
-                  <div><span>{t.account}</span><strong>{name}</strong><small>+91 {phone} · {city}</small></div>
+                  <div><span>{t.account}</span><strong>{name}</strong><small>+91 {phone}</small></div>
                   <div><span>{t.modules}</span><strong>{moduleNames.join(' + ')}</strong></div>
                   <div><span>{t.roles}</span><strong>{roleNames.join(', ')}</strong></div>
                 </div>
@@ -357,12 +352,12 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
               </div>
             )}
 
-            {error && <div className="account-error" role="alert">{error}</div>}
+            {error && <div className="account-error" role="alert" aria-live="polite">{error}</div>}
             <div className="account-actions">
               {step > 0 && step < 5 ? <button type="button" className="account-back" onClick={back}>← {t.back}</button> : <span />}
               {step < 4 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ದಯವಿಟ್ಟು ಕಾಯಿರಿ…' : 'Please wait…') : t.continue} <span>→</span></button>}
               {step === 4 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ಉಳಿಸಲಾಗುತ್ತಿದೆ…' : 'Saving…') : t.create} <span>→</span></button>}
-              {step === 5 && <button type="button" className="account-next" onClick={() => { setStep(0); setPhone(''); setOtp(''); setName(''); setEmail(''); setCity(''); setModules([]); setRoles([]); setError(''); setIsBusy(false) }}>{t.restart}</button>}
+              {step === 5 && <button type="button" className="account-next" onClick={() => { setStep(0); setPhone(''); setOtp(''); setName(''); setModules([]); setRoles([]); setError(''); setIsBusy(false) }}>{t.restart}</button>}
             </div>
             {step === 5 && <button type="button" className="account-home-link" onClick={() => onNavigate('home')}>{t.home}</button>}
           </div>
