@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
+import { sendPhoneVerification, verifyPhoneCode } from '../services/firebaseAuth'
 
 type ModuleKey = 'everyday' | 'property'
 type RoleKey = 'customer' | 'technician' | 'buyer' | 'owner' | 'agent'
@@ -14,10 +15,10 @@ const copy = {
     phoneLabel: 'Mobile number',
     phonePlaceholder: 'Enter 10-digit mobile number',
     otpTitle: 'Verify your number',
-    otpSub: 'Enter the 6-digit code shown in this UI preview.',
+    otpSub: 'Enter the 6-digit verification code sent to your mobile number.',
     otpLabel: 'One-time password',
     otpPlaceholder: '123456',
-    demo: 'Preview mode: OTP delivery is not connected yet. Use any 6 digits to continue.',
+    demo: 'Your number is verified securely using Firebase phone authentication.',
     profileTitle: 'A little about you',
     profileSub: 'These details will be used across the modules you choose.',
     name: 'Full name',
@@ -73,10 +74,10 @@ const copy = {
     phoneLabel: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ',
     phonePlaceholder: '10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ',
     otpTitle: 'ನಿಮ್ಮ ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ',
-    otpSub: 'ಈ UI ಪೂರ್ವವೀಕ್ಷಣೆಯಲ್ಲಿ 6 ಅಂಕಿಯ ಕೋಡ್ ನಮೂದಿಸಿ.',
+    otpSub: 'ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಗೆ ಬಂದ 6 ಅಂಕಿಯ ಪರಿಶೀಲನಾ ಕೋಡ್ ನಮೂದಿಸಿ.',
     otpLabel: 'ಒನ್-ಟೈಮ್ ಪಾಸ್‌ವರ್ಡ್',
     otpPlaceholder: '123456',
-    demo: 'ಪೂರ್ವವೀಕ್ಷಣೆ: OTP ಕಳುಹಿಸುವ ವ್ಯವಸ್ಥೆ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. ಮುಂದುವರಿಯಲು ಯಾವುದೇ 6 ಅಂಕಿಗಳನ್ನು ಬಳಸಿ.',
+    demo: 'ನಿಮ್ಮ ಸಂಖ್ಯೆಯನ್ನು Firebase ಮೂಲಕ ಸುರಕ್ಷಿತವಾಗಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.',
     profileTitle: 'ನಿಮ್ಮ ಬಗ್ಗೆ ಸ್ವಲ್ಪ ಮಾಹಿತಿ',
     profileSub: 'ನೀವು ಆಯ್ಕೆಮಾಡುವ ಎಲ್ಲಾ ವಿಭಾಗಗಳಲ್ಲಿ ಈ ವಿವರಗಳನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.',
     name: 'ಪೂರ್ಣ ಹೆಸರು',
@@ -137,6 +138,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const [modules, setModules] = useState<ModuleKey[]>([])
   const [roles, setRoles] = useState<RoleKey[]>([])
   const [error, setError] = useState('')
+  const [isBusy, setIsBusy] = useState(false)
 
   const toggleModule = (value: ModuleKey) => {
     const removing = modules.includes(value)
@@ -154,16 +156,32 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
     setError('')
   }
 
-  const next = () => {
+  const next = async () => {
     setError('')
     if (step === 0) {
-      if (!/^\d{10}$/.test(phone)) { setError(t.required); return }
-      setStep(1)
+      if (!/^\\d{10}$/.test(phone)) { setError(t.required); return }
+      setIsBusy(true)
+      try {
+        await sendPhoneVerification(phone)
+        setStep(1)
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : 'Unable to send the verification code. Please try again.')
+      } finally {
+        setIsBusy(false)
+      }
       return
     }
     if (step === 1) {
-      if (!/^\d{6}$/.test(otp)) { setError(t.required); return }
-      setStep(2)
+      if (!/^\\d{6}$/.test(otp)) { setError(t.required); return }
+      setIsBusy(true)
+      try {
+        await verifyPhoneCode(otp)
+        setStep(2)
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : 'The verification code is invalid or expired.')
+      } finally {
+        setIsBusy(false)
+      }
       return
     }
     if (step === 2) {
@@ -333,9 +351,9 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
             {error && <div className="account-error" role="alert">{error}</div>}
             <div className="account-actions">
               {step > 0 && step < 5 ? <button type="button" className="account-back" onClick={back}>← {t.back}</button> : <span />}
-              {step < 4 && <button type="button" className="account-next" onClick={next}>{t.continue} <span>→</span></button>}
+              {step < 4 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ದಯವಿಟ್ಟು ಕಾಯಿರಿ…' : 'Please wait…') : t.continue} <span>→</span></button>}
               {step === 4 && <button type="button" className="account-next" onClick={next}>{t.create} <span>→</span></button>}
-              {step === 5 && <button type="button" className="account-next" onClick={() => { setStep(0); setPhone(''); setOtp(''); setName(''); setEmail(''); setCity(''); setModules([]); setRoles([]); setError('') }}>{t.restart}</button>}
+              {step === 5 && <button type="button" className="account-next" onClick={() => { setStep(0); setPhone(''); setOtp(''); setName(''); setEmail(''); setCity(''); setModules([]); setRoles([]); setError(''); setIsBusy(false) }}>{t.restart}</button>}
             </div>
             {step === 5 && <button type="button" className="account-home-link" onClick={() => onNavigate('home')}>{t.home}</button>}
           </div>
