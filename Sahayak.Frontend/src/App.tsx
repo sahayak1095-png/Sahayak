@@ -20,7 +20,7 @@ function App() {
   }, [selectedLocation])
 
   const navigate = (page: string) => {
-    if (['services', 'request', 'property', 'dashboard'].includes(page) && !getCurrentFirebaseUser()) {
+    if (['request', 'dashboard'].includes(page) && !getCurrentFirebaseUser()) {
       localStorage.setItem('sahayak-intended-page', page)
       setCurrentPage('onboarding')
       return
