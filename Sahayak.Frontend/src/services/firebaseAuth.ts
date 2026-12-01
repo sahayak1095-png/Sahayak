@@ -55,3 +55,9 @@ export async function verifyPhoneCode(code: string) {
   }
   return result.user
 }
+
+
+export function getCurrentFirebaseUser() {
+  if (!isConfigured || getApps().length === 0) return null
+  return getAuth(getApp()).currentUser
+}

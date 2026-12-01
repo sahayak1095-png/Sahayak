@@ -1,9 +1,16 @@
+import { getCurrentFirebaseUser } from './firebaseAuth'
 const rawApiBaseUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim() ?? '';
 const defaultApiBaseUrl = import.meta.env.DEV ? 'http://localhost:4000' : 'https://api.saha-yak.in';
 const normalizedApiBaseUrl = rawApiBaseUrl
   ? rawApiBaseUrl.replace(/\/+$|\/api$/, '')
   : defaultApiBaseUrl;
 const API_BASE_URL = `${normalizedApiBaseUrl}/api`;
+
+async function authHeaders() {
+  const user = getCurrentFirebaseUser();
+  if (!user) throw new Error('Please verify your mobile number and sign in first.');
+  return { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` };
+}
 
 export interface ServiceCategory {
   id: number;
@@ -223,6 +230,88 @@ export const adminAPI = {
   getStats: async (): Promise<AdminStats> => {
     const response = await fetch(`${API_BASE_URL}/admin/stats`);
     if (!response.ok) throw new Error('Failed to fetch admin stats');
+    return response.json();
+  }
+};
+
+
+export interface PropertyListing {
+  id: number;
+  referenceId: string;
+  title: string;
+  propertyType: string;
+  listingType: string;
+  description: string;
+  price: number;
+  landArea?: number | null;
+  landAreaUnit?: string | null;
+  city: string;
+  locality: string;
+  address: string;
+  pinCode: string;
+  contactPhone: string;
+  imagesJson: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface CreatePropertyListingDTO {
+title: string;
+  propertyType: string;
+  listingType: string;
+  description?: string;
+  price: number;
+  landArea?: number;
+  landAreaUnit?: string;
+  city: string;
+  locality: string;
+  address?: string;
+  pinCode?: string;
+  contactPhone: string;
+  imageUrls?: string[];
+}
+
+export const marketplaceAPI = {
+  getCategories: async (): Promise<Array<{ id: number; name: string; icon: string }>> => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/categories`);
+    if (!response.ok) throw new Error('Failed to fetch marketplace categories');
+    return response.json();
+  },
+  saveUser: async (data: { phone: string; displayName: string; preferredLanguage: string; roles: string[] }) => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/users`, {
+      method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error('Failed to save account profile');
+    return response.json();
+  },
+  getProperties: async (filters: { city?: string; type?: string; listingType?: string } = {}): Promise<PropertyListing[]> => {
+    const params = new URLSearchParams();
+    if (filters.city && filters.city !== 'All locations') params.set('city', filters.city);
+    if (filters.type && filters.type !== 'All properties') params.set('type', filters.type);
+    if (filters.listingType) params.set('listingType', filters.listingType);
+    const response = await fetch(`${API_BASE_URL}/marketplace/properties?${params.toString()}`);
+    if (!response.ok) throw new Error('Failed to fetch property listings');
+    return response.json();
+  },
+  createProperty: async (data: CreatePropertyListingDTO) => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/properties`, {
+      method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error('Failed to submit property listing');
+    return response.json();
+  },
+  createEnquiry: async (id: number, data: { firebaseUid: string; name: string; phone: string; message?: string }) => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/enquiries`, {
+      method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error('Failed to submit property enquiry');
+    return response.json();
+  },
+  requestVisit: async (id: number, data: { firebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string }) => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/visits`, {
+      method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error('Failed to request a property visit');
     return response.json();
   }
 };

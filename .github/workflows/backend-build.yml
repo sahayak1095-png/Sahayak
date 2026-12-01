@@ -1,0 +1,24 @@
+name: Validate Saha-yak backend
+
+on:
+  pull_request:
+    paths:
+      - 'Sahayak.Backend/**'
+      - '.github/workflows/backend-build.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Sahayak.Backend/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore Sahayak.Backend/Sahayak.Backend.csproj
+      - name: Build
+        run: dotnet build Sahayak.Backend/Sahayak.Backend.csproj --configuration Release --no-restore
