@@ -36,12 +36,12 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
         <div className="new-service-grid">
           {visible.map(category => <button key={category.name} className={`new-service-card ${selected === category.name ? 'selected' : ''}`} onClick={() => setSelected(selected === category.name ? null : category.name)}>
             <span className="new-category-icon">{category.icon}</span><span className="new-service-copy"><b>{category.name}</b><small>{category.items.join(' · ')}</small></span><span className="category-chevron">{selected === category.name ? '−' : '+'}</span>
-            {selected === category.name && <span className="new-service-detail">{category.items.map(item => <span key={item}>✓ {item}</span>)}<span className="new-detail-action" onClick={event => { event.stopPropagation(); onNavigate('onboarding') }}>{kn ? 'ಮುಂದುವರಿಸಿ' : 'Continue to get started'} →</span></span>}
+            {selected === category.name && <span className="new-service-detail">{category.items.map(item => <span key={item}>✓ {item}</span>)}<span className="new-detail-action" onClick={event => { event.stopPropagation(); onNavigate('request') }}>{kn ? 'ಸೇವೆ ಬುಕ್ ಮಾಡಿ' : 'Book this service'} →</span></span>}
           </button>)}
         </div>
         {visible.length === 0 && <div className="new-empty-state"><span>⌕</span><h3>{kn ? 'ಯಾವುದೇ ಸೇವೆ ಕಂಡುಬಂದಿಲ್ಲ' : 'No matching services'}</h3><p>{kn ? 'ಬೇರೆ ಪದ ಬಳಸಿ ಹುಡುಕಿ.' : 'Try another keyword or browse all categories.'}</p></div>}
       </section>
-      <section className="new-bottom-cta"><div><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಸೇವೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿ' : 'GET THE HELP YOU NEED'}</span><h2>{kn ? 'ಸಹಾಯ ಬೇಕೇ? ಸಹಾಯಕದೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಿ.' : 'Need a hand? Start with Sahayak.'}</h2><p>{kn ? 'ನಿಮ್ಮ ಖಾತೆ ರಚಿಸಿ ಮತ್ತು ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Create one account and choose the roles that fit you.'}</p></div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>{kn ? 'ಪ್ರಾರಂಭಿಸಿ' : 'Get started'} →</button></section>
+      <section className="new-bottom-cta"><div><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಸೇವೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿ' : 'GET THE HELP YOU NEED'}</span><h2>{kn ? 'ಸಹಾಯ ಬೇಕೇ? ಸಹಾಯಕದೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಿ.' : 'Need a hand? Start with Sahayak.'}</h2><p>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ತಿಳಿಸಿ. ನಮ್ಮ ತಂಡವು ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತದೆ.' : 'Tell us what you need and our team will coordinate your request.'}</p></div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>{kn ? 'ಸೇವೆ ಬುಕ್ ಮಾಡಿ' : 'Book a service'} →</button></section>
     </div>
   )
 }
