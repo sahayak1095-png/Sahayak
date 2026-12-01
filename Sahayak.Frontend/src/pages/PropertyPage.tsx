@@ -23,6 +23,7 @@ export default function PropertyPage({ onNavigate }: PropertyPageProps) {
   const [intent, setIntent] = useState<'buy' | 'sell'>('buy')
   const [listings, setListings] = useState<PropertyListing[]>([])
   const [loading, setLoading] = useState(true)
+  const [reloadKey, setReloadKey] = useState(0)
   const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
@@ -34,7 +35,7 @@ export default function PropertyPage({ onNavigate }: PropertyPageProps) {
       .catch(() => { if (active) setLoadError(kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.' : 'Unable to load property listings right now.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [location, type, intent, kn])
+  }, [location, type, intent, kn, reloadKey])
 
   return (
     <div className="new-inner-page property-page">
@@ -59,7 +60,7 @@ export default function PropertyPage({ onNavigate }: PropertyPageProps) {
           {propertyCards.map(item => <button className="property-type-card" key={item.title} onClick={() => { setType(item.filter); window.scrollTo({ top: 300, behavior: 'smooth' }) }}><span className="property-type-icon"><VisualIcon name={item.icon} size={25} /></span><b>{kn ? (item.title === 'Agricultural land' ? 'ಕೃಷಿ ಭೂಮಿ' : item.title === 'Residential plots' ? 'ವಸತಿ ನಿವೇಶನ' : item.title === 'Houses & villas' ? 'ಮನೆಗಳು ಮತ್ತು ವಿಲ್ಲಾಗಳು' : 'ವಾಣಿಜ್ಯ ಆಸ್ತಿ') : item.title}</b><small>{item.sub}</small><em>{kn ? 'ಅನ್ವೇಷಿಸಿ' : 'Explore'} →</em></button>)}
         </div>
         {loading && <div className="property-empty"><h3>{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…' : 'Loading property listings…'}</h3></div>}
-        {!loading && loadError && <div className="property-empty" role="alert"><h3>{loadError}</h3><button className="new-text-link" onClick={() => setLocation(current => current)}>{kn ? 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ' : 'Try again'} →</button></div>}
+        {!loading && loadError && <div className="property-empty" role="alert"><h3>{loadError}</h3><button className="new-text-link" onClick={() => setReloadKey(current => current + 1)}>{kn ? 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ' : 'Try again'} →</button></div>}
         {!loading && !loadError && listings.length > 0 && <div className="property-type-grid">
           {listings.map(item => <article className="property-type-card" key={item.id}>
             <span className="property-type-icon"><VisualIcon name="home" size={24} /></span><b>{item.title}</b><small>{item.propertyType} · {item.locality}, {item.city}</small>
