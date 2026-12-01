@@ -113,7 +113,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         </button>
 
         <nav className={`nav-links ${navOpen ? 'open' : ''}`} id="main-nav" aria-label={lang === 'kn' ? 'ಮುಖ್ಯ ನ್ಯಾವಿಗೇಶನ್' : 'Main navigation'}>
-          {MENU_OPTIONS.map(option => (
+          {[...MENU_OPTIONS, ...(getCurrentFirebaseUser() ? [{ page: 'dashboard', labelKey: '' }] : [])].map(option => (
             <button
               key={option.page}
               className={`navlink ${currentPage === option.page ? 'on' : ''}`}
