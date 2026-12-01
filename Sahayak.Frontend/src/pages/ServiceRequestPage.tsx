@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { requestsAPI, type CreateServiceRequestDTO, type ServiceRequest } from '../services/api'
+import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 
 const serviceOptions = [
   { name: 'Electrical', items: ['Electrical repairs', 'Wiring & installation', 'Lighting & fans'] },
@@ -24,7 +25,8 @@ const emptyForm = {
 export default function ServiceRequestPage({ onNavigate, selectedLocation }: { onNavigate: (page: string) => void; selectedLocation: string }) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
-  const [form, setForm] = useState({ ...emptyForm, city: selectedLocation })
+  const currentUser = getCurrentFirebaseUser()
+  const [form, setForm] = useState({ ...emptyForm, city: selectedLocation, name: currentUser?.displayName || '', phone: currentUser?.phoneNumber?.replace(/\\D/g, '').slice(-10) || '' })
   const [category, setCategory] = useState('')
   const [selectedServices, setSelectedServices] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
