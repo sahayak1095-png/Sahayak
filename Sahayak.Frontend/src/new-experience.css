@@ -481,3 +481,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+.property-type-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; color: #0d6757; background: #edf5ef; }
+.property-type-card strong { color: #145b4d; font-size: 16px; }
