@@ -40,7 +40,7 @@ export default function Navigation({ currentPage, onPageChange }: NavigationProp
           aria-controls="main-nav"
           onClick={() => setNavOpen(open => !open)}
         >
-          <span className="menu-icon">☰</span>
+          <span className="menu-icon" aria-hidden="true">{navOpen ? '×' : '☰'}</span>
           <span className="menu-label">{t('nav.menu')}</span>
         </button>
 
@@ -49,6 +49,7 @@ export default function Navigation({ currentPage, onPageChange }: NavigationProp
             <button
               key={option.page}
               className={`navlink ${currentPage === option.page ? 'on' : ''}`}
+              aria-current={currentPage === option.page ? 'page' : undefined}
               onClick={() => handleNavigate(option.page)}
             >
               {t(option.labelKey)}
