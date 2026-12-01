@@ -23,7 +23,8 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
       return
     }
     if (!getCurrentFirebaseUser()) {
-      setMessage(kn ? 'ಮೊದಲು ಮೊಬೈಲ್ OTP ಮೂಲಕ ಖಾತೆ ರಚಿಸಿ.' : 'Please verify your mobile number through account setup first.')
+      localStorage.setItem('sahayak-intended-page', 'property')
+      onNavigate?.('onboarding')
       return
     }
     setBusy(true)
