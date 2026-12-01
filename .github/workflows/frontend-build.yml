@@ -6,7 +6,7 @@ on:
       - 'Sahayak.Frontend/**'
       - '.github/workflows/frontend-build.yml'
   push:
-    branches: [main]
+    branches: [main, feature/new-marketplace-backend]
     paths:
       - 'Sahayak.Frontend/**'
 
