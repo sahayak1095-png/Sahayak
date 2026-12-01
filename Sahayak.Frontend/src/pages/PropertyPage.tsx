@@ -2,11 +2,18 @@ import { useEffect, useState } from 'react'
 import { marketplaceAPI, type PropertyListing } from '../services/api'
 import { useLanguage } from '../contexts/LanguageContext'
 import PropertyListingForm from '../components/PropertyListingForm'
+import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
 
 interface PropertyPageProps { onNavigate: (page: string) => void }
 
 const propertyTypes = ['All properties', 'Residential plots', 'Agricultural land', 'Houses', 'Commercial']
 const locations = ['All locations', 'Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Ankola']
+const propertyCards: { icon: VisualIconName; title: string; sub: string; filter: string }[] = [
+  { icon: 'land', title: 'Agricultural land', sub: 'Farmland, plantations & investment land', filter: 'Agricultural land' },
+  { icon: 'building', title: 'Residential plots', sub: 'Sites and NA residential layouts', filter: 'Residential plots' },
+  { icon: 'home', title: 'Houses & villas', sub: 'Independent homes and family properties', filter: 'Houses' },
+  { icon: 'building', title: 'Commercial property', sub: 'Shops, offices and business spaces', filter: 'Commercial' }
+]
 
 export default function PropertyPage({ onNavigate }: PropertyPageProps) {
   const { lang } = useLanguage()
@@ -21,6 +28,7 @@ export default function PropertyPage({ onNavigate }: PropertyPageProps) {
   useEffect(() => {
     let active = true
     setLoading(true)
+    setLoadError('')
     marketplaceAPI.getProperties({ city: location, type, listingType: intent === 'buy' ? 'Sale' : undefined })
       .then(items => { if (active) setListings(items) })
       .catch(() => { if (active) setLoadError(kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.' : 'Unable to load property listings right now.') })
@@ -37,35 +45,30 @@ export default function PropertyPage({ onNavigate }: PropertyPageProps) {
           <p>{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Explore residential plots, agricultural land, homes and commercial properties across Bengaluru and Uttara Kannada.'}</p>
           <div className="property-intent-tabs"><button className={intent === 'buy' ? 'active' : ''} onClick={() => setIntent('buy')}>{kn ? 'ಖರೀದಿಸಲು' : 'I want to buy'}</button><button className={intent === 'sell' ? 'active' : ''} onClick={() => setIntent('sell')}>{kn ? 'ಮಾರಾಟ ಮಾಡಲು' : 'I want to sell'}</button></div>
         </div>
-        <div className="property-hero-visual" aria-hidden="true"><div className="property-sun" /><div className="property-house">⌂</div><div className="property-hill hill-a" /><div className="property-hill hill-b" /><span className="property-visual-label">FIND YOUR NEXT CHAPTER</span></div>
+        <div className="property-hero-visual" aria-hidden="true"><span className="property-visual-label">{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಹೆಜ್ಜೆ ಇಲ್ಲಿಂದ' : 'FIND YOUR NEXT CHAPTER'}</span></div>
       </section>
       <section className="property-search-panel">
         <label><span>{kn ? 'ಆಸ್ತಿ ಪ್ರಕಾರ' : 'PROPERTY TYPE'}</span><select value={type} onChange={event => setType(event.target.value)}>{propertyTypes.map(value => <option key={value}>{value}</option>)}</select></label>
         <label><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><select value={location} onChange={event => setLocation(event.target.value)}>{locations.map(value => <option key={value}>{value}</option>)}</select></label>
-        <button className="new-btn new-btn-primary" onClick={() => window.scrollTo({ top: 650, behavior: 'smooth' })}>{intent === 'buy' ? (kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ' : 'Find properties') : (kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List my property')} →</button>
+        <button className="new-btn new-btn-primary" onClick={() => window.scrollTo({ top: 650, behavior: 'smooth' })}>{intent === 'buy' ? (kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ' : 'Find properties') : (kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List my property')} <VisualIcon name="arrow" size={17} /></button>
       </section>
       {intent === 'sell' && <PropertyListingForm />}
       <section className="new-inner-section">
         <div className="new-results-heading"><div><span className="new-eyebrow"><i />{kn ? 'ಆಸ್ತಿ ವಿಭಾಗಗಳು' : 'EXPLORE PROPERTY'}</span><h2>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕ ಆಸ್ತಿ' : 'Explore by property type.'}</h2></div></div>
         <div className="property-type-grid">
-          {[
-            { icon: '🌳', title: 'Agricultural land', sub: 'Farmland, plantations & investment land' },
-            { icon: '📐', title: 'Residential plots', sub: 'Sites and NA residential layouts' },
-            { icon: '🏡', title: 'Houses & villas', sub: 'Independent homes and family properties' },
-            { icon: '🏢', title: 'Commercial property', sub: 'Shops, offices and business spaces' }
-          ].map(item => <button className="property-type-card" key={item.title} onClick={() => { setType(item.title === 'Residential plots' ? 'Residential plots' : item.title === 'Agricultural land' ? 'Agricultural land' : item.title === 'Houses & villas' ? 'Houses' : 'Commercial'); window.scrollTo({ top: 300, behavior: 'smooth' }) }}><span>{item.icon}</span><b>{item.title}</b><small>{item.sub}</small><em>Explore →</em></button>)}
+          {propertyCards.map(item => <button className="property-type-card" key={item.title} onClick={() => { setType(item.filter); window.scrollTo({ top: 300, behavior: 'smooth' }) }}><span className="property-type-icon"><VisualIcon name={item.icon} size={25} /></span><b>{kn ? (item.title === 'Agricultural land' ? 'ಕೃಷಿ ಭೂಮಿ' : item.title === 'Residential plots' ? 'ವಸತಿ ನಿವೇಶನ' : item.title === 'Houses & villas' ? 'ಮನೆಗಳು ಮತ್ತು ವಿಲ್ಲಾಗಳು' : 'ವಾಣಿಜ್ಯ ಆಸ್ತಿ') : item.title}</b><small>{item.sub}</small><em>{kn ? 'ಅನ್ವೇಷಿಸಿ' : 'Explore'} →</em></button>)}
         </div>
         {loading && <div className="property-empty"><h3>{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…' : 'Loading property listings…'}</h3></div>}
         {!loading && loadError && <div className="property-empty"><h3>{loadError}</h3><button className="new-text-link" onClick={() => window.location.reload()}>{kn ? 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ' : 'Try again'} →</button></div>}
         {!loading && !loadError && listings.length > 0 && <div className="property-type-grid">
           {listings.map(item => <article className="property-type-card" key={item.id}>
-            <span>🏡</span><b>{item.title}</b><small>{item.propertyType} · {item.locality}, {item.city}</small>
+            <span className="property-type-icon"><VisualIcon name="home" size={24} /></span><b>{item.title}</b><small>{item.propertyType} · {item.locality}, {item.city}</small>
             <strong>₹{Number(item.price).toLocaleString('en-IN')}</strong>
             {item.landArea ? <small>{item.landArea} {item.landAreaUnit || ''}</small> : null}
             <small>{item.referenceId}</small>
           </article>)}
         </div>}
-        {!loading && !loadError && listings.length === 0 && <div className="property-empty"><span>⌂</span><h3>{kn ? 'ಹೊಸ ಆಸ್ತಿ ಪಟ್ಟಿಗಳು ಶೀಘ್ರದಲ್ಲೇ' : 'No verified listings found yet'}</h3><p>{kn ? 'ನಿಮ್ಮ ಆಯ್ಕೆಗೆ ಹೊಂದುವ ಆಸ್ತಿ ಲಭ್ಯವಿಲ್ಲ. ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡಲು ಅಥವಾ ಖರೀದಿದಾರರಾಗಿ ನೋಂದಾಯಿಸಲು ಪ್ರಾರಂಭಿಸಿ.' : 'There are no published listings matching these filters yet. Register your interest as a buyer, owner or agent.'}</p><button className="new-text-link" onClick={() => onNavigate('onboarding')}>{kn ? 'ಆರಂಭಿಸಿ' : 'Register your interest'} <span>→</span></button></div>}
+        {!loading && !loadError && listings.length === 0 && <div className="property-empty"><span><VisualIcon name="home" size={32} /></span><h3>{kn ? 'ಹೊಸ ಆಸ್ತಿ ಪಟ್ಟಿಗಳು ಶೀಘ್ರದಲ್ಲೇ' : 'No verified listings found yet'}</h3><p>{kn ? 'ನಿಮ್ಮ ಆಯ್ಕೆಗೆ ಹೊಂದುವ ಆಸ್ತಿ ಲಭ್ಯವಿಲ್ಲ. ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡಲು ಅಥವಾ ಖರೀದಿದಾರರಾಗಿ ನೋಂದಾಯಿಸಲು ಪ್ರಾರಂಭಿಸಿ.' : 'There are no published listings matching these filters yet. Register your interest as a buyer, owner or agent.'}</p><button className="new-text-link" onClick={() => onNavigate('onboarding')}>{kn ? 'ಆರಂಭಿಸಿ' : 'Register your interest'} <span>→</span></button></div>}
       </section>
     </div>
   )
