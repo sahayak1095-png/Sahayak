@@ -150,7 +150,7 @@ export const requestsAPI = {
   create: async (data: CreateServiceRequestDTO): Promise<ServiceRequest> => {
     const response = await fetch(`${API_BASE_URL}/requests/create`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders(),
       body: JSON.stringify(data)
     });
     if (!response.ok) throw new Error('Failed to create request');
@@ -288,6 +288,18 @@ export const marketplaceAPI = {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
     if (!response.ok) throw new Error('Failed to save account profile');
+    return response.json();
+  },
+  upsertProvider: async (data: { displayName: string; primaryCategory: string; serviceAreas: string[]; bio?: string }) => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/providers`, {
+      method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error('Unable to save provider profile');
+    return response.json() as Promise<{ id: number; verificationStatus: string; status: string }>;
+  },
+  getMyProperties: async (): Promise<PropertyListing[]> => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/properties/mine`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to load your property listings');
     return response.json();
   },
   getProperties: async (filters: { city?: string; type?: string; listingType?: string } = {}): Promise<PropertyListing[]> => {
