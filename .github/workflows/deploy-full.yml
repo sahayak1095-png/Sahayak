@@ -101,7 +101,7 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_PROJECT_ID: prj_u3x3OpUSvcgndU8vJBSW8etJ6PXq
           VITE_API_URL: ${{ needs.deploy-backend.outputs.api_url }}
           VERCEL_GIT_NAME: ${{ secrets.VERCEL_GIT_NAME }}
           VERCEL_GIT_EMAIL: ${{ secrets.VERCEL_GIT_EMAIL }}
@@ -118,7 +118,7 @@ jobs:
             echo "No Vercel custom domain configured."
             exit 0
           fi
-          PROJECT_ID="${{ secrets.VERCEL_PROJECT_ID }}"
+          PROJECT_ID="prj_u3x3OpUSvcgndU8vJBSW8etJ6PXq"
           TOKEN="${{ secrets.VERCEL_TOKEN }}"
           echo "Registering domain ${DOMAIN} to Vercel project ${PROJECT_ID}"
           RESPONSE_FILE=$(mktemp)
