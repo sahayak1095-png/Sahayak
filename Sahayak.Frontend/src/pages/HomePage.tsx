@@ -1,180 +1,93 @@
-import { useState, useEffect } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
-import { categoriesAPI, logsAPI, ServiceCategory, ServiceLog } from '../services/api'
 
 interface HomePageProps {
   onNavigate: (page: string) => void
 }
 
-const PHRASE_KEYS = ['home.phrase1', 'home.phrase2', 'home.phrase3', 'home.phrase4', 'home.phrase5']
-const ICONS: Record<string, string> = {
-  errand: '🚗',
-  heart: '❤️',
-  broom: '🧹',
-  wrench: '🔧',
-  pot: '🍲',
-  book: '📚',
-  paw: '🐾',
-  spa: '✨',
-  box: '📦',
-  chip: '💻',
-  'party-popper': '🎉',
-  home: '🏠',
-  scale: '⚖️',
-  wallet: '💳',
-  leaf: '🌿',
-  shield: '🛡️',
-  camera: '📷',
-  globe: '🌍',
-  briefcase: '💼'
-}
+const serviceCategories = [
+  { icon: '⚡', title: 'Electrical', subtitle: 'Repairs, wiring & installations' },
+  { icon: '🚰', title: 'Plumbing', subtitle: 'Leaks, fittings & maintenance' },
+  { icon: '❄️', title: 'AC & Appliance Repair', subtitle: 'Service for everyday appliances' },
+  { icon: '🧹', title: 'Home Cleaning', subtitle: 'A cleaner, more comfortable home' },
+  { icon: '🪚', title: 'Carpentry', subtitle: 'Furniture, doors & woodwork' },
+  { icon: '🎨', title: 'Painting & Home Maintenance', subtitle: 'Refresh and maintain your space' },
+  { icon: '🚗', title: 'Vehicle Care', subtitle: 'Care and maintenance for vehicles' },
+  { icon: '🌱', title: 'Gardening', subtitle: 'Garden care and upkeep' },
+  { icon: '📚', title: 'Education & Personal Assistance', subtitle: 'Learning and everyday support' },
+  { icon: '📦', title: 'Moving & Shifting', subtitle: 'Help with moving and relocation' }
+]
 
 export default function HomePage({ onNavigate }: HomePageProps) {
-  const [kineticIndex, setKineticIndex] = useState(0)
-  const [time, setTime] = useState(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
-  const [categories, setCategories] = useState<ServiceCategory[]>([])
-  const [logs, setLogs] = useState<ServiceLog[]>([])
-
-  const useCountUp = (target: number, duration = 1200) => {
-    const [value, setValue] = useState(0)
-    useEffect(() => {
-      let raf = 0
-      let start: number | null = null
-      const step = (ts: number) => {
-        if (start === null) start = ts
-        const progress = Math.min((ts - start) / duration, 1)
-        setValue(Math.round(progress * target))
-        if (progress < 1) raf = requestAnimationFrame(step)
-      }
-      raf = requestAnimationFrame(step)
-      return () => cancelAnimationFrame(raf)
-    }, [target, duration])
-    return value
-  }
-
-  const requestsCount = useCountUp(5, 1500)
-  const helpersCount = useCountUp(12, 1200)
-  const neighborhoodsCount = useCountUp(10, 900)
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setKineticIndex(i => (i + 1) % PHRASE_KEYS.length)
-    }, 2600)
-    return () => clearInterval(interval)
-  }, [])
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
-    }, 30000)
-    return () => clearInterval(interval)
-  }, [])
-
-  useEffect(() => {
-    Promise.all([
-      categoriesAPI.getAll(),
-      logsAPI.getRecent(6)
-    ]).then(([cats, logs]) => {
-      setCategories(cats)
-      setLogs(logs)
-    }).catch(err => {
-      console.error('Failed to load data:', err)
-    })
-  }, [])
-
-  const { t } = useLanguage()
-  const phrases = PHRASE_KEYS.map(key => t(key))
+  const { lang } = useLanguage()
+  const kn = lang === 'kn'
 
   return (
-    <section className="page active">
-      <div className="hero">
-        <div className="mesh"></div>
-        <div className="wrap hero-inner">
-          <div>
-            <p className="hero-topline">{t('home.topline')}</p>
-            <div className="eyebrow eyebrow-pill">
-              <span className="dot"></span>
-              {t('home.servicesLabel')}
-            </div>
-            <h1>
-              {t('home.hero')}<br />
-              <span className="kinetic">{phrases[kineticIndex]}</span>
-            </h1>
-            <p className="lede">{t('home.tagline')}</p>
-            <div className="hero-actions">
-              <button className="btn-primary" onClick={() => onNavigate('register')}>
-                {t('home.btnRegister')}
-              </button>
-              <button className="btn-ghost" onClick={() => onNavigate('services')}>
-                {t('home.btnBrowse')}
-              </button>
-            </div>
-            <div className="fee-note" style={{ marginTop: '18px' }}>
-              <div className="icon">💳</div>
-              <div>{t('home.fee')}</div>
-            </div>
-            <div className="hero-stats-card">
-              <div className="stats-row">
-                <div className="stat">
-                  <b className="stat-count">{new Intl.NumberFormat().format(requestsCount)}+</b>
-                  <span>{t('home.stats.requests')}</span>
-                </div>
-                <div className="stat">
-                  <b className="stat-count">{helpersCount}</b>
-                  <span>{t('home.stats.helpers')}</span>
-                </div>
-                <div className="stat">
-                  <b className="stat-count">{neighborhoodsCount}</b>
-                  <span>{t('home.stats.neighborhoods')}</span>
-                </div>
-              </div>
-            </div>
+    <div className="new-home">
+      <section className="new-hero">
+        <div className="new-hero-copy">
+          <span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಜೀವನಕ್ಕೆ ಸರಳ ಸಹಾಯ' : 'ONE PLATFORM. EVERYDAY LIFE, MADE EASIER.'}</span>
+          <h1>{kn ? 'ನಿಮ್ಮ ದೈನಂದಿನ ಅಗತ್ಯಗಳಿಗೆ ಒಂದೇ ಸಹಾಯಕ.' : 'Your everyday needs. One Sahayak.'}</h1>
+          <p>{kn ? 'ಮನೆ ಸೇವೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ, ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ ಅಥವಾ ಮಾರಾಟ ಮಾಡಿ — ಒಂದೇ ಖಾತೆಯಿಂದ.' : 'Book trusted everyday services and discover property opportunities — all from one account.'}</p>
+          <div className="new-hero-actions">
+            <button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>{kn ? 'ಪ್ರಾರಂಭಿಸಿ' : 'Get started'} <span>→</span></button>
+            <button className="new-btn new-btn-secondary" onClick={() => onNavigate('services')}>{kn ? 'ಸೇವೆಗಳನ್ನು ನೋಡಿ' : 'Explore services'}</button>
           </div>
-          <div className="panel">
-            <div className="panel-head">
-              <span><span className="live-dot"></span>{t('home.liveRequests')}</span>
-              <span className="mono">{time}</span>
-            </div>
-            <div>
-              {logs.map((log, idx) => (
-                <div key={log.id} className="ledger-row" style={{ animationDelay: `${idx * 0.12}s` }}>
-                  <span className="who">{log.personName}</span>
-                  <span className="task">{log.taskDescription}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <div className="new-coverage"><span>⌖</span> Bengaluru <b>·</b> Uttara Kannada <b>·</b> English & Kannada</div>
         </div>
-      </div>
+        <div className="new-hero-art" aria-hidden="true">
+          <div className="hero-orbit orbit-one" />
+          <div className="hero-orbit orbit-two" />
+          <div className="hero-main-symbol">ಸ</div>
+          <div className="hero-float-card float-service"><span>🛠️</span><div><b>{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'Everyday Services'}</b><small>{kn ? 'ಮನೆಗೆ ವಿಶ್ವಾಸಾರ್ಹ ಸಹಾಯ' : 'Trusted help at home'}</small></div></div>
+          <div className="hero-float-card float-property"><span>🏡</span><div><b>{kn ? 'ಆಸ್ತಿ' : 'Property'}</b><small>{kn ? 'ಖರೀದಿ · ಮಾರಾಟ · ಹೂಡಿಕೆ' : 'Buy · Sell · Invest'}</small></div></div>
+        </div>
+      </section>
 
-      <div className="section">
-        <div className="wrap wide-section">
-          <div className="section-head large">
-            <div className="eyebrow pill-large">
-              <span className="dot"></span>
-              {t('home.coveredHeading')}
-            </div>
-            <h2 className="large-heading">{t('home.categoryHeading')}</h2>
-            <p className="muted-lede">{t('home.categories')}</p>
-          </div>
-          <div className="mini-cats grid-large">
-            {categories.slice(0, 5).map(cat => (
-              <button
-                key={cat.id}
-                className="mini-cat tile"
-                type="button"
-                onClick={() => onNavigate('services')}
-              >
-                <div className="ic large-ic">{ICONS[cat.icon] || '•'}</div>
-                <h4>{cat.name}</h4>
-              </button>
-            ))}
-          </div>
-          <button className="see-all" onClick={() => onNavigate('services')}>
-            {t('home.seeAll')}
+      <section className="new-section">
+        <div className="new-section-heading">
+          <span className="new-eyebrow"><i />{kn ? 'ಸಹಾಯಕದಲ್ಲಿ ಏನು ಮಾಡಬಹುದು?' : 'WHAT WOULD YOU LIKE TO DO?'}</span>
+          <h2>{kn ? 'ನಿಮಗೆ ಬೇಕಾದ ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'Choose what you need today.'}</h2>
+          <p>{kn ? 'ಒಂದೇ ಖಾತೆ. ನಿಮಗೆ ಬೇಕಾದಷ್ಟು ವಿಭಾಗಗಳು.' : 'One account for both parts of everyday life. Choose one or use both.'}</p>
+        </div>
+        <div className="module-grid">
+          <button className="module-card module-services" onClick={() => onNavigate('services')}>
+            <div className="module-card-top"><span className="module-icon">🛠️</span><span className="module-arrow">↗</span></div>
+            <span className="module-kicker">{kn ? 'ಮನೆ ಮತ್ತು ಜೀವನ' : 'HOME & EVERYDAY LIFE'}</span>
+            <h3>{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'Everyday Services'}</h3>
+            <p>{kn ? 'ಎಲೆಕ್ಟ್ರಿಷಿಯನ್, ಪ್ಲಂಬರ್, ಕ್ಲೀನಿಂಗ್, ರಿಪೇರಿ ಮತ್ತು ಇನ್ನಷ್ಟು.' : 'Find help for repairs, cleaning, maintenance, moving and more.'}</p>
+            <span className="module-link">{kn ? 'ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore services'} <b>→</b></span>
+          </button>
+          <button className="module-card module-property" onClick={() => onNavigate('property')}>
+            <div className="module-card-top"><span className="module-icon">🏘️</span><span className="module-arrow">↗</span></div>
+            <span className="module-kicker">{kn ? 'ಆಸ್ತಿ ಮತ್ತು ಹೂಡಿಕೆ' : 'REAL ESTATE & INVESTMENT'}</span>
+            <h3>{kn ? 'ಆಸ್ತಿ ಖರೀದಿ ಮತ್ತು ಮಾರಾಟ' : 'Property Buy & Sell'}</h3>
+            <p>{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ ಅಥವಾ ಪಟ್ಟಿ ಮಾಡಿ.' : 'Discover or list residential plots, agricultural land, homes and commercial properties.'}</p>
+            <span className="module-link">{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore property'} <b>→</b></span>
           </button>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section className="new-section new-category-section">
+        <div className="new-section-heading compact-heading">
+          <span className="new-eyebrow"><i />{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'EVERYDAY SERVICES'}</span>
+          <h2>{kn ? 'ನಿಮ್ಮ ಕೆಲಸಕ್ಕೆ ಸರಿಯಾದ ಸಹಾಯ' : 'Help for the jobs on your list.'}</h2>
+        </div>
+        <div className="new-category-grid">
+          {serviceCategories.map(category => (
+            <button className="new-category-card" key={category.title} onClick={() => onNavigate('services')}>
+              <span className="new-category-icon">{category.icon}</span>
+              <span><b>{category.title}</b><small>{category.subtitle}</small></span>
+              <span className="category-chevron">↗</span>
+            </button>
+          ))}
+        </div>
+        <button className="new-text-link" onClick={() => onNavigate('services')}>{kn ? 'ಎಲ್ಲಾ ಸೇವೆಗಳನ್ನು ನೋಡಿ' : 'View all services'} <span>→</span></button>
+      </section>
+
+      <section className="new-bottom-cta">
+        <div><span className="new-eyebrow"><i />{kn ? 'ಒಂದೇ ಖಾತೆ. ಹಲವು ಸಾಧ್ಯತೆಗಳು.' : 'ONE ACCOUNT, MULTIPLE ROLES'}</span><h2>{kn ? 'ಸಹಾಯಕದೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಲು ಸಿದ್ಧರಿದ್ದೀರಾ?' : 'Ready to make Sahayak yours?'}</h2><p>{kn ? 'ಗ್ರಾಹಕ, ಸೇವಾ ಪಾಲುದಾರ, ಖರೀದಿದಾರ, ಮಾಲೀಕ ಅಥವಾ ಏಜೆಂಟ್ — ನಿಮ್ಮ ಪಾತ್ರಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Choose your modules and roles. You can be a customer, service partner, buyer, owner or agent.'}</p></div>
+        <button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>{kn ? 'ಖಾತೆ ರಚಿಸಿ' : 'Create your account'} <span>→</span></button>
+      </section>
+    </div>
   )
 }

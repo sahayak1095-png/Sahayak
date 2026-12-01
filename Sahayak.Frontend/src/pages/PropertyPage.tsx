@@ -1,0 +1,46 @@
+import { useState } from 'react'
+import { useLanguage } from '../contexts/LanguageContext'
+
+interface PropertyPageProps { onNavigate: (page: string) => void }
+
+const propertyTypes = ['All properties', 'Residential plots', 'Agricultural land', 'Houses', 'Commercial']
+const locations = ['All locations', 'Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Ankola']
+
+export default function PropertyPage({ onNavigate }: PropertyPageProps) {
+  const { lang } = useLanguage()
+  const kn = lang === 'kn'
+  const [type, setType] = useState(propertyTypes[0])
+  const [location, setLocation] = useState(locations[0])
+  const [intent, setIntent] = useState<'buy' | 'sell'>('buy')
+
+  return (
+    <div className="new-inner-page property-page">
+      <section className="property-hero">
+        <div className="property-hero-copy">
+          <span className="new-eyebrow"><i />{kn ? 'ಆಸ್ತಿ ಖರೀದಿ ಮತ್ತು ಮಾರಾಟ' : 'SAHAYAK PROPERTY'}</span>
+          <h1>{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಆಸ್ತಿ ಅವಕಾಶ ಇಲ್ಲಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ.' : 'Find a place. Make your next move.'}</h1>
+          <p>{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Explore residential plots, agricultural land, homes and commercial properties across Bengaluru and Uttara Kannada.'}</p>
+          <div className="property-intent-tabs"><button className={intent === 'buy' ? 'active' : ''} onClick={() => setIntent('buy')}>{kn ? 'ಖರೀದಿಸಲು' : 'I want to buy'}</button><button className={intent === 'sell' ? 'active' : ''} onClick={() => setIntent('sell')}>{kn ? 'ಮಾರಾಟ ಮಾಡಲು' : 'I want to sell'}</button></div>
+        </div>
+        <div className="property-hero-visual" aria-hidden="true"><div className="property-sun" /><div className="property-house">⌂</div><div className="property-hill hill-a" /><div className="property-hill hill-b" /><span className="property-visual-label">FIND YOUR NEXT CHAPTER</span></div>
+      </section>
+      <section className="property-search-panel">
+        <label><span>{kn ? 'ಆಸ್ತಿ ಪ್ರಕಾರ' : 'PROPERTY TYPE'}</span><select value={type} onChange={event => setType(event.target.value)}>{propertyTypes.map(value => <option key={value}>{value}</option>)}</select></label>
+        <label><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><select value={location} onChange={event => setLocation(event.target.value)}>{locations.map(value => <option key={value}>{value}</option>)}</select></label>
+        <button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>{intent === 'buy' ? (kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ' : 'Find properties') : (kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List my property')} →</button>
+      </section>
+      <section className="new-inner-section">
+        <div className="new-results-heading"><div><span className="new-eyebrow"><i />{kn ? 'ಆಸ್ತಿ ವಿಭಾಗಗಳು' : 'EXPLORE PROPERTY'}</span><h2>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕ ಆಸ್ತಿ' : 'Explore by property type.'}</h2></div></div>
+        <div className="property-type-grid">
+          {[
+            { icon: '🌳', title: 'Agricultural land', sub: 'Farmland, plantations & investment land' },
+            { icon: '📐', title: 'Residential plots', sub: 'Sites and NA residential layouts' },
+            { icon: '🏡', title: 'Houses & villas', sub: 'Independent homes and family properties' },
+            { icon: '🏢', title: 'Commercial property', sub: 'Shops, offices and business spaces' }
+          ].map(item => <button className="property-type-card" key={item.title} onClick={() => { setType(item.title === 'Residential plots' ? 'Residential plots' : item.title === 'Agricultural land' ? 'Agricultural land' : item.title === 'Houses & villas' ? 'Houses' : 'Commercial'); window.scrollTo({ top: 300, behavior: 'smooth' }) }}><span>{item.icon}</span><b>{item.title}</b><small>{item.sub}</small><em>Explore →</em></button>)}
+        </div>
+        <div className="property-empty"><span>⌂</span><h3>{kn ? 'ಹೊಸ ಆಸ್ತಿ ಪಟ್ಟಿಗಳು ಶೀಘ್ರದಲ್ಲೇ' : 'Property listings are being prepared'}</h3><p>{kn ? 'ಆಸ್ತಿ ವಿಭಾಗವನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಿದ್ದೇವೆ. ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡಲು ಅಥವಾ ಖರೀದಿದಾರರಾಗಿ ನೋಂದಾಯಿಸಲು ಪ್ರಾರಂಭಿಸಿ.' : 'We’re setting up verified property listings. Create an account to register your interest as a buyer, owner or agent.'}</p><button className="new-text-link" onClick={() => onNavigate('onboarding')}>{kn ? 'ಆರಂಭಿಸಿ' : 'Register your interest'} <span>→</span></button></div>
+      </section>
+    </div>
+  )
+}
