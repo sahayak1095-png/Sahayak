@@ -238,7 +238,6 @@ export const adminAPI = {
 export interface PropertyListing {
   id: number;
   referenceId: string;
-  ownerFirebaseUid: string;
   title: string;
   propertyType: string;
   listingType: string;
@@ -279,7 +278,7 @@ export const marketplaceAPI = {
     if (!response.ok) throw new Error('Failed to fetch marketplace categories');
     return response.json();
   },
-  saveUser: async (data: { firebaseUid: string; phone: string; displayName: string; preferredLanguage: string; roles: string[] }) => {
+  saveUser: async (data: { phone: string; displayName: string; preferredLanguage: string; roles: string[] }) => {
     const response = await fetch(`${API_BASE_URL}/marketplace/users`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
