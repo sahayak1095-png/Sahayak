@@ -623,3 +623,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
  .dashboard-list-meta { justify-items:start; }
  .dashboard-welcome { align-items:flex-start; }
 }
+
+
+.dashboard-add-role { display:grid; grid-template-columns:minmax(180px,1fr) minmax(160px,240px) auto; align-items:center; gap:12px; margin:12px 0 20px; padding:15px 18px; border:1px dashed var(--line); border-radius:15px; background:rgba(255,255,255,.7); }
+.dashboard-add-role>div { display:grid; gap:4px; }
+.dashboard-add-role b { color:var(--teal); font-size:13px; }
+.dashboard-add-role small { color:var(--ink-faint); font-size:11px; }
+.dashboard-add-role select { min-height:44px; padding:10px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
+@media(max-width:700px) { .dashboard-add-role { grid-template-columns:1fr; } }
