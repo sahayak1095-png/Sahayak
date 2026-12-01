@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { requestsAPI, type CreateServiceRequestDTO, type ServiceRequest } from '../services/api'
 
@@ -21,16 +21,18 @@ const emptyForm = {
   preferredTime: '', notes: ''
 }
 
-export default function ServiceRequestPage({ onNavigate }: { onNavigate: (page: string) => void }) {
+export default function ServiceRequestPage({ onNavigate, selectedLocation }: { onNavigate: (page: string) => void; selectedLocation: string }) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
-  const [form, setForm] = useState(emptyForm)
+  const [form, setForm] = useState({ ...emptyForm, city: selectedLocation })
   const [category, setCategory] = useState('')
   const [selectedServices, setSelectedServices] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [request, setRequest] = useState<ServiceRequest | null>(null)
   const selectedCategory = serviceOptions.find(option => option.name === category)
+
+  useEffect(() => { setForm(current => ({ ...current, city: selectedLocation })) }, [selectedLocation])
 
   const update = (field: keyof typeof emptyForm, value: string) => {
     setForm(current => ({ ...current, [field]: value }))
