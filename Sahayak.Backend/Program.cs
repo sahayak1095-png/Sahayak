@@ -145,12 +145,12 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 
 
 var firebaseProjectId = builder.Configuration["Firebase:ProjectId"] ?? Environment.GetEnvironmentVariable("FIREBASE_PROJECT_ID");
-if (!string.IsNullOrWhiteSpace(firebaseProjectId))
-{
-    var firebaseIssuer = $"https://securetoken.google.com/{firebaseProjectId}";
-    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-        .AddJwtBearer(options =>
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        if (!string.IsNullOrWhiteSpace(firebaseProjectId))
         {
+            var firebaseIssuer = $"https://securetoken.google.com/{firebaseProjectId}";
             options.Authority = firebaseIssuer;
             options.Audience = firebaseProjectId;
             options.TokenValidationParameters = new TokenValidationParameters
@@ -163,8 +163,19 @@ if (!string.IsNullOrWhiteSpace(firebaseProjectId))
                 ValidateIssuerSigningKey = true,
                 NameClaimType = "user_id"
             };
-        });
-}
+        }
+        else
+        {
+            options.Events = new JwtBearerEvents
+            {
+                OnMessageReceived = context =>
+                {
+                    context.Fail("FIREBASE_PROJECT_ID is not configured on the backend.");
+                    return Task.CompletedTask;
+                }
+            };
+        }
+    });
 builder.Services.AddAuthorization();
 
 builder.Services.AddControllers();
