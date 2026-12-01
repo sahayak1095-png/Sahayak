@@ -26,7 +26,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const currentUser = getCurrentFirebaseUser()
-  const [form, setForm] = useState({ ...emptyForm, city: selectedLocation, name: currentUser?.displayName || '', phone: currentUser?.phoneNumber?.replace(/\\D/g, '').slice(-10) || '' })
+  const [form, setForm] = useState({ ...emptyForm, city: selectedLocation, name: currentUser?.displayName || '', phone: currentUser?.phoneNumber?.replace(/\D/g, '').slice(-10) || '' })
   const [category, setCategory] = useState('')
   const [selectedServices, setSelectedServices] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
