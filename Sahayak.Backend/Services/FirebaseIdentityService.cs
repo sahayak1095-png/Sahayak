@@ -22,7 +22,7 @@ public sealed class FirebaseIdentityService
         if (string.IsNullOrWhiteSpace(projectId) || string.IsNullOrWhiteSpace(serviceAccountJson))
             throw new InvalidOperationException("Firebase Admin credentials are not configured.");
 
-        var app = FirebaseApp.GetInstance("SahayakOtp") ?? FirebaseApp.Create(new AppOptions
+        var app = FirebaseApp.GetApps().FirstOrDefault(existing => existing.Name == "SahayakOtp") ?? FirebaseApp.Create(new AppOptions
         {
             Credential = GoogleCredential.FromJson(serviceAccountJson),
             ProjectId = projectId
