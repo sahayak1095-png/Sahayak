@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Npgsql;
 using Sahayak.Backend.Data;
 using Sahayak.Backend.Services;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -143,6 +145,26 @@ builder.Services.AddScoped<IAreaService, AreaService>();
 builder.Services.AddScoped<IServiceLogService, ServiceLogService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 
+// The Classic 2Factor API places its key in the URL path. Use a direct HttpClient
+// rather than HttpClientFactory so default request logging cannot expose that URL.
+builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(15) });
+builder.Services.AddScoped<TwoFactorOtpService>();
+builder.Services.AddScoped<FirebaseIdentityService>();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("otp", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+});
 
 var firebaseProjectId = builder.Configuration["Firebase:ProjectId"] ?? Environment.GetEnvironmentVariable("FIREBASE_PROJECT_ID");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -220,6 +242,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("AllowFrontend");
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

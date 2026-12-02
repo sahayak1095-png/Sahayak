@@ -18,6 +18,7 @@ public class SahayakContext : DbContext
     public DbSet<PropertyListing> PropertyListings { get; set; }
     public DbSet<PropertyEnquiry> PropertyEnquiries { get; set; }
     public DbSet<PropertyVisit> PropertyVisits { get; set; }
+    public DbSet<TwoFactorOtpChallenge> TwoFactorOtpChallenges { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -42,5 +43,6 @@ public class SahayakContext : DbContext
             .HasForeignKey(x => x.PropertyListingId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<PropertyVisit>().HasOne(x => x.PropertyListing).WithMany()
             .HasForeignKey(x => x.PropertyListingId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<TwoFactorOtpChallenge>().HasIndex(x => new { x.PhoneNumber, x.CreatedAt });
     }
 }
