@@ -409,13 +409,20 @@ export async function uploadPropertyImage(file: File, onProgress?: (percent: num
     requiredHeaders: { contentType: string }
   }
 
-  onProgress?.(0)
-  const response = await fetch(ticket.uploadUrl, {
-    method: 'PUT',
-    headers: { 'Content-Type': ticket.requiredHeaders.contentType },
-    body: file
+  await new Promise<void>((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    request.open('PUT', ticket.uploadUrl)
+    request.setRequestHeader('Content-Type', ticket.requiredHeaders.contentType)
+    request.upload.onprogress = event => {
+      if (event.lengthComputable) onProgress?.(Math.round(event.loaded / event.total * 100))
+    }
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) resolve()
+      else reject(new Error('Photo upload failed. Check the bucket CORS settings and try again.'))
+    }
+    request.onerror = () => reject(new Error('Photo upload could not reach storage. Check your connection and bucket CORS settings.'))
+    request.onabort = () => reject(new Error('Photo upload was cancelled.'))
+    request.send(file)
   })
-  if (!response.ok) throw new Error('Photo upload failed. Please try again.')
-  onProgress?.(100)
   return ticket.publicUrl
 }
