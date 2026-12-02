@@ -283,6 +283,20 @@ namespace Sahayak.Backend.Migrations
                 {
                     b.Navigation("Items");
                 });
+            modelBuilder.Entity("Sahayak.Backend.Models.TwoFactorOtpChallenge", b =>
+            {
+                b.Property<Guid>("Id").HasColumnType("uuid");
+                b.Property<int>("AttemptCount").HasColumnType("integer");
+                b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                b.Property<DateTime>("ExpiresAt").HasColumnType("timestamp with time zone");
+                b.Property<bool>("IsConsumed").HasColumnType("boolean");
+                b.Property<string>("PhoneNumber").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                b.Property<string>("ProviderSessionId").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                b.HasKey("Id");
+                b.HasIndex("PhoneNumber", "CreatedAt");
+                b.ToTable("TwoFactorOtpChallenges");
+            });
+
 #pragma warning restore 612, 618
         }
     }
