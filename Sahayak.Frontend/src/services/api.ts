@@ -382,3 +382,47 @@ export const marketplaceAPI = {
     return response.json();
   }
 };
+
+export async function uploadPropertyImage(file: File, onProgress?: (percent: number) => void): Promise<string> {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    throw new Error('Use JPG, PNG or WebP photos.')
+  }
+  if (file.size <= 0 || file.size > 8 * 1024 * 1024) {
+    throw new Error('Each photo must be 8 MB or smaller.')
+  }
+
+  const headers = await authHeaders()
+  const ticketResponse = await fetch(`${API_BASE_URL}/storage/property-photo/upload-url`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size })
+  })
+  if (!ticketResponse.ok) {
+    if (ticketResponse.status === 403) throw new Error('Your account needs the Seller or Agent role to upload property photos.')
+    const detail = await ticketResponse.text()
+    throw new Error(detail || 'Unable to prepare property photo upload.')
+  }
+
+  const ticket = await ticketResponse.json() as {
+    uploadUrl: string
+    publicUrl: string
+    requiredHeaders: { contentType: string }
+  }
+
+  await new Promise<void>((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    request.open('PUT', ticket.uploadUrl)
+    request.setRequestHeader('Content-Type', ticket.requiredHeaders.contentType)
+    request.upload.onprogress = event => {
+      if (event.lengthComputable) onProgress?.(Math.round(event.loaded / event.total * 100))
+    }
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) resolve()
+      else reject(new Error('Photo upload failed. Check the bucket CORS settings and try again.'))
+    }
+    request.onerror = () => reject(new Error('Photo upload could not reach storage. Check your connection and bucket CORS settings.'))
+    request.onabort = () => reject(new Error('Photo upload was cancelled.'))
+    request.send(file)
+  })
+  return ticket.publicUrl
+}

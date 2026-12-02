@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { marketplaceAPI, type CreatePropertyListingDTO } from '../services/api'
-import { getCurrentFirebaseUser, uploadPropertyImage } from '../services/firebaseAuth'
+import { marketplaceAPI, uploadPropertyImage, type CreatePropertyListingDTO } from '../services/api'
+import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 
 const propertyTypes = [

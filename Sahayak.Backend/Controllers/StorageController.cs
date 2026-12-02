@@ -1,0 +1,86 @@
+using System.Security.Claims;
+using Amazon.S3;
+using Amazon.S3.Model;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Sahayak.Backend.Data;
+
+namespace Sahayak.Backend.Controllers;
+
+[ApiController]
+[Route("api/storage")]
+public class StorageController : ControllerBase
+{
+    private readonly SahayakContext _db;
+    private readonly IConfiguration _configuration;
+
+    public StorageController(SahayakContext db, IConfiguration configuration)
+    {
+        _db = db;
+        _configuration = configuration;
+    }
+
+    [Authorize]
+    [HttpPost("property-photo/upload-url")]
+    public async Task<IActionResult> CreatePropertyPhotoUploadUrl([FromBody] PropertyPhotoUploadRequest request)
+    {
+        var uid = User.FindFirst("user_id")?.Value
+            ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+            ?? User.FindFirst("sub")?.Value;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+
+        var hasSellerRole = await _db.MarketplaceUserRoles.AnyAsync(x =>
+            x.User.FirebaseUid == uid && (x.Role == "Seller" || x.Role == "Agent"));
+        if (!hasSellerRole) return Forbid();
+
+        var contentTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            [".jpg"] = "image/jpeg",
+            [".jpeg"] = "image/jpeg",
+            [".png"] = "image/png",
+            [".webp"] = "image/webp"
+        };
+        var extension = Path.GetExtension(request.FileName ?? string.Empty);
+        if (!contentTypes.TryGetValue(extension, out var expectedType) ||
+            !string.Equals(expectedType, request.ContentType, StringComparison.OrdinalIgnoreCase))
+            return BadRequest("Only JPG, PNG or WebP property photos are supported.");
+        if (request.SizeBytes <= 0 || request.SizeBytes > 8 * 1024 * 1024)
+            return BadRequest("Each property photo must be 8 MB or smaller.");
+
+        var accountId = _configuration["R2_ACCOUNT_ID"];
+        var accessKey = _configuration["R2_ACCESS_KEY_ID"];
+        var secretKey = _configuration["R2_SECRET_ACCESS_KEY"];
+        var bucket = _configuration["R2_BUCKET_NAME"];
+        var publicBaseUrl = _configuration["R2_PUBLIC_BASE_URL"]?.TrimEnd('/');
+        if (new[] { accountId, accessKey, secretKey, bucket, publicBaseUrl }.Any(string.IsNullOrWhiteSpace))
+            return StatusCode(503, "Property photo storage is not configured on the server.");
+
+        var objectKey = $"property-listings/{uid}/{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
+        var config = new AmazonS3Config
+        {
+            ServiceURL = $"https://{accountId}.r2.cloudflarestorage.com",
+            ForcePathStyle = true,
+            AuthenticationRegion = "auto"
+        };
+        using var client = new AmazonS3Client(accessKey, secretKey, config);
+        var presign = new GetPreSignedUrlRequest
+        {
+            BucketName = bucket,
+            Key = objectKey,
+            Verb = HttpVerb.PUT,
+            Expires = DateTime.UtcNow.AddMinutes(10),
+            ContentType = expectedType
+        };
+        var uploadUrl = client.GetPreSignedURL(presign);
+        var publicUrl = $"{publicBaseUrl}/{objectKey}";
+        return Ok(new { uploadUrl, publicUrl, objectKey, requiredHeaders = new { ContentType = expectedType } });
+    }
+}
+
+public class PropertyPhotoUploadRequest
+{
+    public string FileName { get; set; } = string.Empty;
+    public string ContentType { get; set; } = string.Empty;
+    public long SizeBytes { get; set; }
+}
