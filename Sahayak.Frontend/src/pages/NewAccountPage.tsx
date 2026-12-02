@@ -3,7 +3,6 @@ import { useLanguage } from '../contexts/LanguageContext'
 import { sendPhoneVerification, verifyPhoneCode } from '../services/firebaseAuth'
 import { marketplaceAPI } from '../services/api'
 
-type ModuleKey = 'everyday' | 'property'
 type RoleKey = 'customer' | 'technician' | 'buyer' | 'owner' | 'agent'
 
 const copy = {
@@ -49,20 +48,18 @@ const copy = {
     ownerDesc: 'I want to list or sell a property I own.',
     agent: 'Agent / broker',
     agentDesc: 'I help clients buy, sell or find properties.',
-    finishTitle: 'Your Sahayak account is ready to take shape',
+    finishTitle: 'Your Sahayak account is ready',
     finishSub: 'Your verified mobile number and selected roles will be saved to your Sahayak account.',
     account: 'Account details',
     modules: 'Selected modules',
     roles: 'Selected roles',
-    done: 'Your account has been saved',
+    done: 'Your account is ready',
     back: 'Back',
     continue: 'Continue',
-    create: 'Review my setup',
+    create: 'Create my account',
     restart: 'Start again',
     home: 'Back to home',
     required: 'Please complete the required fields.',
-    chooseModule: 'Select at least one module to continue.',
-    chooseRole: 'Select at least one role for the module(s) you chose.',
     step: 'STEP',
     of: 'OF'
   },
@@ -120,8 +117,6 @@ const copy = {
     restart: 'ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ',
     home: 'ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ',
     required: 'ದಯವಿಟ್ಟು ಅಗತ್ಯವಿರುವ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.',
-    chooseModule: 'ಮುಂದುವರಿಯಲು ಕನಿಷ್ಠ ಒಂದು ವಿಭಾಗ ಆಯ್ಕೆಮಾಡಿ.',
-    chooseRole: 'ಆಯ್ಕೆಮಾಡಿದ ವಿಭಾಗಗಳಿಗೆ ಕನಿಷ್ಠ ಒಂದು ಪಾತ್ರ ಆಯ್ಕೆಮಾಡಿ.',
     step: 'ಹಂತ',
     of: '/'
   }
@@ -134,22 +129,10 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
   const [name, setName] = useState('')
-  const [modules, setModules] = useState<ModuleKey[]>([])
   const [roles, setRoles] = useState<RoleKey[]>([])
   const [error, setError] = useState('')
   const [isBusy, setIsBusy] = useState(false)
   const [isExistingAccount, setIsExistingAccount] = useState(false)
-
-  const toggleModule = (value: ModuleKey) => {
-    const removing = modules.includes(value)
-    setModules(current => removing ? current.filter(item => item !== value) : [...current, value])
-    if (removing) {
-      setRoles(current => current.filter(role => value === 'everyday'
-        ? role !== 'customer' && role !== 'technician'
-        : role !== 'buyer' && role !== 'owner' && role !== 'agent'))
-    }
-    setError('')
-  }
 
   const toggleRole = (value: RoleKey) => {
     setRoles(current => current.includes(value) ? current.filter(item => item !== value) : [...current, value])
@@ -182,9 +165,8 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
           const savedRoles = profile.roles.map(role => roleMap[role]).filter((role): role is RoleKey => Boolean(role))
           setName(profile.displayName || '')
           setRoles(savedRoles)
-          setModules([...(savedRoles.some(role => role === 'customer' || role === 'technician') ? ['everyday' as ModuleKey] : []), ...(savedRoles.some(role => role === 'buyer' || role === 'owner' || role === 'agent') ? ['property' as ModuleKey] : [])])
           setIsExistingAccount(true)
-          setStep(savedRoles.length > 0 ? 5 : 2)
+          setStep(savedRoles.length > 0 ? 3 : 2)
         } catch (profileError) {
           if (profileError instanceof Error && profileError.message === 'PROFILE_NOT_FOUND') {
             setIsExistingAccount(false)
@@ -199,22 +181,12 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
       return
     }
     if (step === 2) {
-      if (!name.trim()) { setError(t.required); return }
-      setStep(3)
-      return
-    }
-    if (step === 3) {
-      if (modules.length === 0) { setError(t.chooseModule); return }
-      setStep(4)
-      return
-    }
-    if (step === 4) {
-      if (roles.length === 0) { setError(t.chooseRole); return }
+      if (!name.trim() || roles.length === 0) { setError(t.required); return }
       setIsBusy(true)
       try {
         const backendRoles = roles.map(role => ({ customer: 'Customer', technician: 'Provider', buyer: 'Buyer', owner: 'Seller', agent: 'Agent' }[role]))
         await marketplaceAPI.saveUser({ phone: '+91' + phone, displayName: name.trim(), preferredLanguage: lang, roles: backendRoles })
-        setStep(5)
+        setStep(3)
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : t.required)
       } finally { setIsBusy(false) }
@@ -234,9 +206,9 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
     { key: 'agent', title: t.agent, description: t.agentDesc, icon: '🤝' }
   ]
 
-  const moduleNames = modules.map(item => item === 'everyday' ? t.everyday : t.property)
+  const moduleNames = [...(roles.some(role => role === 'customer' || role === 'technician') ? [t.everyday] : []), ...(roles.some(role => role === 'buyer' || role === 'owner' || role === 'agent') ? [t.property] : [])]
   const roleNames = roles.map(item => roleOptions.find(option => option.key === item)?.title ?? item)
-  const progress = Math.round(((step + 1) / 6) * 100)
+  const progress = Math.round(((step + 1) / 4) * 100)
 
   return (
     <section className="page active account-page">
@@ -255,7 +227,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
 
           <div className="account-card">
             <div className="account-progress-head">
-              <span>{t.step} {Math.min(step + 1, 6)} {t.of} 6</span>
+              <span>{t.step} {Math.min(step + 1, 4)} {t.of} 4</span>
               <span>{progress}%</span>
             </div>
             <div className="account-progress"><span style={{ width: progress + '%' }} /></div>
@@ -288,72 +260,27 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
             {step === 2 && (
               <div className="account-step">
                 <span className="account-step-icon">👋</span>
-                <h2>{t.profileTitle}</h2>
-                <p>{t.profileSub}</p>
+                <h2>{lang === 'kn' ? 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಸಿದ್ಧಪಡಿಸೋಣ' : 'Let’s set up your account'}</h2>
+                <p>{lang === 'kn' ? 'ನಿಮ್ಮ ಹೆಸರು ನಮೂದಿಸಿ ಮತ್ತು ಸಹಾಯಕದಲ್ಲಿ ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ ಎಂದು ಆಯ್ಕೆಮಾಡಿ.' : 'Add your name and choose what you want to do on Sahayak. You can select more than one.'}</p>
                 <label className="account-label" htmlFor="account-name">{t.name}</label>
-                <input className="account-input" id="account-name" value={name} onChange={event => setName(event.target.value)} placeholder={t.namePlaceholder} />
-                <div className="account-profile-note">{lang === 'kn' ? 'ನಿಮ್ಮ ಹೆಸರು ಖಾತೆಯಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ. ನಿಮ್ಮ ಸ್ಥಳ ಮತ್ತು ಇತರ ವಿವರಗಳನ್ನು ನಂತರ ಸೇರಿಸಬಹುದು.' : 'Your name will be saved to your account. You can add your location and other details later.'}</div>
+                <input className="account-input" id="account-name" autoComplete="name" value={name} onChange={event => setName(event.target.value)} placeholder={t.namePlaceholder} />
+                <div className="account-profile-note">{lang === 'kn' ? 'ನಿಮ್ಮ ಪರಿಶೀಲಿಸಿದ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಿಮ್ಮ ಖಾತೆಗೆ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ. ಉಳಿದ ವಿವರಗಳನ್ನು ನಂತರ ಸೇರಿಸಬಹುದು.' : 'Your verified mobile number is already linked. You can add other profile details later.'}</div>
+                <div className="account-role-group">
+                  <h3>{lang === 'kn' ? 'ನೀವು ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?' : 'What would you like to do?'}</h3>
+                  <div className="account-role-grid">
+                    {roleOptions.map(option => (
+                      <button type="button" key={option.key} className={'account-choice account-role-choice' + (roles.includes(option.key) ? ' is-selected' : '')} onClick={() => toggleRole(option.key)} aria-pressed={roles.includes(option.key)}>
+                        <span className="account-choice-icon">{option.icon}</span>
+                        <span className="account-choice-copy"><strong>{option.title}</strong><small>{option.description}</small></span>
+                        <span className="account-choice-check">{roles.includes(option.key) ? '✓' : '+'}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
 
             {step === 3 && (
-              <div className="account-step">
-                <span className="account-step-icon">🧭</span>
-                <h2>{t.moduleTitle}</h2>
-                <p>{t.moduleSub}</p>
-                <div className="account-module-grid">
-                  <button type="button" className={'account-choice account-module-choice' + (modules.includes('everyday') ? ' is-selected' : '')} onClick={() => toggleModule('everyday')} aria-pressed={modules.includes('everyday')}>
-                    <span className="account-choice-icon">🛠️</span>
-                    <span className="account-choice-copy"><strong>{t.everyday}</strong><small>{t.everydayDesc}</small></span>
-                    <span className="account-choice-check">{modules.includes('everyday') ? '✓' : '+'}</span>
-                  </button>
-                  <button type="button" className={'account-choice account-module-choice' + (modules.includes('property') ? ' is-selected' : '')} onClick={() => toggleModule('property')} aria-pressed={modules.includes('property')}>
-                    <span className="account-choice-icon">🏘️</span>
-                    <span className="account-choice-copy"><strong>{t.property}</strong><small>{t.propertyDesc}</small></span>
-                    <span className="account-choice-check">{modules.includes('property') ? '✓' : '+'}</span>
-                  </button>
-                </div>
-                {modules.length > 0 && <p className="account-selection-note">{t.selected}: {moduleNames.join(' + ')}</p>}
-              </div>
-            )}
-
-            {step === 4 && (
-              <div className="account-step">
-                <span className="account-step-icon">🧩</span>
-                <h2>{t.roleTitle}</h2>
-                <p>{t.roleSub}</p>
-                {modules.includes('everyday') && (
-                  <div className="account-role-group">
-                    <h3>{t.everydayRoles}</h3>
-                    <div className="account-role-grid">
-                      {roleOptions.filter(option => option.key === 'customer' || option.key === 'technician').map(option => (
-                        <button type="button" key={option.key} className={'account-choice account-role-choice' + (roles.includes(option.key) ? ' is-selected' : '')} onClick={() => toggleRole(option.key)} aria-pressed={roles.includes(option.key)}>
-                          <span className="account-choice-icon">{option.icon}</span>
-                          <span className="account-choice-copy"><strong>{option.title}</strong><small>{option.description}</small></span>
-                          <span className="account-choice-check">{roles.includes(option.key) ? '✓' : '+'}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {modules.includes('property') && (
-                  <div className="account-role-group">
-                    <h3>{t.propertyRoles}</h3>
-                    <div className="account-role-grid">
-                      {roleOptions.filter(option => option.key === 'buyer' || option.key === 'owner' || option.key === 'agent').map(option => (
-                        <button type="button" key={option.key} className={'account-choice account-role-choice' + (roles.includes(option.key) ? ' is-selected' : '')} onClick={() => toggleRole(option.key)} aria-pressed={roles.includes(option.key)}>
-                          <span className="account-choice-icon">{option.icon}</span>
-                          <span className="account-choice-copy"><strong>{option.title}</strong><small>{option.description}</small></span>
-                          <span className="account-choice-check">{roles.includes(option.key) ? '✓' : '+'}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {step === 5 && (
               <div className="account-step account-finish">
                 <span className="account-finish-icon">✓</span>
                 <h2>{isExistingAccount ? (lang === 'kn' ? 'ಮರಳಿ ಸ್ವಾಗತ' : 'Welcome back to Sahayak') : t.finishTitle}</h2>
@@ -369,12 +296,12 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
 
             {error && <div className="account-error" role="alert" aria-live="polite">{error}</div>}
             <div className="account-actions">
-              {step > 0 && step < 5 ? <button type="button" className="account-back" onClick={back}>← {t.back}</button> : <span />}
-              {step < 4 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ದಯವಿಟ್ಟು ಕಾಯಿರಿ…' : 'Please wait…') : t.continue} <span>→</span></button>}
-              {step === 4 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ಉಳಿಸಲಾಗುತ್ತಿದೆ…' : 'Saving…') : t.create} <span>→</span></button>}
-              {step === 5 && <button type="button" className="account-next" onClick={() => { const destination = localStorage.getItem('sahayak-intended-page') || 'home'; localStorage.removeItem('sahayak-intended-page'); onNavigate(destination) }}>{t.continue} <span>→</span></button>}
+              {step > 0 && step < 3 ? <button type="button" className="account-back" onClick={back}>← {t.back}</button> : <span />}
+              {step < 2 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ದಯವಿಟ್ಟು ಕಾಯಿರಿ…' : 'Please wait…') : t.continue} <span>→</span></button>}
+              {step === 2 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ಉಳಿಸಲಾಗುತ್ತಿದೆ…' : 'Saving…') : t.create} <span>→</span></button>}
+              {step === 3 && <button type="button" className="account-next" onClick={() => { const destination = localStorage.getItem('sahayak-intended-page') || 'dashboard'; localStorage.removeItem('sahayak-intended-page'); onNavigate(destination) }}>{t.continue} <span>→</span></button>}
             </div>
-            {step === 5 && <button type="button" className="account-home-link" onClick={() => { const destination = localStorage.getItem('sahayak-intended-page') || 'home'; localStorage.removeItem('sahayak-intended-page'); onNavigate(destination) }}>{t.home} →</button>}
+            {step === 3 && <button type="button" className="account-home-link" onClick={() => { const destination = localStorage.getItem('sahayak-intended-page') || 'dashboard'; localStorage.removeItem('sahayak-intended-page'); onNavigate(destination) }}>{t.home} →</button>}
           </div>
         </div>
       </div>

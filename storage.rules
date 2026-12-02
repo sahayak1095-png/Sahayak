@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Public listing photos are readable by prospective buyers.
+    // Only the authenticated owner can create, replace or delete files in their folder.
+    match /property-listings/{userId}/{fileName} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.size <= 8 * 1024 * 1024
+                    && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow update, delete: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

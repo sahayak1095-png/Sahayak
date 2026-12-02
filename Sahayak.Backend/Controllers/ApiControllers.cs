@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Sahayak.Backend.Models;
 using Sahayak.Backend.Services;
 
@@ -15,9 +16,17 @@ public class RequestsController : ControllerBase
         _requestService = requestService;
     }
 
+    [Authorize]
     [HttpPost("create")]
     public async Task<ActionResult<ServiceRequestDto>> CreateRequest([FromBody] CreateServiceRequestDto dto)
     {
+        var verifiedPhone = User.FindFirst("phone_number")?.Value;
+        var verifiedDigits = new string((verifiedPhone ?? string.Empty).Where(char.IsDigit).ToArray());
+        var suppliedDigits = new string((dto.Phone ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (verifiedDigits.Length < 10 || suppliedDigits.Length < 10 ||
+            !verifiedDigits.EndsWith(suppliedDigits[^10..], StringComparison.Ordinal))
+            return BadRequest("The request phone number must match the Firebase-verified mobile number.");
+
         var result = await _requestService.CreateRequestAsync(dto);
         return CreatedAtAction(nameof(GetRequest), new { id = result.Id }, result);
     }
