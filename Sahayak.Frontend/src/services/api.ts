@@ -382,3 +382,40 @@ export const marketplaceAPI = {
     return response.json();
   }
 };
+
+export async function uploadPropertyImage(file: File, onProgress?: (percent: number) => void): Promise<string> {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    throw new Error('Use JPG, PNG or WebP photos.')
+  }
+  if (file.size <= 0 || file.size > 8 * 1024 * 1024) {
+    throw new Error('Each photo must be 8 MB or smaller.')
+  }
+
+  const headers = await authHeaders()
+  const ticketResponse = await fetch(`${API_BASE_URL}/storage/property-photo/upload-url`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size })
+  })
+  if (!ticketResponse.ok) {
+    if (ticketResponse.status === 403) throw new Error('Your account needs the Seller or Agent role to upload property photos.')
+    const detail = await ticketResponse.text()
+    throw new Error(detail || 'Unable to prepare property photo upload.')
+  }
+
+  const ticket = await ticketResponse.json() as {
+    uploadUrl: string
+    publicUrl: string
+    requiredHeaders: { contentType: string }
+  }
+
+  onProgress?.(0)
+  const response = await fetch(ticket.uploadUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': ticket.requiredHeaders.contentType },
+    body: file
+  })
+  if (!response.ok) throw new Error('Photo upload failed. Please try again.')
+  onProgress?.(100)
+  return ticket.publicUrl
+}
