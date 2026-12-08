@@ -30,6 +30,16 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         });
     }
 
+    private void AddNotification(string recipientUid, string title, string message, string type, string entityType, string entityId)
+    {
+        if (string.IsNullOrWhiteSpace(recipientUid)) return;
+        db.MarketplaceNotifications.Add(new MarketplaceNotification
+        {
+            RecipientFirebaseUid = recipientUid, Title = title, Message = message, Type = type,
+            RelatedEntityType = entityType, RelatedEntityId = entityId, CreatedAt = DateTime.UtcNow
+        });
+    }
+
     [HttpGet("categories")]
     public async Task<IActionResult> Categories() =>
         Ok(await db.ServiceCategories.AsNoTracking().OrderBy(x => x.Id)
@@ -243,6 +253,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
             ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls), Status = "Pending"
         };
         db.PropertyListings.Add(p);
+        AddNotification(uid, "Listing submitted", $"Your property {p.ReferenceId} was submitted for admin review.", "Property", "PropertyListing", p.Id.ToString());
         await db.SaveChangesAsync();
         return Created("/api/marketplace/properties/" + p.Id, new { p.Id, p.ReferenceId, p.Status });
     }
@@ -257,6 +268,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         if (dto.Status != "Published" && dto.Status != "Rejected" && dto.Status != "NeedsChanges") return BadRequest("Unsupported moderation status.");
         listing.Status = dto.Status;
         listing.UpdatedAt = DateTime.UtcNow;
+        AddNotification(listing.OwnerFirebaseUid, "Property listing updated", $"Your property {listing.ReferenceId} is now {dto.Status}.", "Property", "PropertyListing", listing.Id.ToString());
         AddAdminActivity("Moderated property", "PropertyListing", listing.Id.ToString(), $"Property {listing.ReferenceId} changed to {dto.Status}");
         await db.SaveChangesAsync();
         return Ok(new { listing.Id, listing.ReferenceId, listing.Status, listing.UpdatedAt });
@@ -274,9 +286,11 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         if (verifiedDigits.Length < 10 || suppliedDigits.Length < 10 ||
             !verifiedDigits.EndsWith(suppliedDigits[^10..], StringComparison.Ordinal))
             return BadRequest("The contact number must match the Firebase-verified mobile number.");
-        if (!await db.PropertyListings.AnyAsync(x => x.Id == id && x.Status == "Published")) return NotFound();
+        var listing = await db.PropertyListings.SingleOrDefaultAsync(x => x.Id == id && x.Status == "Published");
+        if (listing == null) return NotFound();
         var e = new PropertyEnquiry { PropertyListingId = id, EnquirerFirebaseUid = uid, Name = dto.Name, Phone = verifiedPhone!, Message = dto.Message ?? "" };
         db.PropertyEnquiries.Add(e);
+        AddNotification(listing.OwnerFirebaseUid, "New property enquiry", $"Someone has enquired about {listing.Title}.", "PropertyEnquiry", "PropertyEnquiry", e.Id.ToString());
         await db.SaveChangesAsync();
         return Ok(new { e.Id, e.Status, e.CreatedAt });
     }
@@ -293,13 +307,15 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         if (verifiedDigits.Length < 10 || suppliedDigits.Length < 10 ||
             !verifiedDigits.EndsWith(suppliedDigits[^10..], StringComparison.Ordinal))
             return BadRequest("The contact number must match the Firebase-verified mobile number.");
-        if (!await db.PropertyListings.AnyAsync(x => x.Id == id && x.Status == "Published")) return NotFound();
+        var listing = await db.PropertyListings.SingleOrDefaultAsync(x => x.Id == id && x.Status == "Published");
+        if (listing == null) return NotFound();
         var v = new PropertyVisit
         {
             PropertyListingId = id, VisitorFirebaseUid = uid, Name = dto.Name, Phone = verifiedPhone!,
             PreferredDate = DateTime.SpecifyKind(dto.PreferredDate, DateTimeKind.Utc), PreferredTime = dto.PreferredTime
         };
         db.PropertyVisits.Add(v);
+        AddNotification(listing.OwnerFirebaseUid, "Property visit requested", $"A visit was requested for {listing.Title} on {v.PreferredDate:dd MMM yyyy}.", "PropertyVisit", "PropertyVisit", v.Id.ToString());
         await db.SaveChangesAsync();
         return Ok(new { v.Id, v.Status, v.CreatedAt });
     }
