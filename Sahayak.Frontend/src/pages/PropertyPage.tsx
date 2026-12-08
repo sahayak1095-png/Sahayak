@@ -94,6 +94,10 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           event.preventDefault()
           const user = getCurrentFirebaseUser()
           if (!user) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return }
+          const account = await marketplaceAPI.getMyProfile()
+          if (!account.roles.includes('Buyer')) {
+            await marketplaceAPI.saveUser({ phone: account.phone, displayName: account.displayName, preferredLanguage: account.preferredLanguage, roles: ['Buyer'] })
+          }
           if (!interestName.trim() || !/^\\d{10}$/.test(interestPhone) || (interestMode === 'visit' && (!visitDate || !visitTime))) {
             setInterestNotice('Please enter your name, valid mobile number and the visit date/time if requesting a visit.')
             return
