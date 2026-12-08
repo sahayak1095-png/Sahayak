@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
+import EmptyState from '../components/EmptyState'
 
 interface ServicesPageProps { onNavigate: (page: string) => void }
 
@@ -44,7 +45,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
             {selected === category.name && <span className="new-service-detail">{category.items.map(item => <span key={item}>✓ {item}</span>)}<span className="new-detail-action" onClick={event => { event.stopPropagation(); onNavigate('request') }}>{kn ? 'ಸೇವೆ ಬುಕ್ ಮಾಡಿ' : 'Book this service'} →</span></span>}
           </button>)}
         </div>
-        {visible.length === 0 && <div className="new-empty-state"><span><VisualIcon name="search" size={32} /></span><h3>{kn ? 'ಯಾವುದೇ ಸೇವೆ ಕಂಡುಬಂದಿಲ್ಲ' : 'No matching services'}</h3><p>{kn ? 'ಬೇರೆ ಪದ ಬಳಸಿ ಹುಡುಕಿ.' : 'Try another keyword or browse all categories.'}</p><button type="button" className="new-btn new-btn-secondary" onClick={() => setSearch('')}>{kn ? 'ಹುಡುಕಾಟ ತೆರವುಗೊಳಿಸಿ' : 'Clear search'}</button></div>}
+        {visible.length === 0 && <EmptyState title={kn ? 'ಯಾವುದೇ ಸೇವೆ ಕಂಡುಬಂದಿಲ್ಲ' : 'No matching services'} description={kn ? 'ಬೇರೆ ಪದ ಬಳಸಿ ಹುಡುಕಿ.' : 'Try another keyword or browse all categories.'} actionLabel={kn ? 'ಹುಡುಕಾಟ ತೆರವುಗೊಳಿಸಿ' : 'Clear search'} onAction={() => setSearch('')} />}
       </section>
       <section className="new-bottom-cta"><div><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಸೇವೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿ' : 'GET THE HELP YOU NEED'}</span><h2>{kn ? 'ಸಹಾಯ ಬೇಕೇ? ಸಹಾಯಕದೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಿ.' : 'Need a hand? Start with Sahayak.'}</h2><p>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ತಿಳಿಸಿ. ನಮ್ಮ ತಂಡವು ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತದೆ.' : 'Tell us what you need and our team will coordinate your request.'}</p></div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>{kn ? 'ಸೇವೆ ಬುಕ್ ಮಾಡಿ' : 'Book a service'} <VisualIcon name="arrow" size={17} /></button></section>
     </div>
