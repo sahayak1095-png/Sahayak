@@ -242,9 +242,11 @@ public class AdminController : ControllerBase
         });
     }
 
+    [Authorize]
     [HttpGet("stats")]
     public async Task<ActionResult<AdminStatsDto>> GetStats()
     {
+        if (!User.HasClaim("admin", "true")) return Forbid();
         var stats = await _requestService.GetStatsAsync();
         return Ok(stats);
     }
