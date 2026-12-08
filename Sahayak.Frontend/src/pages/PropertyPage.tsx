@@ -41,7 +41,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [visitTime, setVisitTime] = useState('')
   const [interestBusy, setInterestBusy] = useState(false)
   const [interestNotice, setInterestNotice] = useState('')
-  const [favorites, setFavorites] = useState<number[]>(() => { try { return JSON.parse(localStorage.getItem('sahayak-favorite-properties') || '[]') } catch { return [] } })
+  const [favorites, setFavorites] = useState<number[]>(() => { try { const saved: unknown = JSON.parse(localStorage.getItem('sahayak-favorite-properties') || '[]'); return Array.isArray(saved) ? saved.filter((id): id is number => typeof id === 'number') : [] } catch { return [] } })
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [galleryIndex, setGalleryIndex] = useState<Record<number, number>>({})
   const visibleListings = favoritesOnly ? listings.filter(item => favorites.includes(item.id)) : listings
