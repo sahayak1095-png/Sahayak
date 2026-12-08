@@ -725,3 +725,38 @@ export const favoritesAPI = {
     if (!response.ok) throw new Error('Unable to remove this favourite.');
   }
 };
+
+
+export interface ServicePaymentSummary {
+  serviceRequestId: number;
+  referenceId: string;
+  status: string;
+  paymentStatus: 'Unpaid' | 'Paid' | 'Refunded' | 'Failed';
+  amount?: number | null;
+  method?: string | null;
+  transactionReference?: string | null;
+  updatedAt: string;
+}
+
+export interface AdminPaymentRecord extends ServicePaymentSummary {
+  customerName: string;
+  customerPhone: string;
+  adminNote?: string | null;
+}
+
+export const paymentsAPI = {
+  getMine: async (): Promise<ServicePaymentSummary[]> => {
+    const response = await fetch(`${API_BASE_URL}/payments/mine`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to load payment details.');
+    return response.json();
+  },
+  getAdmin: async (status = 'All'): Promise<AdminPaymentRecord[]> => {
+    const response = await fetch(`${API_BASE_URL}/payments/admin?status=${encodeURIComponent(status)}`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load payment records.');
+    return response.json();
+  },
+  updateAdmin: async (serviceRequestId: number, data: { status: string; amount?: number | null; method?: string; transactionReference?: string; adminNote?: string }): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/payments/admin/${serviceRequestId}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update payment record.');
+  }
+};
