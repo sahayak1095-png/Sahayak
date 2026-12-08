@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { dashboardAPI, marketplaceAPI, requestsAPI, type DashboardPropertyActivity, type PropertyListing, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import AdminManagementPage from './AdminManagementPage'
+import LoadingSkeleton from '../components/LoadingSkeleton'
+import { showToast } from '../services/uiFeedback'
 
 type Role = 'Customer' | 'Provider' | 'Buyer' | 'Seller' | 'Agent'
 
@@ -20,6 +22,10 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [profile, setProfile] = useState<{ displayName: string; phone: string; roles: string[] } | null>(null)
   const [properties, setProperties] = useState<PropertyListing[]>([])
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([])
+  const [providerJobs, setProviderJobs] = useState<ServiceRequest[]>([])
+  const [providerAvailable, setProviderAvailable] = useState(true)
+  const [refreshingProviderJobs, setRefreshingProviderJobs] = useState(false)
+  const [busyJobId, setBusyJobId] = useState<number | null>(null)
   const [refreshingRequests, setRefreshingRequests] = useState(false)
   const [propertyEnquiries, setPropertyEnquiries] = useState<DashboardPropertyActivity[]>([])
   const [propertyVisits, setPropertyVisits] = useState<DashboardPropertyActivity[]>([])
@@ -35,6 +41,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [serviceAreas, setServiceAreas] = useState(selectedLocation)
   const [bio, setBio] = useState('')
   const [isAdmin, setIsAdmin] = useState(false)
+  const touchStartY = useRef<number | null>(null)
 
   useEffect(() => {
     let active = true
@@ -75,20 +82,23 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           const rows = await requestsAPI.getMine()
           if (active) setServiceRequests(rows)
         } else if (activeRole === 'Provider') {
-          try {
-            const provider = await dashboardAPI.getProviderProfile()
-            if (!active) return
+          const [provider, jobs] = await Promise.all([
+            dashboardAPI.getProviderProfile().catch(() => null),
+            requestsAPI.getProviderMine()
+          ])
+          if (!active) return
+          if (provider) {
             setCategory(provider.primaryCategory || 'Electrical')
             setServiceAreas(JSON.parse(provider.serviceAreasJson || '[]').join(', '))
             setBio(provider.bio || '')
             setProviderVerification(provider.verificationStatus)
             setProviderStatus(provider.status)
-          } catch {
-            if (active) {
-              setProviderVerification('Pending')
-              setProviderStatus('Profile not submitted')
-            }
+            setProviderAvailable(provider.isAvailable)
+          } else {
+            setProviderVerification('Pending')
+            setProviderStatus('Profile not submitted')
           }
+          setProviderJobs(jobs)
         } else if (activeRole === 'Buyer') {
           const [enquiries, visits] = await Promise.all([
             dashboardAPI.getMyPropertyEnquiries(),
@@ -111,6 +121,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   }, [profile, activeRole])
 
   const roles = useMemo(() => (profile?.roles || []).filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller', 'Agent'].includes(role)), [profile])
+  useEffect(() => { if (message) showToast(message, 'success') }, [message])
   const refreshServiceRequests = async () => {
     setRefreshingRequests(true)
     setError('')
@@ -148,6 +159,35 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     }
   }
 
+  const refreshProviderJobs = async () => {
+    setRefreshingProviderJobs(true)
+    setError('')
+    try { setProviderJobs(await requestsAPI.getProviderMine()) }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to refresh assigned jobs.') }
+    finally { setRefreshingProviderJobs(false) }
+  }
+
+  const toggleProviderAvailability = async () => {
+    const next = !providerAvailable
+    setSaving(true); setError(''); setMessage('')
+    try {
+      const result = await dashboardAPI.setProviderAvailability(next)
+      setProviderAvailable(result.isAvailable)
+      setMessage(next ? 'You are now marked available for new assignments.' : 'You are now marked unavailable for new assignments.')
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update availability.') }
+    finally { setSaving(false) }
+  }
+
+  const updateProviderJobStatus = async (job: ServiceRequest, status: 'In Progress' | 'Completed') => {
+    setBusyJobId(job.id); setError(''); setMessage('')
+    try {
+      const updated = await requestsAPI.updateProviderStatus(job.id, status)
+      setProviderJobs(current => current.map(item => item.id === job.id ? updated : item))
+      setMessage(`Booking ${job.referenceId} updated to ${status}.`)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update job status.') }
+    finally { setBusyJobId(null) }
+  }
+
   const saveProvider = async () => {
     setError('')
     setMessage('')
@@ -168,13 +208,20 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     }
   }
 
-  if (loading) return <section className="new-inner-page"><div className="dashboard-shell"><p>{kn ? 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Loading your Saha-yak account…'}</p></div></section>
+  if (loading) return <section className="new-inner-page"><div className="dashboard-shell"><p>{kn ? 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Loading your Saha-yak account…'}</p><LoadingSkeleton rows={5} card /></div></section>
   if (error && !profile) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-alert" role="alert">{error}</div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Verify phone / sign in</button></div></section>
 
   const current = activeRole ? roleLabels[activeRole] : null
+  const handlePullRefreshEnd = (endY: number) => {
+    const startY = touchStartY.current
+    touchStartY.current = null
+    if (startY === null || endY - startY < 75 || window.scrollY > 0) return
+    if (activeRole === 'Customer') void refreshServiceRequests()
+    else if (activeRole === 'Provider') void refreshProviderJobs()
+  }
   if (isAdmin) return <AdminManagementPage />
   return <section className="new-inner-page">
-    <div className="dashboard-shell">
+    <div className="dashboard-shell" onTouchStart={event => { touchStartY.current = event.touches[0]?.clientY ?? null }} onTouchEnd={event => handlePullRefreshEnd(event.changedTouches[0]?.clientY ?? 0)}>
       <div className="dashboard-heading">
         <div><span className="new-eyebrow"><i />{kn ? 'ನನ್ನ ಸಹಾಯಕ ಖಾತೆ' : 'MY SAHAYAK ACCOUNT'}</span><h1>{kn ? 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Your dashboard'}</h1><p>{kn ? 'ನಿಮ್ಮ ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಚಟುವಟಿಕೆ ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ.' : 'Your services and property activity, all in one place.'}</p></div>
         <div className="dashboard-profile-chip"><span>{(profile?.displayName || 'S').slice(0,1).toUpperCase()}</span><div><b>{profile?.displayName}</b><small>{profile?.phone}</small></div></div>
@@ -237,16 +284,29 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         </div>
       </>}
 
-      {activeRole === 'Provider' && <div className="dashboard-panel">
-        <h3>Set up your service partner profile</h3>
-        <p>Tell customers and the Saha-yak team what services you provide. Your profile remains subject to verification.</p>
-        <div className="dashboard-card-grid"><article className="dashboard-card"><small>Verification</small><strong>{providerVerification}</strong></article><article className="dashboard-card"><small>Account status</small><strong>{providerStatus}</strong></article></div>
-        <label>Primary service category<select value={category} onChange={event => setCategory(event.target.value)}>{['Electrical','Plumbing','AC & Appliance Repair','Home Cleaning','Carpentry','Painting & Home Maintenance','Vehicle Care','Gardening','Education & Personal Assistance','Moving & Shifting'].map(item => <option key={item}>{item}</option>)}</select></label>
-        <label>Service areas <input value={serviceAreas} onChange={event => setServiceAreas(event.target.value)} placeholder="Kumta, Honnavar, Gokarna"/></label>
-        <label>About your service<textarea rows={4} maxLength={1000} value={bio} onChange={event => setBio(event.target.value)} placeholder="Describe your experience, skills and availability."/></label>
-        <button className="new-btn new-btn-primary" disabled={saving} onClick={() => void saveProvider()}>{saving ? 'Saving…' : 'Save provider profile'}</button>
-        <p className="dashboard-note">Job assignment and provider earnings are not yet available. Your saved profile and verification status are shown above.</p>
-      </div>}
+      {activeRole === 'Provider' && <>
+        <div className="dashboard-card-grid">
+          <article className="dashboard-card"><small>Verification</small><strong>{providerVerification}</strong><p>Your profile must be verified before jobs can be assigned.</p></article>
+          <article className="dashboard-card"><small>Account status</small><strong>{providerStatus}</strong><p>Only active providers can receive assignments.</p></article>
+          <article className="dashboard-card"><small>Availability</small><strong>{providerAvailable ? 'Available' : 'Unavailable'}</strong><p>{providerAvailable ? 'Eligible for new job assignments.' : 'You will not appear in the admin assignment list.'}</p><button className="new-btn new-btn-secondary" disabled={saving || providerStatus === 'Suspended'} onClick={() => void toggleProviderAvailability()}>{saving ? 'Saving…' : providerAvailable ? 'Set unavailable' : 'Set available'}</button></article>
+        </div>
+        <div className="dashboard-panel">
+          <h3>Your service partner profile</h3>
+          <p>Keep your service category, coverage areas and introduction up to date.</p>
+          <label>Primary service category<select value={category} onChange={event => setCategory(event.target.value)}>{['Electrical','Plumbing','AC & Appliance Repair','Home Cleaning','Carpentry','Painting & Home Maintenance','Vehicle Care','Gardening','Education & Personal Assistance','Moving & Shifting'].map(item => <option key={item}>{item}</option>)}</select></label>
+          <label>Service areas <input value={serviceAreas} onChange={event => setServiceAreas(event.target.value)} placeholder="Kumta, Honnavar, Gokarna"/></label>
+          <label>About your service<textarea rows={4} maxLength={1000} value={bio} onChange={event => setBio(event.target.value)} placeholder="Describe your experience and skills."/></label>
+          <button className="new-btn new-btn-primary" disabled={saving} onClick={() => void saveProvider()}>{saving ? 'Saving…' : 'Save provider profile'}</button>
+        </div>
+        <div className="dashboard-panel">
+          <div className="dashboard-panel-heading"><div><h3>Assigned jobs</h3><p>Customer requests assigned to your provider account.</p></div><button className="new-btn new-btn-secondary" onClick={() => void refreshProviderJobs()} disabled={refreshingProviderJobs}>{refreshingProviderJobs ? 'Refreshing…' : '↻ Refresh jobs'}</button></div>
+          {providerJobs.length === 0 ? <div className="dashboard-empty"><span>🧰</span><b>No jobs assigned yet</b><p>When an administrator assigns a verified booking to you, it will appear here.</p></div> :
+            <div className="dashboard-list">{providerJobs.map(job => <article className="dashboard-list-item provider-job-card" key={job.id}>
+              <div className="admin-account-info"><b>{job.category} · {job.referenceId}</b><small>{job.selectedServices.join(', ') || 'Service details not specified'}</small><small>Customer: {job.name} · {job.phone}</small><small>Address: {[job.floor, job.building, job.street, job.area, job.city, job.pinCode].filter(Boolean).join(', ')}</small><small>{job.landmark ? 'Landmark: ' + job.landmark : ''}</small><small>{job.preferredDate || 'Flexible date'} · {job.preferredTime || 'Any time'}</small>{job.notes && <small>Customer notes: {job.notes}</small>}</div>
+              <div className="admin-account-controls"><span className={`dashboard-status ${job.status.toLowerCase().replace(/ /g, '-')}`}>{job.status}</span>{job.status !== 'Completed' && job.status !== 'Cancelled' && <select aria-label={`Update job status for ${job.referenceId}`} value={job.status === 'In Progress' ? 'In Progress' : 'Assigned'} disabled={busyJobId === job.id} onChange={event => void updateProviderJobStatus(job, event.target.value as 'In Progress' | 'Completed')}><option value="Assigned" disabled>Assigned</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select>}</div>
+            </article>)}</div>}
+        </div>
+      </>}
 
       {activeRole === 'Buyer' && <>
         <div className="dashboard-card-grid">

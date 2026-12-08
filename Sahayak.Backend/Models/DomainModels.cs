@@ -59,6 +59,9 @@ public class ServiceRequest
     [MaxLength(128)]
     public string? FirebaseUid { get; set; }
 
+    [MaxLength(128)]
+    public string? AssignedProviderFirebaseUid { get; set; }
+
     [Required]
     [MaxLength(20)]
     public string ReferenceId { get; set; } = string.Empty;
