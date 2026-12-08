@@ -248,6 +248,27 @@ export const logsAPI = {
 };
 
 // Admin API
+export const adminConsoleAPI = {
+  getUsers: async (search = '', role = 'All'): Promise<AdminConsoleUser[]> => {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (role && role !== 'All') params.set('role', role);
+    const response = await fetch(`${API_BASE_URL}/admin-console/users?${params}`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load users.');
+    return response.json();
+  },
+  getReports: async (): Promise<AdminReportData> => {
+    const response = await fetch(`${API_BASE_URL}/admin-console/reports`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load reports.');
+    return response.json();
+  },
+  getActivity: async (limit = 100): Promise<AdminActivityItem[]> => {
+    const response = await fetch(`${API_BASE_URL}/admin-console/activity?limit=${limit}`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load admin activity.');
+    return response.json();
+  }
+};
+
 export const adminAPI = {
   login: async (password: string): Promise<{ success: boolean; message: string; token?: string }> => {
     const response = await fetch(`${API_BASE_URL}/admin/login`, {
@@ -300,6 +321,39 @@ title: string;
   pinCode?: string;
   contactPhone: string;
   imageUrls?: string[];
+}
+
+export interface AdminConsoleUser {
+  id: number;
+  firebaseUid: string;
+  displayName: string;
+  phone: string;
+  roles: string[];
+  createdAt: string;
+  updatedAt: string;
+  sellerStatus: string;
+  sellerVerificationStatus: string;
+}
+
+export interface AdminReportData {
+  generatedAt: string;
+  users: { total: number; newThisMonth: number; customers: number; providers: number; sellers: number };
+  serviceRequests: { total: number; statuses: Array<{ status: string; count: number }> };
+  properties: { total: number; statuses: Array<{ status: string; count: number }> };
+  propertyEnquiries: number;
+  propertyVisits: number;
+  providerVerificationPending: number;
+  sellerVerificationPending: number;
+}
+
+export interface AdminActivityItem {
+  id: number;
+  actorFirebaseUid: string;
+  action: string;
+  entityType: string;
+  entityId: string;
+  summary: string;
+  createdAt: string;
 }
 
 export interface AdminMarketplaceAccount {
