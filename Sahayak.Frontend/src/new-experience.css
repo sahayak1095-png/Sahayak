@@ -814,3 +814,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     flex-basis: 100%;
   }
 }
+
+
+/* Full GPS address review and display */
+.location-full-address { display:block; max-width:230px; margin-top:3px; color:var(--ink-faint); font-size:10px; line-height:1.35; white-space:normal; overflow-wrap:anywhere; }
+.location-address-review { display:grid; gap:7px; margin:12px 0; padding:13px; border:1px solid var(--line); border-radius:12px; background:#f5f8f4; }
+.location-address-review>strong { color:var(--teal); font-size:12px; }
+.location-address-review p { margin:0; color:var(--ink); font-size:12px; line-height:1.55; overflow-wrap:anywhere; }
+.location-address-review small { color:var(--ink-faint); font-size:10px; }
+.location-address-review .location-gps-button { width:100%; justify-content:center; }
