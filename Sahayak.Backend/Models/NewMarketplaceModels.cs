@@ -9,6 +9,7 @@ public class MarketplaceUser
     [Required, MaxLength(20)] public string Phone { get; set; } = string.Empty;
     [MaxLength(120)] public string DisplayName { get; set; } = string.Empty;
     [MaxLength(5)] public string PreferredLanguage { get; set; } = "en";
+    public string? SavedAddressJson { get; set; }
     [MaxLength(20)] public string SellerVerificationStatus { get; set; } = "Pending";
     [MaxLength(20)] public string SellerStatus { get; set; } = "Active";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

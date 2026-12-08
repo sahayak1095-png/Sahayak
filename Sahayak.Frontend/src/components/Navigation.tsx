@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
+import { marketplaceAPI, type SavedAccountAddress } from '../services/api'
 
 interface NavigationProps {
   currentPage: string
@@ -31,6 +32,24 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   })
   const locationOptions = ['Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Gokarna', 'Ankola']
   const filteredLocations = locationOptions.filter(item => item.toLowerCase().includes(locationSearch.toLowerCase()))
+
+  useEffect(() => {
+    let active = true
+    const loadAccountAddress = async () => {
+      if (!getCurrentFirebaseUser()) return
+      try {
+        const profile = await marketplaceAPI.getMyProfile()
+        if (!active || !profile.savedAddress) return
+        localStorage.setItem('sahayak-location-details', JSON.stringify(profile.savedAddress))
+        setSavedAddress(profile.savedAddress.formattedAddress)
+        onLocationChange(profile.savedAddress.city)
+      } catch {
+        // Keep the current device's cached location if the account address cannot be loaded.
+      }
+    }
+    void loadAccountAddress()
+    return () => { active = false }
+  }, [currentPage])
 
   useEffect(() => {
     if (!navOpen) return
@@ -105,13 +124,26 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 })
   }
 
-  const confirmDetectedAddress = () => {
+  const confirmDetectedAddress = async () => {
     if (!pendingAddress) return
-    localStorage.setItem('sahayak-location-details', JSON.stringify(pendingAddress))
-    setSavedAddress(pendingAddress.formattedAddress)
-    onLocationChange(pendingAddress.city)
+    const address = pendingAddress as SavedAccountAddress
+    localStorage.setItem('sahayak-location-details', JSON.stringify(address))
+    setSavedAddress(address.formattedAddress)
+    onLocationChange(address.city)
     setLocationSearch('')
-    setGeoMessage(lang === 'kn' ? 'ಪೂರ್ಣ ವಿಳಾಸ ಉಳಿಸಲಾಗಿದೆ.' : 'Full address saved and ready to use.')
+    const user = getCurrentFirebaseUser()
+    if (user) {
+      try {
+        await marketplaceAPI.saveMyAddress(address)
+        setGeoMessage(lang === 'kn' ? 'ವಿಳಾಸ ನಿಮ್ಮ ಖಾತೆಗೆ ಉಳಿಸಲಾಗಿದೆ.' : 'Address saved to your account and synced across devices.')
+      } catch (error) {
+        setGeoStatus('error')
+        setGeoMessage(error instanceof Error ? error.message : 'Address saved on this device, but account sync failed.')
+        return
+      }
+    } else {
+      setGeoMessage(lang === 'kn' ? 'ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ. ಖಾತೆಗೆ ಉಳಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ.' : 'Saved on this device. Sign in to sync it to your account.')
+    }
     setPendingAddress(null)
     setLocationOpen(false)
   }

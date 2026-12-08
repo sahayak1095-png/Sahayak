@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
-import { marketplaceAPI } from '../services/api'
+import { marketplaceAPI, type SavedAccountAddress } from '../services/api'
 import { getCurrentFirebaseUser, signOutCurrentUser } from '../services/firebaseAuth'
 
 type AccountProfile = { displayName: string; phone: string; preferredLanguage: string; roles: string[] }
-type SavedAddress = { formattedAddress?: string; city?: string }
+type SavedAddress = SavedAccountAddress
 
 const roleOptions = [
   { value: 'Customer', label: 'Customer', description: 'Book home and everyday services' },
@@ -42,12 +42,28 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
           if (active) {
             setProfile(account)
             setName(account.displayName || '')
+            if (account.savedAddress) {
+              setAddress(account.savedAddress)
+              localStorage.setItem('sahayak-location-details', JSON.stringify(account.savedAddress))
+            } else {
+              const localAddress = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null') as SavedAddress | null
+              if (localAddress?.formattedAddress) {
+                try {
+                  const saved = await marketplaceAPI.saveMyAddress(localAddress)
+                  if (active) setAddress(saved.savedAddress)
+                } catch {
+                  if (active) setAddress(localAddress)
+                }
+              }
+            }
           }
         }
-        try {
-          const saved = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')
-          if (active) setAddress(saved)
-        } catch { if (active) setAddress(null) }
+        if (token.claims.admin === true) {
+          try {
+            const saved = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')
+            if (active) setAddress(saved)
+          } catch { if (active) setAddress(null) }
+        }
       } catch (cause) {
         if (active) setError(cause instanceof Error && cause.message === 'PROFILE_NOT_FOUND'
           ? 'Your mobile is verified, but your Saha-yak profile has not been created yet.'
@@ -141,7 +157,7 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
             <div className="profile-panel">
               <div className="profile-panel-heading"><div><h2>Saved location</h2><p>Your currently selected service area.</p></div><button className="profile-text-button" onClick={() => onNavigate('home')}>Change location</button></div>
               <strong className="profile-address">{address?.formattedAddress || localStorage.getItem('sahayak-location') || 'No full address saved yet'}</strong>
-              <small className="profile-note">{address?.formattedAddress ? 'This address is currently saved on this browser/device.' : 'Choose a location from the header to set your service area.'}</small>
+              <small className="profile-note">{address?.formattedAddress ? 'This address is saved to your Saha-yak account and syncs across devices.' : 'Choose a location from the header to set your service area.'}</small>
             </div>
           </>
         ) : (
