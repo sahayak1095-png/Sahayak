@@ -36,9 +36,9 @@ export default function AdminManagementPage() {
         marketplaceAPI.getAdminProviders(),
         dashboardAPI.getAdminProperties(),
         requestsAPI.getStats(),
-        adminConsoleAPI.getUsers(),
-        adminConsoleAPI.getReports(),
-        adminConsoleAPI.getActivity(100)
+        adminConsoleAPI.getUsers().catch(() => []),
+        adminConsoleAPI.getReports().catch(() => null),
+        adminConsoleAPI.getActivity(100).catch(() => [])
       ])
       setSellers(sellerRows)
       setProviders(providerRows)
