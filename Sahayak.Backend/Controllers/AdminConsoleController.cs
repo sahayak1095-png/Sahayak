@@ -45,7 +45,6 @@ public class AdminConsoleController(SahayakContext db) : ControllerBase
         var now = DateTime.UtcNow;
         var monthStart = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
         var users = db.MarketplaceUsers.AsNoTracking();
-        var roles = db.MarketplaceUserRoles.AsNoTracking();
         var requests = db.ServiceRequests.AsNoTracking();
         var properties = db.PropertyListings.AsNoTracking();
         var requestStatuses = await requests.GroupBy(x => x.Status)
@@ -59,9 +58,9 @@ public class AdminConsoleController(SahayakContext db) : ControllerBase
             {
                 total = await users.CountAsync(),
                 newThisMonth = await users.CountAsync(x => x.CreatedAt >= monthStart),
-                customers = await roles.CountAsync(x => x.Role == "Customer"),
-                providers = await roles.CountAsync(x => x.Role == "Provider"),
-                sellers = await roles.CountAsync(x => x.Role == "Seller" || x.Role == "Agent")
+                customers = await users.CountAsync(x => x.Roles.Any(r => r.Role == "Customer")),
+                providers = await users.CountAsync(x => x.Roles.Any(r => r.Role == "Provider")),
+                sellers = await users.CountAsync(x => x.Roles.Any(r => r.Role == "Seller" || r.Role == "Agent"))
             },
             serviceRequests = new
             {
