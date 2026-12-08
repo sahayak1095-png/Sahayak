@@ -3,6 +3,9 @@ import {
   getAuth,
   RecaptchaVerifier,
   signInWithPhoneNumber,
+  onAuthStateChanged,
+  signOut,
+  type User,
   type ConfirmationResult
 } from 'firebase/auth'
 
@@ -48,6 +51,8 @@ export async function verifyPhoneCode(code: string) {
   }
 
   const result = await confirmation.confirm(code)
+  // Mark this browser tab as verified before Firebase publishes the auth-state change.
+  sessionStorage.setItem('sahayak-auth-session', 'verified')
   confirmation = null
   if (verifier) {
     await verifier.clear()
@@ -59,4 +64,13 @@ export async function verifyPhoneCode(code: string) {
 export function getCurrentFirebaseUser() {
   if (!isConfigured || getApps().length === 0) return null
   return getAuth(getApp()).currentUser
+}
+
+
+export function subscribeToAuthState(callback: (user: User | null) => void) {
+  return onAuthStateChanged(getFirebaseAuth(), callback)
+}
+
+export async function signOutFirebaseUser() {
+  await signOut(getFirebaseAuth())
 }
