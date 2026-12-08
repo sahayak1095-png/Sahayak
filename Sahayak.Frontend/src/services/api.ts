@@ -180,7 +180,7 @@ export const requestsAPI = {
     if (status && status !== 'All') params.append('status', status);
     if (search) params.append('search', search);
     
-    const response = await fetch(`${API_BASE_URL}/requests/all?${params}`);
+    const response = await fetch(`${API_BASE_URL}/requests/all?${params}`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Failed to fetch requests');
     return response.json();
   },
@@ -188,7 +188,7 @@ export const requestsAPI = {
   updateStatus: async (id: number, status: string): Promise<ServiceRequest> => {
     const response = await fetch(`${API_BASE_URL}/requests/${id}/status`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders(),
       body: JSON.stringify({ status })
     });
     if (!response.ok) throw new Error('Failed to update status');
@@ -197,7 +197,8 @@ export const requestsAPI = {
 
   deleteRequest: async (id: number): Promise<void> => {
     const response = await fetch(`${API_BASE_URL}/requests/${id}`, {
-      method: 'DELETE'
+      method: 'DELETE',
+      headers: await authHeaders()
     });
     if (!response.ok) throw new Error('Failed to delete request');
   },
@@ -207,7 +208,7 @@ export const requestsAPI = {
   },
 
   getStats: async (): Promise<AdminStats> => {
-    const response = await fetch(`${API_BASE_URL}/requests/stats`);
+    const response = await fetch(`${API_BASE_URL}/requests/stats`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Failed to fetch stats');
     return response.json();
   }
