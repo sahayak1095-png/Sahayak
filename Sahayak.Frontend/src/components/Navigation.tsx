@@ -28,6 +28,9 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle')
   const [geoMessage, setGeoMessage] = useState('')
   const [pendingAddress, setPendingAddress] = useState<AddressDetails | null>(null)
+  const [savedAddress, setSavedAddress] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')?.formattedAddress || '' } catch { return '' }
+  })
   const locationOptions = ['Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Gokarna', 'Ankola']
   const filteredLocations = locationOptions.filter(item => item.toLowerCase().includes(locationSearch.toLowerCase()))
 
@@ -107,6 +110,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const confirmDetectedAddress = () => {
     if (!pendingAddress) return
     localStorage.setItem('sahayak-location-details', JSON.stringify(pendingAddress))
+    setSavedAddress(pendingAddress.formattedAddress)
     onLocationChange(pendingAddress.city)
     setLocationSearch('')
     setGeoMessage(lang === 'kn' ? 'ಪೂರ್ಣ ವಿಳಾಸ ಉಳಿಸಲಾಗಿದೆ.' : 'Full address saved and ready to use.')
@@ -155,7 +159,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
 
         <div className="location-picker">
           <button type="button" className="location-trigger" aria-expanded={locationOpen} aria-controls="location-panel" onClick={() => { setLocationOpen(open => !open); setLocationSearch(''); setGeoMessage(''); setGeoStatus('idle') }}>
-            <span className="location-pin">⌖</span><span className="location-trigger-copy"><small>{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'YOUR LOCATION'}</small><strong>{selectedLocation}</strong></span><span aria-hidden="true">⌄</span>
+            <span className="location-pin">⌖</span><span className="location-trigger-copy"><small>{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'YOUR LOCATION'}</small><strong>{selectedLocation}</strong>{savedAddress && <small className="location-full-address" title={savedAddress}>{savedAddress}</small>}</span><span aria-hidden="true">⌄</span>
           </button>
           {locationOpen && <div className="location-panel" id="location-panel">
             <div className="location-panel-heading"><strong>{lang === 'kn' ? 'ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose your location'}</strong><button type="button" aria-label="Close location selector" onClick={() => setLocationOpen(false)}>×</button></div>
@@ -175,8 +179,8 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             </div>}
             <input className="location-search" value={locationSearch} onChange={event => setLocationSearch(event.target.value)} placeholder={lang === 'kn' ? 'ನಗರ ಅಥವಾ ಊರನ್ನು ಹುಡುಕಿ' : 'Search city or town'} autoFocus />
             <div className="location-options">
-              {filteredLocations.map(item => <button type="button" key={item} className={selectedLocation === item ? 'selected' : ''} onClick={() => { localStorage.removeItem('sahayak-location-details'); onLocationChange(item); setPendingAddress(null); setLocationOpen(false) }}><span>⌖</span>{item}<b>{selectedLocation === item ? '✓' : '→'}</b></button>)}
-              {filteredLocations.length === 0 && locationSearch.trim() && <button type="button" className="location-custom" onClick={() => { localStorage.removeItem('sahayak-location-details'); onLocationChange(locationSearch.trim()); setPendingAddress(null); setLocationOpen(false) }}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ಬಳಸಿ' : 'Use'} “{locationSearch}”</button>}
+              {filteredLocations.map(item => <button type="button" key={item} className={selectedLocation === item ? 'selected' : ''} onClick={() => { localStorage.removeItem('sahayak-location-details'); setSavedAddress(''); onLocationChange(item); setPendingAddress(null); setLocationOpen(false) }}><span>⌖</span>{item}<b>{selectedLocation === item ? '✓' : '→'}</b></button>)}
+              {filteredLocations.length === 0 && locationSearch.trim() && <button type="button" className="location-custom" onClick={() => { localStorage.removeItem('sahayak-location-details'); setSavedAddress(''); onLocationChange(locationSearch.trim()); setPendingAddress(null); setLocationOpen(false) }}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ಬಳಸಿ' : 'Use'} “{locationSearch}”</button>}
             </div>
             <small className="location-coverage">{lang === 'kn' ? 'ಪ್ರಸ್ತುತ ವ್ಯಾಪ್ತಿ: ಬೆಂಗಳೂರು ಮತ್ತು ಉತ್ತರ ಕನ್ನಡ' : 'Current coverage: Bengaluru & Uttara Kannada'}</small>
             <small className="location-attribution">Location names by OpenStreetMap contributors</small>
