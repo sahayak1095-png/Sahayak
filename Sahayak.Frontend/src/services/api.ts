@@ -164,13 +164,13 @@ export const requestsAPI = {
   },
 
   getById: async (id: number): Promise<ServiceRequest> => {
-    const response = await fetch(`${API_BASE_URL}/requests/${id}`);
+    const response = await fetch(`${API_BASE_URL}/requests/${id}`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Failed to fetch request');
     return response.json();
   },
 
   getByReference: async (referenceId: string): Promise<ServiceRequest> => {
-    const response = await fetch(`${API_BASE_URL}/requests/reference/${referenceId}`);
+    const response = await fetch(`${API_BASE_URL}/requests/reference/${referenceId}`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Failed to fetch request');
     return response.json();
   },
