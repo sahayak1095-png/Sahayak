@@ -248,6 +248,37 @@ export const logsAPI = {
 };
 
 // Admin API
+export const adminServiceCatalogueAPI = {
+  getAll: async (): Promise<AdminServiceCategory[]> => {
+    const response = await fetch(`${API_BASE_URL}/categories/admin/list`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load service catalogue.');
+    return response.json();
+  },
+  createCategory: async (name: string, icon: string): Promise<AdminServiceCategory> => {
+    const response = await fetch(`${API_BASE_URL}/categories`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ name, icon }) });
+    if (!response.ok) throw new Error(response.status === 409 ? 'This category already exists.' : 'Unable to create category.');
+    return response.json();
+  },
+  updateCategory: async (id: number, name: string, icon: string): Promise<AdminServiceCategory> => {
+    const response = await fetch(`${API_BASE_URL}/categories/${id}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ name, icon }) });
+    if (!response.ok) throw new Error(response.status === 409 ? 'This category name is already used.' : 'Unable to update category.');
+    return response.json();
+  },
+  deleteCategory: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/categories/${id}`, { method: 'DELETE', headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to delete category.');
+  },
+  createItem: async (name: string, categoryId: number): Promise<{ id: number; name: string; categoryId: number; categoryName: string }> => {
+    const response = await fetch(`${API_BASE_URL}/serviceitems`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ name, categoryId }) });
+    if (!response.ok) throw new Error(response.status === 409 ? 'This service already exists in that category.' : 'Unable to add service.');
+    return response.json();
+  },
+  deleteItem: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/serviceitems/${id}`, { method: 'DELETE', headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to remove service.');
+  }
+};
+
 export const adminConsoleAPI = {
   getUsers: async (search = '', role = 'All'): Promise<AdminConsoleUser[]> => {
     const params = new URLSearchParams();
@@ -321,6 +352,13 @@ title: string;
   pinCode?: string;
   contactPhone: string;
   imageUrls?: string[];
+}
+
+export interface AdminServiceCategory {
+  id: number;
+  name: string;
+  icon: string;
+  items: Array<{ id: number; name: string }>;
 }
 
 export interface AdminConsoleUser {
