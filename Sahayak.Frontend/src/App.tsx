@@ -9,6 +9,7 @@ import NewAccountPage from './pages/NewAccountPage'
 import DashboardPage from './pages/DashboardPage'
 import ProfilePage from './pages/ProfilePage'
 import Footer from './components/Footer'
+import NotificationCenter from './components/NotificationCenter'
 import { getCurrentFirebaseUser } from './services/firebaseAuth'
 import './new-experience.css'
 
@@ -36,6 +37,7 @@ function App() {
   return (
     <LanguageProvider>
       <div className="app">
+        <NotificationCenter />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <main>
           {currentPage === 'home' && <HomePage onNavigate={navigate} />}

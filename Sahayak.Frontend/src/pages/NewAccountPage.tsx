@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { sendPhoneVerification, verifyPhoneCode } from '../services/firebaseAuth'
 import { marketplaceAPI } from '../services/api'
@@ -133,6 +133,34 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const [error, setError] = useState('')
   const [isBusy, setIsBusy] = useState(false)
   const [isExistingAccount, setIsExistingAccount] = useState(false)
+  const [resendSeconds, setResendSeconds] = useState(30)
+  const otpInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (step !== 1 || resendSeconds <= 0) return
+    const timer = window.setTimeout(() => setResendSeconds(value => Math.max(0, value - 1)), 1000)
+    return () => window.clearTimeout(timer)
+  }, [step, resendSeconds])
+
+  useEffect(() => {
+    if (step === 1) otpInputRef.current?.focus()
+  }, [step])
+
+  const resendCode = async () => {
+    if (resendSeconds > 0 || isBusy) return
+    setError('')
+    setIsBusy(true)
+    try {
+      await sendPhoneVerification(phone)
+      setOtp('')
+      setResendSeconds(30)
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : ''
+      setError(message || (lang === 'kn' ? 'ಕೋಡ್ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Could not resend the code. Please try again.'))
+    } finally {
+      setIsBusy(false)
+    }
+  }
 
   const toggleRole = (value: RoleKey) => {
     setRoles(current => current.includes(value) ? current.filter(item => item !== value) : [...current, value])
@@ -182,7 +210,13 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
           } else { throw profileError }
         }
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : 'The verification code is invalid or expired.')
+        const code = cause && typeof cause === 'object' && 'code' in cause ? String((cause as { code?: string }).code) : ''
+        const friendly = code.includes('invalid-verification-code')
+          ? (lang === 'kn' ? 'ತಪ್ಪಾದ OTP. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.' : 'That code doesn’t look right. Check it and try again.')
+          : code.includes('code-expired')
+            ? (lang === 'kn' ? 'ಈ OTP ಅವಧಿ ಮುಗಿದಿದೆ. ಹೊಸ ಕೋಡ್ ಪಡೆಯಿರಿ.' : 'This code has expired. Request a new code and try again.')
+            : ''
+        setError(friendly || (cause instanceof Error ? cause.message : (lang === 'kn' ? 'ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Verification failed. Please try again.')))
       } finally {
         setIsBusy(false)
       }
@@ -260,7 +294,13 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
                 <h2>{t.otpTitle}</h2>
                 <p>{t.otpSub} <strong>+91 {phone}</strong></p>
                 <label className="account-label" htmlFor="account-otp">{t.otpLabel}</label>
-                <input className="account-input account-otp-input" id="account-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder={t.otpPlaceholder} />
+                <input ref={otpInputRef} className="account-input account-otp-input" id="account-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder={t.otpPlaceholder} />
+                <div className="account-otp-resend-row">
+                  <span>{lang === 'kn' ? 'ಕೋಡ್ ಬಂದಿಲ್ಲವೇ?' : 'Didn’t receive the code?'}</span>
+                  <button type="button" onClick={resendCode} disabled={resendSeconds > 0 || isBusy}>
+                    {resendSeconds > 0 ? `${lang === 'kn' ? 'ಮತ್ತೆ ಕಳುಹಿಸಿ' : 'Resend code'} (${resendSeconds}s)` : (lang === 'kn' ? 'ಮತ್ತೆ ಕಳುಹಿಸಿ' : 'Resend code')}
+                  </button>
+                </div>
                 <div className="account-demo-note">{t.demo}</div>
                 {isBusy && (
                   <div className="account-otp-loading" role="status" aria-live="polite">
