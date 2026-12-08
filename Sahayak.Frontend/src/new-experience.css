@@ -883,3 +883,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
  .booking-progress li:not(:last-child)::after { left:calc(50% + 12px); width:calc(100% - 14px); }
  .dashboard-booking-footer { display:grid; }
 }
+
+
+/* Provider workspace */
+.provider-job-card { align-items:flex-start; gap:18px; }
+.provider-job-card .admin-account-info { min-width:0; }
+.provider-job-card .admin-account-info small { overflow-wrap:anywhere; }
+.provider-job-card .admin-account-controls { min-width:150px; }
+.provider-job-card .admin-account-controls select { max-width:190px; }
+@media(max-width:640px) {
+  .provider-job-card { display:grid; }
+  .provider-job-card .admin-account-controls { display:flex; flex-wrap:wrap; align-items:center; }
+}
