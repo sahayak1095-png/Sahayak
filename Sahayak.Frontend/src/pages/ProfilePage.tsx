@@ -64,7 +64,7 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
     if (!profile || !name.trim()) { setError('Please enter your name.'); return }
     setSaving(true); setError(''); setMessage('')
     try {
-      const updated = await marketplaceAPI.saveUser({
+      await marketplaceAPI.saveUser({
         phone: profile.phone,
         displayName: name.trim(),
         preferredLanguage: lang,
