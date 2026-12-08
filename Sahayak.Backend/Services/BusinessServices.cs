@@ -8,6 +8,9 @@ public interface IServiceRequestService
 {
     Task<ServiceRequestDto> CreateRequestAsync(CreateServiceRequestDto dto, string firebaseUid);
     Task<List<ServiceRequestDto>> GetRequestsForUserAsync(string firebaseUid);
+    Task<List<ServiceRequestDto>> GetRequestsForProviderAsync(string firebaseUid);
+    Task<ServiceRequestDto?> AssignProviderAsync(int id, string providerFirebaseUid);
+    Task<ServiceRequestDto?> UpdateProviderStatusAsync(int id, string providerFirebaseUid, string status);
     Task<ServiceRequestDto?> GetRequestAsync(int id);
     Task<ServiceRequestDto?> GetRequestByReferenceAsync(string referenceId);
     Task<List<ServiceRequestDto>> GetAllRequestsAsync(string? statusFilter = null, string? searchQuery = null);
@@ -111,6 +114,41 @@ public class ServiceRequestService : IServiceRequestService
         return requests.Select(MapToDto).ToList();
     }
 
+    public async Task<List<ServiceRequestDto>> GetRequestsForProviderAsync(string firebaseUid)
+    {
+        var requests = await _context.ServiceRequests.AsNoTracking()
+            .Where(r => r.AssignedProviderFirebaseUid == firebaseUid)
+            .OrderByDescending(r => r.SubmittedAt).ToListAsync();
+        return requests.Select(MapToDto).ToList();
+    }
+
+    public async Task<ServiceRequestDto?> AssignProviderAsync(int id, string providerFirebaseUid)
+    {
+        var provider = await _context.ServiceProviderProfiles.SingleOrDefaultAsync(p =>
+            p.FirebaseUid == providerFirebaseUid && p.VerificationStatus == "Verified" && p.Status == "Active" && p.IsAvailable);
+        if (provider == null) throw new InvalidOperationException("Choose a verified, active and available service provider.");
+        var request = await _context.ServiceRequests.FindAsync(id);
+        if (request == null) return null;
+        request.AssignedProviderFirebaseUid = providerFirebaseUid;
+        request.Status = "Assigned";
+        request.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+        return MapToDto(request);
+    }
+
+    public async Task<ServiceRequestDto?> UpdateProviderStatusAsync(int id, string providerFirebaseUid, string status)
+    {
+        if (status != "In Progress" && status != "Completed")
+            throw new InvalidOperationException("Providers can move assigned jobs to In Progress or Completed.");
+        var request = await _context.ServiceRequests.SingleOrDefaultAsync(r =>
+            r.Id == id && r.AssignedProviderFirebaseUid == providerFirebaseUid);
+        if (request == null) return null;
+        request.Status = status;
+        request.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+        return MapToDto(request);
+    }
+
     public async Task<ServiceRequestDto?> UpdateStatusAsync(int id, string status)
     {
         var request = await _context.ServiceRequests.FindAsync(id);
@@ -169,6 +207,7 @@ public class ServiceRequestService : IServiceRequestService
         {
             Id = request.Id,
             FirebaseUid = request.FirebaseUid,
+            AssignedProviderFirebaseUid = request.AssignedProviderFirebaseUid,
             ReferenceId = request.ReferenceId,
             Name = request.Name,
             Phone = request.Phone,
