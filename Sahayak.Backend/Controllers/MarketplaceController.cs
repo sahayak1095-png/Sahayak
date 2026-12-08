@@ -253,6 +253,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
             ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls), Status = "Pending"
         };
         db.PropertyListings.Add(p);
+        await db.SaveChangesAsync();
         AddNotification(uid, "Listing submitted", $"Your property {p.ReferenceId} was submitted for admin review.", "Property", "PropertyListing", p.Id.ToString());
         await db.SaveChangesAsync();
         return Created("/api/marketplace/properties/" + p.Id, new { p.Id, p.ReferenceId, p.Status });
@@ -290,6 +291,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         if (listing == null) return NotFound();
         var e = new PropertyEnquiry { PropertyListingId = id, EnquirerFirebaseUid = uid, Name = dto.Name, Phone = verifiedPhone!, Message = dto.Message ?? "" };
         db.PropertyEnquiries.Add(e);
+        await db.SaveChangesAsync();
         AddNotification(listing.OwnerFirebaseUid, "New property enquiry", $"Someone has enquired about {listing.Title}.", "PropertyEnquiry", "PropertyEnquiry", e.Id.ToString());
         await db.SaveChangesAsync();
         return Ok(new { e.Id, e.Status, e.CreatedAt });
@@ -315,6 +317,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
             PreferredDate = DateTime.SpecifyKind(dto.PreferredDate, DateTimeKind.Utc), PreferredTime = dto.PreferredTime
         };
         db.PropertyVisits.Add(v);
+        await db.SaveChangesAsync();
         AddNotification(listing.OwnerFirebaseUid, "Property visit requested", $"A visit was requested for {listing.Title} on {v.PreferredDate:dd MMM yyyy}.", "PropertyVisit", "PropertyVisit", v.Id.ToString());
         await db.SaveChangesAsync();
         return Ok(new { v.Id, v.Status, v.CreatedAt });
