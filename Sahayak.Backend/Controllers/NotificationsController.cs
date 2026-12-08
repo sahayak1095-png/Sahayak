@@ -19,13 +19,14 @@ public class NotificationsController(SahayakContext db) : ControllerBase
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         limit = Math.Clamp(limit, 1, 100);
+        var unreadCount = await db.MarketplaceNotifications.CountAsync(x => x.RecipientFirebaseUid == uid && !x.IsRead);
         var rows = await db.MarketplaceNotifications.AsNoTracking()
             .Where(x => x.RecipientFirebaseUid == uid)
             .OrderByDescending(x => x.CreatedAt)
             .Take(limit)
             .Select(x => new { x.Id, x.Title, x.Message, x.Type, x.RelatedEntityType, x.RelatedEntityId, x.IsRead, x.CreatedAt })
             .ToListAsync();
-        return Ok(new { items = rows, unreadCount = rows.Count(x => !x.IsRead) });
+        return Ok(new { items = rows, unreadCount });
     }
 
     [HttpPut("{id:long}/read")]
