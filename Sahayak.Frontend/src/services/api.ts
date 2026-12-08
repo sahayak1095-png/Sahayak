@@ -354,6 +354,15 @@ title: string;
   imageUrls?: string[];
 }
 
+export interface AdminPropertyEnquiry {
+  id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
+  ownerFirebaseUid: string; name: string; phone: string; message: string; status: string; createdAt: string;
+}
+export interface AdminPropertyVisit {
+  id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
+  ownerFirebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; status: string; createdAt: string;
+}
+
 export interface AdminServiceCategory {
   id: number;
   name: string;
@@ -616,6 +625,18 @@ export const dashboardAPI = {
   getReceivedPropertyEnquiries: () => dashboardGet<DashboardPropertyActivity[]>('received-property-enquiries'),
   getReceivedPropertyVisits: () => dashboardGet<DashboardPropertyActivity[]>('received-property-visits'),
   getAdminProperties: () => dashboardGet<AdminPropertyListing[]>('admin/properties'),
+  getAdminPropertyEnquiries: () => dashboardGet<AdminPropertyEnquiry[]>('admin/property-enquiries'),
+  getAdminPropertyVisits: () => dashboardGet<AdminPropertyVisit[]>('admin/property-visits'),
+  updateAdminPropertyEnquiryStatus: async (id: number, status: 'New' | 'Contacted' | 'Closed') => {
+    const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-enquiries/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
+    if (!response.ok) throw new Error('Unable to update property enquiry.');
+    return response.json() as Promise<{ id: number; status: string }>;
+  },
+  updateAdminPropertyVisitStatus: async (id: number, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
+    const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
+    if (!response.ok) throw new Error('Unable to update property visit.');
+    return response.json() as Promise<{ id: number; status: string }>;
+  },
   moderateProperty: async (id: number, status: 'Published' | 'Rejected' | 'NeedsChanges') => {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/moderation`, {
       method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status })
