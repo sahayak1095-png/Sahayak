@@ -3,6 +3,7 @@ import {
   getAuth,
   RecaptchaVerifier,
   signInWithPhoneNumber,
+  signOut,
   type ConfirmationResult
 } from 'firebase/auth'
 
@@ -59,4 +60,9 @@ export async function verifyPhoneCode(code: string) {
 export function getCurrentFirebaseUser() {
   if (!isConfigured || getApps().length === 0) return null
   return getAuth(getApp()).currentUser
+}
+
+export async function signOutCurrentUser() {
+  if (!isConfigured || getApps().length === 0) return
+  await signOut(getAuth(getApp()))
 }
