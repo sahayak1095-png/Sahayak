@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { adminServiceCatalogueAPI, type AdminServiceCategory } from '../services/api'
 
 export default function AdminServiceCataloguePage() {
@@ -28,7 +28,7 @@ export default function AdminServiceCataloguePage() {
 
   useEffect(() => { void load() }, [load])
 
-  const addCategory = async (event: React.FormEvent) => {
+  const addCategory = async (event: FormEvent) => {
     event.preventDefault()
     if (!categoryName.trim()) return
     setSaving(true); setError(''); setNotice('')
