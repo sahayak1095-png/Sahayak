@@ -63,7 +63,8 @@ public class PaymentsController(SahayakContext db) : ControllerBase
                               AdminNote = payment == null ? null : payment.AdminNote,
                               UpdatedAt = payment == null ? booking.UpdatedAt : payment.UpdatedAt
                           }).OrderByDescending(x => x.UpdatedAt).Take(250).ToListAsync();
-        return Ok(status == "All" ? rows : rows.Where(x => x.PaymentStatus == status));
+        var filtered = status == "All" ? rows : rows.Where(x => x.PaymentStatus == status).ToList();
+        return Ok(filtered);
     }
 
     [HttpPut("admin/{serviceRequestId:int}")]
@@ -92,16 +93,17 @@ public class PaymentsController(SahayakContext db) : ControllerBase
         payment.AdminNote = string.IsNullOrWhiteSpace(dto.AdminNote) ? null : dto.AdminNote.Trim();
         payment.UpdatedByFirebaseUid = FirebaseUid ?? string.Empty;
         payment.UpdatedAt = now;
-        db.MarketplaceNotifications.Add(new MarketplaceNotification
-        {
-            RecipientFirebaseUid = booking.FirebaseUid ?? string.Empty,
-            Title = "Payment status updated",
-            Message = $"Payment for booking {booking.ReferenceId} is now {dto.Status}.",
-            Type = "Payment",
-            RelatedEntityType = "ServicePayment",
-            RelatedEntityId = serviceRequestId.ToString(),
-            CreatedAt = now
-        });
+        if (!string.IsNullOrWhiteSpace(booking.FirebaseUid))
+            db.MarketplaceNotifications.Add(new MarketplaceNotification
+            {
+                RecipientFirebaseUid = booking.FirebaseUid,
+                Title = "Payment status updated",
+                Message = $"Payment for booking {booking.ReferenceId} is now {dto.Status}.",
+                Type = "Payment",
+                RelatedEntityType = "ServicePayment",
+                RelatedEntityId = serviceRequestId.ToString(),
+                CreatedAt = now
+            });
         await db.SaveChangesAsync();
         return Ok(new { serviceRequestId, payment.Status, payment.Amount, payment.Method, payment.TransactionReference, payment.UpdatedAt });
     }
