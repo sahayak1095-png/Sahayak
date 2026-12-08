@@ -80,16 +80,21 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           if (active) setServiceRequests(rows)
         } else if (activeRole === 'Provider') {
           const [provider, jobs] = await Promise.all([
-            dashboardAPI.getProviderProfile(),
+            dashboardAPI.getProviderProfile().catch(() => null),
             requestsAPI.getProviderMine()
           ])
           if (!active) return
-          setCategory(provider.primaryCategory || 'Electrical')
-          setServiceAreas(JSON.parse(provider.serviceAreasJson || '[]').join(', '))
-          setBio(provider.bio || '')
-          setProviderVerification(provider.verificationStatus)
-          setProviderStatus(provider.status)
-          setProviderAvailable(provider.isAvailable)
+          if (provider) {
+            setCategory(provider.primaryCategory || 'Electrical')
+            setServiceAreas(JSON.parse(provider.serviceAreasJson || '[]').join(', '))
+            setBio(provider.bio || '')
+            setProviderVerification(provider.verificationStatus)
+            setProviderStatus(provider.status)
+            setProviderAvailable(provider.isAvailable)
+          } else {
+            setProviderVerification('Pending')
+            setProviderStatus('Profile not submitted')
+          }
           setProviderJobs(jobs)
         } else if (activeRole === 'Buyer') {
           const [enquiries, visits] = await Promise.all([
