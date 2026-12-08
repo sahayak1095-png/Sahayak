@@ -33,6 +33,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   })
   const locationOptions = ['Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Gokarna', 'Ankola']
   const filteredLocations = locationOptions.filter(item => item.toLowerCase().includes(locationSearch.toLowerCase()))
+  const isSignedIn = Boolean(getCurrentFirebaseUser())
 
   useEffect(() => {
     if (!navOpen) return
@@ -141,7 +142,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         </button>
 
         <nav className={`nav-links ${navOpen ? 'open' : ''}`} id="main-nav" aria-label={lang === 'kn' ? 'ಮುಖ್ಯ ನ್ಯಾವಿಗೇಶನ್' : 'Main navigation'}>
-          {[...MENU_OPTIONS, ...(getCurrentFirebaseUser() ? [{ page: 'dashboard', labelKey: '' }] : [])].map(option => (
+          {[...MENU_OPTIONS.filter(option => option.page !== 'onboarding' || !isSignedIn), ...(isSignedIn ? [{ page: 'dashboard', labelKey: '' }] : [])].map(option => (
             <button
               key={option.page}
               className={`navlink ${currentPage === option.page ? 'on' : ''}`}
@@ -153,9 +154,9 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           ))}
         </nav>
 
-        <button className="nav-cta" onClick={() => handleNavigate('onboarding')}>
+        {!isSignedIn && <button className="nav-cta" onClick={() => handleNavigate('onboarding')}>
           {t('nav.getStarted')}
-        </button>
+        </button>}
 
         <div className="location-picker">
           <button type="button" className="location-trigger" aria-expanded={locationOpen} aria-controls="location-panel" onClick={() => { setLocationOpen(open => !open); setLocationSearch(''); setGeoMessage(''); setGeoStatus('idle') }}>
