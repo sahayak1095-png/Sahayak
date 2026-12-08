@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { dashboardAPI, marketplaceAPI, requestsAPI, type AdminMarketplaceAccount, type AdminPropertyListing, type AdminStats } from '../services/api'
+import { adminConsoleAPI, dashboardAPI, marketplaceAPI, requestsAPI, type AdminActivityItem, type AdminConsoleUser, type AdminMarketplaceAccount, type AdminPropertyListing, type AdminReportData, type AdminStats } from '../services/api'
 import AdminPropertyManagementPage from './AdminPropertyManagementPage'
 import AdminServiceRequestsPage from './AdminServiceRequestsPage'
+import AdminServiceCataloguePage from './AdminServiceCataloguePage'
 
-type Section = 'overview' | 'sellers' | 'providers' | 'properties' | 'requests'
+type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
@@ -14,6 +15,11 @@ export default function AdminManagementPage() {
   const [providers, setProviders] = useState<AdminMarketplaceAccount[]>([])
   const [propertyListings, setPropertyListings] = useState<AdminPropertyListing[]>([])
   const [requestStats, setRequestStats] = useState<AdminStats | null>(null)
+  const [allUsers, setAllUsers] = useState<AdminConsoleUser[]>([])
+  const [reportData, setReportData] = useState<AdminReportData | null>(null)
+  const [activityRows, setActivityRows] = useState<AdminActivityItem[]>([])
+  const [userSearch, setUserSearch] = useState('')
+  const [userRoleFilter, setUserRoleFilter] = useState('All')
   const [filter, setFilter] = useState<Filter>('All')
   const [category, setCategory] = useState('All categories')
   const [search, setSearch] = useState('')
@@ -26,16 +32,22 @@ export default function AdminManagementPage() {
     setLoading(true)
     setError('')
     try {
-      const [sellerRows, providerRows, propertyRows, serviceStats] = await Promise.all([
+      const [sellerRows, providerRows, propertyRows, serviceStats, userRows, reports, activity] = await Promise.all([
         marketplaceAPI.getAdminSellers(),
         marketplaceAPI.getAdminProviders(),
         dashboardAPI.getAdminProperties(),
-        requestsAPI.getStats()
+        requestsAPI.getStats(),
+        adminConsoleAPI.getUsers().catch(() => []),
+        adminConsoleAPI.getReports().catch(() => null),
+        adminConsoleAPI.getActivity(100).catch(() => [])
       ])
       setSellers(sellerRows)
       setProviders(providerRows)
       setPropertyListings(propertyRows)
       setRequestStats(serviceStats)
+      setAllUsers(userRows)
+      setReportData(reports)
+      setActivityRows(activity)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load admin dashboard data.')
     } finally {
@@ -64,6 +76,14 @@ export default function AdminManagementPage() {
   })
   const sellerCounts = counts(sellers)
   const providerCounts = counts(providers)
+
+  const visibleUsers = useMemo(() => {
+    const q = userSearch.trim().toLowerCase()
+    return allUsers.filter(user =>
+      (userRoleFilter === 'All' || user.roles.includes(userRoleFilter)) &&
+      (!q || [user.displayName, user.phone, user.firebaseUid, ...user.roles].join(' ').toLowerCase().includes(q))
+    )
+  }, [allUsers, userSearch, userRoleFilter])
 
   const moderate = async (row: AdminMarketplaceAccount, action: 'verify' | 'reject' | 'suspend' | 'activate') => {
     setBusyUid(row.firebaseUid)
@@ -122,6 +142,10 @@ export default function AdminManagementPage() {
       </div>
       <div className="admin-management-tabs" role="tablist" aria-label="Marketplace administration">
         <button role="tab" aria-selected={section === 'overview'} className={section === 'overview' ? 'active' : ''} onClick={() => setSection('overview')}>Overview</button>
+        <button role="tab" aria-selected={section === 'users'} className={section === 'users' ? 'active' : ''} onClick={() => setSection('users')}>All users <span>{allUsers.length}</span></button>
+        <button role="tab" aria-selected={section === 'reports'} className={section === 'reports' ? 'active' : ''} onClick={() => setSection('reports')}>Reports</button>
+        <button role="tab" aria-selected={section === 'catalogue'} className={section === 'catalogue' ? 'active' : ''} onClick={() => setSection('catalogue')}>Service catalogue</button>
+        <button role="tab" aria-selected={section === 'activity'} className={section === 'activity' ? 'active' : ''} onClick={() => setSection('activity')}>Activity history</button>
         <button role="tab" aria-selected={section === 'sellers'} className={section === 'sellers' ? 'active' : ''} onClick={() => { setSection('sellers'); setFilter('All'); setSearch('') }}>Property sellers <span>{sellerCounts.all}</span></button>
         <button role="tab" aria-selected={section === 'providers'} className={section === 'providers' ? 'active' : ''} onClick={() => { setSection('providers'); setFilter('All'); setSearch('') }}>Service providers <span>{providerCounts.all}</span></button>
         <button role="tab" aria-selected={section === 'properties'} className={section === 'properties' ? 'active' : ''} onClick={() => { setSection('properties'); setFilter('All'); setSearch('') }}>Property approvals</button>
@@ -136,6 +160,7 @@ export default function AdminManagementPage() {
           <span className="admin-overview-updated">Refresh to get latest counts</span>
         </div>
         <div className="dashboard-card-grid admin-overview-grid">
+          <article className="dashboard-card"><small>Registered users</small><strong>{allUsers.length}</strong><p>{reportData?.users.newThisMonth ?? 0} joined this month</p><button className="new-btn new-btn-secondary" onClick={() => setSection('users')}>View users</button></article>
           <article className="dashboard-card"><small>Property sellers</small><strong>{sellerCounts.all}</strong><p>{sellerCounts.pending} pending review</p><button className="new-btn new-btn-secondary" onClick={() => setSection('sellers')}>Manage sellers</button></article>
           <article className="dashboard-card"><small>Service providers</small><strong>{providerCounts.all}</strong><p>{providerCounts.pending} pending verification</p><button className="new-btn new-btn-secondary" onClick={() => setSection('providers')}>Manage providers</button></article>
           <article className="dashboard-card"><small>Property listings</small><strong>{propertyListings.length}</strong><p>{propertyListings.filter(x => x.status === 'Pending').length} awaiting approval</p><button className="new-btn new-btn-secondary" onClick={() => setSection('properties')}>Review properties</button></article>
@@ -150,7 +175,57 @@ export default function AdminManagementPage() {
             <button onClick={() => setSection('requests')}><span><b>New service bookings</b><small>Contact customers and assign providers</small></span><strong>{requestStats?.newRequests ?? 0}</strong></button>
           </div>
         </div>
-      </> : section === 'properties' ? <AdminPropertyManagementPage /> : section === 'requests' ? <AdminServiceRequestsPage /> : <>
+      </> : section === 'users' ? <>
+        <div className="dashboard-panel admin-accounts-panel">
+          <div className="dashboard-panel-heading"><div><h3>Registered users</h3><p>{visibleUsers.length} of {allUsers.length} marketplace accounts</p></div></div>
+          <div className="admin-management-filters">
+            <input aria-label="Search registered users" value={userSearch} onChange={e => setUserSearch(e.target.value)} placeholder="Search name, mobile, role or account ID…" />
+            <select aria-label="Filter users by role" value={userRoleFilter} onChange={e => setUserRoleFilter(e.target.value)}>
+              {['All', 'Customer', 'Provider', 'Seller', 'Agent', 'Buyer'].map(role => <option key={role}>{role}</option>)}
+            </select>
+          </div>
+          {loading ? <p className="dashboard-empty">Loading registered users…</p> : visibleUsers.length ? <div className="dashboard-list">{visibleUsers.map(user => <article className="dashboard-list-item admin-account-row" key={user.firebaseUid}>
+            <div className="admin-account-main"><span className="admin-account-avatar">{(user.displayName || '?').slice(0,1).toUpperCase()}</span><div className="admin-account-info">
+              <b>{user.displayName || 'Unnamed user'}</b><small>{user.phone} · Joined {new Date(user.createdAt).toLocaleDateString('en-IN')}</small><small>{user.roles.length ? user.roles.join(' · ') : 'No marketplace role selected'}</small>
+              <small>Account ID: {user.firebaseUid.slice(0, 10)}…</small>
+            </div></div>
+            <div className="admin-account-controls"><span className="dashboard-status active">Registered</span>{user.roles.includes('Seller') || user.roles.includes('Agent') ? <span className={`dashboard-status ${user.sellerVerificationStatus.toLowerCase()}`}>Seller: {user.sellerVerificationStatus}</span> : null}</div>
+          </article>)}</div> : <div className="dashboard-empty"><b>No matching users</b><p>Try another search or role filter.</p></div>}
+        </div>
+        <p className="dashboard-note">This section is read-only. Seller and provider verification and suspension controls remain in their dedicated sections.</p>
+      </> : section === 'reports' ? <>
+        <div className="admin-overview-intro"><div><h2>Marketplace reports</h2><p>Current totals and status breakdowns from Saha-yak records.</p></div><span className="admin-overview-updated">{reportData ? `Updated ${new Date(reportData.generatedAt).toLocaleString('en-IN')}` : 'Loading report'}</span></div>
+        {reportData && <>
+          <div className="dashboard-card-grid admin-overview-grid">
+            <article className="dashboard-card"><small>Registered users</small><strong>{reportData.users.total}</strong><p>{reportData.users.newThisMonth} new this month</p></article>
+            <article className="dashboard-card"><small>Service bookings</small><strong>{reportData.serviceRequests.total}</strong><p>{reportData.serviceRequests.statuses.find(x => x.status === 'Completed')?.count ?? 0} completed</p></article>
+            <article className="dashboard-card"><small>Property listings</small><strong>{reportData.properties.total}</strong><p>{reportData.properties.statuses.find(x => x.status === 'Published')?.count ?? 0} published</p></article>
+            <article className="dashboard-card"><small>Property enquiries</small><strong>{reportData.propertyEnquiries}</strong><p>{reportData.propertyVisits} visit requests</p></article>
+          </div>
+          <div className="admin-report-grid">
+            <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>User breakdown</h3><p>Accounts by selected marketplace role</p></div></div><div className="admin-report-lines">
+              <div><span>Customers</span><b>{reportData.users.customers}</b></div><div><span>Providers</span><b>{reportData.users.providers}</b></div><div><span>Sellers</span><b>{reportData.users.sellers}</b></div>
+              <div><span>Pending provider verification</span><b>{reportData.providerVerificationPending}</b></div><div><span>Pending seller verification</span><b>{reportData.sellerVerificationPending}</b></div>
+            </div></div>
+            <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Service booking statuses</h3><p>All recorded service requests</p></div></div><div className="admin-report-lines">
+              {reportData.serviceRequests.statuses.map(x => <div key={x.status}><span>{x.status}</span><b>{x.count}</b></div>)}
+            </div></div>
+            <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Property listing statuses</h3><p>All submitted property listings</p></div></div><div className="admin-report-lines">
+              {reportData.properties.statuses.map(x => <div key={x.status}><span>{x.status}</span><b>{x.count}</b></div>)}
+            </div></div>
+          </div>
+        </>}
+        {loading && <p className="dashboard-empty">Loading reports…</p>}
+      </> : section === 'activity' ? <>
+        <div className="dashboard-panel admin-accounts-panel">
+          <div className="dashboard-panel-heading"><div><h3>Admin activity history</h3><p>Recent administrative actions recorded by Saha-yak.</p></div><span className="admin-overview-updated">{activityRows.length} event(s)</span></div>
+          {loading ? <p className="dashboard-empty">Loading activity history…</p> : activityRows.length ? <div className="admin-activity-list">{activityRows.map(item => <article className="admin-activity-item" key={item.id}>
+            <span className="admin-activity-dot" />
+            <div><b>{item.action}</b><p>{item.summary}</p><small>{item.entityType} · {item.entityId} · Admin {item.actorFirebaseUid.slice(0, 9)}…</small></div>
+            <time>{new Date(item.createdAt).toLocaleString('en-IN')}</time>
+          </article>)}</div> : <div className="dashboard-empty"><b>No admin actions recorded yet</b><p>New provider, seller, property and booking changes will appear here.</p></div>}
+        </div>
+      </> : section === 'catalogue' ? <AdminServiceCataloguePage /> : section === 'properties' ? <AdminPropertyManagementPage /> : section === 'requests' ? <AdminServiceRequestsPage /> : <>
       <div className="dashboard-card-grid admin-count-grid">
         {(section === 'sellers' ? sellerCounts : providerCounts) && <>
           <article className="dashboard-card"><small>All accounts</small><strong>{section === 'sellers' ? sellerCounts.all : providerCounts.all}</strong></article>

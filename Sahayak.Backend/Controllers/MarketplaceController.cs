@@ -15,6 +15,21 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
     private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
     private bool IsAdmin => User.HasClaim("admin", "true");
 
+    private void AddAdminActivity(string action, string entityType, string entityId, string summary)
+    {
+        var actor = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(actor)) return;
+        db.AdminActivityLogs.Add(new AdminActivityLog
+        {
+            ActorFirebaseUid = actor,
+            Action = action,
+            EntityType = entityType,
+            EntityId = entityId,
+            Summary = summary,
+            CreatedAt = DateTime.UtcNow
+        });
+    }
+
     [HttpGet("categories")]
     public async Task<IActionResult> Categories() =>
         Ok(await db.ServiceCategories.AsNoTracking().OrderBy(x => x.Id)
@@ -127,6 +142,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         user.SellerVerificationStatus = dto.VerificationStatus;
         user.SellerStatus = dto.Status;
         user.UpdatedAt = DateTime.UtcNow;
+        AddAdminActivity("Moderated seller", "MarketplaceUser", uid, $"Seller {user.DisplayName}: verification {dto.VerificationStatus}, account {dto.Status}");
         await db.SaveChangesAsync();
         return Ok(new { user.FirebaseUid, user.SellerVerificationStatus, user.SellerStatus, user.UpdatedAt });
     }
@@ -165,6 +181,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         profile.VerificationStatus = dto.VerificationStatus;
         profile.Status = dto.Status;
         profile.UpdatedAt = DateTime.UtcNow;
+        AddAdminActivity("Moderated provider", "ServiceProviderProfile", uid, $"Provider {profile.DisplayName}: verification {dto.VerificationStatus}, account {dto.Status}");
         await db.SaveChangesAsync();
         return Ok(new { profile.FirebaseUid, profile.VerificationStatus, profile.Status, profile.UpdatedAt });
     }
@@ -240,6 +257,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         if (dto.Status != "Published" && dto.Status != "Rejected" && dto.Status != "NeedsChanges") return BadRequest("Unsupported moderation status.");
         listing.Status = dto.Status;
         listing.UpdatedAt = DateTime.UtcNow;
+        AddAdminActivity("Moderated property", "PropertyListing", listing.Id.ToString(), $"Property {listing.ReferenceId} changed to {dto.Status}");
         await db.SaveChangesAsync();
         return Ok(new { listing.Id, listing.ReferenceId, listing.Status, listing.UpdatedAt });
     }

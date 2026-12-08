@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { marketplaceAPI, requestsAPI, type CreateServiceRequestDTO, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
+import { showToast } from '../services/uiFeedback'
 
 const serviceOptions = [
   { name: 'Electrical', items: ['Electrical repairs', 'Wiring & installation', 'Lighting & fans'] },
@@ -111,6 +112,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
     try {
       const result = await requestsAPI.create(payload)
       setRequest(result)
+      showToast('Your service request was submitted successfully', 'success')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : (kn ? 'ವಿನಂತಿ ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'We could not submit your request. Please try again.'))
     } finally { setSaving(false) }
