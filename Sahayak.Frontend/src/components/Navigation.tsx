@@ -18,6 +18,7 @@ const MENU_OPTIONS = [
 ]
 
 type GeoStatus = 'idle' | 'locating' | 'success' | 'error'
+type AddressDetails = { formattedAddress: string; houseNumber: string; road: string; neighbourhood: string; suburb: string; city: string; district: string; state: string; postcode: string; country: string; latitude: number; longitude: number }
 
 export default function Navigation({ currentPage, onPageChange, selectedLocation, onLocationChange }: NavigationProps) {
   const { lang, setLang, t } = useLanguage()
@@ -26,6 +27,10 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [locationSearch, setLocationSearch] = useState('')
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle')
   const [geoMessage, setGeoMessage] = useState('')
+  const [pendingAddress, setPendingAddress] = useState<AddressDetails | null>(null)
+  const [savedAddress, setSavedAddress] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')?.formattedAddress || '' } catch { return '' }
+  })
   const locationOptions = ['Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Gokarna', 'Ankola']
   const filteredLocations = locationOptions.filter(item => item.toLowerCase().includes(locationSearch.toLowerCase()))
 
@@ -45,6 +50,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
 
   const detectCurrentLocation = () => {
     setGeoMessage('')
+    setPendingAddress(null)
     if (!('geolocation' in navigator)) {
       setGeoStatus('error')
       setGeoMessage(lang === 'kn' ? 'ಈ ಸಾಧನದಲ್ಲಿ ಸ್ಥಳ ಪತ್ತೆ ಲಭ್ಯವಿಲ್ಲ.' : 'Location detection is not available in this browser.')
@@ -55,28 +61,39 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       setGeoMessage(lang === 'kn' ? 'GPS ಬಳಸಲು ಸುರಕ್ಷಿತ HTTPS ಸಂಪರ್ಕ ಅಗತ್ಯ.' : 'GPS requires a secure HTTPS connection.')
       return
     }
-
     setGeoStatus('locating')
     navigator.geolocation.getCurrentPosition(async position => {
       try {
         const { latitude, longitude } = position.coords
         const response = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=10&addressdetails=1`,
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
           { headers: { Accept: 'application/json' } }
         )
         if (!response.ok) throw new Error('reverse-geocode-failed')
         const data = await response.json()
-        const address = data.address || {}
-        const detectedPlace = address.city || address.town || address.village || address.municipality || address.suburb || address.county || address.state_district
-        if (!detectedPlace || typeof detectedPlace !== 'string') throw new Error('place-not-found')
-        const cleanPlace = detectedPlace.trim()
-        onLocationChange(cleanPlace)
-        setLocationSearch('')
+        const a = data.address || {}
+        const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
+        const details: AddressDetails = {
+          formattedAddress: String(data.display_name || [a.house_number, a.road, a.neighbourhood || a.suburb, city, a.state_district, a.state, a.postcode, a.country].filter(Boolean).join(', ')),
+          houseNumber: a.house_number || '',
+          road: a.road || a.pedestrian || a.residential || '',
+          neighbourhood: a.neighbourhood || a.quarter || '',
+          suburb: a.suburb || a.city_district || '',
+          city,
+          district: a.state_district || a.county || '',
+          state: a.state || '',
+          postcode: a.postcode || '',
+          country: a.country || '',
+          latitude,
+          longitude
+        }
+        if (!details.formattedAddress || !city) throw new Error('address-not-found')
+        setPendingAddress(details)
         setGeoStatus('success')
-        setGeoMessage(lang === 'kn' ? `ನಿಮ್ಮ ಸ್ಥಳ: ${cleanPlace}` : `Location detected: ${cleanPlace}`)
+        setGeoMessage(lang === 'kn' ? 'ಪತ್ತೆಯಾದ ವಿಳಾಸವನ್ನು ಪರಿಶೀಲಿಸಿ.' : 'Please review the detected address before confirming.')
       } catch {
         setGeoStatus('error')
-        setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳದ ಹೆಸರನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಪಟ್ಟಿಯಿಂದ ಆಯ್ಕೆಮಾಡಿ.' : 'Could not identify your town. Please choose it from the list.')
+        setGeoMessage(lang === 'kn' ? 'ಪೂರ್ಣ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಸ್ಥಳವನ್ನು ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.' : 'Could not retrieve the full address. Please choose your area manually.')
       }
     }, error => {
       setGeoStatus('error')
@@ -87,7 +104,18 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       } else {
         setGeoMessage(lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ. GPS ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Could not get your location. Turn on device location and try again.')
       }
-    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 })
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 })
+  }
+
+  const confirmDetectedAddress = () => {
+    if (!pendingAddress) return
+    localStorage.setItem('sahayak-location-details', JSON.stringify(pendingAddress))
+    setSavedAddress(pendingAddress.formattedAddress)
+    onLocationChange(pendingAddress.city)
+    setLocationSearch('')
+    setGeoMessage(lang === 'kn' ? 'ಪೂರ್ಣ ವಿಳಾಸ ಉಳಿಸಲಾಗಿದೆ.' : 'Full address saved and ready to use.')
+    setPendingAddress(null)
+    setLocationOpen(false)
   }
 
   return (
@@ -131,7 +159,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
 
         <div className="location-picker">
           <button type="button" className="location-trigger" aria-expanded={locationOpen} aria-controls="location-panel" onClick={() => { setLocationOpen(open => !open); setLocationSearch(''); setGeoMessage(''); setGeoStatus('idle') }}>
-            <span className="location-pin">⌖</span><span className="location-trigger-copy"><small>{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'YOUR LOCATION'}</small><strong>{selectedLocation}</strong></span><span aria-hidden="true">⌄</span>
+            <span className="location-pin">⌖</span><span className="location-trigger-copy"><small>{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'YOUR LOCATION'}</small><strong>{selectedLocation}</strong>{savedAddress && <small className="location-full-address" title={savedAddress}>{savedAddress}</small>}</span><span aria-hidden="true">⌄</span>
           </button>
           {locationOpen && <div className="location-panel" id="location-panel">
             <div className="location-panel-heading"><strong>{lang === 'kn' ? 'ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose your location'}</strong><button type="button" aria-label="Close location selector" onClick={() => setLocationOpen(false)}>×</button></div>
@@ -143,10 +171,16 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
                 : (lang === 'kn' ? 'ನನ್ನ ಪ್ರಸ್ತುತ ಸ್ಥಳ ಬಳಸಿ' : 'Use my current location')}
             </button>
             {geoMessage && <p className={`location-gps-message ${geoStatus}`} role="status">{geoMessage}</p>}
+            {pendingAddress && <div className="location-address-review" aria-live="polite">
+              <strong>{lang === 'kn' ? 'ಪತ್ತೆಯಾದ ಪೂರ್ಣ ವಿಳಾಸ' : 'Detected full address'}</strong>
+              <p>{pendingAddress.formattedAddress}</p>
+              <small>{pendingAddress.latitude.toFixed(6)}, {pendingAddress.longitude.toFixed(6)}</small>
+              <button type="button" className="location-gps-button" onClick={confirmDetectedAddress}>{lang === 'kn' ? 'ಈ ವಿಳಾಸ ದೃಢೀಕರಿಸಿ' : 'Confirm and use this address'}</button>
+            </div>}
             <input className="location-search" value={locationSearch} onChange={event => setLocationSearch(event.target.value)} placeholder={lang === 'kn' ? 'ನಗರ ಅಥವಾ ಊರನ್ನು ಹುಡುಕಿ' : 'Search city or town'} autoFocus />
             <div className="location-options">
-              {filteredLocations.map(item => <button type="button" key={item} className={selectedLocation === item ? 'selected' : ''} onClick={() => { onLocationChange(item); setLocationOpen(false) }}><span>⌖</span>{item}<b>{selectedLocation === item ? '✓' : '→'}</b></button>)}
-              {filteredLocations.length === 0 && locationSearch.trim() && <button type="button" className="location-custom" onClick={() => { onLocationChange(locationSearch.trim()); setLocationOpen(false) }}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ಬಳಸಿ' : 'Use'} “{locationSearch}”</button>}
+              {filteredLocations.map(item => <button type="button" key={item} className={selectedLocation === item ? 'selected' : ''} onClick={() => { localStorage.removeItem('sahayak-location-details'); setSavedAddress(''); onLocationChange(item); setPendingAddress(null); setLocationOpen(false) }}><span>⌖</span>{item}<b>{selectedLocation === item ? '✓' : '→'}</b></button>)}
+              {filteredLocations.length === 0 && locationSearch.trim() && <button type="button" className="location-custom" onClick={() => { localStorage.removeItem('sahayak-location-details'); setSavedAddress(''); onLocationChange(locationSearch.trim()); setPendingAddress(null); setLocationOpen(false) }}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ಬಳಸಿ' : 'Use'} “{locationSearch}”</button>}
             </div>
             <small className="location-coverage">{lang === 'kn' ? 'ಪ್ರಸ್ತುತ ವ್ಯಾಪ್ತಿ: ಬೆಂಗಳೂರು ಮತ್ತು ಉತ್ತರ ಕನ್ನಡ' : 'Current coverage: Bengaluru & Uttara Kannada'}</small>
             <small className="location-attribution">Location names by OpenStreetMap contributors</small>

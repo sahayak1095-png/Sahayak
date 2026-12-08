@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { marketplaceAPI, type AdminMarketplaceAccount } from '../services/api'
+import AdminPropertyManagementPage from './AdminPropertyManagementPage'
+import AdminServiceRequestsPage from './AdminServiceRequestsPage'
 
-type Section = 'sellers' | 'providers'
+type Section = 'sellers' | 'providers' | 'properties' | 'requests'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
@@ -112,10 +114,13 @@ export default function AdminManagementPage() {
         <div><span className="new-eyebrow"><i />SAHAYAK ADMINISTRATION</span><h1>Marketplace management</h1><p>Manage seller and service-provider accounts using live marketplace records.</p></div>
         <button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button>
       </div>
-      <div className="admin-management-tabs" role="tablist" aria-label="Marketplace account type">
+      <div className="admin-management-tabs" role="tablist" aria-label="Marketplace administration">
         <button role="tab" aria-selected={section === 'sellers'} className={section === 'sellers' ? 'active' : ''} onClick={() => { setSection('sellers'); setFilter('All'); setSearch('') }}>Property sellers <span>{sellerCounts.all}</span></button>
         <button role="tab" aria-selected={section === 'providers'} className={section === 'providers' ? 'active' : ''} onClick={() => { setSection('providers'); setFilter('All'); setSearch('') }}>Service providers <span>{providerCounts.all}</span></button>
+        <button role="tab" aria-selected={section === 'properties'} className={section === 'properties' ? 'active' : ''} onClick={() => { setSection('properties'); setFilter('All'); setSearch('') }}>Property approvals</button>
+        <button role="tab" aria-selected={section === 'requests'} className={section === 'requests' ? 'active' : ''} onClick={() => { setSection('requests'); setFilter('All'); setSearch('') }}>Service requests</button>
       </div>
+      {section === 'properties' ? <AdminPropertyManagementPage /> : section === 'requests' ? <AdminServiceRequestsPage /> : <>
       <div className="dashboard-card-grid admin-count-grid">
         {(section === 'sellers' ? sellerCounts : providerCounts) && <>
           <article className="dashboard-card"><small>All accounts</small><strong>{section === 'sellers' ? sellerCounts.all : providerCounts.all}</strong></article>
@@ -138,6 +143,7 @@ export default function AdminManagementPage() {
         {loading ? <p className="dashboard-empty">Loading marketplace accounts…</p> : visibleRows.length ? <div className="dashboard-list">{visibleRows.map(renderRow)}</div> : <div className="dashboard-empty"><span>🔎</span><b>No matching accounts</b><p>Try changing the search text or status filter.</p></div>}
       </div>
       <p className="dashboard-note">Account actions are saved to the Saha-yak backend. Only authenticated users with the trusted Firebase admin claim can access these endpoints.</p>
+      </>}
     </div>
   </section>
 }

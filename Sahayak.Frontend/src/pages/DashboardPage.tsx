@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { marketplaceAPI, type PropertyListing } from '../services/api'
+import { dashboardAPI, marketplaceAPI, requestsAPI, type DashboardPropertyActivity, type PropertyListing, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import AdminManagementPage from './AdminManagementPage'
@@ -19,6 +19,11 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const kn = lang === 'kn'
   const [profile, setProfile] = useState<{ displayName: string; phone: string; roles: string[] } | null>(null)
   const [properties, setProperties] = useState<PropertyListing[]>([])
+  const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([])
+  const [propertyEnquiries, setPropertyEnquiries] = useState<DashboardPropertyActivity[]>([])
+  const [propertyVisits, setPropertyVisits] = useState<DashboardPropertyActivity[]>([])
+  const [providerVerification, setProviderVerification] = useState('Pending')
+  const [providerStatus, setProviderStatus] = useState('Active')
   const [activeRole, setActiveRole] = useState<Role | ''>('')
   const [pendingRole, setPendingRole] = useState<Role | ''>('')
   const [loading, setLoading] = useState(true)
@@ -36,17 +41,20 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
       try {
         const user = getCurrentFirebaseUser()
         if (!user) throw new Error('Please sign in with your mobile number to view your dashboard.')
-        const [account, ownProperties, token] = await Promise.all([
+        const token = await user.getIdTokenResult()
+        if (token.claims.admin === true) {
+          if (active) setIsAdmin(true)
+          return
+        }
+        const [account, ownProperties] = await Promise.all([
           marketplaceAPI.getMyProfile(),
-          marketplaceAPI.getMyProperties(),
-          user.getIdTokenResult()
+          marketplaceAPI.getMyProperties()
         ])
         if (!active) return
         setProfile({ displayName: account.displayName, phone: account.phone, roles: account.roles })
         setProperties(ownProperties)
         const allowed = account.roles.filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller', 'Agent'].includes(role))
         setActiveRole(current => current && allowed.includes(current) ? current : allowed[0] || '')
-        setIsAdmin(token.claims.admin === true)
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load your account.')
       } finally {
@@ -56,6 +64,50 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     void load()
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    let active = true
+    if (!profile || !activeRole) return
+    const loadWorkspace = async () => {
+      try {
+        if (activeRole === 'Customer') {
+          const rows = await requestsAPI.getMine()
+          if (active) setServiceRequests(rows)
+        } else if (activeRole === 'Provider') {
+          try {
+            const provider = await dashboardAPI.getProviderProfile()
+            if (!active) return
+            setCategory(provider.primaryCategory || 'Electrical')
+            setServiceAreas(JSON.parse(provider.serviceAreasJson || '[]').join(', '))
+            setBio(provider.bio || '')
+            setProviderVerification(provider.verificationStatus)
+            setProviderStatus(provider.status)
+          } catch {
+            if (active) {
+              setProviderVerification('Pending')
+              setProviderStatus('Profile not submitted')
+            }
+          }
+        } else if (activeRole === 'Buyer') {
+          const [enquiries, visits] = await Promise.all([
+            dashboardAPI.getMyPropertyEnquiries(),
+            dashboardAPI.getMyPropertyVisits()
+          ])
+          if (active) { setPropertyEnquiries(enquiries); setPropertyVisits(visits) }
+        } else if (activeRole === 'Seller' || activeRole === 'Agent') {
+          const [enquiries, visits] = await Promise.all([
+            dashboardAPI.getReceivedPropertyEnquiries(),
+            dashboardAPI.getReceivedPropertyVisits()
+          ])
+          if (active) { setPropertyEnquiries(enquiries); setPropertyVisits(visits) }
+        }
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : 'Unable to load this workspace.')
+      }
+    }
+    void loadWorkspace()
+    return () => { active = false }
+  }, [profile, activeRole])
 
   const roles = useMemo(() => (profile?.roles || []).filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller', 'Agent'].includes(role)), [profile])
   const addRole = async () => {
@@ -135,25 +187,41 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
 
       {current && <div className="dashboard-welcome"><span className="dashboard-welcome-icon">{activeRole === 'Provider' ? '🧰' : activeRole === 'Customer' ? '🛎️' : activeRole === 'Buyer' ? '🔎' : activeRole === 'Seller' ? '🏡' : '🤝'}</span><div><h2>{current.title}</h2><p>{current.intro}</p></div></div>}
 
-      {activeRole === 'Customer' && <div className="dashboard-card-grid">
-        <article className="dashboard-card"><span>🛠️</span><h3>Book a service</h3><p>Choose a service category, share the work details and submit a request.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('request')}>Create service request →</button></article>
-        <article className="dashboard-card"><span>📍</span><h3>Service area</h3><p>Your selected area is <b>{selectedLocation}</b>. Change it from the location selector above.</p><button className="new-btn new-btn-secondary" onClick={() => onNavigate('services')}>Browse services →</button></article>
-      </div>}
+      {activeRole === 'Customer' && <>
+        <div className="dashboard-card-grid">
+          <article className="dashboard-card"><span>🛠️</span><h3>Book a service</h3><p>Choose a service category, share the work details and submit a request.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('request')}>Create service request →</button></article>
+          <article className="dashboard-card"><span>📍</span><h3>Service area</h3><p>Your selected area is <b>{selectedLocation}</b>. Change it from the location selector above.</p><button className="new-btn new-btn-secondary" onClick={() => onNavigate('services')}>Browse services →</button></article>
+        </div>
+        <div className="dashboard-panel">
+          <div className="dashboard-panel-heading"><div><h3>My service bookings</h3><p>Your bookings made with this verified mobile account.</p></div></div>
+          {serviceRequests.length === 0 ? <div className="dashboard-empty"><span>🧾</span><b>No service bookings yet</b><p>Your new bookings will appear here with their latest status.</p></div> :
+            <div className="dashboard-list">{serviceRequests.map(item => <article className="dashboard-list-item" key={item.id}><div><b>{item.category} · {item.referenceId}</b><small>{item.selectedServices.join(', ')} · {item.area}, {item.city}</small><small>{item.preferredDate || 'Date not selected'} {item.preferredTime || ''}</small></div><div className="dashboard-list-meta"><span className={'dashboard-status ' + item.status.toLowerCase()}>{item.status}</span><small>{new Date(item.submittedAt).toLocaleDateString()}</small></div></article>)}</div>}
+        </div>
+      </>}
 
       {activeRole === 'Provider' && <div className="dashboard-panel">
         <h3>Set up your service partner profile</h3>
         <p>Tell customers and the Saha-yak team what services you provide. Your profile remains subject to verification.</p>
+        <div className="dashboard-card-grid"><article className="dashboard-card"><small>Verification</small><strong>{providerVerification}</strong></article><article className="dashboard-card"><small>Account status</small><strong>{providerStatus}</strong></article></div>
         <label>Primary service category<select value={category} onChange={event => setCategory(event.target.value)}>{['Electrical','Plumbing','AC & Appliance Repair','Home Cleaning','Carpentry','Painting & Home Maintenance','Vehicle Care','Gardening','Education & Personal Assistance','Moving & Shifting'].map(item => <option key={item}>{item}</option>)}</select></label>
         <label>Service areas <input value={serviceAreas} onChange={event => setServiceAreas(event.target.value)} placeholder="Kumta, Honnavar, Gokarna"/></label>
         <label>About your service<textarea rows={4} maxLength={1000} value={bio} onChange={event => setBio(event.target.value)} placeholder="Describe your experience, skills and availability."/></label>
         <button className="new-btn new-btn-primary" disabled={saving} onClick={() => void saveProvider()}>{saving ? 'Saving…' : 'Save provider profile'}</button>
-        <p className="dashboard-note">Job assignment and provider earnings are not shown until those backend workflows are connected.</p>
+        <p className="dashboard-note">Job assignment and provider earnings are not yet available. Your saved profile and verification status are shown above.</p>
       </div>}
 
-      {activeRole === 'Buyer' && <div className="dashboard-card-grid">
-        <article className="dashboard-card"><span>🏘️</span><h3>Find your next property</h3><p>Search published land, plots, homes and commercial listings in your preferred area.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('property')}>Explore properties →</button></article>
-        <article className="dashboard-card"><span>📅</span><h3>Arrange a property visit</h3><p>Open a listing to enquire or request a visit when those actions are available.</p><button className="new-btn new-btn-secondary" onClick={() => onNavigate('property')}>Browse listings →</button></article>
-      </div>}
+      {activeRole === 'Buyer' && <>
+        <div className="dashboard-card-grid">
+          <article className="dashboard-card"><span>🏘️</span><h3>Find your next property</h3><p>Search published land, plots, homes and commercial listings in your preferred area.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('property')}>Explore properties →</button></article>
+          <article className="dashboard-card"><span>📅</span><h3>Property activity</h3><p>Track enquiries and visit requests submitted from this account.</p><button className="new-btn new-btn-secondary" onClick={() => onNavigate('property')}>Browse listings →</button></article>
+        </div>
+        <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>My property enquiries</h3><p>Responses to your property enquiries will be reflected here.</p></div></div>
+          {propertyEnquiries.length === 0 ? <div className="dashboard-empty"><b>No enquiries yet</b><p>Enquire about a published property to see it here.</p></div> : <div className="dashboard-list">{propertyEnquiries.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle}</b><small>{x.propertyReference} · {x.message || 'No message'}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
+        </div>
+        <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>My property visits</h3><p>Your requested property visits.</p></div></div>
+          {propertyVisits.length === 0 ? <div className="dashboard-empty"><b>No visits requested yet</b><p>Request a visit from a property listing to track it here.</p></div> : <div className="dashboard-list">{propertyVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle}</b><small>{x.propertyReference} · {x.preferredDate ? new Date(x.preferredDate).toLocaleDateString() : 'Date not set'} · {x.preferredTime}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
+        </div>
+      </>}
 
       {(activeRole === 'Seller' || activeRole === 'Agent') && <div className="dashboard-panel">
         <div className="dashboard-panel-heading"><div><h3>{activeRole === 'Seller' ? 'Your property listings' : 'Your property workspace'}</h3><p>Listings submitted from this account, including items awaiting review.</p></div><button className="new-btn new-btn-primary" onClick={() => onNavigate('property')}>Add property +</button></div>
@@ -162,6 +230,14 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         </div>}
       </div>}
 
+      {(activeRole === 'Seller' || activeRole === 'Agent') && <>
+        <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Property enquiries received</h3><p>People who contacted you about your published listings.</p></div></div>
+          {propertyEnquiries.length === 0 ? <div className="dashboard-empty"><b>No enquiries received</b><p>New enquiries will appear here.</p></div> : <div className="dashboard-list">{propertyEnquiries.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.name}</b><small>{x.propertyReference} · {x.phone}</small><small>{x.message || 'No message'}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
+        </div>
+        <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Property visit requests</h3><p>Visit requests for your listings.</p></div></div>
+          {propertyVisits.length === 0 ? <div className="dashboard-empty"><b>No visit requests</b><p>New visit requests will appear here.</p></div> : <div className="dashboard-list">{propertyVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.name}</b><small>{x.propertyReference} · {x.phone}</small><small>{x.preferredDate ? new Date(x.preferredDate).toLocaleDateString() : 'Date not set'} · {x.preferredTime}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
+        </div>
+      </>}
       {!activeRole && <div className="dashboard-panel"><h3>No workspace roles found</h3><p>Complete your profile setup to choose Customer, Service Provider, Buyer, Seller or Agent.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Complete profile</button></div>}
 
       {isAdmin && <div className="dashboard-admin-banner"><b>Administrator access detected</b><p>Admin tools are intentionally kept separate from user workspaces and require dedicated permission checks.</p></div>}

@@ -231,8 +231,14 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
     {
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var verifiedPhone = User.FindFirst("phone_number")?.Value;
+        var verifiedDigits = new string((verifiedPhone ?? string.Empty).Where(char.IsDigit).ToArray());
+        var suppliedDigits = new string((dto.Phone ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (verifiedDigits.Length < 10 || suppliedDigits.Length < 10 ||
+            !verifiedDigits.EndsWith(suppliedDigits[^10..], StringComparison.Ordinal))
+            return BadRequest("The contact number must match the Firebase-verified mobile number.");
         if (!await db.PropertyListings.AnyAsync(x => x.Id == id && x.Status == "Published")) return NotFound();
-        var e = new PropertyEnquiry { PropertyListingId = id, EnquirerFirebaseUid = uid, Name = dto.Name, Phone = dto.Phone, Message = dto.Message ?? "" };
+        var e = new PropertyEnquiry { PropertyListingId = id, EnquirerFirebaseUid = uid, Name = dto.Name, Phone = verifiedPhone!, Message = dto.Message ?? "" };
         db.PropertyEnquiries.Add(e);
         await db.SaveChangesAsync();
         return Ok(new { e.Id, e.Status, e.CreatedAt });
@@ -244,10 +250,16 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
     {
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var verifiedPhone = User.FindFirst("phone_number")?.Value;
+        var verifiedDigits = new string((verifiedPhone ?? string.Empty).Where(char.IsDigit).ToArray());
+        var suppliedDigits = new string((dto.Phone ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (verifiedDigits.Length < 10 || suppliedDigits.Length < 10 ||
+            !verifiedDigits.EndsWith(suppliedDigits[^10..], StringComparison.Ordinal))
+            return BadRequest("The contact number must match the Firebase-verified mobile number.");
         if (!await db.PropertyListings.AnyAsync(x => x.Id == id && x.Status == "Published")) return NotFound();
         var v = new PropertyVisit
         {
-            PropertyListingId = id, VisitorFirebaseUid = uid, Name = dto.Name, Phone = dto.Phone,
+            PropertyListingId = id, VisitorFirebaseUid = uid, Name = dto.Name, Phone = verifiedPhone!,
             PreferredDate = DateTime.SpecifyKind(dto.PreferredDate, DateTimeKind.Utc), PreferredTime = dto.PreferredTime
         };
         db.PropertyVisits.Add(v);

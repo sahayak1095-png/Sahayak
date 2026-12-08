@@ -16,6 +16,9 @@ public class RequestsController : ControllerBase
         _requestService = requestService;
     }
 
+    private bool IsAdmin => User.HasClaim("admin", "true");
+    private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
     [Authorize]
     [HttpPost("create")]
     public async Task<ActionResult<ServiceRequestDto>> CreateRequest([FromBody] CreateServiceRequestDto dto)
@@ -27,56 +30,77 @@ public class RequestsController : ControllerBase
             !verifiedDigits.EndsWith(suppliedDigits[^10..], StringComparison.Ordinal))
             return BadRequest("The request phone number must match the Firebase-verified mobile number.");
 
-        var result = await _requestService.CreateRequestAsync(dto);
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var result = await _requestService.CreateRequestAsync(dto, uid);
         return CreatedAtAction(nameof(GetRequest), new { id = result.Id }, result);
     }
 
+    [Authorize]
     [HttpGet("{id}")]
     public async Task<ActionResult<ServiceRequestDto>> GetRequest(int id)
     {
         var result = await _requestService.GetRequestAsync(id);
-        if (result == null)
-            return NotFound();
+        if (result == null) return NotFound();
+        if (!IsAdmin && result.FirebaseUid != FirebaseUid) return Forbid();
         return result;
     }
 
+    [Authorize]
+    [HttpGet("mine")]
+    public async Task<ActionResult<List<ServiceRequestDto>>> GetMyRequests()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        return Ok(await _requestService.GetRequestsForUserAsync(uid));
+    }
+
+    [Authorize]
     [HttpGet("reference/{referenceId}")]
     public async Task<ActionResult<ServiceRequestDto>> GetRequestByReference(string referenceId)
     {
         var result = await _requestService.GetRequestByReferenceAsync(referenceId);
-        if (result == null)
-            return NotFound();
+        if (result == null) return NotFound();
+        if (!IsAdmin && result.FirebaseUid != FirebaseUid) return Forbid();
         return result;
     }
 
+    [Authorize]
     [HttpGet("all")]
     public async Task<ActionResult<List<ServiceRequestDto>>> GetAllRequests([FromQuery] string? status = null, [FromQuery] string? search = null)
     {
+        if (!IsAdmin) return Forbid();
         var results = await _requestService.GetAllRequestsAsync(status, search);
         return Ok(results);
     }
 
+    [Authorize]
     [HttpPut("{id}/status")]
     public async Task<ActionResult<ServiceRequestDto>> UpdateStatus(int id, [FromBody] UpdateServiceRequestStatusDto dto)
     {
+        if (!IsAdmin) return Forbid();
         var result = await _requestService.UpdateStatusAsync(id, dto.Status);
         if (result == null)
             return NotFound();
         return Ok(result);
     }
 
+    [Authorize]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteRequest(int id)
     {
+        if (!IsAdmin) return Forbid();
         var success = await _requestService.DeleteRequestAsync(id);
         if (!success)
             return NotFound();
         return NoContent();
     }
 
+    [Authorize]
     [HttpGet("stats")]
     public async Task<ActionResult<AdminStatsDto>> GetStats()
     {
+        if (!IsAdmin) return Forbid();
         var stats = await _requestService.GetStatsAsync();
         return Ok(stats);
     }
@@ -218,9 +242,11 @@ public class AdminController : ControllerBase
         });
     }
 
+    [Authorize]
     [HttpGet("stats")]
     public async Task<ActionResult<AdminStatsDto>> GetStats()
     {
+        if (!User.HasClaim("admin", "true")) return Forbid();
         var stats = await _requestService.GetStatsAsync();
         return Ok(stats);
     }

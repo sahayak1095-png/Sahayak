@@ -1,0 +1,102 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Sahayak.Backend.Data;
+
+namespace Sahayak.Backend.Controllers;
+
+[ApiController]
+[Route("api/dashboard")]
+[Authorize]
+public class DashboardController(SahayakContext db) : ControllerBase
+{
+    private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    private bool IsAdmin => User.HasClaim("admin", "true");
+
+    [HttpGet("provider-profile")]
+    public async Task<IActionResult> ProviderProfile()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var profile = await db.ServiceProviderProfiles.AsNoTracking()
+            .Where(x => x.FirebaseUid == uid)
+            .Select(x => new { x.DisplayName, x.PrimaryCategory, x.ServiceAreasJson, x.Bio, x.VerificationStatus, x.Status })
+            .SingleOrDefaultAsync();
+        return profile == null ? NotFound() : Ok(profile);
+    }
+
+    [HttpGet("my-property-enquiries")]
+    public async Task<IActionResult> MyPropertyEnquiries()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var rows = await db.PropertyEnquiries.AsNoTracking()
+            .Where(x => x.EnquirerFirebaseUid == uid)
+            .OrderByDescending(x => x.CreatedAt)
+            .Take(100)
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.Message, x.Status, x.CreatedAt })
+            .ToListAsync();
+        return Ok(rows);
+    }
+
+    [HttpGet("my-property-visits")]
+    public async Task<IActionResult> MyPropertyVisits()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var rows = await db.PropertyVisits.AsNoTracking()
+            .Where(x => x.VisitorFirebaseUid == uid)
+            .OrderByDescending(x => x.CreatedAt)
+            .Take(100)
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.PreferredDate, x.PreferredTime, x.Status, x.CreatedAt })
+            .ToListAsync();
+        return Ok(rows);
+    }
+
+    [HttpGet("received-property-enquiries")]
+    public async Task<IActionResult> ReceivedPropertyEnquiries()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var rows = await db.PropertyEnquiries.AsNoTracking()
+            .Where(x => x.PropertyListing!.OwnerFirebaseUid == uid)
+            .OrderByDescending(x => x.CreatedAt)
+            .Take(100)
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.Name, x.Phone, x.Message, x.Status, x.CreatedAt })
+            .ToListAsync();
+        return Ok(rows);
+    }
+
+    [HttpGet("received-property-visits")]
+    public async Task<IActionResult> ReceivedPropertyVisits()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var rows = await db.PropertyVisits.AsNoTracking()
+            .Where(x => x.PropertyListing!.OwnerFirebaseUid == uid)
+            .OrderByDescending(x => x.CreatedAt)
+            .Take(100)
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.CreatedAt })
+            .ToListAsync();
+        return Ok(rows);
+    }
+
+    [HttpGet("admin/properties")]
+    public async Task<IActionResult> AdminProperties()
+    {
+        if (!IsAdmin) return Forbid();
+        var rows = await (from p in db.PropertyListings.AsNoTracking()
+                          join u in db.MarketplaceUsers.AsNoTracking() on p.OwnerFirebaseUid equals u.FirebaseUid into owners
+                          from owner in owners.DefaultIfEmpty()
+                          orderby p.CreatedAt descending
+                          select new
+                          {
+                              p.Id, p.ReferenceId, p.Title, p.PropertyType, p.ListingType, p.Price,
+                              p.LandArea, p.LandAreaUnit, p.City, p.Locality, p.Status, p.CreatedAt,
+                              p.ImagesJson, p.Description, OwnerName = owner == null ? "Unknown owner" : owner.DisplayName,
+                              OwnerPhone = owner == null ? "" : owner.Phone
+                          }).Take(200).ToListAsync();
+        return Ok(rows);
+    }
+}

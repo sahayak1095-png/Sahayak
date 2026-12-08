@@ -6,7 +6,8 @@ namespace Sahayak.Backend.Services;
 
 public interface IServiceRequestService
 {
-    Task<ServiceRequestDto> CreateRequestAsync(CreateServiceRequestDto dto);
+    Task<ServiceRequestDto> CreateRequestAsync(CreateServiceRequestDto dto, string firebaseUid);
+    Task<List<ServiceRequestDto>> GetRequestsForUserAsync(string firebaseUid);
     Task<ServiceRequestDto?> GetRequestAsync(int id);
     Task<ServiceRequestDto?> GetRequestByReferenceAsync(string referenceId);
     Task<List<ServiceRequestDto>> GetAllRequestsAsync(string? statusFilter = null, string? searchQuery = null);
@@ -26,12 +27,13 @@ public class ServiceRequestService : IServiceRequestService
         _emailService = emailService;
     }
 
-    public async Task<ServiceRequestDto> CreateRequestAsync(CreateServiceRequestDto dto)
+    public async Task<ServiceRequestDto> CreateRequestAsync(CreateServiceRequestDto dto, string firebaseUid)
     {
         var referenceId = "SHK-" + DateTime.UtcNow.Ticks.ToString().Substring(Math.Max(0, DateTime.UtcNow.Ticks.ToString().Length - 6));
 
         var request = new ServiceRequest
         {
+            FirebaseUid = firebaseUid,
             ReferenceId = referenceId,
             Name = dto.Name,
             Phone = dto.Phone,
@@ -101,6 +103,14 @@ public class ServiceRequestService : IServiceRequestService
         return requests.Select(MapToDto).ToList();
     }
 
+    public async Task<List<ServiceRequestDto>> GetRequestsForUserAsync(string firebaseUid)
+    {
+        var requests = await _context.ServiceRequests.AsNoTracking()
+            .Where(r => r.FirebaseUid == firebaseUid)
+            .OrderByDescending(r => r.SubmittedAt).ToListAsync();
+        return requests.Select(MapToDto).ToList();
+    }
+
     public async Task<ServiceRequestDto?> UpdateStatusAsync(int id, string status)
     {
         var request = await _context.ServiceRequests.FindAsync(id);
@@ -158,6 +168,7 @@ public class ServiceRequestService : IServiceRequestService
         return new ServiceRequestDto
         {
             Id = request.Id,
+            FirebaseUid = request.FirebaseUid,
             ReferenceId = request.ReferenceId,
             Name = request.Name,
             Phone = request.Phone,

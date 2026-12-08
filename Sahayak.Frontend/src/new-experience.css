@@ -790,3 +790,36 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
  .admin-account-actions { justify-content:flex-start; }
 }
 @media(max-width:440px) { .admin-count-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-management-tabs button { padding:9px 10px; font-size:12px; } }
+
+
+/* Dashboard workflow additions */
+.property-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.property-card-actions .new-btn {
+  flex: 1 1 120px;
+  justify-content: center;
+}
+.property-interest-panel {
+  margin-top: 24px;
+}
+.property-interest-panel .request-fields-grid {
+  margin: 16px 0;
+}
+@media (max-width: 640px) {
+  .property-card-actions .new-btn {
+    flex-basis: 100%;
+  }
+}
+
+
+/* Full GPS address review and display */
+.location-full-address { display:block; max-width:230px; margin-top:3px; color:var(--ink-faint); font-size:10px; line-height:1.35; white-space:normal; overflow-wrap:anywhere; }
+.location-address-review { display:grid; gap:7px; margin:12px 0; padding:13px; border:1px solid var(--line); border-radius:12px; background:#f5f8f4; }
+.location-address-review>strong { color:var(--teal); font-size:12px; }
+.location-address-review p { margin:0; color:var(--ink); font-size:12px; line-height:1.55; overflow-wrap:anywhere; }
+.location-address-review small { color:var(--ink-faint); font-size:10px; }
+.location-address-review .location-gps-button { width:100%; justify-content:center; }

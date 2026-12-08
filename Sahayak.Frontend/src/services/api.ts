@@ -157,14 +157,20 @@ export const requestsAPI = {
     return response.json();
   },
 
+  getMine: async (): Promise<ServiceRequest[]> => {
+    const response = await fetch(`${API_BASE_URL}/requests/mine`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to load your service bookings.');
+    return response.json();
+  },
+
   getById: async (id: number): Promise<ServiceRequest> => {
-    const response = await fetch(`${API_BASE_URL}/requests/${id}`);
+    const response = await fetch(`${API_BASE_URL}/requests/${id}`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Failed to fetch request');
     return response.json();
   },
 
   getByReference: async (referenceId: string): Promise<ServiceRequest> => {
-    const response = await fetch(`${API_BASE_URL}/requests/reference/${referenceId}`);
+    const response = await fetch(`${API_BASE_URL}/requests/reference/${referenceId}`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Failed to fetch request');
     return response.json();
   },
@@ -174,7 +180,7 @@ export const requestsAPI = {
     if (status && status !== 'All') params.append('status', status);
     if (search) params.append('search', search);
     
-    const response = await fetch(`${API_BASE_URL}/requests/all?${params}`);
+    const response = await fetch(`${API_BASE_URL}/requests/all?${params}`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Failed to fetch requests');
     return response.json();
   },
@@ -182,7 +188,7 @@ export const requestsAPI = {
   updateStatus: async (id: number, status: string): Promise<ServiceRequest> => {
     const response = await fetch(`${API_BASE_URL}/requests/${id}/status`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders(),
       body: JSON.stringify({ status })
     });
     if (!response.ok) throw new Error('Failed to update status');
@@ -191,7 +197,8 @@ export const requestsAPI = {
 
   deleteRequest: async (id: number): Promise<void> => {
     const response = await fetch(`${API_BASE_URL}/requests/${id}`, {
-      method: 'DELETE'
+      method: 'DELETE',
+      headers: await authHeaders()
     });
     if (!response.ok) throw new Error('Failed to delete request');
   },
@@ -201,7 +208,7 @@ export const requestsAPI = {
   },
 
   getStats: async (): Promise<AdminStats> => {
-    const response = await fetch(`${API_BASE_URL}/requests/stats`);
+    const response = await fetch(`${API_BASE_URL}/requests/stats`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Failed to fetch stats');
     return response.json();
   }
@@ -426,3 +433,63 @@ export async function uploadPropertyImage(file: File, onProgress?: (percent: num
   })
   return ticket.publicUrl
 }
+
+
+export interface DashboardPropertyActivity {
+  id: number;
+  propertyListingId: number;
+  propertyTitle: string;
+  propertyReference: string;
+  message?: string;
+  name?: string;
+  phone?: string;
+  status: string;
+  createdAt: string;
+  preferredDate?: string;
+  preferredTime?: string;
+}
+
+export interface AdminPropertyListing {
+  id: number;
+  referenceId: string;
+  title: string;
+  propertyType: string;
+  listingType: string;
+  price: number;
+  landArea?: number | null;
+  landAreaUnit?: string | null;
+  city: string;
+  locality: string;
+  status: string;
+  createdAt: string;
+  imagesJson: string;
+  description: string;
+  ownerName: string;
+  ownerPhone: string;
+}
+
+async function dashboardGet<T>(path: string): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}/dashboard/${path}`, { headers: await authHeaders() });
+  if (!response.ok) {
+    if (response.status === 403) throw new Error('Administrator access is required.');
+    if (response.status === 404) throw new Error('No dashboard profile is available yet.');
+    throw new Error('Unable to load dashboard information.');
+  }
+  return response.json();
+}
+
+export const dashboardAPI = {
+  getProviderProfile: () => dashboardGet<{ displayName: string; primaryCategory: string; serviceAreasJson: string; bio: string; verificationStatus: string; status: string }>('provider-profile'),
+  getMyPropertyEnquiries: () => dashboardGet<DashboardPropertyActivity[]>('my-property-enquiries'),
+  getMyPropertyVisits: () => dashboardGet<DashboardPropertyActivity[]>('my-property-visits'),
+  getReceivedPropertyEnquiries: () => dashboardGet<DashboardPropertyActivity[]>('received-property-enquiries'),
+  getReceivedPropertyVisits: () => dashboardGet<DashboardPropertyActivity[]>('received-property-visits'),
+  getAdminProperties: () => dashboardGet<AdminPropertyListing[]>('admin/properties'),
+  moderateProperty: async (id: number, status: 'Published' | 'Rejected' | 'NeedsChanges') => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/moderation`, {
+      method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status })
+    });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to update property listing.');
+    return response.json() as Promise<{ id: number; referenceId: string; status: string; updatedAt: string }>;
+  }
+};

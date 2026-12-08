@@ -56,6 +56,9 @@ public class ServiceRequest
 {
     public int Id { get; set; }
 
+    [MaxLength(128)]
+    public string? FirebaseUid { get; set; }
+
     [Required]
     [MaxLength(20)]
     public string ReferenceId { get; set; } = string.Empty;
