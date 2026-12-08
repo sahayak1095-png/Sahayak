@@ -52,7 +52,7 @@ export default function AdminServiceRequestsPage() {
     {loading ? <p className="dashboard-empty">Loading service requests…</p> : visible.length === 0 ? <div className="dashboard-empty"><b>No matching service requests</b><p>New customer bookings will appear here.</p></div> :
       <div className="dashboard-list">{visible.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
         <div className="admin-account-info"><b>{item.category} · {item.referenceId}</b><small>{item.name} · {item.phone}</small><small>{item.selectedServices.join(', ')} · {item.area}, {item.city}</small><small>{item.preferredDate || 'No preferred date'} · {item.preferredTime || 'Any time'}</small></div>
-        <div className="admin-account-controls"><span className={`dashboard-status ${item.status.toLowerCase().replaceAll(' ', '-')}`}>{item.status}</span><select aria-label={`Update status for ${item.referenceId}`} value={item.status} disabled={busyId === item.id} onChange={e => void update(item, e.target.value)}>{Array.from(new Set([...statuses, item.status])).map(x => <option key={x}>{x}</option>)}</select></div>
+        <div className="admin-account-controls"><span className={`dashboard-status ${item.status.toLowerCase().replace(/ /g, '-')}`}>{item.status}</span><select aria-label={`Update status for ${item.referenceId}`} value={item.status} disabled={busyId === item.id} onChange={e => void update(item, e.target.value)}>{Array.from(new Set([...statuses, item.status])).map(x => <option key={x}>{x}</option>)}</select></div>
       </article>)}</div>}
   </div>
 }
