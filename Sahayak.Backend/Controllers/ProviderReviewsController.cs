@@ -40,6 +40,7 @@ public class ProviderReviewsController(SahayakContext db) : ControllerBase
             CreatedAt = DateTime.UtcNow
         };
         db.ProviderReviews.Add(review);
+        await db.SaveChangesAsync();
         db.MarketplaceNotifications.Add(new MarketplaceNotification
         {
             RecipientFirebaseUid = booking.AssignedProviderFirebaseUid,
@@ -52,6 +53,21 @@ public class ProviderReviewsController(SahayakContext db) : ControllerBase
         });
         await db.SaveChangesAsync();
         return Created($"/api/reviews/{review.Id}", new { review.Id, review.Rating, review.Comment, review.CreatedAt });
+    }
+
+
+    [Authorize]
+    [HttpGet("mine")]
+    public async Task<IActionResult> Mine()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var rows = await db.ProviderReviews.AsNoTracking()
+            .Where(x => x.CustomerFirebaseUid == uid)
+            .OrderByDescending(x => x.CreatedAt)
+            .Select(x => new { x.Id, x.ServiceRequestId, x.ProviderFirebaseUid, x.Rating, x.Comment, x.CreatedAt })
+            .ToListAsync();
+        return Ok(rows);
     }
 
     [HttpGet("providers/{providerUid}")]
