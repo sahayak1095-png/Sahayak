@@ -673,3 +673,32 @@ export const notificationsAPI = {
     if (!response.ok) throw new Error('Unable to update notifications.');
   }
 };
+
+
+export interface ProviderReview {
+  id: number;
+  serviceRequestId: number;
+  providerFirebaseUid: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+export const reviewsAPI = {
+  getMine: async (): Promise<ProviderReview[]> => {
+    const response = await fetch(`${API_BASE_URL}/reviews/mine`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to load your reviews.');
+    return response.json();
+  },
+  submit: async (data: { serviceRequestId: number; rating: number; comment: string }): Promise<{ id: number; rating: number; comment: string; createdAt: string }> => {
+    const response = await fetch(`${API_BASE_URL}/reviews`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) });
+    if (response.status === 409) throw new Error('You have already reviewed this booking.');
+    if (!response.ok) throw new Error(await response.text() || 'Unable to submit your review.');
+    return response.json();
+  },
+  getProvider: async (providerUid: string): Promise<{ averageRating: number; reviewCount: number; reviews: Array<{ id: number; rating: number; comment: string; createdAt: string; reviewerName: string }> }> => {
+    const response = await fetch(`${API_BASE_URL}/reviews/providers/${encodeURIComponent(providerUid)}`);
+    if (!response.ok) throw new Error('Unable to load provider reviews.');
+    return response.json();
+  }
+};
