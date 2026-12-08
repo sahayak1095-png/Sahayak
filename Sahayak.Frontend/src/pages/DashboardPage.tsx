@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { dashboardAPI, marketplaceAPI, requestsAPI, type DashboardPropertyActivity, type PropertyListing, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import AdminManagementPage from './AdminManagementPage'
 import LoadingSkeleton from '../components/LoadingSkeleton'
+import { showToast } from '../services/uiFeedback'
 
 type Role = 'Customer' | 'Provider' | 'Buyer' | 'Seller' | 'Agent'
 
@@ -40,6 +41,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [serviceAreas, setServiceAreas] = useState(selectedLocation)
   const [bio, setBio] = useState('')
   const [isAdmin, setIsAdmin] = useState(false)
+  const touchStartY = useRef<number | null>(null)
 
   useEffect(() => {
     let active = true
@@ -119,6 +121,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   }, [profile, activeRole])
 
   const roles = useMemo(() => (profile?.roles || []).filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller', 'Agent'].includes(role)), [profile])
+  useEffect(() => { if (message) showToast(message, 'success') }, [message])
   const refreshServiceRequests = async () => {
     setRefreshingRequests(true)
     setError('')
@@ -209,9 +212,16 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   if (error && !profile) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-alert" role="alert">{error}</div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Verify phone / sign in</button></div></section>
 
   const current = activeRole ? roleLabels[activeRole] : null
+  const handlePullRefreshEnd = (endY: number) => {
+    const startY = touchStartY.current
+    touchStartY.current = null
+    if (startY === null || endY - startY < 75 || window.scrollY > 0) return
+    if (activeRole === 'Customer') void refreshServiceRequests()
+    else if (activeRole === 'Provider') void refreshProviderJobs()
+  }
   if (isAdmin) return <AdminManagementPage />
   return <section className="new-inner-page">
-    <div className="dashboard-shell">
+    <div className="dashboard-shell" onTouchStart={event => { touchStartY.current = event.touches[0]?.clientY ?? null }} onTouchEnd={event => handlePullRefreshEnd(event.changedTouches[0]?.clientY ?? 0)}>
       <div className="dashboard-heading">
         <div><span className="new-eyebrow"><i />{kn ? 'ನನ್ನ ಸಹಾಯಕ ಖಾತೆ' : 'MY SAHAYAK ACCOUNT'}</span><h1>{kn ? 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Your dashboard'}</h1><p>{kn ? 'ನಿಮ್ಮ ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಚಟುವಟಿಕೆ ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ.' : 'Your services and property activity, all in one place.'}</p></div>
         <div className="dashboard-profile-chip"><span>{(profile?.displayName || 'S').slice(0,1).toUpperCase()}</span><div><b>{profile?.displayName}</b><small>{profile?.phone}</small></div></div>
