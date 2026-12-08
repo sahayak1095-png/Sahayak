@@ -702,3 +702,26 @@ export const reviewsAPI = {
     return response.json();
   }
 };
+
+
+export interface SavedFavorite { id: number; itemType: 'Property' | 'Service'; itemId: string; createdAt: string }
+
+export const favoritesAPI = {
+  getMine: async (): Promise<SavedFavorite[]> => {
+    const response = await fetch(`${API_BASE_URL}/favorites/mine`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to load saved favourites.');
+    return response.json();
+  },
+  save: async (itemType: 'Property' | 'Service', itemId: string | number): Promise<SavedFavorite> => {
+    const response = await fetch(`${API_BASE_URL}/favorites`, {
+      method: 'POST', headers: await authHeaders(), body: JSON.stringify({ itemType, itemId: String(itemId) })
+    });
+    if (!response.ok) throw new Error('Unable to save this favourite.');
+    return response.json();
+  },
+  remove: async (itemType: 'Property' | 'Service', itemId: string | number): Promise<void> => {
+    const params = new URLSearchParams({ itemType, itemId: String(itemId) });
+    const response = await fetch(`${API_BASE_URL}/favorites?${params}`, { method: 'DELETE', headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to remove this favourite.');
+  }
+};
