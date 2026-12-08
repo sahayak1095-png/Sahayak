@@ -4,8 +4,13 @@ import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import PropertyListingForm from '../components/PropertyListingForm'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
+import { showToast } from '../services/uiFeedback'
 
 interface PropertyPageProps { onNavigate: (page: string) => void; selectedLocation: string }
+
+function listingImages(value: string): string[] {
+  try { const parsed = JSON.parse(value || '[]'); return Array.isArray(parsed) ? parsed.filter((url): url is string => typeof url === 'string' && (url.startsWith('https://') || url.startsWith('http://'))) : [] } catch { return [] }
+}
 
 const propertyTypes = ['All properties', 'Residential plots', 'Agricultural land', 'Houses', 'Commercial']
 const locations = ['All locations', 'Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Ankola']
@@ -36,6 +41,11 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [visitTime, setVisitTime] = useState('')
   const [interestBusy, setInterestBusy] = useState(false)
   const [interestNotice, setInterestNotice] = useState('')
+  const [favorites, setFavorites] = useState<number[]>(() => { try { const saved: unknown = JSON.parse(localStorage.getItem('sahayak-favorite-properties') || '[]'); return Array.isArray(saved) ? saved.filter((id): id is number => typeof id === 'number') : [] } catch { return [] } })
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const [galleryIndex, setGalleryIndex] = useState<Record<number, number>>({})
+  const visibleListings = favoritesOnly ? listings.filter(item => favorites.includes(item.id)) : listings
+  const toggleFavorite = (id: number) => setFavorites(current => { const next = current.includes(id) ? current.filter(value => value !== id) : [...current, id]; localStorage.setItem('sahayak-favorite-properties', JSON.stringify(next)); showToast(current.includes(id) ? 'Removed from saved properties' : 'Property saved to your favourites', 'success'); return next })
 
   useEffect(() => {
     let active = true
@@ -72,24 +82,29 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
         </div>
         {loading && <div className="property-empty"><h3>{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…' : 'Loading property listings…'}</h3></div>}
         {!loading && loadError && <div className="property-empty" role="alert"><h3>{loadError}</h3><button className="new-text-link" onClick={() => setReloadKey(current => current + 1)}>{kn ? 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ' : 'Try again'} →</button></div>}
-        {!loading && !loadError && listings.length > 0 && <div className="property-type-grid">
-          {listings.map(item => <article className="property-type-card" key={item.id}>
-            <span className="property-type-icon"><VisualIcon name="home" size={24} /></span><b>{item.title}</b><small>{item.propertyType} · {item.locality}, {item.city}</small>
-            <strong>₹{Number(item.price).toLocaleString('en-IN')}</strong>
-            {item.landArea ? <small>{item.landArea} {item.landAreaUnit || ''}</small> : null}
-            <small>{item.referenceId}</small>
-            <div className="property-card-actions">
-              <button type="button" className="new-btn new-btn-primary" onClick={() => {
-                if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return }
-                setSelectedListing(item); setInterestMode('enquiry'); setInterestNotice('')
-              }}>Send enquiry</button>
-              <button type="button" className="new-btn new-btn-secondary" onClick={() => {
-                if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return }
-                setSelectedListing(item); setInterestMode('visit'); setInterestNotice('')
-              }}>Request visit</button>
-            </div>
-          </article>)}
-        </div>}
+        {!loading && !loadError && listings.length > 0 && <>
+          <div className="property-favourites-toolbar"><button type="button" className={favoritesOnly ? 'active' : ''} onClick={() => setFavoritesOnly(value => !value)}>♥ {favoritesOnly ? 'Show all properties' : `Saved properties (${favorites.length})`}</button></div>
+          {visibleListings.length === 0 ? <div className="property-empty"><h3>No saved properties yet</h3><p>Tap the heart on a listing to save it here.</p></div> : <div className="property-type-grid">
+          {visibleListings.map(item => {
+            const photos = listingImages(item.imagesJson)
+            const activePhoto = galleryIndex[item.id] || 0
+            return <article className="property-type-card property-listing-card" key={item.id}>
+              <div className="property-gallery">
+                {photos.length > 0 ? <><img src={photos[activePhoto % photos.length]} alt={item.title} loading="lazy" onError={event => { event.currentTarget.style.display = 'none' }} />{photos.length > 1 && <div className="property-gallery-controls"><button type="button" aria-label="Previous photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + photos.length - 1) % photos.length }))}>‹</button><span>{activePhoto + 1}/{photos.length}</span><button type="button" aria-label="Next photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + 1) % photos.length }))}>›</button></div>}</> : <span className="property-gallery-placeholder"><VisualIcon name="home" size={34} /></span>}
+                <button type="button" className={`property-favourite-button ${favorites.includes(item.id) ? 'saved' : ''}`} aria-label={favorites.includes(item.id) ? 'Remove saved property' : 'Save property'} onClick={() => toggleFavorite(item.id)}>{favorites.includes(item.id) ? '♥' : '♡'}</button>
+              </div>
+              <span className="property-type-icon"><VisualIcon name="home" size={24} /></span><b>{item.title}</b><small>{item.propertyType} · {item.locality}, {item.city}</small>
+              <strong>₹{Number(item.price).toLocaleString('en-IN')}</strong>
+              {item.landArea ? <small>{item.landArea} {item.landAreaUnit || ''}</small> : null}
+              <small>{item.referenceId}</small>
+              <div className="property-card-actions">
+                <button type="button" className="new-btn new-btn-primary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('enquiry'); setInterestNotice('') }}>Send enquiry</button>
+                <button type="button" className="new-btn new-btn-secondary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('visit'); setInterestNotice('') }}>Request visit</button>
+              </div>
+            </article>
+          })}
+          </div>}
+        </>}
         {selectedListing && <form className="dashboard-panel property-interest-panel" onSubmit={async event => {
           event.preventDefault()
           const user = getCurrentFirebaseUser()
@@ -110,6 +125,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               await marketplaceAPI.requestVisit(selectedListing.id, { firebaseUid: user.uid, name: interestName.trim(), phone: interestPhone, preferredDate: visitDate, preferredTime: visitTime })
             }
             setInterestNotice(interestMode === 'enquiry' ? 'Your enquiry has been sent. You can track it from your dashboard.' : 'Your visit request has been sent. You can track it from your dashboard.')
+            showToast(interestMode === 'enquiry' ? 'Property enquiry sent successfully' : 'Property visit request sent successfully', 'success')
             setSelectedListing(null)
             onNavigate('dashboard')
           } catch (cause) {
