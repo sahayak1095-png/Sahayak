@@ -56,6 +56,46 @@ public class RequestsController : ControllerBase
     }
 
     [Authorize]
+    [HttpGet("provider/mine")]
+    public async Task<ActionResult<List<ServiceRequestDto>>> GetProviderRequests()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var hasProviderRole = User.HasClaim("role", "Provider");
+        // The verified Firebase identity is also checked against the persisted provider role.
+        if (!hasProviderRole) return Forbid();
+        return Ok(await _requestService.GetRequestsForProviderAsync(uid));
+    }
+
+    [Authorize]
+    [HttpPut("{id}/assign")]
+    public async Task<ActionResult<ServiceRequestDto>> AssignProvider(int id, [FromBody] AssignServiceProviderDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (string.IsNullOrWhiteSpace(dto.ProviderFirebaseUid)) return BadRequest("A provider must be selected.");
+        try
+        {
+            var result = await _requestService.AssignProviderAsync(id, dto.ProviderFirebaseUid);
+            return result == null ? NotFound() : Ok(result);
+        }
+        catch (InvalidOperationException ex) { return BadRequest(ex.Message); }
+    }
+
+    [Authorize]
+    [HttpPut("{id}/provider-status")]
+    public async Task<ActionResult<ServiceRequestDto>> UpdateProviderStatus(int id, [FromBody] UpdateServiceRequestStatusDto dto)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid) || !User.HasClaim("role", "Provider")) return Forbid();
+        try
+        {
+            var result = await _requestService.UpdateProviderStatusAsync(id, uid, dto.Status);
+            return result == null ? NotFound() : Ok(result);
+        }
+        catch (InvalidOperationException ex) { return BadRequest(ex.Message); }
+    }
+
+    [Authorize]
     [HttpGet("reference/{referenceId}")]
     public async Task<ActionResult<ServiceRequestDto>> GetRequestByReference(string referenceId)
     {
