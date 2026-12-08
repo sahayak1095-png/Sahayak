@@ -173,10 +173,14 @@ public class RequestsController : ControllerBase
 public class CategoriesController : ControllerBase
 {
     private readonly ICategoryService _categoryService;
+    private readonly SahayakContext _db;
+    private bool IsAdmin => User.HasClaim("admin", "true");
+    private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
-    public CategoriesController(ICategoryService categoryService)
+    public CategoriesController(ICategoryService categoryService, SahayakContext db)
     {
         _categoryService = categoryService;
+        _db = db;
     }
 
     [HttpGet]
@@ -193,6 +197,72 @@ public class CategoriesController : ControllerBase
         if (category == null)
             return NotFound();
         return Ok(category);
+    }
+
+    [Authorize]
+    [HttpGet("admin/list")]
+    public async Task<IActionResult> AdminList()
+    {
+        if (!IsAdmin) return Forbid();
+        var rows = await _db.ServiceCategories.AsNoTracking().OrderBy(x => x.Name)
+            .Select(x => new { x.Id, x.Name, x.Icon, Items = x.Items.Select(i => new { i.Id, i.Name }).ToList() })
+            .ToListAsync();
+        return Ok(rows);
+    }
+
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> CreateCategory([FromBody] ManageServiceCategoryDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        var name = dto.Name.Trim();
+        if (name.Length == 0) return BadRequest("Category name is required.");
+        if (await _db.ServiceCategories.AnyAsync(x => x.Name.ToLower() == name.ToLower()))
+            return Conflict("A category with this name already exists.");
+        var category = new ServiceCategory { Name = name, Icon = (dto.Icon ?? "").Trim() };
+        _db.ServiceCategories.Add(category);
+        AddActivity("Created service category", "ServiceCategory", "new", $"Created service category {name}");
+        await _db.SaveChangesAsync();
+        return Created($"/api/categories/{category.Id}", new { category.Id, category.Name, category.Icon });
+    }
+
+    [Authorize]
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateCategory(int id, [FromBody] ManageServiceCategoryDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        var category = await _db.ServiceCategories.FindAsync(id);
+        if (category == null) return NotFound();
+        var name = dto.Name.Trim();
+        if (name.Length == 0) return BadRequest("Category name is required.");
+        if (await _db.ServiceCategories.AnyAsync(x => x.Id != id && x.Name.ToLower() == name.ToLower()))
+            return Conflict("A category with this name already exists.");
+        category.Name = name;
+        category.Icon = (dto.Icon ?? "").Trim();
+        AddActivity("Updated service category", "ServiceCategory", id.ToString(), $"Updated service category to {name}");
+        await _db.SaveChangesAsync();
+        return Ok(new { category.Id, category.Name, category.Icon });
+    }
+
+    [Authorize]
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteCategory(int id)
+    {
+        if (!IsAdmin) return Forbid();
+        var category = await _db.ServiceCategories.Include(x => x.Items).SingleOrDefaultAsync(x => x.Id == id);
+        if (category == null) return NotFound();
+        var name = category.Name;
+        _db.ServiceCategories.Remove(category);
+        AddActivity("Deleted service category", "ServiceCategory", id.ToString(), $"Deleted service category {name} and its {category.Items.Count} service item(s)");
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    private void AddActivity(string action, string entityType, string entityId, string summary)
+    {
+        var actor = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(actor)) return;
+        _db.AdminActivityLogs.Add(new AdminActivityLog { ActorFirebaseUid = actor, Action = action, EntityType = entityType, EntityId = entityId, Summary = summary });
     }
 }
 
@@ -248,10 +318,14 @@ public class LogsController : ControllerBase
 public class ServiceItemsController : ControllerBase
 {
     private readonly IServiceItemService _serviceItemService;
+    private readonly SahayakContext _db;
+    private bool IsAdmin => User.HasClaim("admin", "true");
+    private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
-    public ServiceItemsController(IServiceItemService serviceItemService)
+    public ServiceItemsController(IServiceItemService serviceItemService, SahayakContext db)
     {
         _serviceItemService = serviceItemService;
+        _db = db;
     }
 
     [HttpGet]
@@ -266,6 +340,41 @@ public class ServiceItemsController : ControllerBase
     {
         var items = await _serviceItemService.GetItemsByCategoryIdAsync(categoryId);
         return Ok(items);
+    }
+
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> CreateItem([FromBody] ManageServiceItemDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        var name = dto.Name.Trim();
+        if (name.Length == 0) return BadRequest("Service name is required.");
+        var category = await _db.ServiceCategories.FindAsync(dto.CategoryId);
+        if (category == null) return BadRequest("Select an existing service category.");
+        if (await _db.ServiceItems.AnyAsync(x => x.CategoryId == dto.CategoryId && x.Name.ToLower() == name.ToLower()))
+            return Conflict("This service already exists in the selected category.");
+        var item = new ServiceItem { Name = name, CategoryId = dto.CategoryId };
+        _db.ServiceItems.Add(item);
+        var actor = FirebaseUid;
+        if (!string.IsNullOrWhiteSpace(actor))
+            _db.AdminActivityLogs.Add(new AdminActivityLog { ActorFirebaseUid = actor, Action = "Created service item", EntityType = "ServiceItem", EntityId = "new", Summary = $"Added {name} to {category.Name}" });
+        await _db.SaveChangesAsync();
+        return Ok(new { item.Id, item.Name, item.CategoryId, CategoryName = category.Name });
+    }
+
+    [Authorize]
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteItem(int id)
+    {
+        if (!IsAdmin) return Forbid();
+        var item = await _db.ServiceItems.Include(x => x.Category).SingleOrDefaultAsync(x => x.Id == id);
+        if (item == null) return NotFound();
+        var actor = FirebaseUid;
+        if (!string.IsNullOrWhiteSpace(actor))
+            _db.AdminActivityLogs.Add(new AdminActivityLog { ActorFirebaseUid = actor, Action = "Deleted service item", EntityType = "ServiceItem", EntityId = id.ToString(), Summary = $"Removed {item.Name} from {item.Category?.Name ?? "service category"}" });
+        _db.ServiceItems.Remove(item);
+        await _db.SaveChangesAsync();
+        return NoContent();
     }
 }
 
@@ -317,4 +426,20 @@ public class AdminController : ControllerBase
     {
         return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(DateTime.UtcNow.Ticks.ToString()));
     }
+}
+
+
+public class ManageServiceCategoryDto
+{
+    [System.ComponentModel.DataAnnotations.Required, System.ComponentModel.DataAnnotations.MaxLength(100)]
+    public string Name { get; set; } = string.Empty;
+    [System.ComponentModel.DataAnnotations.MaxLength(20)]
+    public string? Icon { get; set; }
+}
+
+public class ManageServiceItemDto
+{
+    [System.ComponentModel.DataAnnotations.Required, System.ComponentModel.DataAnnotations.MaxLength(200)]
+    public string Name { get; set; } = string.Empty;
+    public int CategoryId { get; set; }
 }
