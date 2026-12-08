@@ -61,9 +61,7 @@ public class RequestsController : ControllerBase
     {
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
-        var hasProviderRole = User.HasClaim("role", "Provider");
-        // The verified Firebase identity is also checked against the persisted provider role.
-        if (!hasProviderRole) return Forbid();
+        if (!await _requestService.IsProviderAsync(uid)) return Forbid();
         return Ok(await _requestService.GetRequestsForProviderAsync(uid));
     }
 
@@ -86,7 +84,7 @@ public class RequestsController : ControllerBase
     public async Task<ActionResult<ServiceRequestDto>> UpdateProviderStatus(int id, [FromBody] UpdateServiceRequestStatusDto dto)
     {
         var uid = FirebaseUid;
-        if (string.IsNullOrWhiteSpace(uid) || !User.HasClaim("role", "Provider")) return Forbid();
+        if (string.IsNullOrWhiteSpace(uid) || !await _requestService.IsProviderAsync(uid)) return Forbid();
         try
         {
             var result = await _requestService.UpdateProviderStatusAsync(id, uid, dto.Status);
