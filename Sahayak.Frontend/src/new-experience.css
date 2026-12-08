@@ -895,3 +895,26 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .provider-job-card { display:grid; }
   .provider-job-card .admin-account-controls { display:flex; flex-wrap:wrap; align-items:center; }
 }
+
+
+/* Admin operations overview */
+.admin-overview-intro { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin:22px 0 14px; }
+.admin-overview-intro h2 { margin:0 0 5px; color:var(--ink); font-size:20px; letter-spacing:-.02em; }
+.admin-overview-intro p { margin:0; color:var(--ink-faint); font-size:12px; line-height:1.5; }
+.admin-overview-updated { color:var(--ink-faint); font-size:11px; white-space:nowrap; }
+.admin-overview-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:18px; }
+.admin-overview-grid .dashboard-card { display:flex; flex-direction:column; align-items:flex-start; min-height:158px; padding:17px; }
+.admin-overview-grid .dashboard-card strong { margin-top:10px; font-size:30px; line-height:1; }
+.admin-overview-grid .dashboard-card p { margin:8px 0 14px; color:var(--ink-faint); font-size:11px; }
+.admin-overview-grid .dashboard-card .new-btn { margin-top:auto; min-height:34px; padding:0 11px; font-size:11px; }
+.admin-overview-actions { margin-top:16px; }
+.admin-overview-action-list { display:grid; gap:0; }
+.admin-overview-action-list button { display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; padding:13px 2px; border:0; border-top:1px solid var(--line-soft); background:transparent; text-align:left; cursor:pointer; }
+.admin-overview-action-list button:first-child { border-top:0; }
+.admin-overview-action-list button span { display:grid; gap:4px; }
+.admin-overview-action-list button b { color:var(--ink); font-size:12px; }
+.admin-overview-action-list button small { color:var(--ink-faint); font-size:11px; }
+.admin-overview-action-list button strong { display:grid; place-items:center; min-width:34px; height:30px; padding:0 8px; border-radius:9px; background:#edf4ef; color:var(--teal); font-size:13px; }
+.admin-overview-action-list button:hover b { color:var(--teal); }
+@media(max-width:700px) { .admin-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-overview-intro { align-items:flex-start; flex-direction:column; } }
+@media(max-width:420px) { .admin-overview-grid { gap:8px; } .admin-overview-grid .dashboard-card { padding:13px; min-height:150px; } .admin-overview-grid .dashboard-card strong { font-size:25px; } }
