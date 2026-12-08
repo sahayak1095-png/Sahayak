@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { marketplaceAPI, type PropertyListing } from '../services/api'
+import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import PropertyListingForm from '../components/PropertyListingForm'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
@@ -26,6 +27,15 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [loading, setLoading] = useState(true)
   const [reloadKey, setReloadKey] = useState(0)
   const [loadError, setLoadError] = useState('')
+  const [selectedListing, setSelectedListing] = useState<PropertyListing | null>(null)
+  const [interestMode, setInterestMode] = useState<'enquiry' | 'visit'>('enquiry')
+  const [interestName, setInterestName] = useState(getCurrentFirebaseUser()?.displayName || '')
+  const [interestPhone, setInterestPhone] = useState(getCurrentFirebaseUser()?.phoneNumber?.replace(/\\D/g, '').slice(-10) || '')
+  const [interestMessage, setInterestMessage] = useState('')
+  const [visitDate, setVisitDate] = useState('')
+  const [visitTime, setVisitTime] = useState('')
+  const [interestBusy, setInterestBusy] = useState(false)
+  const [interestNotice, setInterestNotice] = useState('')
 
   useEffect(() => {
     let active = true
@@ -68,8 +78,52 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
             <strong>₹{Number(item.price).toLocaleString('en-IN')}</strong>
             {item.landArea ? <small>{item.landArea} {item.landAreaUnit || ''}</small> : null}
             <small>{item.referenceId}</small>
+            <div className="property-card-actions">
+              <button type="button" className="new-btn new-btn-primary" onClick={() => {
+                if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return }
+                setSelectedListing(item); setInterestMode('enquiry'); setInterestNotice('')
+              }}>Send enquiry</button>
+              <button type="button" className="new-btn new-btn-secondary" onClick={() => {
+                if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return }
+                setSelectedListing(item); setInterestMode('visit'); setInterestNotice('')
+              }}>Request visit</button>
+            </div>
           </article>)}
         </div>}
+        {selectedListing && <form className="dashboard-panel property-interest-panel" onSubmit={async event => {
+          event.preventDefault()
+          const user = getCurrentFirebaseUser()
+          if (!user) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return }
+          if (!interestName.trim() || !/^\\d{10}$/.test(interestPhone) || (interestMode === 'visit' && (!visitDate || !visitTime))) {
+            setInterestNotice('Please enter your name, valid mobile number and the visit date/time if requesting a visit.')
+            return
+          }
+          setInterestBusy(true); setInterestNotice('')
+          try {
+            if (interestMode === 'enquiry') {
+              await marketplaceAPI.createEnquiry(selectedListing.id, { firebaseUid: user.uid, name: interestName.trim(), phone: interestPhone, message: interestMessage })
+            } else {
+              await marketplaceAPI.requestVisit(selectedListing.id, { firebaseUid: user.uid, name: interestName.trim(), phone: interestPhone, preferredDate: visitDate, preferredTime: visitTime })
+            }
+            setInterestNotice(interestMode === 'enquiry' ? 'Your enquiry has been sent. You can track it from your dashboard.' : 'Your visit request has been sent. You can track it from your dashboard.')
+            setSelectedListing(null)
+            onNavigate('dashboard')
+          } catch (cause) {
+            setInterestNotice(cause instanceof Error ? cause.message : 'Unable to submit your request. Please try again.')
+          } finally { setInterestBusy(false) }
+        }}>
+          <div className="dashboard-panel-heading"><div><h3>{interestMode === 'enquiry' ? 'Enquire about this property' : 'Request a property visit'}</h3><p>{selectedListing.title} · {selectedListing.referenceId}</p></div><button type="button" className="new-btn new-btn-secondary" onClick={() => setSelectedListing(null)}>Close</button></div>
+          <div className="request-fields-grid">
+            <label className="request-field"><span>Your name</span><input value={interestName} onChange={e => setInterestName(e.target.value)} required /></label>
+            <label className="request-field"><span>Mobile number</span><input inputMode="numeric" maxLength={10} value={interestPhone} onChange={e => setInterestPhone(e.target.value.replace(/\\D/g, '').slice(0, 10))} required /></label>
+            {interestMode === 'enquiry' ? <label className="request-field request-field-wide"><span>Message (optional)</span><textarea rows={3} value={interestMessage} onChange={e => setInterestMessage(e.target.value)} placeholder="I would like to know more about this property." /></label> : <>
+              <label className="request-field"><span>Preferred date</span><input type="date" min={new Date().toISOString().slice(0, 10)} value={visitDate} onChange={e => setVisitDate(e.target.value)} required /></label>
+              <label className="request-field"><span>Preferred time</span><select value={visitTime} onChange={e => setVisitTime(e.target.value)} required><option value="">Select a time</option>{['Morning','Afternoon','Evening'].map(x => <option key={x}>{x}</option>)}</select></label>
+            </>}
+          </div>
+          {interestNotice && <div className="dashboard-alert" role="alert">{interestNotice}</div>}
+          <button type="submit" className="new-btn new-btn-primary" disabled={interestBusy}>{interestBusy ? 'Submitting…' : interestMode === 'enquiry' ? 'Send enquiry' : 'Request visit'}</button>
+        </form>}
         {!loading && !loadError && listings.length === 0 && <div className="property-empty"><span><VisualIcon name="home" size={32} /></span><h3>{kn ? 'ಹೊಸ ಆಸ್ತಿ ಪಟ್ಟಿಗಳು ಶೀಘ್ರದಲ್ಲೇ' : 'No verified listings found yet'}</h3><p>{kn ? 'ನಿಮ್ಮ ಆಯ್ಕೆಗೆ ಹೊಂದುವ ಆಸ್ತಿ ಲಭ್ಯವಿಲ್ಲ. ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡಲು ಅಥವಾ ಖರೀದಿದಾರರಾಗಿ ನೋಂದಾಯಿಸಲು ಪ್ರಾರಂಭಿಸಿ.' : 'There are no published listings matching these filters yet. Register your interest as a buyer, owner or agent.'}</p><button className="new-text-link" onClick={() => onNavigate('onboarding')}>{kn ? 'ಆರಂಭಿಸಿ' : 'Register your interest'} <span>→</span></button></div>}
       </section>
     </div>
