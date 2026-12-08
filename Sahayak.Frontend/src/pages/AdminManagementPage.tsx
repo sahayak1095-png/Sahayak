@@ -127,8 +127,10 @@ export default function AdminManagementPage() {
         <button role="tab" aria-selected={section === 'properties'} className={section === 'properties' ? 'active' : ''} onClick={() => { setSection('properties'); setFilter('All'); setSearch('') }}>Property approvals</button>
         <button role="tab" aria-selected={section === 'requests'} className={section === 'requests' ? 'active' : ''} onClick={() => { setSection('requests'); setFilter('All'); setSearch('') }}>Service requests</button>
       </div>
+      {error && <div className="dashboard-alert" role="alert">{error}</div>}
       
 {section === 'overview' ? <>
+        {loading && <p className="dashboard-empty">Loading admin overview…</p>}
         <div className="admin-overview-intro">
           <div><h2>Operations overview</h2><p>A live snapshot of Saha-yak marketplace activity and items waiting for review.</p></div>
           <span className="admin-overview-updated">Refresh to get latest counts</span>
@@ -157,7 +159,6 @@ export default function AdminManagementPage() {
           <article className="dashboard-card"><small>Suspended</small><strong>{section === 'sellers' ? sellerCounts.suspended : providerCounts.suspended}</strong></article>
         </>}
       </div>
-      {error && <div className="dashboard-alert" role="alert">{error}</div>}
       {notice && <div className="dashboard-success" role="status">{notice}</div>}
       <div className="admin-management-filters">
         <input aria-label="Search accounts" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by name, phone or service…" />
