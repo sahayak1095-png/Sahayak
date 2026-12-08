@@ -645,3 +645,31 @@ export const dashboardAPI = {
     return response.json() as Promise<{ id: number; referenceId: string; status: string; updatedAt: string }>;
   }
 };
+
+
+export interface MarketplaceNotification {
+  id: number;
+  title: string;
+  message: string;
+  type: string;
+  relatedEntityType?: string | null;
+  relatedEntityId?: string | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export const notificationsAPI = {
+  getMine: async (): Promise<{ items: MarketplaceNotification[]; unreadCount: number }> => {
+    const response = await fetch(`${API_BASE_URL}/notifications/mine?limit=50`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to load notifications.');
+    return response.json();
+  },
+  markRead: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/notifications/${id}/read`, { method: 'PUT', headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to update notification.');
+  },
+  markAllRead: async (): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/notifications/read-all`, { method: 'PUT', headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to update notifications.');
+  }
+};
