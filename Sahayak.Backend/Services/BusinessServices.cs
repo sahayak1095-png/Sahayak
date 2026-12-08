@@ -134,6 +134,8 @@ public class ServiceRequestService : IServiceRequestService
         if (provider == null) throw new InvalidOperationException("Choose a verified, active and available service provider.");
         var request = await _context.ServiceRequests.FindAsync(id);
         if (request == null) return null;
+        if (request.Status == "Cancelled" || request.Status == "Completed")
+            throw new InvalidOperationException("Cancelled or completed requests cannot be assigned.");
         request.AssignedProviderFirebaseUid = providerFirebaseUid;
         request.Status = "Assigned";
         request.UpdatedAt = DateTime.UtcNow;
@@ -148,6 +150,8 @@ public class ServiceRequestService : IServiceRequestService
         var request = await _context.ServiceRequests.SingleOrDefaultAsync(r =>
             r.Id == id && r.AssignedProviderFirebaseUid == providerFirebaseUid);
         if (request == null) return null;
+        if (request.Status == "Completed" || request.Status == "Cancelled")
+            throw new InvalidOperationException("This job is already closed.");
         request.Status = status;
         request.UpdatedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync();
