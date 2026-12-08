@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { adminConsoleAPI, dashboardAPI, marketplaceAPI, requestsAPI, type AdminActivityItem, type AdminConsoleUser, type AdminMarketplaceAccount, type AdminPropertyListing, type AdminReportData, type AdminStats } from '../services/api'
+import { adminConsoleAPI, dashboardAPI, marketplaceAPI, requestsAPI, paymentsAPI, type AdminPaymentRecord, type AdminActivityItem, type AdminConsoleUser, type AdminMarketplaceAccount, type AdminPropertyListing, type AdminReportData, type AdminStats } from '../services/api'
 import AdminPropertyManagementPage from './AdminPropertyManagementPage'
 import AdminServiceRequestsPage from './AdminServiceRequestsPage'
 import AdminServiceCataloguePage from './AdminServiceCataloguePage'
 
-type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests'
+type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'payments'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
@@ -18,6 +18,9 @@ export default function AdminManagementPage() {
   const [allUsers, setAllUsers] = useState<AdminConsoleUser[]>([])
   const [reportData, setReportData] = useState<AdminReportData | null>(null)
   const [activityRows, setActivityRows] = useState<AdminActivityItem[]>([])
+  const [paymentRows, setPaymentRows] = useState<AdminPaymentRecord[]>([])
+  const [paymentEdits, setPaymentEdits] = useState<Record<number, { status: string; amount: string; method: string; transactionReference: string; adminNote: string }>>({})
+  const [paymentBusyId, setPaymentBusyId] = useState<number | null>(null)
   const [userSearch, setUserSearch] = useState('')
   const [userRoleFilter, setUserRoleFilter] = useState('All')
   const [filter, setFilter] = useState<Filter>('All')
@@ -32,14 +35,15 @@ export default function AdminManagementPage() {
     setLoading(true)
     setError('')
     try {
-      const [sellerRows, providerRows, propertyRows, serviceStats, userRows, reports, activity] = await Promise.all([
+      const [sellerRows, providerRows, propertyRows, serviceStats, userRows, reports, activity, payments] = await Promise.all([
         marketplaceAPI.getAdminSellers(),
         marketplaceAPI.getAdminProviders(),
         dashboardAPI.getAdminProperties(),
         requestsAPI.getStats(),
         adminConsoleAPI.getUsers().catch(() => []),
         adminConsoleAPI.getReports().catch(() => null),
-        adminConsoleAPI.getActivity(100).catch(() => [])
+        adminConsoleAPI.getActivity(100).catch(() => []),
+        paymentsAPI.getAdmin().catch(() => [])
       ])
       setSellers(sellerRows)
       setProviders(providerRows)
@@ -48,6 +52,7 @@ export default function AdminManagementPage() {
       setAllUsers(userRows)
       setReportData(reports)
       setActivityRows(activity)
+      setPaymentRows(payments)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load admin dashboard data.')
     } finally {
@@ -150,6 +155,7 @@ export default function AdminManagementPage() {
         <button role="tab" aria-selected={section === 'providers'} className={section === 'providers' ? 'active' : ''} onClick={() => { setSection('providers'); setFilter('All'); setSearch('') }}>Service providers <span>{providerCounts.all}</span></button>
         <button role="tab" aria-selected={section === 'properties'} className={section === 'properties' ? 'active' : ''} onClick={() => { setSection('properties'); setFilter('All'); setSearch('') }}>Property approvals</button>
         <button role="tab" aria-selected={section === 'requests'} className={section === 'requests' ? 'active' : ''} onClick={() => { setSection('requests'); setFilter('All'); setSearch('') }}>Service requests</button>
+        <button role="tab" aria-selected={section === 'payments'} className={section === 'payments' ? 'active' : ''} onClick={() => setSection('payments')}>Payments <span>{paymentRows.filter(row => row.paymentStatus === 'Unpaid').length}</span></button>
       </div>
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       
@@ -224,6 +230,33 @@ export default function AdminManagementPage() {
             <div><b>{item.action}</b><p>{item.summary}</p><small>{item.entityType} · {item.entityId} · Admin {item.actorFirebaseUid.slice(0, 9)}…</small></div>
             <time>{new Date(item.createdAt).toLocaleString('en-IN')}</time>
           </article>)}</div> : <div className="dashboard-empty"><b>No admin actions recorded yet</b><p>New provider, seller, property and booking changes will appear here.</p></div>}
+        </div>
+      </> : section === 'payments' ? <>
+        <div className="dashboard-panel admin-accounts-panel">
+          <div className="dashboard-panel-heading"><div><h3>Booking payments</h3><p>Record offline payments and reconcile booking payment status. Online checkout is not enabled.</p></div><span className="admin-overview-updated">{paymentRows.length} bookings</span></div>
+          {loading ? <p className="dashboard-empty">Loading payment records…</p> : paymentRows.length ? <div className="dashboard-list">{paymentRows.map(row => {
+            const edit = paymentEdits[row.serviceRequestId] || { status: row.paymentStatus, amount: row.amount == null ? '' : String(row.amount), method: row.method || '', transactionReference: row.transactionReference || '', adminNote: row.adminNote || '' }
+            const setEdit = (patch: Partial<typeof edit>) => setPaymentEdits(current => ({ ...current, [row.serviceRequestId]: { ...edit, ...patch } }))
+            return <article className="dashboard-list-item payment-admin-row" key={row.serviceRequestId}>
+              <div className="admin-account-info"><b>{row.referenceId} · {row.customerName}</b><small>{row.customerPhone} · Booking: {row.status}</small><span className={`dashboard-status ${row.paymentStatus.toLowerCase()}`}>{row.paymentStatus}</span></div>
+              <div className="payment-admin-controls">
+                <label>Status<select value={edit.status} onChange={event => setEdit({ status: event.target.value })}>{['Unpaid','Paid','Refunded','Failed'].map(value => <option key={value}>{value}</option>)}</select></label>
+                <label>Amount (₹)<input type="number" min="0" step="1" value={edit.amount} onChange={event => setEdit({ amount: event.target.value })} placeholder="Not recorded" /></label>
+                <label>Method<select value={edit.method} onChange={event => setEdit({ method: event.target.value })}><option value="">Not specified</option>{['Cash','UPI','Bank Transfer','Online','Other'].map(value => <option key={value}>{value}</option>)}</select></label>
+                <label>Transaction reference<input value={edit.transactionReference} onChange={event => setEdit({ transactionReference: event.target.value })} maxLength={120} placeholder="Optional" /></label>
+                <label>Admin note<input value={edit.adminNote} onChange={event => setEdit({ adminNote: event.target.value })} maxLength={500} placeholder="Optional note" /></label>
+                <button className="new-btn new-btn-primary" disabled={paymentBusyId === row.serviceRequestId} onClick={async () => {
+                  setPaymentBusyId(row.serviceRequestId); setError(''); setNotice('');
+                  try {
+                    await paymentsAPI.updateAdmin(row.serviceRequestId, { status: edit.status, amount: edit.amount === '' ? null : Number(edit.amount), method: edit.method, transactionReference: edit.transactionReference, adminNote: edit.adminNote });
+                    setNotice(`Payment for ${row.referenceId} updated.`);
+                    await load();
+                  } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update payment.'); }
+                  finally { setPaymentBusyId(null); }
+                }}>{paymentBusyId === row.serviceRequestId ? 'Saving…' : 'Save payment'}</button>
+              </div>
+            </article>
+          })}</div> : <div className="dashboard-empty"><b>No service bookings found</b><p>Payment records will appear when customers create bookings.</p></div>}
         </div>
       </> : section === 'catalogue' ? <AdminServiceCataloguePage /> : section === 'properties' ? <AdminPropertyManagementPage /> : section === 'requests' ? <AdminServiceRequestsPage /> : <>
       <div className="dashboard-card-grid admin-count-grid">
