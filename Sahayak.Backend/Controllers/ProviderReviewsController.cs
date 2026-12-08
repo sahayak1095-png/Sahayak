@@ -52,7 +52,7 @@ public class ProviderReviewsController(SahayakContext db) : ControllerBase
             CreatedAt = DateTime.UtcNow
         });
         await db.SaveChangesAsync();
-        return Created($"/api/reviews/{review.Id}", new { review.Id, review.Rating, review.Comment, review.CreatedAt });
+        return Ok(new { review.Id, review.Rating, review.Comment, review.CreatedAt });
     }
 
 
