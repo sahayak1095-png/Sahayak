@@ -158,7 +158,15 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
       if (!/^\d{6}$/.test(otp)) { setError(t.required); return }
       setIsBusy(true)
       try {
-        await verifyPhoneCode(otp)
+        const verifiedUser = await verifyPhoneCode(otp)
+        // Admin accounts do not need a marketplace profile or customer role.
+        // Check the refreshed Firebase token before attempting profile lookup.
+        const tokenResult = await verifiedUser.getIdTokenResult(true)
+        if (tokenResult.claims.admin === true) {
+          localStorage.removeItem('sahayak-intended-page')
+          onNavigate('dashboard')
+          return
+        }
         try {
           const profile = await marketplaceAPI.getMyProfile()
           const roleMap: Record<string, RoleKey> = { Customer: 'customer', Provider: 'technician', Buyer: 'buyer', Seller: 'owner', Agent: 'agent' }
