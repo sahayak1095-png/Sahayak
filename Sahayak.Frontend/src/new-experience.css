@@ -918,3 +918,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .admin-overview-action-list button:hover b { color:var(--teal); }
 @media(max-width:700px) { .admin-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-overview-intro { align-items:flex-start; flex-direction:column; } }
 @media(max-width:420px) { .admin-overview-grid { gap:8px; } .admin-overview-grid .dashboard-card { padding:13px; min-height:150px; } .admin-overview-grid .dashboard-card strong { font-size:25px; } }
+
+
+/* Admin console users, reporting and audit history */
+.admin-report-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:16px; }
+.admin-report-lines { display:grid; gap:0; padding:0 18px 14px; }
+.admin-report-lines > div { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:11px 0; border-top:1px solid var(--line-soft); font-size:12px; }
+.admin-report-lines > div:first-child { border-top:0; }
+.admin-report-lines span { color:var(--ink-soft); }
+.admin-report-lines b { color:var(--ink); font-size:13px; font-variant-numeric:tabular-nums; }
+.admin-activity-list { display:grid; }
+.admin-activity-item { display:grid; grid-template-columns:12px minmax(0,1fr) auto; align-items:start; gap:12px; padding:15px 0; border-top:1px solid var(--line-soft); }
+.admin-activity-item:first-child { border-top:0; }
+.admin-activity-dot { width:9px; height:9px; margin-top:5px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 4px rgba(29,114,104,.10); }
+.admin-activity-item b { color:var(--ink); font-size:12px; }
+.admin-activity-item p { margin:4px 0; color:var(--ink-soft); font-size:12px; line-height:1.45; }
+.admin-activity-item small, .admin-activity-item time { color:var(--ink-faint); font-size:10px; }
+.admin-activity-item time { text-align:right; white-space:nowrap; }
+@media(max-width:700px) { .admin-report-grid { grid-template-columns:1fr; } .admin-activity-item { grid-template-columns:12px minmax(0,1fr); } .admin-activity-item time { grid-column:2; text-align:left; } }
