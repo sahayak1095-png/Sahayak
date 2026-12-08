@@ -8,6 +8,7 @@ public interface IServiceRequestService
 {
     Task<ServiceRequestDto> CreateRequestAsync(CreateServiceRequestDto dto, string firebaseUid);
     Task<List<ServiceRequestDto>> GetRequestsForUserAsync(string firebaseUid);
+    Task<bool> IsProviderAsync(string firebaseUid);
     Task<List<ServiceRequestDto>> GetRequestsForProviderAsync(string firebaseUid);
     Task<ServiceRequestDto?> AssignProviderAsync(int id, string providerFirebaseUid);
     Task<ServiceRequestDto?> UpdateProviderStatusAsync(int id, string providerFirebaseUid, string status);
@@ -114,6 +115,9 @@ public class ServiceRequestService : IServiceRequestService
         return requests.Select(MapToDto).ToList();
     }
 
+    public Task<bool> IsProviderAsync(string firebaseUid) => _context.MarketplaceUserRoles
+        .AnyAsync(r => r.User.FirebaseUid == firebaseUid && r.Role == "Provider");
+
     public async Task<List<ServiceRequestDto>> GetRequestsForProviderAsync(string firebaseUid)
     {
         var requests = await _context.ServiceRequests.AsNoTracking()
@@ -125,7 +129,8 @@ public class ServiceRequestService : IServiceRequestService
     public async Task<ServiceRequestDto?> AssignProviderAsync(int id, string providerFirebaseUid)
     {
         var provider = await _context.ServiceProviderProfiles.SingleOrDefaultAsync(p =>
-            p.FirebaseUid == providerFirebaseUid && p.VerificationStatus == "Verified" && p.Status == "Active" && p.IsAvailable);
+            p.FirebaseUid == providerFirebaseUid && p.VerificationStatus == "Verified" && p.Status == "Active" && p.IsAvailable &&
+            _context.MarketplaceUserRoles.Any(r => r.User.FirebaseUid == providerFirebaseUid && r.Role == "Provider"));
         if (provider == null) throw new InvalidOperationException("Choose a verified, active and available service provider.");
         var request = await _context.ServiceRequests.FindAsync(id);
         if (request == null) return null;
