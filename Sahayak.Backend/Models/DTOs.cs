@@ -23,6 +23,7 @@ public class CreateServiceRequestDto
 public class ServiceRequestDto
 {
     public int Id { get; set; }
+    public string? FirebaseUid { get; set; }
     public string ReferenceId { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
