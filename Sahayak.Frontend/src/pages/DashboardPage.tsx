@@ -41,7 +41,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
       try {
         const user = getCurrentFirebaseUser()
         if (!user) throw new Error('Please sign in with your mobile number to view your dashboard.')
-        const token = await user.getIdTokenResult()
+        const token = await user.getIdTokenResult(true)
         if (token.claims.admin === true) {
           if (active) setIsAdmin(true)
           return
