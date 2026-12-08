@@ -150,9 +150,9 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             </button>
           ))}
           <button
-            className={`navlink ${['dashboard', 'onboarding'].includes(currentPage) ? 'on' : ''}`}
-            aria-current={['dashboard', 'onboarding'].includes(currentPage) ? 'page' : undefined}
-            onClick={() => handleNavigate(getCurrentFirebaseUser() ? 'dashboard' : 'onboarding')}
+            className={`navlink ${['profile', 'dashboard', 'onboarding'].includes(currentPage) ? 'on' : ''}`}
+            aria-current={['profile', 'dashboard', 'onboarding'].includes(currentPage) ? 'page' : undefined}
+            onClick={() => handleNavigate(getCurrentFirebaseUser() ? 'profile' : 'onboarding')}
           >
             {lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}
           </button>
