@@ -12,9 +12,7 @@ interface NavigationProps {
 const MENU_OPTIONS = [
   { page: 'home', labelKey: 'nav.home' },
   { page: 'services', labelKey: 'nav.services' },
-  { page: 'request', labelKey: 'nav.bookService' },
-  { page: 'property', labelKey: 'nav.property' },
-  { page: 'onboarding', labelKey: 'nav.getStarted' }
+  { page: 'property', labelKey: 'nav.property' }
 ]
 
 type GeoStatus = 'idle' | 'locating' | 'success' | 'error'
@@ -141,21 +139,24 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         </button>
 
         <nav className={`nav-links ${navOpen ? 'open' : ''}`} id="main-nav" aria-label={lang === 'kn' ? 'ಮುಖ್ಯ ನ್ಯಾವಿಗೇಶನ್' : 'Main navigation'}>
-          {[...MENU_OPTIONS, ...(getCurrentFirebaseUser() ? [{ page: 'dashboard', labelKey: '' }] : [])].map(option => (
+          {MENU_OPTIONS.map(option => (
             <button
               key={option.page}
               className={`navlink ${currentPage === option.page ? 'on' : ''}`}
               aria-current={currentPage === option.page ? 'page' : undefined}
               onClick={() => handleNavigate(option.page)}
             >
-              {option.page === 'dashboard' ? (lang === 'kn' ? 'ನನ್ನ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'My dashboard') : t(option.labelKey)}
+              {t(option.labelKey)}
             </button>
           ))}
+          <button
+            className={`navlink ${['dashboard', 'onboarding'].includes(currentPage) ? 'on' : ''}`}
+            aria-current={['dashboard', 'onboarding'].includes(currentPage) ? 'page' : undefined}
+            onClick={() => handleNavigate(getCurrentFirebaseUser() ? 'dashboard' : 'onboarding')}
+          >
+            {lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}
+          </button>
         </nav>
-
-        <button className="nav-cta" onClick={() => handleNavigate('onboarding')}>
-          {t('nav.getStarted')}
-        </button>
 
         <div className="location-picker">
           <button type="button" className="location-trigger" aria-expanded={locationOpen} aria-controls="location-panel" onClick={() => { setLocationOpen(open => !open); setLocationSearch(''); setGeoMessage(''); setGeoStatus('idle') }}>
