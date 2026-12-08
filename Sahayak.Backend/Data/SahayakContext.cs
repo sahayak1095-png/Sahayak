@@ -20,6 +20,7 @@ public class SahayakContext : DbContext
     public DbSet<PropertyVisit> PropertyVisits { get; set; }
     public DbSet<AdminActivityLog> AdminActivityLogs { get; set; }
     public DbSet<MarketplaceNotification> MarketplaceNotifications { get; set; }
+    public DbSet<ProviderReview> ProviderReviews { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -46,5 +47,8 @@ public class SahayakContext : DbContext
             .HasForeignKey(x => x.PropertyListingId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<AdminActivityLog>().HasIndex(x => x.CreatedAt);
         modelBuilder.Entity<MarketplaceNotification>().HasIndex(x => new { x.RecipientFirebaseUid, x.CreatedAt });
+        modelBuilder.Entity<ProviderReview>().HasIndex(x => x.ServiceRequestId).IsUnique();
+        modelBuilder.Entity<ProviderReview>().HasIndex(x => new { x.ProviderFirebaseUid, x.CreatedAt });
+        modelBuilder.Entity<ProviderReview>().HasOne<ServiceRequest>().WithMany().HasForeignKey(x => x.ServiceRequestId).OnDelete(DeleteBehavior.Cascade);
     }
 }
