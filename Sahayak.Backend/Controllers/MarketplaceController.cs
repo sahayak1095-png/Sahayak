@@ -29,7 +29,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         var user = await db.MarketplaceUsers.AsNoTracking().Include(x => x.Roles)
             .SingleOrDefaultAsync(x => x.FirebaseUid == uid);
         if (user == null) return NotFound();
-        return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, user.PreferredLanguage, Roles = user.Roles.Select(x => x.Role).ToList() });
+        return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, user.PreferredLanguage, Roles = user.Roles.Select(x => x.Role).ToList(), SavedAddress = string.IsNullOrWhiteSpace(user.SavedAddressJson) ? null : System.Text.Json.JsonSerializer.Deserialize<SavedAddressDto>(user.SavedAddressJson) });
     }
 
     [Authorize]
@@ -56,6 +56,25 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
             db.ServiceProviderProfiles.Add(new ServiceProviderProfile { FirebaseUid = uid, DisplayName = user.DisplayName, PrimaryCategory = "Unassigned" });
         await db.SaveChangesAsync();
         return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, Roles = user.Roles.Select(x => x.Role) });
+    }
+
+
+    [Authorize]
+    [HttpPut("users/me/address")]
+    public async Task<IActionResult> SaveMyAddress(SavedAddressDto dto)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        if (string.IsNullOrWhiteSpace(dto.FormattedAddress) || string.IsNullOrWhiteSpace(dto.City))
+            return BadRequest("A full address and city are required.");
+        if (dto.FormattedAddress.Length > 1000 || dto.City.Length > 120 || (dto.Postcode?.Length ?? 0) > 20)
+            return BadRequest("Address fields exceed the allowed length.");
+        var user = await db.MarketplaceUsers.SingleOrDefaultAsync(x => x.FirebaseUid == uid);
+        if (user == null) return NotFound("Create your Saha-yak profile before saving an address.");
+        user.SavedAddressJson = System.Text.Json.JsonSerializer.Serialize(dto);
+        user.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return Ok(new { savedAddress = dto, user.UpdatedAt });
     }
 
     [Authorize]
@@ -319,3 +338,19 @@ public class PropertyVisitDto
     [Required, MaxLength(40)] public string PreferredTime { get; set; } = "";
 }
 public class ModeratePropertyDto { [Required] public string Status { get; set; } = ""; }
+
+public class SavedAddressDto
+{
+    [Required, MaxLength(1000)] public string FormattedAddress { get; set; } = "";
+    [MaxLength(120)] public string HouseNumber { get; set; } = "";
+    [MaxLength(200)] public string Road { get; set; } = "";
+    [MaxLength(200)] public string Neighbourhood { get; set; } = "";
+    [MaxLength(200)] public string Suburb { get; set; } = "";
+    [Required, MaxLength(120)] public string City { get; set; } = "";
+    [MaxLength(120)] public string District { get; set; } = "";
+    [MaxLength(120)] public string State { get; set; } = "";
+    [MaxLength(20)] public string Postcode { get; set; } = "";
+    [MaxLength(100)] public string Country { get; set; } = "";
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+}
