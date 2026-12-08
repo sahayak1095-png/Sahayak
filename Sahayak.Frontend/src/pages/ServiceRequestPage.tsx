@@ -38,7 +38,31 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
     ? ['ಸೇವೆ', 'ಸ್ಥಳ', 'ಸಂಪರ್ಕ ಮತ್ತು ಸಮಯ', 'ಪರಿಶೀಲಿಸಿ']
     : ['Service', 'Location', 'Contact & time', 'Review']
 
-  useEffect(() => { setForm(current => ({ ...current, city: selectedLocation })) }, [selectedLocation])
+  useEffect(() => {
+    setForm(current => ({ ...current, city: selectedLocation }))
+  }, [selectedLocation])
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('sahayak-location-details')
+      if (!saved) return
+      const address = JSON.parse(saved) as {
+        houseNumber?: string; road?: string; neighbourhood?: string; suburb?: string;
+        city?: string; district?: string; postcode?: string; formattedAddress?: string
+      }
+      setForm(current => ({
+        ...current,
+        building: current.building || address.houseNumber || '',
+        street: current.street || address.road || '',
+        area: current.area || address.neighbourhood || address.suburb || address.district || '',
+        city: address.city || current.city,
+        pinCode: current.pinCode || address.postcode || '',
+        landmark: current.landmark || ''
+      }))
+    } catch {
+      // Ignore an invalid saved address; the user can enter it manually.
+    }
+  }, [])
 
   const update = (field: keyof typeof emptyForm, value: string) => setForm(current => ({ ...current, [field]: value }))
   const toggleService = (value: string) => setSelectedServices(current => current.includes(value) ? current.filter(item => item !== value) : [...current, value])
