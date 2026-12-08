@@ -36,6 +36,7 @@ public class ServiceProviderProfile
     [MaxLength(1000)] public string Bio { get; set; } = string.Empty;
     [MaxLength(20)] public string VerificationStatus { get; set; } = "Pending";
     [MaxLength(20)] public string Status { get; set; } = "Active";
+    public bool IsAvailable { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
