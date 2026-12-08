@@ -15,7 +15,7 @@ export default function NotificationCenter() {
   }, [open])
   return <div className="notification-center" ref={panelRef}>
     <button type="button" className="notification-trigger" aria-label={lang === 'kn' ? 'ಅಧಿಸೂಚನೆಗಳು' : 'Notifications'} aria-expanded={open} onClick={() => setOpen(value => !value)}>
-      <span aria-hidden="true">♧</span><span>{lang === 'kn' ? 'ಅಧಿಸೂಚನೆಗಳು' : 'Notifications'}</span>
+      <span aria-hidden="true">🔔</span><span>{lang === 'kn' ? 'ಅಧಿಸೂಚನೆಗಳು' : 'Notifications'}</span>
     </button>
     {open && <section className="notification-panel" aria-label={lang === 'kn' ? 'ಅಧಿಸೂಚನೆಗಳ ಫಲಕ' : 'Notifications panel'}>
       <div className="notification-panel-heading"><strong>{lang === 'kn' ? 'ಅಧಿಸೂಚನೆಗಳು' : 'Notifications'}</strong><button type="button" onClick={() => setOpen(false)} aria-label="Close notifications">×</button></div>
