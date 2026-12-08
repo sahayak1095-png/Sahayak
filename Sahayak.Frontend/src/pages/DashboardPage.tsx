@@ -20,6 +20,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [profile, setProfile] = useState<{ displayName: string; phone: string; roles: string[] } | null>(null)
   const [properties, setProperties] = useState<PropertyListing[]>([])
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([])
+  const [refreshingRequests, setRefreshingRequests] = useState(false)
   const [propertyEnquiries, setPropertyEnquiries] = useState<DashboardPropertyActivity[]>([])
   const [propertyVisits, setPropertyVisits] = useState<DashboardPropertyActivity[]>([])
   const [providerVerification, setProviderVerification] = useState('Pending')
@@ -110,6 +111,19 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   }, [profile, activeRole])
 
   const roles = useMemo(() => (profile?.roles || []).filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller', 'Agent'].includes(role)), [profile])
+  const refreshServiceRequests = async () => {
+    setRefreshingRequests(true)
+    setError('')
+    try {
+      const rows = await requestsAPI.getMine()
+      setServiceRequests(rows)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to refresh your bookings.')
+    } finally {
+      setRefreshingRequests(false)
+    }
+  }
+
   const addRole = async () => {
     if (!pendingRole || !profile) return
     setError('')
@@ -193,9 +207,33 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           <article className="dashboard-card"><span>📍</span><h3>Service area</h3><p>Your selected area is <b>{selectedLocation}</b>. Change it from the location selector above.</p><button className="new-btn new-btn-secondary" onClick={() => onNavigate('services')}>Browse services →</button></article>
         </div>
         <div className="dashboard-panel">
-          <div className="dashboard-panel-heading"><div><h3>My service bookings</h3><p>Your bookings made with this verified mobile account.</p></div></div>
-          {serviceRequests.length === 0 ? <div className="dashboard-empty"><span>🧾</span><b>No service bookings yet</b><p>Your new bookings will appear here with their latest status.</p></div> :
-            <div className="dashboard-list">{serviceRequests.map(item => <article className="dashboard-list-item" key={item.id}><div><b>{item.category} · {item.referenceId}</b><small>{item.selectedServices.join(', ')} · {item.area}, {item.city}</small><small>{item.preferredDate || 'Date not selected'} {item.preferredTime || ''}</small></div><div className="dashboard-list-meta"><span className={'dashboard-status ' + item.status.toLowerCase()}>{item.status}</span><small>{new Date(item.submittedAt).toLocaleDateString()}</small></div></article>)}</div>}
+          <div className="dashboard-panel-heading">
+            <div><h3>My service bookings</h3><p>Follow each booking from submission to completion.</p></div>
+            <button className="new-btn new-btn-secondary" onClick={() => void refreshServiceRequests()} disabled={refreshingRequests}>{refreshingRequests ? 'Refreshing…' : '↻ Refresh bookings'}</button>
+          </div>
+          {serviceRequests.length === 0 ? <div className="dashboard-empty"><span>🧾</span><b>No service bookings yet</b><p>Your new bookings will appear here with their latest status.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('request')}>Book your first service</button></div> :
+            <div className="dashboard-booking-list">{serviceRequests.map(item => {
+              const stages = ['New', 'Contacted', 'Assigned', 'In Progress', 'Completed']
+              const currentStage = stages.indexOf(item.status)
+              const cancelled = item.status === 'Cancelled'
+              return <article className="dashboard-booking-card" key={item.id}>
+                <div className="dashboard-booking-header">
+                  <div><span className="dashboard-booking-reference">{item.referenceId}</span><h4>{item.category}</h4><p>{item.selectedServices.join(', ')}</p></div>
+                  <span className={'dashboard-status ' + item.status.toLowerCase().replace(/ /g, '-')}>{item.status}</span>
+                </div>
+                <div className="dashboard-booking-meta"><span>📍 {item.area}, {item.city}</span><span>Booked {new Date(item.submittedAt).toLocaleDateString()}</span></div>
+                {cancelled ? <div className="dashboard-booking-cancelled">This booking has been cancelled. Contact Saha-yak support if you need help.</div> :
+                  <ol className="booking-progress" aria-label={'Booking progress: ' + item.status}>
+                    {stages.map((stage, index) => <li className={index < currentStage ? 'complete' : index === currentStage ? 'current' : ''} key={stage}>
+                      <span className="booking-progress-dot">{index < currentStage ? '✓' : index + 1}</span><span>{stage}</span>
+                    </li>)}
+                  </ol>}
+                <div className="dashboard-booking-footer">
+                  <span>{item.updatedAt ? 'Last updated ' + new Date(item.updatedAt).toLocaleString() : 'Status updates will appear here.'}</span>
+                  <span>{item.preferredDate ? 'Preferred: ' + new Date(item.preferredDate).toLocaleDateString() : 'Flexible date'}{item.preferredTime ? ' · ' + item.preferredTime : ''}</span>
+                </div>
+              </article>
+            })}</div>}
         </div>
       </>}
 
