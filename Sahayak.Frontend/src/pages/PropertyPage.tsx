@@ -4,8 +4,13 @@ import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import PropertyListingForm from '../components/PropertyListingForm'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
+import { showToast } from '../services/uiFeedback'
 
 interface PropertyPageProps { onNavigate: (page: string) => void; selectedLocation: string }
+
+function listingImages(value: string): string[] {
+  try { const parsed = JSON.parse(value || '[]'); return Array.isArray(parsed) ? parsed.filter((url): url is string => typeof url === 'string' && /^https?:\\/\\//i.test(url)) : [] } catch { return [] }
+}
 
 const propertyTypes = ['All properties', 'Residential plots', 'Agricultural land', 'Houses', 'Commercial']
 const locations = ['All locations', 'Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Ankola']
@@ -36,6 +41,11 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [visitTime, setVisitTime] = useState('')
   const [interestBusy, setInterestBusy] = useState(false)
   const [interestNotice, setInterestNotice] = useState('')
+  const [favorites, setFavorites] = useState<number[]>(() => { try { return JSON.parse(localStorage.getItem('sahayak-favorite-properties') || '[]') } catch { return [] } })
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const [galleryIndex, setGalleryIndex] = useState<Record<number, number>>({})
+  const visibleListings = favoritesOnly ? listings.filter(item => favorites.includes(item.id)) : listings
+  const toggleFavorite = (id: number) => setFavorites(current => { const next = current.includes(id) ? current.filter(value => value !== id) : [...current, id]; localStorage.setItem('sahayak-favorite-properties', JSON.stringify(next)); showToast(current.includes(id) ? 'Removed from saved properties' : 'Property saved to your favourites', 'success'); return next })
 
   useEffect(() => {
     let active = true
@@ -110,6 +120,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               await marketplaceAPI.requestVisit(selectedListing.id, { firebaseUid: user.uid, name: interestName.trim(), phone: interestPhone, preferredDate: visitDate, preferredTime: visitTime })
             }
             setInterestNotice(interestMode === 'enquiry' ? 'Your enquiry has been sent. You can track it from your dashboard.' : 'Your visit request has been sent. You can track it from your dashboard.')
+            showToast(interestMode === 'enquiry' ? 'Property enquiry sent successfully' : 'Property visit request sent successfully', 'success')
             setSelectedListing(null)
             onNavigate('dashboard')
           } catch (cause) {
