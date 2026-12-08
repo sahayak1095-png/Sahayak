@@ -147,7 +147,7 @@ export default function AdminManagementPage() {
             <button onClick={() => { setSection('sellers'); setFilter('Pending') }}><span><b>Seller accounts pending review</b><small>Verify or reject property seller accounts</small></span><strong>{sellerCounts.pending}</strong></button>
             <button onClick={() => { setSection('providers'); setFilter('Pending') }}><span><b>Provider profiles pending review</b><small>Review service provider verification</small></span><strong>{providerCounts.pending}</strong></button>
             <button onClick={() => setSection('properties')}><span><b>Property listings pending approval</b><small>Publish, reject or request changes</small></span><strong>{propertyListings.filter(x => x.status === 'Pending').length}</strong></button>
-            <button onClick={() => { setSection('requests'); setFilter('New') }}><span><b>New service bookings</b><small>Contact customers and assign providers</small></span><strong>{requestStats?.newRequests ?? 0}</strong></button>
+            <button onClick={() => setSection('requests')}><span><b>New service bookings</b><small>Contact customers and assign providers</small></span><strong>{requestStats?.newRequests ?? 0}</strong></button>
           </div>
         </div>
       </> : section === 'properties' ? <AdminPropertyManagementPage /> : section === 'requests' ? <AdminServiceRequestsPage /> : <>
