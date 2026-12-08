@@ -790,3 +790,27 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
  .admin-account-actions { justify-content:flex-start; }
 }
 @media(max-width:440px) { .admin-count-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-management-tabs button { padding:9px 10px; font-size:12px; } }
+
+
+/* Dashboard workflow additions */
+.property-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.property-card-actions .new-btn {
+  flex: 1 1 120px;
+  justify-content: center;
+}
+.property-interest-panel {
+  margin-top: 24px;
+}
+.property-interest-panel .request-fields-grid {
+  margin: 16px 0;
+}
+@media (max-width: 640px) {
+  .property-card-actions .new-btn {
+    flex-basis: 100%;
+  }
+}
