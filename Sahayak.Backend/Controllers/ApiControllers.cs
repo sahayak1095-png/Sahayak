@@ -404,36 +404,15 @@ public class ServiceItemsController : ControllerBase
 
 [ApiController]
 [Route("api/[controller]")]
-public class AdminController : ControllerBase
+public class AdminController(IServiceRequestService requestService) : ControllerBase
 {
-    private readonly IServiceRequestService _requestService;
-    private readonly IConfiguration _configuration;
-
-    public AdminController(IServiceRequestService requestService, IConfiguration configuration)
-    {
-        _requestService = requestService;
-        _configuration = configuration;
-    }
-
     [HttpPost("login")]
     public ActionResult<LoginResponseDto> Login([FromBody] LoginDto dto)
     {
-        var adminPassword = _configuration["AdminSettings:Password"] ?? "sahayak";
-        
-        if (dto.Password == adminPassword)
-        {
-            return Ok(new LoginResponseDto
-            {
-                Success = true,
-                Message = "Login successful",
-                Token = GenerateSimpleToken()
-            });
-        }
-
-        return Unauthorized(new LoginResponseDto
+        return StatusCode(StatusCodes.Status410Gone, new LoginResponseDto
         {
             Success = false,
-            Message = "Invalid password"
+            Message = "Password-based admin login is disabled. Sign in with your verified Firebase mobile number and the trusted admin account."
         });
     }
 
@@ -442,13 +421,8 @@ public class AdminController : ControllerBase
     public async Task<ActionResult<AdminStatsDto>> GetStats()
     {
         if (!User.HasClaim("admin", "true")) return Forbid();
-        var stats = await _requestService.GetStatsAsync();
+        var stats = await requestService.GetStatsAsync();
         return Ok(stats);
-    }
-
-    private static string GenerateSimpleToken()
-    {
-        return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(DateTime.UtcNow.Ticks.ToString()));
     }
 }
 
