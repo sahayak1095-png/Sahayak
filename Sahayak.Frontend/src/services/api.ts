@@ -36,6 +36,8 @@ export interface AreaCoordinate {
 
 export interface ServiceRequest {
   id: number;
+  firebaseUid?: string;
+  assignedProviderFirebaseUid?: string | null;
   referenceId: string;
   name: string;
   phone: string;
@@ -163,6 +165,28 @@ export const requestsAPI = {
     return response.json();
   },
 
+  getProviderMine: async (): Promise<ServiceRequest[]> => {
+    const response = await fetch(`${API_BASE_URL}/requests/provider/mine`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'A service-provider role is required.' : 'Unable to load assigned jobs.');
+    return response.json();
+  },
+
+  assignProvider: async (id: number, providerFirebaseUid: string): Promise<ServiceRequest> => {
+    const response = await fetch(`${API_BASE_URL}/requests/${id}/assign`, {
+      method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ providerFirebaseUid })
+    });
+    if (!response.ok) throw new Error(response.status === 400 ? await response.text() : 'Unable to assign this job.');
+    return response.json();
+  },
+
+  updateProviderStatus: async (id: number, status: 'In Progress' | 'Completed'): Promise<ServiceRequest> => {
+    const response = await fetch(`${API_BASE_URL}/requests/${id}/provider-status`, {
+      method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status })
+    });
+    if (!response.ok) throw new Error(response.status === 403 ? 'This job is not assigned to your account.' : 'Unable to update job status.');
+    return response.json();
+  },
+
   getById: async (id: number): Promise<ServiceRequest> => {
     const response = await fetch(`${API_BASE_URL}/requests/${id}`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Failed to fetch request');
@@ -224,6 +248,58 @@ export const logsAPI = {
 };
 
 // Admin API
+export const adminServiceCatalogueAPI = {
+  getAll: async (): Promise<AdminServiceCategory[]> => {
+    const response = await fetch(`${API_BASE_URL}/categories/admin/list`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load service catalogue.');
+    return response.json();
+  },
+  createCategory: async (name: string, icon: string): Promise<AdminServiceCategory> => {
+    const response = await fetch(`${API_BASE_URL}/categories`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ name, icon }) });
+    if (!response.ok) throw new Error(response.status === 409 ? 'This category already exists.' : 'Unable to create category.');
+    return response.json();
+  },
+  updateCategory: async (id: number, name: string, icon: string): Promise<AdminServiceCategory> => {
+    const response = await fetch(`${API_BASE_URL}/categories/${id}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ name, icon }) });
+    if (!response.ok) throw new Error(response.status === 409 ? 'This category name is already used.' : 'Unable to update category.');
+    return response.json();
+  },
+  deleteCategory: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/categories/${id}`, { method: 'DELETE', headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to delete category.');
+  },
+  createItem: async (name: string, categoryId: number): Promise<{ id: number; name: string; categoryId: number; categoryName: string }> => {
+    const response = await fetch(`${API_BASE_URL}/serviceitems`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ name, categoryId }) });
+    if (!response.ok) throw new Error(response.status === 409 ? 'This service already exists in that category.' : 'Unable to add service.');
+    return response.json();
+  },
+  deleteItem: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/serviceitems/${id}`, { method: 'DELETE', headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to remove service.');
+  }
+};
+
+export const adminConsoleAPI = {
+  getUsers: async (search = '', role = 'All'): Promise<AdminConsoleUser[]> => {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (role && role !== 'All') params.set('role', role);
+    const response = await fetch(`${API_BASE_URL}/admin-console/users?${params}`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load users.');
+    return response.json();
+  },
+  getReports: async (): Promise<AdminReportData> => {
+    const response = await fetch(`${API_BASE_URL}/admin-console/reports`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load reports.');
+    return response.json();
+  },
+  getActivity: async (limit = 100): Promise<AdminActivityItem[]> => {
+    const response = await fetch(`${API_BASE_URL}/admin-console/activity?limit=${limit}`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load admin activity.');
+    return response.json();
+  }
+};
+
 export const adminAPI = {
   login: async (password: string): Promise<{ success: boolean; message: string; token?: string }> => {
     const response = await fetch(`${API_BASE_URL}/admin/login`, {
@@ -278,6 +354,55 @@ title: string;
   imageUrls?: string[];
 }
 
+export interface AdminPropertyEnquiry {
+  id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
+  ownerFirebaseUid: string; name: string; phone: string; message: string; status: string; createdAt: string;
+}
+export interface AdminPropertyVisit {
+  id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
+  ownerFirebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; status: string; createdAt: string;
+}
+
+export interface AdminServiceCategory {
+  id: number;
+  name: string;
+  icon: string;
+  items: Array<{ id: number; name: string }>;
+}
+
+export interface AdminConsoleUser {
+  id: number;
+  firebaseUid: string;
+  displayName: string;
+  phone: string;
+  roles: string[];
+  createdAt: string;
+  updatedAt: string;
+  sellerStatus: string;
+  sellerVerificationStatus: string;
+}
+
+export interface AdminReportData {
+  generatedAt: string;
+  users: { total: number; newThisMonth: number; customers: number; providers: number; sellers: number };
+  serviceRequests: { total: number; statuses: Array<{ status: string; count: number }> };
+  properties: { total: number; statuses: Array<{ status: string; count: number }> };
+  propertyEnquiries: number;
+  propertyVisits: number;
+  providerVerificationPending: number;
+  sellerVerificationPending: number;
+}
+
+export interface AdminActivityItem {
+  id: number;
+  actorFirebaseUid: string;
+  action: string;
+  entityType: string;
+  entityId: string;
+  summary: string;
+  createdAt: string;
+}
+
 export interface AdminMarketplaceAccount {
   id: number;
   firebaseUid: string;
@@ -290,9 +415,12 @@ export interface AdminMarketplaceAccount {
   primaryCategory?: string;
   serviceAreasJson?: string;
   bio?: string;
+  isAvailable?: boolean;
   createdAt: string;
   updatedAt: string;
 }
+
+export interface SavedAccountAddress { formattedAddress: string; houseNumber?: string; road?: string; neighbourhood?: string; suburb?: string; city: string; district?: string; state?: string; postcode?: string; country?: string; latitude?: number; longitude?: number; }
 
 export const marketplaceAPI = {
   getAdminSellers: async (filters: { status?: string; search?: string } = {}): Promise<AdminMarketplaceAccount[]> => {
@@ -331,13 +459,18 @@ export const marketplaceAPI = {
     if (!response.ok) throw new Error('Failed to fetch marketplace categories');
     return response.json();
   },
-  getMyProfile: async (): Promise<{ id: number; firebaseUid: string; phone: string; displayName: string; preferredLanguage: string; roles: string[] }> => {
+  getMyProfile: async (): Promise<{ id: number; firebaseUid: string; phone: string; displayName: string; preferredLanguage: string; roles: string[]; savedAddress?: SavedAccountAddress | null }> => {
     const response = await fetch(`${API_BASE_URL}/marketplace/users/me`, { headers: await authHeaders() });
     if (response.status === 404) throw new Error('PROFILE_NOT_FOUND');
     if (!response.ok) throw new Error('Unable to load your account profile. Please try again.');
     return response.json();
   },
-    saveUser: async (data: { phone: string; displayName: string; preferredLanguage: string; roles: string[] }) => {
+    saveMyAddress: async (data: SavedAccountAddress): Promise<{ savedAddress: SavedAccountAddress; updatedAt: string }> => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/users/me/address`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) });
+    if (!response.ok) throw new Error(response.status === 404 ? 'Create your account profile before saving an address.' : 'Unable to save your address to your account.');
+    return response.json();
+  },
+  saveUser: async (data: { phone: string; displayName: string; preferredLanguage: string; roles: string[] }) => {
     const response = await fetch(`${API_BASE_URL}/marketplace/users`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
@@ -479,12 +612,31 @@ async function dashboardGet<T>(path: string): Promise<T> {
 }
 
 export const dashboardAPI = {
-  getProviderProfile: () => dashboardGet<{ displayName: string; primaryCategory: string; serviceAreasJson: string; bio: string; verificationStatus: string; status: string }>('provider-profile'),
+  getProviderProfile: () => dashboardGet<{ displayName: string; primaryCategory: string; serviceAreasJson: string; bio: string; verificationStatus: string; status: string; isAvailable: boolean }>('provider-profile'),
+  setProviderAvailability: async (isAvailable: boolean): Promise<{ isAvailable: boolean; updatedAt: string }> => {
+    const response = await fetch(`${API_BASE_URL}/dashboard/provider-availability`, {
+      method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ isAvailable })
+    });
+    if (!response.ok) throw new Error('Unable to update your availability.');
+    return response.json();
+  },
   getMyPropertyEnquiries: () => dashboardGet<DashboardPropertyActivity[]>('my-property-enquiries'),
   getMyPropertyVisits: () => dashboardGet<DashboardPropertyActivity[]>('my-property-visits'),
   getReceivedPropertyEnquiries: () => dashboardGet<DashboardPropertyActivity[]>('received-property-enquiries'),
   getReceivedPropertyVisits: () => dashboardGet<DashboardPropertyActivity[]>('received-property-visits'),
   getAdminProperties: () => dashboardGet<AdminPropertyListing[]>('admin/properties'),
+  getAdminPropertyEnquiries: () => dashboardGet<AdminPropertyEnquiry[]>('admin/property-enquiries'),
+  getAdminPropertyVisits: () => dashboardGet<AdminPropertyVisit[]>('admin/property-visits'),
+  updateAdminPropertyEnquiryStatus: async (id: number, status: 'New' | 'Contacted' | 'Closed') => {
+    const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-enquiries/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
+    if (!response.ok) throw new Error('Unable to update property enquiry.');
+    return response.json() as Promise<{ id: number; status: string }>;
+  },
+  updateAdminPropertyVisitStatus: async (id: number, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
+    const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
+    if (!response.ok) throw new Error('Unable to update property visit.');
+    return response.json() as Promise<{ id: number; status: string }>;
+  },
   moderateProperty: async (id: number, status: 'Published' | 'Rejected' | 'NeedsChanges') => {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/moderation`, {
       method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status })

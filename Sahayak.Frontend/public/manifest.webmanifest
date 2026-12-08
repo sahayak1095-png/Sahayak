@@ -1,0 +1,11 @@
+{
+  "name": "Saha-yak – Your Everyday Helper",
+  "short_name": "Saha-yak",
+  "description": "Book everyday services and explore property opportunities.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbf8f1",
+  "theme_color": "#0f3d39",
+  "icons": [{ "src": "/sahayak-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
-import { requestsAPI, type CreateServiceRequestDTO, type ServiceRequest } from '../services/api'
+import { marketplaceAPI, requestsAPI, type CreateServiceRequestDTO, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
+import { showToast } from '../services/uiFeedback'
 
 const serviceOptions = [
   { name: 'Electrical', items: ['Electrical repairs', 'Wiring & installation', 'Lighting & fans'] },
@@ -43,25 +44,36 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
   }, [selectedLocation])
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('sahayak-location-details')
-      if (!saved) return
-      const address = JSON.parse(saved) as {
-        houseNumber?: string; road?: string; neighbourhood?: string; suburb?: string;
-        city?: string; district?: string; postcode?: string; formattedAddress?: string
-      }
+    let active = true
+    const applyAddress = (address: { houseNumber?: string; road?: string; neighbourhood?: string; suburb?: string; city?: string; district?: string; postcode?: string }) => {
+      if (!active) return
       setForm(current => ({
         ...current,
         building: current.building || address.houseNumber || '',
         street: current.street || address.road || '',
         area: current.area || address.neighbourhood || address.suburb || address.district || '',
         city: address.city || current.city,
-        pinCode: current.pinCode || address.postcode || '',
-        landmark: current.landmark || ''
+        pinCode: current.pinCode || address.postcode || ''
       }))
-    } catch {
-      // Ignore an invalid saved address; the user can enter it manually.
     }
+    const loadAddress = async () => {
+      try {
+        if (getCurrentFirebaseUser()) {
+          const profile = await marketplaceAPI.getMyProfile()
+          if (profile.savedAddress) {
+            localStorage.setItem('sahayak-location-details', JSON.stringify(profile.savedAddress))
+            applyAddress(profile.savedAddress)
+            return
+          }
+        }
+      } catch { /* Fall back to the address cached on this device. */ }
+      try {
+        const saved = localStorage.getItem('sahayak-location-details')
+        if (saved) applyAddress(JSON.parse(saved))
+      } catch { /* The user can enter the address manually. */ }
+    }
+    void loadAddress()
+    return () => { active = false }
   }, [])
 
   const update = (field: keyof typeof emptyForm, value: string) => setForm(current => ({ ...current, [field]: value }))
@@ -100,6 +112,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
     try {
       const result = await requestsAPI.create(payload)
       setRequest(result)
+      showToast('Your service request was submitted successfully', 'success')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : (kn ? 'ವಿನಂತಿ ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'We could not submit your request. Please try again.'))
     } finally { setSaving(false) }

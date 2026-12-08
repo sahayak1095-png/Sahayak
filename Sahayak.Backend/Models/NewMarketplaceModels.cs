@@ -9,6 +9,7 @@ public class MarketplaceUser
     [Required, MaxLength(20)] public string Phone { get; set; } = string.Empty;
     [MaxLength(120)] public string DisplayName { get; set; } = string.Empty;
     [MaxLength(5)] public string PreferredLanguage { get; set; } = "en";
+    public string? SavedAddressJson { get; set; }
     [MaxLength(20)] public string SellerVerificationStatus { get; set; } = "Pending";
     [MaxLength(20)] public string SellerStatus { get; set; } = "Active";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -35,6 +36,7 @@ public class ServiceProviderProfile
     [MaxLength(1000)] public string Bio { get; set; } = string.Empty;
     [MaxLength(20)] public string VerificationStatus { get; set; } = "Pending";
     [MaxLength(20)] public string Status { get; set; } = "Active";
+    public bool IsAvailable { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }

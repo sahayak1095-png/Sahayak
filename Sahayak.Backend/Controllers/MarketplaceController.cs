@@ -15,6 +15,21 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
     private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
     private bool IsAdmin => User.HasClaim("admin", "true");
 
+    private void AddAdminActivity(string action, string entityType, string entityId, string summary)
+    {
+        var actor = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(actor)) return;
+        db.AdminActivityLogs.Add(new AdminActivityLog
+        {
+            ActorFirebaseUid = actor,
+            Action = action,
+            EntityType = entityType,
+            EntityId = entityId,
+            Summary = summary,
+            CreatedAt = DateTime.UtcNow
+        });
+    }
+
     [HttpGet("categories")]
     public async Task<IActionResult> Categories() =>
         Ok(await db.ServiceCategories.AsNoTracking().OrderBy(x => x.Id)
@@ -29,7 +44,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         var user = await db.MarketplaceUsers.AsNoTracking().Include(x => x.Roles)
             .SingleOrDefaultAsync(x => x.FirebaseUid == uid);
         if (user == null) return NotFound();
-        return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, user.PreferredLanguage, Roles = user.Roles.Select(x => x.Role).ToList() });
+        return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, user.PreferredLanguage, Roles = user.Roles.Select(x => x.Role).ToList(), SavedAddress = string.IsNullOrWhiteSpace(user.SavedAddressJson) ? null : System.Text.Json.JsonSerializer.Deserialize<SavedAddressDto>(user.SavedAddressJson) });
     }
 
     [Authorize]
@@ -56,6 +71,25 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
             db.ServiceProviderProfiles.Add(new ServiceProviderProfile { FirebaseUid = uid, DisplayName = user.DisplayName, PrimaryCategory = "Unassigned" });
         await db.SaveChangesAsync();
         return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, Roles = user.Roles.Select(x => x.Role) });
+    }
+
+
+    [Authorize]
+    [HttpPut("users/me/address")]
+    public async Task<IActionResult> SaveMyAddress(SavedAddressDto dto)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        if (string.IsNullOrWhiteSpace(dto.FormattedAddress) || string.IsNullOrWhiteSpace(dto.City))
+            return BadRequest("A full address and city are required.");
+        if (dto.FormattedAddress.Length > 1000 || dto.City.Length > 120 || (dto.Postcode?.Length ?? 0) > 20)
+            return BadRequest("Address fields exceed the allowed length.");
+        var user = await db.MarketplaceUsers.SingleOrDefaultAsync(x => x.FirebaseUid == uid);
+        if (user == null) return NotFound("Create your Saha-yak profile before saving an address.");
+        user.SavedAddressJson = System.Text.Json.JsonSerializer.Serialize(dto);
+        user.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return Ok(new { savedAddress = dto, user.UpdatedAt });
     }
 
     [Authorize]
@@ -108,6 +142,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         user.SellerVerificationStatus = dto.VerificationStatus;
         user.SellerStatus = dto.Status;
         user.UpdatedAt = DateTime.UtcNow;
+        AddAdminActivity("Moderated seller", "MarketplaceUser", uid, $"Seller {user.DisplayName}: verification {dto.VerificationStatus}, account {dto.Status}");
         await db.SaveChangesAsync();
         return Ok(new { user.FirebaseUid, user.SellerVerificationStatus, user.SellerStatus, user.UpdatedAt });
     }
@@ -129,7 +164,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
             q = q.Where(x => x.Profile.DisplayName.ToLower().Contains(search.ToLower()) ||
                 x.User.Phone.Contains(search) || x.Profile.PrimaryCategory.ToLower().Contains(search.ToLower()));
         var items = await q.OrderByDescending(x => x.Profile.CreatedAt).Take(200)
-            .Select(x => new { x.Profile.Id, x.Profile.FirebaseUid, x.Profile.DisplayName, x.User.Phone, x.Profile.PrimaryCategory, x.Profile.ServiceAreasJson, x.Profile.Bio, VerificationStatus = x.Profile.VerificationStatus, Status = x.Profile.Status, x.Profile.CreatedAt, x.Profile.UpdatedAt })
+            .Select(x => new { x.Profile.Id, x.Profile.FirebaseUid, x.Profile.DisplayName, x.User.Phone, x.Profile.PrimaryCategory, x.Profile.ServiceAreasJson, x.Profile.Bio, VerificationStatus = x.Profile.VerificationStatus, Status = x.Profile.Status, IsAvailable = x.Profile.IsAvailable, x.Profile.CreatedAt, x.Profile.UpdatedAt })
             .ToListAsync();
         return Ok(items);
     }
@@ -146,6 +181,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         profile.VerificationStatus = dto.VerificationStatus;
         profile.Status = dto.Status;
         profile.UpdatedAt = DateTime.UtcNow;
+        AddAdminActivity("Moderated provider", "ServiceProviderProfile", uid, $"Provider {profile.DisplayName}: verification {dto.VerificationStatus}, account {dto.Status}");
         await db.SaveChangesAsync();
         return Ok(new { profile.FirebaseUid, profile.VerificationStatus, profile.Status, profile.UpdatedAt });
     }
@@ -221,6 +257,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         if (dto.Status != "Published" && dto.Status != "Rejected" && dto.Status != "NeedsChanges") return BadRequest("Unsupported moderation status.");
         listing.Status = dto.Status;
         listing.UpdatedAt = DateTime.UtcNow;
+        AddAdminActivity("Moderated property", "PropertyListing", listing.Id.ToString(), $"Property {listing.ReferenceId} changed to {dto.Status}");
         await db.SaveChangesAsync();
         return Ok(new { listing.Id, listing.ReferenceId, listing.Status, listing.UpdatedAt });
     }
@@ -319,3 +356,19 @@ public class PropertyVisitDto
     [Required, MaxLength(40)] public string PreferredTime { get; set; } = "";
 }
 public class ModeratePropertyDto { [Required] public string Status { get; set; } = ""; }
+
+public class SavedAddressDto
+{
+    [Required, MaxLength(1000)] public string FormattedAddress { get; set; } = "";
+    [MaxLength(120)] public string HouseNumber { get; set; } = "";
+    [MaxLength(200)] public string Road { get; set; } = "";
+    [MaxLength(200)] public string Neighbourhood { get; set; } = "";
+    [MaxLength(200)] public string Suburb { get; set; } = "";
+    [Required, MaxLength(120)] public string City { get; set; } = "";
+    [MaxLength(120)] public string District { get; set; } = "";
+    [MaxLength(120)] public string State { get; set; } = "";
+    [MaxLength(20)] public string Postcode { get; set; } = "";
+    [MaxLength(100)] public string Country { get; set; } = "";
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+}

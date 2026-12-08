@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { dashboardAPI, type AdminPropertyListing } from '../services/api'
+import { dashboardAPI, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit } from '../services/api'
 
 type PropertyFilter = 'All' | 'Pending' | 'Published' | 'Rejected' | 'NeedsChanges'
+type PropertyTab = 'listings' | 'enquiries' | 'visits'
 
 export default function AdminPropertyManagementPage() {
   const [items, setItems] = useState<AdminPropertyListing[]>([])
+  const [enquiries, setEnquiries] = useState<AdminPropertyEnquiry[]>([])
+  const [visits, setVisits] = useState<AdminPropertyVisit[]>([])
+  const [tab, setTab] = useState<PropertyTab>('listings')
   const [filter, setFilter] = useState<PropertyFilter>('Pending')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
@@ -13,11 +17,17 @@ export default function AdminPropertyManagementPage() {
   const [notice, setNotice] = useState('')
 
   const load = useCallback(async () => {
-    setLoading(true)
-    setError('')
-    try { setItems(await dashboardAPI.getAdminProperties()) }
-    catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load property listings.') }
-    finally { setLoading(false) }
+    setLoading(true); setError('')
+    try {
+      const [propertyRows, enquiryRows, visitRows] = await Promise.all([
+        dashboardAPI.getAdminProperties(),
+        dashboardAPI.getAdminPropertyEnquiries().catch(() => []),
+        dashboardAPI.getAdminPropertyVisits().catch(() => [])
+      ])
+      setItems(propertyRows); setEnquiries(enquiryRows); setVisits(visitRows)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to load property management data.')
+    } finally { setLoading(false) }
   }, [])
 
   useEffect(() => { void load() }, [load])
@@ -45,36 +55,75 @@ export default function AdminPropertyManagementPage() {
     finally { setBusyId(null) }
   }
 
+  const updateEnquiry = async (item: AdminPropertyEnquiry, status: 'New' | 'Contacted' | 'Closed') => {
+    setBusyId(item.id); setError(''); setNotice('')
+    try {
+      await dashboardAPI.updateAdminPropertyEnquiryStatus(item.id, status)
+      setEnquiries(current => current.map(x => x.id === item.id ? { ...x, status } : x))
+      setNotice(`Enquiry for ${item.propertyReference} updated to ${status}.`)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update enquiry.') }
+    finally { setBusyId(null) }
+  }
+
+  const updateVisit = async (item: AdminPropertyVisit, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
+    setBusyId(item.id); setError(''); setNotice('')
+    try {
+      await dashboardAPI.updateAdminPropertyVisitStatus(item.id, status)
+      setVisits(current => current.map(x => x.id === item.id ? { ...x, status } : x))
+      setNotice(`Visit for ${item.propertyReference} updated to ${status}.`)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update visit.') }
+    finally { setBusyId(null) }
+  }
+
   return <div className="dashboard-panel admin-accounts-panel">
-    <div className="dashboard-panel-heading"><div><h3>Property approvals</h3><p>Review submitted listings before they appear publicly.</p></div><button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button></div>
-    <div className="dashboard-card-grid admin-count-grid">
-      <article className="dashboard-card"><small>All listings</small><strong>{counts.all}</strong></article>
-      <article className="dashboard-card"><small>Pending review</small><strong>{counts.pending}</strong></article>
-      <article className="dashboard-card"><small>Published</small><strong>{counts.published}</strong></article>
-      <article className="dashboard-card"><small>Rejected</small><strong>{counts.rejected}</strong></article>
-    </div>
-    <div className="admin-management-filters">
-      <input aria-label="Search property listings" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search title, reference, owner or location…" />
-      <select aria-label="Filter property status" value={filter} onChange={e => setFilter(e.target.value as PropertyFilter)}>
-        {(['Pending', 'All', 'Published', 'Rejected', 'NeedsChanges'] as PropertyFilter[]).map(x => <option key={x} value={x}>{x === 'NeedsChanges' ? 'Needs changes' : x}</option>)}
-      </select>
+    <div className="dashboard-panel-heading"><div><h3>Property management</h3><p>Review listings, customer enquiries and property visit requests.</p></div><button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading || busyId !== null}>{loading ? 'Refreshing…' : '↻ Refresh'}</button></div>
+    <div className="admin-property-tabs" role="tablist" aria-label="Property management sections">
+      <button role="tab" aria-selected={tab === 'listings'} className={tab === 'listings' ? 'active' : ''} onClick={() => setTab('listings')}>Listings <span>{items.length}</span></button>
+      <button role="tab" aria-selected={tab === 'enquiries'} className={tab === 'enquiries' ? 'active' : ''} onClick={() => setTab('enquiries')}>Enquiries <span>{enquiries.length}</span></button>
+      <button role="tab" aria-selected={tab === 'visits'} className={tab === 'visits' ? 'active' : ''} onClick={() => setTab('visits')}>Visit requests <span>{visits.length}</span></button>
     </div>
     {error && <div className="dashboard-alert" role="alert">{error}</div>}
     {notice && <div className="dashboard-success" role="status">{notice}</div>}
-    {loading ? <p className="dashboard-empty">Loading property listings…</p> : visible.length === 0 ? <div className="dashboard-empty"><b>No matching property listings</b><p>Try another status or search.</p></div> :
-      <div className="dashboard-list">{visible.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
-        <div className="admin-account-main"><span className="admin-account-avatar">⌂</span><div className="admin-account-info">
-          <b>{item.title}</b><small>{item.propertyType} · {item.listingType} · {item.locality}, {item.city}</small>
-          <small>{item.referenceId} · Owner: {item.ownerName} {item.ownerPhone ? `· ${item.ownerPhone}` : ''}</small>
-          <small>₹{Number(item.price).toLocaleString('en-IN')}{item.landArea ? ` · ${item.landArea} ${item.landAreaUnit || ''}` : ''}</small>
-        </div></div>
-        <div className="admin-account-controls"><span className={`dashboard-status ${item.status.toLowerCase()}`}>{item.status === 'NeedsChanges' ? 'Needs changes' : item.status}</span>
-          <div className="admin-account-actions">
-            {item.status !== 'Published' && <button className="new-btn new-btn-primary" disabled={busyId !== null} onClick={() => void moderate(item, 'Published')}>{busyId === item.id ? 'Saving…' : 'Publish'}</button>}
-            {item.status !== 'Rejected' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void moderate(item, 'Rejected')}>Reject</button>}
-            {item.status === 'Pending' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void moderate(item, 'NeedsChanges')}>Needs changes</button>}
+    {tab === 'listings' ? <>
+      <div className="dashboard-card-grid admin-count-grid">
+        <article className="dashboard-card"><small>All listings</small><strong>{counts.all}</strong></article>
+        <article className="dashboard-card"><small>Pending review</small><strong>{counts.pending}</strong></article>
+        <article className="dashboard-card"><small>Published</small><strong>{counts.published}</strong></article>
+        <article className="dashboard-card"><small>Rejected</small><strong>{counts.rejected}</strong></article>
+      </div>
+      <div className="admin-management-filters">
+        <input aria-label="Search property listings" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search title, reference, owner or location…" />
+        <select aria-label="Filter property status" value={filter} onChange={e => setFilter(e.target.value as PropertyFilter)}>
+          {(['Pending', 'All', 'Published', 'Rejected', 'NeedsChanges'] as PropertyFilter[]).map(x => <option key={x} value={x}>{x === 'NeedsChanges' ? 'Needs changes' : x}</option>)}
+        </select>
+      </div>
+      {loading ? <p className="dashboard-empty">Loading property listings…</p> : visible.length === 0 ? <div className="dashboard-empty"><b>No matching property listings</b><p>Try another status or search.</p></div> :
+        <div className="dashboard-list">{visible.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
+          <div className="admin-account-main"><span className="admin-account-avatar">⌂</span><div className="admin-account-info">
+            <b>{item.title}</b><small>{item.propertyType} · {item.listingType} · {item.locality}, {item.city}</small>
+            <small>{item.referenceId} · Owner: {item.ownerName} {item.ownerPhone ? `· ${item.ownerPhone}` : ''}</small>
+            <small>₹{Number(item.price).toLocaleString('en-IN')}{item.landArea ? ` · ${item.landArea} ${item.landAreaUnit || ''}` : ''}</small>
+          </div></div>
+          <div className="admin-account-controls"><span className={`dashboard-status ${item.status.toLowerCase()}`}>{item.status === 'NeedsChanges' ? 'Needs changes' : item.status}</span>
+            <div className="admin-account-actions">
+              {item.status !== 'Published' && <button className="new-btn new-btn-primary" disabled={busyId !== null} onClick={() => void moderate(item, 'Published')}>{busyId === item.id ? 'Saving…' : 'Publish'}</button>}
+              {item.status !== 'Rejected' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void moderate(item, 'Rejected')}>Reject</button>}
+              {item.status === 'Pending' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void moderate(item, 'NeedsChanges')}>Needs changes</button>}
+            </div>
           </div>
-        </div>
-      </article>)}</div>}
+        </article>)}</div>}
+    </> : tab === 'enquiries' ? <>
+      <div className="dashboard-panel-heading"><div><h3>Property enquiries</h3><p>Customer messages and contact details for listed properties.</p></div></div>
+      {loading ? <p className="dashboard-empty">Loading enquiries…</p> : enquiries.length ? <div className="dashboard-list">{enquiries.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
+        <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>{item.message || 'No message provided'}</small><small>Received {new Date(item.createdAt).toLocaleString('en-IN')}</small></div>
+        <div className="admin-account-controls"><select aria-label={`Enquiry status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateEnquiry(item, e.target.value as 'New' | 'Contacted' | 'Closed')}>{['New', 'Contacted', 'Closed'].map(x => <option key={x}>{x}</option>)}</select></div>
+      </article>)}</div> : <div className="dashboard-empty"><b>No property enquiries yet</b><p>Customer enquiries will appear here.</p></div>}
+    </> : <>
+      <div className="dashboard-panel-heading"><div><h3>Property visit requests</h3><p>Coordinate requested visits with property owners and customers.</p></div></div>
+      {loading ? <p className="dashboard-empty">Loading visit requests…</p> : visits.length ? <div className="dashboard-list">{visits.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
+        <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>Preferred: {new Date(item.preferredDate).toLocaleDateString('en-IN')} · {item.preferredTime}</small><small>Requested {new Date(item.createdAt).toLocaleString('en-IN')}</small></div>
+        <div className="admin-account-controls"><select aria-label={`Visit status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateVisit(item, e.target.value as 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled')}>{['Requested', 'Confirmed', 'Completed', 'Cancelled'].map(x => <option key={x}>{x}</option>)}</select></div>
+      </article>)}</div> : <div className="dashboard-empty"><b>No property visits requested yet</b><p>Visit requests will appear here.</p></div>}
+    </>}
   </div>
 }

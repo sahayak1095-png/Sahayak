@@ -14,6 +14,17 @@ public class DashboardController(SahayakContext db) : ControllerBase
     private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
     private bool IsAdmin => User.HasClaim("admin", "true");
 
+    private void AddAdminActivity(string action, string entityType, string entityId, string summary)
+    {
+        var actor = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(actor)) return;
+        db.AdminActivityLogs.Add(new Sahayak.Backend.Models.AdminActivityLog
+        {
+            ActorFirebaseUid = actor, Action = action, EntityType = entityType,
+            EntityId = entityId, Summary = summary, CreatedAt = DateTime.UtcNow
+        });
+    }
+
     [HttpGet("provider-profile")]
     public async Task<IActionResult> ProviderProfile()
     {
@@ -21,9 +32,23 @@ public class DashboardController(SahayakContext db) : ControllerBase
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var profile = await db.ServiceProviderProfiles.AsNoTracking()
             .Where(x => x.FirebaseUid == uid)
-            .Select(x => new { x.DisplayName, x.PrimaryCategory, x.ServiceAreasJson, x.Bio, x.VerificationStatus, x.Status })
+            .Select(x => new { x.DisplayName, x.PrimaryCategory, x.ServiceAreasJson, x.Bio, x.VerificationStatus, x.Status, x.IsAvailable })
             .SingleOrDefaultAsync();
         return profile == null ? NotFound() : Ok(profile);
+    }
+
+    [HttpPut("provider-availability")]
+    public async Task<IActionResult> UpdateProviderAvailability([FromBody] ProviderAvailabilityDto dto)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var profile = await db.ServiceProviderProfiles.SingleOrDefaultAsync(x => x.FirebaseUid == uid);
+        if (profile == null) return NotFound("Save your provider profile first.");
+        if (profile.Status == "Suspended") return Forbid();
+        profile.IsAvailable = dto.IsAvailable;
+        profile.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return Ok(new { profile.IsAvailable, profile.UpdatedAt });
     }
 
     [HttpGet("my-property-enquiries")]
@@ -99,4 +124,61 @@ public class DashboardController(SahayakContext db) : ControllerBase
                           }).Take(200).ToListAsync();
         return Ok(rows);
     }
+
+    [HttpGet("admin/property-enquiries")]
+    public async Task<IActionResult> AdminPropertyEnquiries()
+    {
+        if (!IsAdmin) return Forbid();
+        var rows = await db.PropertyEnquiries.AsNoTracking()
+            .OrderByDescending(x => x.CreatedAt).Take(250)
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title,
+                PropertyReference = x.PropertyListing!.ReferenceId, OwnerFirebaseUid = x.PropertyListing!.OwnerFirebaseUid,
+                x.Name, x.Phone, x.Message, x.Status, x.CreatedAt })
+            .ToListAsync();
+        return Ok(rows);
+    }
+
+    [HttpGet("admin/property-visits")]
+    public async Task<IActionResult> AdminPropertyVisits()
+    {
+        if (!IsAdmin) return Forbid();
+        var rows = await db.PropertyVisits.AsNoTracking()
+            .OrderByDescending(x => x.CreatedAt).Take(250)
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title,
+                PropertyReference = x.PropertyListing!.ReferenceId, OwnerFirebaseUid = x.PropertyListing!.OwnerFirebaseUid,
+                x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.CreatedAt })
+            .ToListAsync();
+        return Ok(rows);
+    }
+
+    [HttpPut("admin/property-enquiries/{id:int}/status")]
+    public async Task<IActionResult> UpdateAdminPropertyEnquiryStatus(int id, [FromBody] AdminPropertyActivityStatusDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (!new[] { "New", "Contacted", "Closed" }.Contains(dto.Status)) return BadRequest("Unsupported enquiry status.");
+        var item = await db.PropertyEnquiries.FindAsync(id);
+        if (item == null) return NotFound();
+        item.Status = dto.Status;
+        AddAdminActivity("Updated property enquiry", "PropertyEnquiry", id.ToString(), $"Property enquiry #{id} changed to {dto.Status}");
+        await db.SaveChangesAsync();
+        return Ok(new { item.Id, item.Status });
+    }
+
+    [HttpPut("admin/property-visits/{id:int}/status")]
+    public async Task<IActionResult> UpdateAdminPropertyVisitStatus(int id, [FromBody] AdminPropertyActivityStatusDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (!new[] { "Requested", "Confirmed", "Completed", "Cancelled" }.Contains(dto.Status)) return BadRequest("Unsupported visit status.");
+        var item = await db.PropertyVisits.FindAsync(id);
+        if (item == null) return NotFound();
+        item.Status = dto.Status;
+        AddAdminActivity("Updated property visit", "PropertyVisit", id.ToString(), $"Property visit #{id} changed to {dto.Status}");
+        await db.SaveChangesAsync();
+        return Ok(new { item.Id, item.Status });
+    }
 }
+
+public class ProviderAvailabilityDto { public bool IsAvailable { get; set; } }
+
+
+public class AdminPropertyActivityStatusDto { public string Status { get; set; } = string.Empty; }
