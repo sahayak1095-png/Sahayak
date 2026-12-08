@@ -964,3 +964,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .admin-property-tabs button { display:flex; align-items:center; gap:7px; flex:0 0 auto; padding:8px 12px; border:1px solid transparent; border-radius:999px; background:transparent; color:var(--ink-soft); font-size:11px; font-weight:600; cursor:pointer; }
 .admin-property-tabs button.active { border-color:var(--line-soft); background:var(--surface-muted); color:var(--teal); }
 .admin-property-tabs button span { display:grid; place-items:center; min-width:20px; height:20px; padding:0 5px; border-radius:99px; background:var(--surface); color:var(--ink-faint); font-size:10px; }
+
+
+/* OTP verification progress feedback */
+.account-otp-loading { display:flex; align-items:center; gap:13px; margin-top:15px; padding:13px 14px; border:1px solid rgba(23,107,91,.16); border-radius:12px; background:#f0f7f2; color:var(--teal); animation:account-otp-enter .2s ease-out; }
+.account-otp-loading > span:last-child { display:grid; gap:4px; min-width:0; }
+.account-otp-loading strong { color:var(--teal); font-size:12px; line-height:1.4; }
+.account-otp-loading small { color:var(--ink-soft); font-size:11px; line-height:1.5; }
+.account-otp-spinner { width:25px; height:25px; flex:0 0 25px; border:3px solid rgba(23,107,91,.18); border-top-color:var(--teal-bright); border-radius:50%; animation:account-otp-spin .75s linear infinite; }
+@keyframes account-otp-spin { to { transform:rotate(360deg); } }
+@keyframes account-otp-enter { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .account-otp-spinner { animation:none; border-top-color:var(--teal-bright); } .account-otp-loading { animation:none; } }

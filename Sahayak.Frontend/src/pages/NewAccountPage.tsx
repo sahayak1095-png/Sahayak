@@ -262,6 +262,15 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
                 <label className="account-label" htmlFor="account-otp">{t.otpLabel}</label>
                 <input className="account-input account-otp-input" id="account-otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder={t.otpPlaceholder} />
                 <div className="account-demo-note">{t.demo}</div>
+                {isBusy && (
+                  <div className="account-otp-loading" role="status" aria-live="polite">
+                    <span className="account-otp-spinner" aria-hidden="true" />
+                    <span>
+                      <strong>{lang === 'kn' ? 'ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…' : 'Verifying your mobile number…'}</strong>
+                      <small>{lang === 'kn' ? 'OTP ಪರಿಶೀಲಿಸಿ ನಿಮ್ಮ ಖಾತೆಯ ವಿವರಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ. ದಯವಿಟ್ಟು ಕಾಯಿರಿ.' : 'Please wait while we securely verify your OTP and load your account.'}</small>
+                    </span>
+                  </div>
+                )}
               </div>
             )}
 
