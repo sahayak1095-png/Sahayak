@@ -36,6 +36,8 @@ export interface AreaCoordinate {
 
 export interface ServiceRequest {
   id: number;
+  firebaseUid?: string;
+  assignedProviderFirebaseUid?: string | null;
   referenceId: string;
   name: string;
   phone: string;
@@ -160,6 +162,28 @@ export const requestsAPI = {
   getMine: async (): Promise<ServiceRequest[]> => {
     const response = await fetch(`${API_BASE_URL}/requests/mine`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Unable to load your service bookings.');
+    return response.json();
+  },
+
+  getProviderMine: async (): Promise<ServiceRequest[]> => {
+    const response = await fetch(`${API_BASE_URL}/requests/provider/mine`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'A service-provider role is required.' : 'Unable to load assigned jobs.');
+    return response.json();
+  },
+
+  assignProvider: async (id: number, providerFirebaseUid: string): Promise<ServiceRequest> => {
+    const response = await fetch(`${API_BASE_URL}/requests/${id}/assign`, {
+      method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ providerFirebaseUid })
+    });
+    if (!response.ok) throw new Error(response.status === 400 ? await response.text() : 'Unable to assign this job.');
+    return response.json();
+  },
+
+  updateProviderStatus: async (id: number, status: 'In Progress' | 'Completed'): Promise<ServiceRequest> => {
+    const response = await fetch(`${API_BASE_URL}/requests/${id}/provider-status`, {
+      method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status })
+    });
+    if (!response.ok) throw new Error(response.status === 403 ? 'This job is not assigned to your account.' : 'Unable to update job status.');
     return response.json();
   },
 
@@ -290,6 +314,7 @@ export interface AdminMarketplaceAccount {
   primaryCategory?: string;
   serviceAreasJson?: string;
   bio?: string;
+  isAvailable?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -486,7 +511,14 @@ async function dashboardGet<T>(path: string): Promise<T> {
 }
 
 export const dashboardAPI = {
-  getProviderProfile: () => dashboardGet<{ displayName: string; primaryCategory: string; serviceAreasJson: string; bio: string; verificationStatus: string; status: string }>('provider-profile'),
+  getProviderProfile: () => dashboardGet<{ displayName: string; primaryCategory: string; serviceAreasJson: string; bio: string; verificationStatus: string; status: string; isAvailable: boolean }>('provider-profile'),
+  setProviderAvailability: async (isAvailable: boolean): Promise<{ isAvailable: boolean; updatedAt: string }> => {
+    const response = await fetch(`${API_BASE_URL}/dashboard/provider-availability`, {
+      method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ isAvailable })
+    });
+    if (!response.ok) throw new Error('Unable to update your availability.');
+    return response.json();
+  },
   getMyPropertyEnquiries: () => dashboardGet<DashboardPropertyActivity[]>('my-property-enquiries'),
   getMyPropertyVisits: () => dashboardGet<DashboardPropertyActivity[]>('my-property-visits'),
   getReceivedPropertyEnquiries: () => dashboardGet<DashboardPropertyActivity[]>('received-property-enquiries'),

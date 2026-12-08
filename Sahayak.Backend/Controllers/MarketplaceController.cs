@@ -148,7 +148,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
             q = q.Where(x => x.Profile.DisplayName.ToLower().Contains(search.ToLower()) ||
                 x.User.Phone.Contains(search) || x.Profile.PrimaryCategory.ToLower().Contains(search.ToLower()));
         var items = await q.OrderByDescending(x => x.Profile.CreatedAt).Take(200)
-            .Select(x => new { x.Profile.Id, x.Profile.FirebaseUid, x.Profile.DisplayName, x.User.Phone, x.Profile.PrimaryCategory, x.Profile.ServiceAreasJson, x.Profile.Bio, VerificationStatus = x.Profile.VerificationStatus, Status = x.Profile.Status, x.Profile.CreatedAt, x.Profile.UpdatedAt })
+            .Select(x => new { x.Profile.Id, x.Profile.FirebaseUid, x.Profile.DisplayName, x.User.Phone, x.Profile.PrimaryCategory, x.Profile.ServiceAreasJson, x.Profile.Bio, VerificationStatus = x.Profile.VerificationStatus, Status = x.Profile.Status, IsAvailable = x.Profile.IsAvailable, x.Profile.CreatedAt, x.Profile.UpdatedAt })
             .ToListAsync();
         return Ok(items);
     }
