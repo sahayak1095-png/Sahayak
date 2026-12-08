@@ -28,6 +28,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [submittingReviewId, setSubmittingReviewId] = useState<number | null>(null)
   const [providerJobs, setProviderJobs] = useState<ServiceRequest[]>([])
   const [providerAvailable, setProviderAvailable] = useState(true)
+  const [providerRating, setProviderRating] = useState({ averageRating: 0, reviewCount: 0 })
   const [refreshingProviderJobs, setRefreshingProviderJobs] = useState(false)
   const [busyJobId, setBusyJobId] = useState<number | null>(null)
   const [refreshingRequests, setRefreshingRequests] = useState(false)
@@ -90,7 +91,10 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
             dashboardAPI.getProviderProfile().catch(() => null),
             requestsAPI.getProviderMine()
           ])
+          const currentUser = getCurrentFirebaseUser()
+          const rating = currentUser ? await reviewsAPI.getProvider(currentUser.uid).catch(() => null) : null
           if (!active) return
+          if (rating) setProviderRating({ averageRating: rating.averageRating, reviewCount: rating.reviewCount })
           if (provider) {
             setCategory(provider.primaryCategory || 'Electrical')
             setServiceAreas(JSON.parse(provider.serviceAreasJson || '[]').join(', '))
@@ -332,6 +336,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <div className="dashboard-card-grid">
           <article className="dashboard-card"><small>Verification</small><strong>{providerVerification}</strong><p>Your profile must be verified before jobs can be assigned.</p></article>
           <article className="dashboard-card"><small>Account status</small><strong>{providerStatus}</strong><p>Only active providers can receive assignments.</p></article>
+          <article className="dashboard-card"><small>Customer rating</small><strong>{providerRating.reviewCount ? `★ ${providerRating.averageRating.toFixed(1)} / 5` : 'Not rated yet'}</strong><p>{providerRating.reviewCount} customer review{providerRating.reviewCount === 1 ? '' : 's'} received.</p></article>
           <article className="dashboard-card"><small>Availability</small><strong>{providerAvailable ? 'Available' : 'Unavailable'}</strong><p>{providerAvailable ? 'Eligible for new job assignments.' : 'You will not appear in the admin assignment list.'}</p><button className="new-btn new-btn-secondary" disabled={saving || providerStatus === 'Suspended'} onClick={() => void toggleProviderAvailability()}>{saving ? 'Saving…' : providerAvailable ? 'Set unavailable' : 'Set available'}</button></article>
         </div>
         <div className="dashboard-panel">
