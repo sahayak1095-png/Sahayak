@@ -8,19 +8,43 @@ import ServiceRequestPage from './pages/ServiceRequestPage'
 import NewAccountPage from './pages/NewAccountPage'
 import DashboardPage from './pages/DashboardPage'
 import Footer from './components/Footer'
-import { getCurrentFirebaseUser } from './services/firebaseAuth'
+import { getCurrentFirebaseUser, signOutFirebaseUser, subscribeToAuthState } from './services/firebaseAuth'
 import './new-experience.css'
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('home')
+  const [currentPage, setCurrentPage] = useState('onboarding')
+  const [authReady, setAuthReady] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [selectedLocation, setSelectedLocation] = useState(() => localStorage.getItem('sahayak-location') || 'Bengaluru')
+
+  useEffect(() => {
+    const unsubscribe = subscribeToAuthState(user => {
+      if (user && sessionStorage.getItem('sahayak-auth-session') === 'verified') {
+        setIsAuthenticated(true)
+        setAuthReady(true)
+        return
+      }
+      if (user) {
+        void signOutFirebaseUser().finally(() => {
+          sessionStorage.removeItem('sahayak-auth-session')
+          setIsAuthenticated(false)
+          setAuthReady(true)
+        })
+        return
+      }
+      sessionStorage.removeItem('sahayak-auth-session')
+      setIsAuthenticated(false)
+      setAuthReady(true)
+    })
+    return unsubscribe
+  }, [])
 
   useEffect(() => {
     localStorage.setItem('sahayak-location', selectedLocation)
   }, [selectedLocation])
 
   const navigate = (page: string) => {
-    if (['request', 'dashboard'].includes(page) && !getCurrentFirebaseUser()) {
+    if (page !== 'onboarding' && (!isAuthenticated || !getCurrentFirebaseUser())) {
       localStorage.setItem('sahayak-intended-page', page)
       setCurrentPage('onboarding')
       return
@@ -34,7 +58,7 @@ function App() {
 
   return (
     <LanguageProvider>
-      <div className="app">
+      {!authReady ? <div className="auth-gate-loading" role="status">Preparing secure sign-in…</div> : !isAuthenticated ? <NewAccountPage onNavigate={navigate} /> : <div className="app">
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <main>
           {currentPage === 'home' && <HomePage onNavigate={navigate} />}
@@ -45,7 +69,7 @@ function App() {
           {currentPage === 'dashboard' && <DashboardPage onNavigate={navigate} selectedLocation={selectedLocation} />}
         </main>
         <Footer />
-      </div>
+      </div>}
     </LanguageProvider>
   )
 }
