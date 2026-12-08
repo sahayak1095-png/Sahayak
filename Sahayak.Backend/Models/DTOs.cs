@@ -24,6 +24,7 @@ public class ServiceRequestDto
 {
     public int Id { get; set; }
     public string? FirebaseUid { get; set; }
+    public string? AssignedProviderFirebaseUid { get; set; }
     public string ReferenceId { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
@@ -104,4 +105,9 @@ public class LoginResponseDto
     public bool Success { get; set; }
     public string Message { get; set; } = string.Empty;
     public string? Token { get; set; }
+}
+
+public class AssignServiceProviderDto
+{
+    public string ProviderFirebaseUid { get; set; } = string.Empty;
 }
