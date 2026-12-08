@@ -21,6 +21,7 @@ public class SahayakContext : DbContext
     public DbSet<AdminActivityLog> AdminActivityLogs { get; set; }
     public DbSet<MarketplaceNotification> MarketplaceNotifications { get; set; }
     public DbSet<ProviderReview> ProviderReviews { get; set; }
+    public DbSet<SavedMarketplaceFavorite> SavedMarketplaceFavorites { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -50,5 +51,6 @@ public class SahayakContext : DbContext
         modelBuilder.Entity<ProviderReview>().HasIndex(x => x.ServiceRequestId).IsUnique();
         modelBuilder.Entity<ProviderReview>().HasIndex(x => new { x.ProviderFirebaseUid, x.CreatedAt });
         modelBuilder.Entity<ProviderReview>().HasOne<ServiceRequest>().WithMany().HasForeignKey(x => x.ServiceRequestId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<SavedMarketplaceFavorite>().HasIndex(x => new { x.FirebaseUid, x.ItemType, x.ItemId }).IsUnique();
     }
 }
