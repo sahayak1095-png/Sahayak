@@ -294,7 +294,9 @@ export interface AdminMarketplaceAccount {
   updatedAt: string;
 }
 
-export interface SavedAccountAddress { formattedAddress: string; houseNumber?: string; road?: string; neighbourhood?: string; suburb?: string; city: string; district?: string; state?: string; postcode?: string; country?: string; latitude?: number; longitude?: number; }\n\nexport const marketplaceAPI = {
+export interface SavedAccountAddress { formattedAddress: string; houseNumber?: string; road?: string; neighbourhood?: string; suburb?: string; city: string; district?: string; state?: string; postcode?: string; country?: string; latitude?: number; longitude?: number; }
+
+export const marketplaceAPI = {
   getAdminSellers: async (filters: { status?: string; search?: string } = {}): Promise<AdminMarketplaceAccount[]> => {
     const params = new URLSearchParams();
     if (filters.status) params.set('status', filters.status);
