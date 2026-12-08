@@ -7,6 +7,7 @@ import PropertyPage from './pages/PropertyPage'
 import ServiceRequestPage from './pages/ServiceRequestPage'
 import NewAccountPage from './pages/NewAccountPage'
 import DashboardPage from './pages/DashboardPage'
+import ProfilePage from './pages/ProfilePage'
 import Footer from './components/Footer'
 import { getCurrentFirebaseUser } from './services/firebaseAuth'
 import './new-experience.css'
@@ -43,6 +44,7 @@ function App() {
           {currentPage === 'property' && <PropertyPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'onboarding' && <NewAccountPage onNavigate={navigate} />}
           {currentPage === 'dashboard' && <DashboardPage onNavigate={navigate} selectedLocation={selectedLocation} />}
+          {currentPage === 'profile' && <ProfilePage onNavigate={navigate} />}
         </main>
         <Footer />
       </div>
