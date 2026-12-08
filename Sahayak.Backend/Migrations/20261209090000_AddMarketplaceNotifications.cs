@@ -1,10 +1,14 @@
 using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Sahayak.Backend.Data;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
 namespace Sahayak.Backend.Migrations;
 
+[DbContext(typeof(SahayakContext))]
+[Migration("20261209090000_AddMarketplaceNotifications")]
 public partial class AddMarketplaceNotifications : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
