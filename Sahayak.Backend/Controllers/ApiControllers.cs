@@ -409,7 +409,7 @@ public class AdminController(IServiceRequestService requestService) : Controller
     [HttpPost("login")]
     public ActionResult<LoginResponseDto> Login([FromBody] LoginDto dto)
     {
-        return StatusCode(StatusCodes.Status410Gone, new LoginResponseDto
+        return StatusCode(410, new LoginResponseDto
         {
             Success = false,
             Message = "Password-based admin login is disabled. Sign in with your verified Firebase mobile number and the trusted admin account."
