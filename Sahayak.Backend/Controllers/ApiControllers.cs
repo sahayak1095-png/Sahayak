@@ -37,6 +37,16 @@ public class RequestsController : ControllerBase
     }
 
     private bool IsAdmin => User.HasClaim("admin", "true");
+
+    private void AddNotification(string recipientUid, string title, string message, string type, string entityType, string entityId)
+    {
+        if (string.IsNullOrWhiteSpace(recipientUid)) return;
+        _db.MarketplaceNotifications.Add(new MarketplaceNotification
+        {
+            RecipientFirebaseUid = recipientUid, Title = title, Message = message, Type = type,
+            RelatedEntityType = entityType, RelatedEntityId = entityId, CreatedAt = DateTime.UtcNow
+        });
+    }
     private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
     [Authorize]
@@ -53,6 +63,8 @@ public class RequestsController : ControllerBase
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var result = await _requestService.CreateRequestAsync(dto, uid);
+        AddNotification(uid, "Booking received", $"Your booking {result.ReferenceId} has been received.", "Booking", "ServiceRequest", result.Id.ToString());
+        await _db.SaveChangesAsync();
         return CreatedAtAction(nameof(GetRequest), new { id = result.Id }, result);
     }
 
@@ -95,6 +107,10 @@ public class RequestsController : ControllerBase
         {
             var result = await _requestService.AssignProviderAsync(id, dto.ProviderFirebaseUid);
             if (result == null) return NotFound();
+            AddNotification(dto.ProviderFirebaseUid, "New job assigned", $"Booking {result.ReferenceId} has been assigned to you.", "Assignment", "ServiceRequest", id.ToString());
+            if (!string.IsNullOrWhiteSpace(result.FirebaseUid))
+                AddNotification(result.FirebaseUid, "Provider assigned", $"A service provider has been assigned to booking {result.ReferenceId}.", "Booking", "ServiceRequest", id.ToString());
+            await _db.SaveChangesAsync();
             await RecordAdminActivityAsync("Assigned provider", "ServiceRequest", id.ToString(),
                 $"Booking {result.ReferenceId} assigned to provider {dto.ProviderFirebaseUid}");
             return Ok(result);
@@ -111,7 +127,11 @@ public class RequestsController : ControllerBase
         try
         {
             var result = await _requestService.UpdateProviderStatusAsync(id, uid, dto.Status);
-            return result == null ? NotFound() : Ok(result);
+            if (result == null) return NotFound();
+            if (!string.IsNullOrWhiteSpace(result.FirebaseUid))
+                AddNotification(result.FirebaseUid, "Booking updated", $"Your booking {result.ReferenceId} is now {result.Status}.", "Booking", "ServiceRequest", id.ToString());
+            await _db.SaveChangesAsync();
+            return Ok(result);
         }
         catch (InvalidOperationException ex) { return BadRequest(ex.Message); }
     }
@@ -142,6 +162,9 @@ public class RequestsController : ControllerBase
         if (!IsAdmin) return Forbid();
         var result = await _requestService.UpdateStatusAsync(id, dto.Status);
         if (result == null) return NotFound();
+        if (!string.IsNullOrWhiteSpace(result.FirebaseUid))
+            AddNotification(result.FirebaseUid, "Booking status updated", $"Your booking {result.ReferenceId} is now {result.Status}.", "Booking", "ServiceRequest", id.ToString());
+        await _db.SaveChangesAsync();
         await RecordAdminActivityAsync("Updated booking status", "ServiceRequest", id.ToString(),
             $"Booking {result.ReferenceId} status changed to {dto.Status}");
         return Ok(result);
