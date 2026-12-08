@@ -21,9 +21,23 @@ public class DashboardController(SahayakContext db) : ControllerBase
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var profile = await db.ServiceProviderProfiles.AsNoTracking()
             .Where(x => x.FirebaseUid == uid)
-            .Select(x => new { x.DisplayName, x.PrimaryCategory, x.ServiceAreasJson, x.Bio, x.VerificationStatus, x.Status })
+            .Select(x => new { x.DisplayName, x.PrimaryCategory, x.ServiceAreasJson, x.Bio, x.VerificationStatus, x.Status, x.IsAvailable })
             .SingleOrDefaultAsync();
         return profile == null ? NotFound() : Ok(profile);
+    }
+
+    [HttpPut("provider-availability")]
+    public async Task<IActionResult> UpdateProviderAvailability([FromBody] ProviderAvailabilityDto dto)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var profile = await db.ServiceProviderProfiles.SingleOrDefaultAsync(x => x.FirebaseUid == uid);
+        if (profile == null) return NotFound("Save your provider profile first.");
+        if (profile.Status == "Suspended") return Forbid();
+        profile.IsAvailable = dto.IsAvailable;
+        profile.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return Ok(new { profile.IsAvailable, profile.UpdatedAt });
     }
 
     [HttpGet("my-property-enquiries")]
@@ -100,3 +114,5 @@ public class DashboardController(SahayakContext db) : ControllerBase
         return Ok(rows);
     }
 }
+
+public class ProviderAvailabilityDto { public bool IsAvailable { get; set; } }
