@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { marketplaceAPI, type AdminMarketplaceAccount } from '../services/api'
 import AdminPropertyManagementPage from './AdminPropertyManagementPage'
+import AdminServiceRequestsPage from './AdminServiceRequestsPage'
 
-type Section = 'sellers' | 'providers' | 'properties'
+type Section = 'sellers' | 'providers' | 'properties' | 'requests'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
@@ -117,8 +118,9 @@ export default function AdminManagementPage() {
         <button role="tab" aria-selected={section === 'sellers'} className={section === 'sellers' ? 'active' : ''} onClick={() => { setSection('sellers'); setFilter('All'); setSearch('') }}>Property sellers <span>{sellerCounts.all}</span></button>
         <button role="tab" aria-selected={section === 'providers'} className={section === 'providers' ? 'active' : ''} onClick={() => { setSection('providers'); setFilter('All'); setSearch('') }}>Service providers <span>{providerCounts.all}</span></button>
         <button role="tab" aria-selected={section === 'properties'} className={section === 'properties' ? 'active' : ''} onClick={() => { setSection('properties'); setFilter('All'); setSearch('') }}>Property approvals</button>
+        <button role="tab" aria-selected={section === 'requests'} className={section === 'requests' ? 'active' : ''} onClick={() => { setSection('requests'); setFilter('All'); setSearch('') }}>Service requests</button>
       </div>
-      {section === 'properties' ? <AdminPropertyManagementPage /> : <>
+      {section === 'properties' ? <AdminPropertyManagementPage /> : section === 'requests' ? <AdminServiceRequestsPage /> : <>
       <div className="dashboard-card-grid admin-count-grid">
         {(section === 'sellers' ? sellerCounts : providerCounts) && <>
           <article className="dashboard-card"><small>All accounts</small><strong>{section === 'sellers' ? sellerCounts.all : providerCounts.all}</strong></article>
