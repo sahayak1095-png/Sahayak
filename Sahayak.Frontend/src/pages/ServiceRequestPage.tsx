@@ -112,6 +112,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
     try {
       const result = await requestsAPI.create(payload)
       setRequest(result)
+      showToast('Your service request was submitted successfully', 'success')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : (kn ? 'ವಿನಂತಿ ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'We could not submit your request. Please try again.'))
     } finally { setSaving(false) }
