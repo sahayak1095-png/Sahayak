@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Sahayak.Backend.Models;
 using Sahayak.Backend.Services;
+using Sahayak.Backend.Data;
 
 namespace Sahayak.Backend.Controllers;
 
@@ -10,10 +11,28 @@ namespace Sahayak.Backend.Controllers;
 public class RequestsController : ControllerBase
 {
     private readonly IServiceRequestService _requestService;
+    private readonly SahayakContext _db;
 
-    public RequestsController(IServiceRequestService requestService)
+    public RequestsController(IServiceRequestService requestService, SahayakContext db)
     {
         _requestService = requestService;
+        _db = db;
+    }
+
+    private async Task RecordAdminActivityAsync(string action, string entityType, string entityId, string summary)
+    {
+        var actor = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(actor)) return;
+        _db.AdminActivityLogs.Add(new AdminActivityLog
+        {
+            ActorFirebaseUid = actor,
+            Action = action,
+            EntityType = entityType,
+            EntityId = entityId,
+            Summary = summary,
+            CreatedAt = DateTime.UtcNow
+        });
+        await _db.SaveChangesAsync();
     }
 
     private bool IsAdmin => User.HasClaim("admin", "true");
@@ -74,7 +93,10 @@ public class RequestsController : ControllerBase
         try
         {
             var result = await _requestService.AssignProviderAsync(id, dto.ProviderFirebaseUid);
-            return result == null ? NotFound() : Ok(result);
+            if (result == null) return NotFound();
+            await RecordAdminActivityAsync("Assigned provider", "ServiceRequest", id.ToString(),
+                $"Booking {result.ReferenceId} assigned to provider {dto.ProviderFirebaseUid}");
+            return Ok(result);
         }
         catch (InvalidOperationException ex) { return BadRequest(ex.Message); }
     }
@@ -118,8 +140,9 @@ public class RequestsController : ControllerBase
     {
         if (!IsAdmin) return Forbid();
         var result = await _requestService.UpdateStatusAsync(id, dto.Status);
-        if (result == null)
-            return NotFound();
+        if (result == null) return NotFound();
+        await RecordAdminActivityAsync("Updated booking status", "ServiceRequest", id.ToString(),
+            $"Booking {result.ReferenceId} status changed to {dto.Status}");
         return Ok(result);
     }
 
@@ -129,8 +152,9 @@ public class RequestsController : ControllerBase
     {
         if (!IsAdmin) return Forbid();
         var success = await _requestService.DeleteRequestAsync(id);
-        if (!success)
-            return NotFound();
+        if (!success) return NotFound();
+        await RecordAdminActivityAsync("Deleted booking", "ServiceRequest", id.ToString(),
+            $"Service booking #{id} was deleted");
         return NoContent();
     }
 
