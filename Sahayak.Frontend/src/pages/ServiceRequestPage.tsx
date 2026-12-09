@@ -34,6 +34,9 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [request, setRequest] = useState<ServiceRequest | null>(null)
+  const upiId = (import.meta.env as ImportMetaEnv & { VITE_PROPERTY_VISIT_UPI_ID?: string }).VITE_PROPERTY_VISIT_UPI_ID?.trim() || ''
+  const bookingUpiUri = upiId ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Saha-yak')}&am=99.00&cu=INR&tn=${encodeURIComponent('Saha-yak service booking')}` : ''
+  const bookingQrUrl = bookingUpiUri ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(bookingUpiUri)}` : ''
   const selectedCategory = serviceOptions.find(option => option.name === category)
   const labels = kn
     ? ['ಸೇವೆ', 'ಸ್ಥಳ', 'ಸಂಪರ್ಕ ಮತ್ತು ಸಮಯ', 'ಪರಿಶೀಲಿಸಿ']
@@ -112,7 +115,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
     try {
       const result = await requestsAPI.create(payload)
       setRequest(result)
-      showToast('Your service request was submitted successfully', 'success')
+      showToast('Your booking was submitted. The ₹99 payment is awaiting verification.', 'success')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : (kn ? 'ವಿನಂತಿ ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'We could not submit your request. Please try again.'))
     } finally { setSaving(false) }
@@ -124,8 +127,8 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
         <span className="request-success-mark">✓</span>
         <span className="new-eyebrow"><i />{kn ? 'ವಿನಂತಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ' : 'REQUEST RECEIVED'}</span>
         <h1>{kn ? 'ನಿಮ್ಮ ವಿನಂತಿ ನಮಗೆ ತಲುಪಿದೆ.' : 'Your request is with us.'}</h1>
-        <p>{kn ? 'ನಮ್ಮ ತಂಡವು ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮುಂದಿನ ಹಂತದ ಕುರಿತು ಸಂಪರ್ಕಿಸುತ್ತದೆ.' : 'Our team will review your request and contact you about the next steps.'}</p>
-        <div className="request-reference"><span>{kn ? 'ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ' : 'REFERENCE NUMBER'}</span><strong>{request.referenceId}</strong></div>
+        <p>{kn ? 'ನಿಮ್ಮ ₹99 ಪಾವತಿಯನ್ನು ನಿರ್ವಹಣಾ ತಂಡ ಪರಿಶೀಲಿಸಿದ ನಂತರ ಸೇವಾ ಪಾಲುದಾರರಿಗೆ ವಿನಂತಿ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.' : 'Your booking is received. A provider will be assigned after the admin verifies your ₹99 booking fee.'}</p>
+        <div className="request-reference"><span>{kn ? 'ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ' : 'REFERENCE NUMBER'}</span><strong>{request.referenceId}</strong></div><div className="request-payment-pending"><b>₹99 · Payment awaiting verification</b><small>Keep this reference number. Saha-yak admin will verify the UPI payment before assigning a provider.</small></div>
         <button className="new-btn new-btn-primary" onClick={() => onNavigate('home')}>{kn ? 'ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ' : 'Back to home'} →</button>
       </section>
     </div>
@@ -192,13 +195,19 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
         {step === 3 && <div className="request-form-section request-review">
           <span className="new-eyebrow"><i />04 · {kn ? 'ಅಂತಿಮ ಪರಿಶೀಲನೆ' : 'FINAL REVIEW'}</span>
           <h2>{kn ? 'ವಿನಂತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ' : 'Review your request'}</h2>
-          <p className="request-step-hint">{kn ? 'ಎಲ್ಲವೂ ಸರಿಯಾಗಿದ್ದರೆ ವಿನಂತಿ ಸಲ್ಲಿಸಿ.' : 'Make sure the details are correct, then send your request.'}</p>
+          <p className="request-step-hint">{kn ? 'ಎಲ್ಲವೂ ಸರಿಯಾಗಿದ್ದರೆ ₹99 ಪಾವತಿಸಿ ಬುಕ್ಕಿಂಗ್ ಸಲ್ಲಿಸಿ.' : 'Review your details, pay the ₹99 booking fee and submit your booking.'}</p>
           <div className="request-review-card">
             <div><span>{kn ? 'ಸೇವೆ' : 'SERVICE'}</span><strong>{category}</strong><small>{selectedServices.join(', ')}</small></div>
             <div><span>{kn ? 'ವಿಳಾಸ' : 'LOCATION'}</span><strong>{form.street}, {form.area}</strong><small>{form.city} · {form.pinCode}{form.landmark ? ' · ' + form.landmark : ''}</small></div>
             <div><span>{kn ? 'ಸಂಪರ್ಕ' : 'CONTACT'}</span><strong>{form.name}</strong><small>+91 {form.phone}</small></div>
             <div><span>{kn ? 'ಸಮಯ' : 'PREFERRED TIME'}</span><strong>{form.preferredDate || (kn ? 'ದಿನಾಂಕ ನಿಗದಿಯಾಗಿಲ್ಲ' : 'Date not specified')}</strong><small>{form.preferredTime || (kn ? 'ಯಾವುದೇ ಸಮಯ' : 'Any time')}</small></div>
             {form.notes && <div><span>{kn ? 'ಹೆಚ್ಚುವರಿ ಮಾಹಿತಿ' : 'NOTES'}</span><strong>{form.notes}</strong></div>}
+          </div>
+          <div className="request-booking-fee">
+            <div><span>SAHAYAK BOOKING FEE</span><strong>₹99</strong><small>One-time fee · Separate from the service provider’s charges</small></div>
+            {bookingQrUrl ? <img src={bookingQrUrl} alt="UPI QR code to pay the ₹99 Saha-yak service booking fee" width="180" height="180" /> : <div className="request-payment-config-warning">UPI payment is not configured. Please contact Saha-yak support before submitting.</div>}
+            {bookingUpiUri && <a className="new-btn new-btn-secondary" href={bookingUpiUri}>Open UPI app to pay ₹99 ↗</a>}
+            <p>After paying, select “I have paid — submit booking”. Payment is verified manually by Saha-yak admin. Do not upload a screenshot or transaction ID. If the provider rejects the booking, the full ₹99 is refundable; admin will process the refund.</p>
           </div>
         </div>}
 
@@ -209,7 +218,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
             : <button type="button" className="new-btn new-btn-ghost" onClick={back}>← {kn ? 'ಹಿಂದೆ' : 'Back'}</button>}
           {step < 3
             ? <button type="button" className="new-btn new-btn-primary" onClick={next}>{kn ? 'ಮುಂದುವರಿಸಿ' : 'Continue'} →</button>
-            : <button type="submit" className="new-btn new-btn-primary" disabled={saving}>{saving ? (kn ? 'ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ…' : 'Sending…') : (kn ? 'ವಿನಂತಿ ಸಲ್ಲಿಸಿ' : 'Confirm request')} →</button>}
+            : <button type="submit" className="new-btn new-btn-primary" disabled={saving || !bookingUpiUri}>{saving ? (kn ? 'ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ…' : 'Sending…') : (kn ? '₹99 ಪಾವತಿಸಿ · ಬುಕ್ಕಿಂಗ್ ಸಲ್ಲಿಸಿ' : 'I have paid — submit booking')} →</button>}
         </div>
       </form>
     </div>
