@@ -386,7 +386,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
                   <button className="new-btn new-btn-primary" disabled={busyJobId === job.id} onClick={() => void decideProviderBooking(job, 'Accepted')}>{busyJobId === job.id ? 'Saving…' : 'Accept booking'}</button>
                   <button className="new-btn new-btn-secondary" disabled={busyJobId === job.id} onClick={() => void decideProviderBooking(job, 'Rejected')}>Reject booking</button>
                 </>}
-                {(job.status === 'Accepted' || job.status === 'Assigned') && <button className="new-btn new-btn-secondary" disabled={busyJobId === job.id} onClick={() => void updateProviderJobStatus(job, 'In Progress')}>Start job</button>}
+                {job.status === 'Accepted' && <button className="new-btn new-btn-secondary" disabled={busyJobId === job.id} onClick={() => void updateProviderJobStatus(job, 'In Progress')}>Start job</button>}
                 {job.status === 'In Progress' && <button className="new-btn new-btn-primary" disabled={busyJobId === job.id} onClick={() => void updateProviderJobStatus(job, 'Completed')}>Mark completed</button>}
                 {job.status === 'Rejected' && <small className="provider-refund-note">Customer refund: ₹99 due for admin processing.</small>}
               </div>
