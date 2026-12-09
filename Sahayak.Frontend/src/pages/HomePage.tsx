@@ -41,7 +41,7 @@ function HomepageSmartSearch({ onNavigate, kn }: { onNavigate: (page: string) =>
   const suggestions = useMemo<SearchSuggestion[]>(() => {
     const services: SearchSuggestion[] = serviceCategories.map(item => ({
       id: `service-${item.title}`, label: kn ? item.kannada : item.title,
-      detail: kn ? 'ಸೇವಾ ವಿಭಾಗ' : 'Service category', kind: 'service', value: item.title
+      detail: [item.subtitle, item.title === 'Plumbing' ? 'plumber water leak taps' : item.title === 'Electrical' ? 'electrician wiring lights' : item.title === 'AC & Appliance Repair' ? 'AC technician refrigerator washing machine' : ''].filter(Boolean).join(' · '), kind: 'service', value: item.title
     }))
     const propertyTypes: SearchSuggestion[] = [
       { id: 'type-land', label: kn ? 'ಕೃಷಿ ಭೂಮಿ' : 'Agricultural land', detail: kn ? 'ಆಸ್ತಿ ವಿಭಾಗ' : 'Property category', kind: 'propertyType', value: 'Agricultural land' },
@@ -64,7 +64,8 @@ function HomepageSmartSearch({ onNavigate, kn }: { onNavigate: (page: string) =>
       { id: 'popular-plumbing', label: kn ? 'ಪ್ಲಂಬಿಂಗ್' : 'Plumbing', detail: kn ? 'ಸೇವಾ ವಿಭಾಗ' : 'Popular service', kind: 'service', value: 'Plumbing' },
       { id: 'popular-kumta', label: 'Kumta', detail: kn ? 'ಸ್ಥಳ' : 'Search by location', kind: 'location', value: 'Kumta' }
     ]
-    return all.filter(item => `${item.label} ${item.detail} ${item.value}`.toLocaleLowerCase().includes(term)).slice(0, 7)
+    const terms = term.split(/\\s+/).filter(token => token.length > 1 && !['near', 'around', 'within'].includes(token))
+    return all.filter(item => { const haystack = `${item.label} ${item.detail} ${item.value}`.toLocaleLowerCase(); return terms.some(token => haystack.includes(token)) }).slice(0, 7)
   }, [query, listings, kn])
 
   const choose = (item: SearchSuggestion) => {
@@ -100,6 +101,7 @@ function HomepageSmartSearch({ onNavigate, kn }: { onNavigate: (page: string) =>
           value={query}
           onChange={event => setQuery(event.target.value)}
           onFocus={() => setActive(true)}
+          onBlur={() => window.setTimeout(() => setActive(false), 120)}
           onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); submit() } if (event.key === 'Escape') setActive(false) }}
           placeholder={kn ? 'ಸೇವೆಗಳು, ಆಸ್ತಿ, ವಿಭಾಗ ಅಥವಾ ಸ್ಥಳ ಹುಡುಕಿ...' : 'Search services, properties, categories or locations...'}
           aria-label={kn ? 'ಸೇವೆಗಳು, ಆಸ್ತಿ ಮತ್ತು ಸ್ಥಳ ಹುಡುಕಿ' : 'Search services, properties, categories and locations'}
