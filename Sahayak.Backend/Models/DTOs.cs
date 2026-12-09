@@ -113,3 +113,8 @@ public class AssignServiceProviderDto
 {
     public string ProviderFirebaseUid { get; set; } = string.Empty;
 }
+
+public class ProviderBookingDecisionDto
+{
+    public string Decision { get; set; } = string.Empty;
+}
