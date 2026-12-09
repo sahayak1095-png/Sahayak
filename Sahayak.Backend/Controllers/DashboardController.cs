@@ -215,6 +215,9 @@ public class DashboardController(SahayakContext db) : ControllerBase
         if (!new[] { "Requested", "AwaitingPayment", "PaymentVerification", "Confirmed", "Rejected", "Cancelled", "Completed" }.Contains(dto.Status)) return BadRequest("Unsupported visit status.");
         var item = await db.PropertyVisits.FindAsync(id);
         if (item == null) return NotFound();
+        if (dto.Status == "Confirmed" && (item.PaymentStatus != "Paid" || !item.ConfirmedDate.HasValue ||
+            string.IsNullOrWhiteSpace(item.ConfirmedTime) || string.IsNullOrWhiteSpace(item.MeetupLocationUrl)))
+            return BadRequest("Use the full visit editor, verify payment and add final schedule and meetup location before confirming.");
         item.Status = dto.Status;
         AddAdminActivity("Updated property visit", "PropertyVisit", id.ToString(), $"Property visit #{id} changed to {dto.Status}");
         await db.SaveChangesAsync();
