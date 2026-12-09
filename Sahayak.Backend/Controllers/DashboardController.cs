@@ -174,6 +174,9 @@ public class DashboardController(SahayakContext db) : ControllerBase
         var paymentStatuses = new[] { "AwaitingPayment", "PaymentVerification", "Paid", "Rejected" };
         if (!statuses.Contains(dto.Status) || !paymentStatuses.Contains(dto.PaymentStatus))
             return BadRequest("Unsupported visit or payment status.");
+        if (dto.Status == "Confirmed" && (dto.PaymentStatus != "Paid" || !dto.ConfirmedDate.HasValue ||
+            string.IsNullOrWhiteSpace(dto.ConfirmedTime) || string.IsNullOrWhiteSpace(dto.MeetupLocationUrl)))
+            return BadRequest("To confirm a visit, verify the ₹149 payment and provide the final date, time and Google Maps meetup link.");
         if (dto.ConfirmedDate.HasValue && dto.ConfirmedDate.Value.Date < DateTime.UtcNow.Date)
             return BadRequest("Confirmed visit date cannot be in the past.");
         if (dto.MeetupLocationUrl?.Length > 1000 || dto.MeetupInstructions?.Length > 1000 || dto.AdminRemarks?.Length > 1000)
