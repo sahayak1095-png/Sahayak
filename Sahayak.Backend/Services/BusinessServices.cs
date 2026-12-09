@@ -157,7 +157,7 @@ public class ServiceRequestService : IServiceRequestService
         if (request == null) return null;
         if (request.Status == "Completed" || request.Status == "Cancelled" || request.Status == "Rejected")
             throw new InvalidOperationException("This job is already closed.");
-        if (status == "In Progress" && request.Status != "Accepted" && request.Status != "Assigned")
+        if (status == "In Progress" && request.Status != "Accepted")
             throw new InvalidOperationException("Accept the booking before starting the job.");
         if (status == "Completed" && request.Status != "In Progress")
             throw new InvalidOperationException("Move the job to In Progress before completing it.");
