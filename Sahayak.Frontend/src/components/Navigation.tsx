@@ -101,8 +101,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [savedAddress, setSavedAddress] = useState(() => {
     try { return JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')?.formattedAddress || '' } catch { return '' }
   })
-  const locationOptions = ['Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Gokarna', 'Ankola']
-  const filteredLocations = locationOptions.filter(item => item.toLowerCase().includes(locationSearch.toLowerCase()))
 
   useEffect(() => {
     const loadAccountAddress = async () => {
