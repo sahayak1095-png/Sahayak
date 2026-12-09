@@ -652,7 +652,7 @@ export const dashboardAPI = {
     if (!response.ok) throw new Error('Unable to update property enquiry.');
     return response.json() as Promise<{ id: number; status: string }>;
   },
-  updateAdminPropertyVisit: async (id: number, data: { confirmedDate?: string | null; confirmedTime?: string; meetupLocationUrl?: string; meetupInstructions?: string; paymentStatus: 'AwaitingPayment' | 'PaymentVerification' | 'Paid' | 'Rejected'; adminRemarks?: string; status: 'Requested' | 'AwaitingPayment' | 'PaymentVerification' | 'Confirmed' | 'Rejected' | 'Cancelled' | 'Completed' }) => {
+  updateAdminPropertyVisit: async (id: number, data: { name: string; phone: string; preferredDate: string; preferredTime: string; confirmedDate?: string | null; confirmedTime?: string; meetupLocationUrl?: string; meetupInstructions?: string; paymentStatus: 'AwaitingPayment' | 'Paid' | 'Rejected'; adminRemarks?: string; status: 'Requested' | 'AwaitingPayment' | 'Confirmed' | 'Rejected' | 'Cancelled' | 'Completed' }) => {
     const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) });
     if (!response.ok) throw new Error(await response.text() || 'Unable to update property visit.');
     return response.json() as Promise<{ id: number; status: string; paymentStatus: string }>;
