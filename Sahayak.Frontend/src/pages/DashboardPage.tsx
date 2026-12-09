@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { dashboardAPI, marketplaceAPI, requestsAPI, reviewsAPI, paymentsAPI, type ServicePaymentSummary, type DashboardPropertyActivity, type PropertyListing, type ServiceRequest } from '../services/api'
+import { dashboardAPI, marketplaceAPI, requestsAPI, type DashboardPropertyActivity, type PropertyListing, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import AdminManagementPage from './AdminManagementPage'
@@ -22,14 +22,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [profile, setProfile] = useState<{ displayName: string; phone: string; roles: string[] } | null>(null)
   const [properties, setProperties] = useState<PropertyListing[]>([])
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([])
-  const [paymentRows, setPaymentRows] = useState<ServicePaymentSummary[]>([])
-  const [reviewedBookingIds, setReviewedBookingIds] = useState<number[]>([])
-  const [reviewRatings, setReviewRatings] = useState<Record<number, number>>({})
-  const [reviewComments, setReviewComments] = useState<Record<number, string>>({})
-  const [submittingReviewId, setSubmittingReviewId] = useState<number | null>(null)
   const [providerJobs, setProviderJobs] = useState<ServiceRequest[]>([])
   const [providerAvailable, setProviderAvailable] = useState(true)
-  const [providerRating, setProviderRating] = useState({ averageRating: 0, reviewCount: 0 })
   const [refreshingProviderJobs, setRefreshingProviderJobs] = useState(false)
   const [busyJobId, setBusyJobId] = useState<number | null>(null)
   const [refreshingRequests, setRefreshingRequests] = useState(false)
@@ -40,7 +34,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [activeRole, setActiveRole] = useState<Role | ''>('')
   const [pendingRole, setPendingRole] = useState<Role | ''>('')
   const [loading, setLoading] = useState(true)
-  const [workspaceLoading, setWorkspaceLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -82,23 +75,18 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
 
   useEffect(() => {
     let active = true
-    if (!profile) return
-    if (!activeRole) { setWorkspaceLoading(false); return }
-    setWorkspaceLoading(true)
+    if (!profile || !activeRole) return
     const loadWorkspace = async () => {
       try {
         if (activeRole === 'Customer') {
-          const [rows, reviews, payments] = await Promise.all([requestsAPI.getMine(), reviewsAPI.getMine(), paymentsAPI.getMine()])
-          if (active) { setServiceRequests(rows); setReviewedBookingIds(reviews.map(review => review.serviceRequestId)); setPaymentRows(payments) }
+          const rows = await requestsAPI.getMine()
+          if (active) setServiceRequests(rows)
         } else if (activeRole === 'Provider') {
           const [provider, jobs] = await Promise.all([
             dashboardAPI.getProviderProfile().catch(() => null),
             requestsAPI.getProviderMine()
           ])
-          const currentUser = getCurrentFirebaseUser()
-          const rating = currentUser ? await reviewsAPI.getProvider(currentUser.uid).catch(() => null) : null
           if (!active) return
-          if (rating) setProviderRating({ averageRating: rating.averageRating, reviewCount: rating.reviewCount })
           if (provider) {
             setCategory(provider.primaryCategory || 'Electrical')
             setServiceAreas(JSON.parse(provider.serviceAreasJson || '[]').join(', '))
@@ -126,8 +114,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         }
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load this workspace.')
-      } finally {
-        if (active) setWorkspaceLoading(false)
       }
     }
     void loadWorkspace()
@@ -173,24 +159,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     }
   }
 
-  const submitBookingReview = async (booking: ServiceRequest) => {
-    setSubmittingReviewId(booking.id)
-    setError('')
-    try {
-      await reviewsAPI.submit({
-        serviceRequestId: booking.id,
-        rating: reviewRatings[booking.id] || 5,
-        comment: reviewComments[booking.id] || ''
-      })
-      setReviewedBookingIds(current => [...current, booking.id])
-      showToast('Thanks for reviewing your service provider.', 'success')
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to submit your review.')
-    } finally {
-      setSubmittingReviewId(null)
-    }
-  }
-
   const refreshProviderJobs = async () => {
     setRefreshingProviderJobs(true)
     setError('')
@@ -220,16 +188,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     finally { setBusyJobId(null) }
   }
 
-  const decideProviderBooking = async (job: ServiceRequest, decision: 'Accepted' | 'Rejected') => {
-    setBusyJobId(job.id); setError(''); setMessage('')
-    try {
-      const updated = await requestsAPI.decideProviderBooking(job.id, decision)
-      setProviderJobs(current => current.map(item => item.id === job.id ? updated : item))
-      setMessage(decision === 'Accepted' ? `Booking ${job.referenceId} accepted.` : `Booking ${job.referenceId} rejected. A full ₹99 refund is now due for admin processing.`)
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to respond to this booking.') }
-    finally { setBusyJobId(null) }
-  }
-
   const saveProvider = async () => {
     setError('')
     setMessage('')
@@ -250,7 +208,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     }
   }
 
-  if (loading) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-heading"><div><span className="new-eyebrow"><i />SAHA-YAK</span><h1>{kn ? 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Your dashboard'}</h1><p>{kn ? 'ನಿಮ್ಮ ಕಾರ್ಯಸ್ಥಳವನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ…' : 'Getting your workspace ready…'}</p></div></div><LoadingSkeleton variant="workspace" label="Loading your account dashboard" /></div></section>
+  if (loading) return <section className="new-inner-page"><div className="dashboard-shell"><p>{kn ? 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Loading your Saha-yak account…'}</p><LoadingSkeleton rows={5} card /></div></section>
   if (error && !profile) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-alert" role="alert">{error}</div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Verify phone / sign in</button></div></section>
 
   const current = activeRole ? roleLabels[activeRole] : null
@@ -288,10 +246,9 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <button className="new-btn new-btn-secondary" disabled={!pendingRole || saving} onClick={() => void addRole()}>{saving ? 'Saving…' : 'Add role'}</button>
       </div>
 
-      {workspaceLoading && <LoadingSkeleton variant="workspace" label={`Loading ${activeRole || 'your'} workspace`} />}
-      {!workspaceLoading && current && <div className="dashboard-welcome"><span className="dashboard-welcome-icon">{activeRole === 'Provider' ? '🧰' : activeRole === 'Customer' ? '🛎️' : activeRole === 'Buyer' ? '🔎' : activeRole === 'Seller' ? '🏡' : '🤝'}</span><div><h2>{current.title}</h2><p>{current.intro}</p></div></div>}
+      {current && <div className="dashboard-welcome"><span className="dashboard-welcome-icon">{activeRole === 'Provider' ? '🧰' : activeRole === 'Customer' ? '🛎️' : activeRole === 'Buyer' ? '🔎' : activeRole === 'Seller' ? '🏡' : '🤝'}</span><div><h2>{current.title}</h2><p>{current.intro}</p></div></div>}
 
-      {!workspaceLoading && activeRole === 'Customer' && <>
+      {activeRole === 'Customer' && <>
         <div className="dashboard-card-grid">
           <article className="dashboard-card"><span>🛠️</span><h3>Book a service</h3><p>Choose a service category, share the work details and submit a request.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('request')}>Create service request →</button></article>
           <article className="dashboard-card"><span>📍</span><h3>Service area</h3><p>Your selected area is <b>{selectedLocation}</b>. Change it from the location selector above.</p><button className="new-btn new-btn-secondary" onClick={() => onNavigate('services')}>Browse services →</button></article>
@@ -303,20 +260,16 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           </div>
           {serviceRequests.length === 0 ? <div className="dashboard-empty"><span>🧾</span><b>No service bookings yet</b><p>Your new bookings will appear here with their latest status.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('request')}>Book your first service</button></div> :
             <div className="dashboard-booking-list">{serviceRequests.map(item => {
-              const stages = ['Payment Pending', 'New', 'Contacted', 'Assigned', 'Accepted', 'In Progress', 'Completed']
+              const stages = ['New', 'Contacted', 'Assigned', 'In Progress', 'Completed']
               const currentStage = stages.indexOf(item.status)
-              const cancelled = item.status === 'Cancelled' || item.status === 'Rejected'
+              const cancelled = item.status === 'Cancelled'
               return <article className="dashboard-booking-card" key={item.id}>
                 <div className="dashboard-booking-header">
                   <div><span className="dashboard-booking-reference">{item.referenceId}</span><h4>{item.category}</h4><p>{item.selectedServices.join(', ')}</p></div>
                   <span className={'dashboard-status ' + item.status.toLowerCase().replace(/ /g, '-')}>{item.status}</span>
                 </div>
                 <div className="dashboard-booking-meta"><span>📍 {item.area}, {item.city}</span><span>Booked {new Date(item.submittedAt).toLocaleDateString()}</span></div>
-                {(() => {
-                  const payment = paymentRows.find(row => row.serviceRequestId === item.id)
-                  return <div className="dashboard-payment-summary"><span>Payment</span><b className={`dashboard-payment-status ${(payment?.paymentStatus || 'Unpaid').toLowerCase()}`}>{payment?.paymentStatus || 'Unpaid'}</b>{payment?.amount != null && <span>₹{payment.amount.toLocaleString('en-IN')}</span>}{payment?.method && <small>{payment.method}</small>}</div>
-                })()}
-                {cancelled ? <div className="dashboard-booking-cancelled">{item.status === 'Rejected' ? 'The provider rejected this booking. A full ₹99 refund is due and will be confirmed by Saha-yak admin.' : 'This booking has been cancelled. Contact Saha-yak support if you need help.'}</div> :
+                {cancelled ? <div className="dashboard-booking-cancelled">This booking has been cancelled. Contact Saha-yak support if you need help.</div> :
                   <ol className="booking-progress" aria-label={'Booking progress: ' + item.status}>
                     {stages.map((stage, index) => <li className={index < currentStage ? 'complete' : index === currentStage ? 'current' : ''} key={stage}>
                       <span className="booking-progress-dot">{index < currentStage ? '✓' : index + 1}</span><span>{stage}</span>
@@ -326,42 +279,15 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
                   <span>{item.updatedAt ? 'Last updated ' + new Date(item.updatedAt).toLocaleString() : 'Status updates will appear here.'}</span>
                   <span>{item.preferredDate ? 'Preferred: ' + new Date(item.preferredDate).toLocaleDateString() : 'Flexible date'}{item.preferredTime ? ' · ' + item.preferredTime : ''}</span>
                 </div>
-                {item.status === 'Completed' && item.assignedProviderFirebaseUid && (
-                  <div className="booking-review-box">
-                    {reviewedBookingIds.includes(item.id)
-                      ? <p className="booking-review-thanks">✓ Thank you — your provider review has been submitted.</p>
-                      : <div className="booking-review-form">
-                          <b>How was your service?</b>
-                          <div className="booking-review-controls">
-                            <label>Rating
-                              <select value={reviewRatings[item.id] || 5} onChange={event => setReviewRatings(current => ({ ...current, [item.id]: Number(event.target.value) }))}>
-                                <option value={5}>★★★★★ — Excellent</option>
-                                <option value={4}>★★★★☆ — Good</option>
-                                <option value={3}>★★★☆☆ — Average</option>
-                                <option value={2}>★★☆☆☆ — Poor</option>
-                                <option value={1}>★☆☆☆☆ — Very poor</option>
-                              </select>
-                            </label>
-                            <textarea value={reviewComments[item.id] || ''} onChange={event => setReviewComments(current => ({ ...current, [item.id]: event.target.value }))} maxLength={1000} placeholder="Share a few words about the service (optional)" rows={2} />
-                            <button className="new-btn new-btn-secondary" disabled={submittingReviewId === item.id} onClick={() => void submitBookingReview(item)}>{submittingReviewId === item.id ? 'Submitting…' : 'Submit review'}</button>
-                          </div>
-                        </div>}
-                  </div>
-                )}
               </article>
             })}</div>}
         </div>
       </>}
 
-      {!workspaceLoading && activeRole === 'Provider' && <>
-        <div className="dashboard-card-grid provider-metrics-grid">
-          <article className="dashboard-card"><small>Incoming requests</small><strong>{providerJobs.filter(job => job.status === 'Assigned').length}</strong><p>Bookings waiting for your response.</p></article>
-          <article className="dashboard-card"><small>Accepted</small><strong>{providerJobs.filter(job => job.status === 'Accepted').length}</strong><p>Requests you have agreed to handle.</p></article>
-          <article className="dashboard-card"><small>In progress</small><strong>{providerJobs.filter(job => job.status === 'In Progress').length}</strong><p>Jobs currently being completed.</p></article>
-          <article className="dashboard-card"><small>Completed</small><strong>{providerJobs.filter(job => job.status === 'Completed').length}</strong><p>Jobs successfully finished.</p></article>
+      {activeRole === 'Provider' && <>
+        <div className="dashboard-card-grid">
           <article className="dashboard-card"><small>Verification</small><strong>{providerVerification}</strong><p>Your profile must be verified before jobs can be assigned.</p></article>
           <article className="dashboard-card"><small>Account status</small><strong>{providerStatus}</strong><p>Only active providers can receive assignments.</p></article>
-          <article className="dashboard-card"><small>Customer rating</small><strong>{providerRating.reviewCount ? `★ ${providerRating.averageRating.toFixed(1)} / 5` : 'Not rated yet'}</strong><p>{providerRating.reviewCount} customer review{providerRating.reviewCount === 1 ? '' : 's'} received.</p></article>
           <article className="dashboard-card"><small>Availability</small><strong>{providerAvailable ? 'Available' : 'Unavailable'}</strong><p>{providerAvailable ? 'Eligible for new job assignments.' : 'You will not appear in the admin assignment list.'}</p><button className="new-btn new-btn-secondary" disabled={saving || providerStatus === 'Suspended'} onClick={() => void toggleProviderAvailability()}>{saving ? 'Saving…' : providerAvailable ? 'Set unavailable' : 'Set available'}</button></article>
         </div>
         <div className="dashboard-panel">
@@ -373,34 +299,16 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           <button className="new-btn new-btn-primary" disabled={saving} onClick={() => void saveProvider()}>{saving ? 'Saving…' : 'Save provider profile'}</button>
         </div>
         <div className="dashboard-panel">
-          <div className="dashboard-panel-heading"><div><h3>Service requests</h3><p>Review incoming bookings, respond to customers and track each job through completion.</p></div><button className="new-btn new-btn-secondary" onClick={() => void refreshProviderJobs()} disabled={refreshingProviderJobs}>{refreshingProviderJobs ? 'Refreshing…' : '↻ Refresh requests'}</button></div>
-          {providerJobs.length === 0 ? <div className="dashboard-empty"><span>🧰</span><b>No service requests yet</b><p>Bookings assigned to your verified provider account will appear here.</p></div> :
+          <div className="dashboard-panel-heading"><div><h3>Assigned jobs</h3><p>Customer requests assigned to your provider account.</p></div><button className="new-btn new-btn-secondary" onClick={() => void refreshProviderJobs()} disabled={refreshingProviderJobs}>{refreshingProviderJobs ? 'Refreshing…' : '↻ Refresh jobs'}</button></div>
+          {providerJobs.length === 0 ? <div className="dashboard-empty"><span>🧰</span><b>No jobs assigned yet</b><p>When an administrator assigns a verified booking to you, it will appear here.</p></div> :
             <div className="dashboard-list">{providerJobs.map(job => <article className="dashboard-list-item provider-job-card" key={job.id}>
-              <div className="admin-account-info">
-                <b>{job.category} · {job.referenceId}</b>
-                <small>{job.selectedServices.join(', ') || 'Service details not specified'}</small>
-                <small>Customer: {job.name} · {job.phone}</small>
-                <small>Address: {[job.floor, job.building, job.street, job.area, job.city, job.pinCode].filter(Boolean).join(', ')}</small>
-                {job.landmark && <small>Landmark: {job.landmark}</small>}
-                <small>Preferred: {job.preferredDate || 'Flexible date'} · {job.preferredTime || 'Any time'}</small>
-                {job.notes && <small>Customer notes: {job.notes}</small>}
-                <small>Booking fee: {(job.bookingFeeAmount ?? 0) > 0 ? '₹' + job.bookingFeeAmount : 'Not applicable'} · Payment: {job.paymentStatus || 'Not tracked'}</small>
-              </div>
-              <div className="admin-account-controls provider-job-actions">
-                <span className={`dashboard-status ${job.status.toLowerCase().replace(/ /g, '-')}`}>{job.status}</span>
-                {job.status === 'Assigned' && <>
-                  <button className="new-btn new-btn-primary" disabled={busyJobId === job.id} onClick={() => void decideProviderBooking(job, 'Accepted')}>{busyJobId === job.id ? 'Saving…' : 'Accept booking'}</button>
-                  <button className="new-btn new-btn-secondary" disabled={busyJobId === job.id} onClick={() => void decideProviderBooking(job, 'Rejected')}>Reject booking</button>
-                </>}
-                {job.status === 'Accepted' && <button className="new-btn new-btn-secondary" disabled={busyJobId === job.id} onClick={() => void updateProviderJobStatus(job, 'In Progress')}>Start job</button>}
-                {job.status === 'In Progress' && <button className="new-btn new-btn-primary" disabled={busyJobId === job.id} onClick={() => void updateProviderJobStatus(job, 'Completed')}>Mark completed</button>}
-                {job.status === 'Rejected' && <small className="provider-refund-note">Customer refund: ₹99 due for admin processing.</small>}
-              </div>
+              <div className="admin-account-info"><b>{job.category} · {job.referenceId}</b><small>{job.selectedServices.join(', ') || 'Service details not specified'}</small><small>Customer: {job.name} · {job.phone}</small><small>Address: {[job.floor, job.building, job.street, job.area, job.city, job.pinCode].filter(Boolean).join(', ')}</small><small>{job.landmark ? 'Landmark: ' + job.landmark : ''}</small><small>{job.preferredDate || 'Flexible date'} · {job.preferredTime || 'Any time'}</small>{job.notes && <small>Customer notes: {job.notes}</small>}</div>
+              <div className="admin-account-controls"><span className={`dashboard-status ${job.status.toLowerCase().replace(/ /g, '-')}`}>{job.status}</span>{job.status !== 'Completed' && job.status !== 'Cancelled' && <select aria-label={`Update job status for ${job.referenceId}`} value={job.status === 'In Progress' ? 'In Progress' : 'Assigned'} disabled={busyJobId === job.id} onChange={event => void updateProviderJobStatus(job, event.target.value as 'In Progress' | 'Completed')}><option value="Assigned" disabled>Assigned</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select>}</div>
             </article>)}</div>}
         </div>
       </>}
 
-      {!workspaceLoading && activeRole === 'Buyer' && <>
+      {activeRole === 'Buyer' && <>
         <div className="dashboard-card-grid">
           <article className="dashboard-card"><span>🏘️</span><h3>Find your next property</h3><p>Search published land, plots, homes and commercial listings in your preferred area.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('property')}>Explore properties →</button></article>
           <article className="dashboard-card"><span>📅</span><h3>Property activity</h3><p>Track enquiries and visit requests submitted from this account.</p><button className="new-btn new-btn-secondary" onClick={() => onNavigate('property')}>Browse listings →</button></article>
@@ -408,35 +316,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>My property enquiries</h3><p>Responses to your property enquiries will be reflected here.</p></div></div>
           {propertyEnquiries.length === 0 ? <div className="dashboard-empty"><b>No enquiries yet</b><p>Enquire about a published property to see it here.</p></div> : <div className="dashboard-list">{propertyEnquiries.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle}</b><small>{x.propertyReference} · {x.message || 'No message'}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
         </div>
-        <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>My property visits</h3><p>Your requested schedule, admin confirmation, meetup point and payment status.</p></div></div>
-          {propertyVisits.length === 0 ? <div className="dashboard-empty"><b>No visits requested yet</b><p>Request a visit from a property listing to track it here.</p></div> : <div className="dashboard-list">{propertyVisits.map(x => {
-            let photos: string[] = []
-            try { const parsed = JSON.parse(x.propertyImagesJson || '[]'); if (Array.isArray(parsed)) photos = parsed.filter((url): url is string => typeof url === 'string' && /^https?:\/\//i.test(url)).slice(0, 2) } catch { photos = [] }
-            const upiId = (import.meta.env as ImportMetaEnv & { VITE_PROPERTY_VISIT_UPI_ID?: string }).VITE_PROPERTY_VISIT_UPI_ID?.trim()
-            const upiUri = upiId ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Saha-yak')}&am=${encodeURIComponent(String(x.visitFeeAmount || 149))}&cu=INR&tn=${encodeURIComponent('Property visit #' + x.id)}` : ''
-            const qrUrl = upiUri ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}` : ''
-            return <article className="dashboard-list-item property-visit-buyer-card" key={x.id}>
-              <div className="property-visit-summary-photos">{photos.map((src, index) => <img key={src + index} src={src} alt={x.propertyTitle + ' photo ' + (index + 1)} loading="lazy" />)}</div>
-              <div className="admin-account-info">
-                <b>{x.propertyTitle}</b>
-                <small>{x.propertyType} · {x.propertyLocality}, {x.propertyCity} · {x.propertyReference}</small>
-                <strong>₹{Number(x.propertyPrice || 0).toLocaleString('en-IN')}{x.propertyArea ? ` · ${x.propertyArea} ${x.propertyAreaUnit || ''}` : ''}</strong>
-                {x.propertyDescription && <small>{x.propertyDescription}</small>}
-                <small>Your requested date/time: {x.preferredDate ? new Date(x.preferredDate).toLocaleDateString('en-IN') : 'Not set'} · {x.preferredTime}</small>
-                <small>Admin-adjusted date/time: {x.adminAdjustedDate ? new Date(x.adminAdjustedDate).toLocaleDateString('en-IN') : 'No adjustment'} · {x.adminAdjustedTime || 'Not set'}</small>
-                <small>Admin-confirmed date/time: {x.confirmedDate ? new Date(x.confirmedDate).toLocaleDateString('en-IN') : 'Awaiting confirmation'} · {x.confirmedTime || 'Not set'}</small>
-                <small>Payment: {x.paymentStatus || 'AwaitingPayment'} · Visit fee ₹{x.visitFeeAmount || 149}</small>
-                {x.meetupInstructions && <small>Meetup instructions: {x.meetupInstructions}</small>}
-                {x.adminRemarks && <small>Admin note: {x.adminRemarks}</small>}
-                {x.meetupLocationUrl && <a href={x.meetupLocationUrl} target="_blank" rel="noreferrer">📍 Open meetup location in Google Maps ↗</a>}
-                {x.status === 'AwaitingPayment' && x.paymentStatus !== 'Paid' && x.meetupLocationUrl && <div className="property-visit-payment">
-                  <b>Pay ₹{x.visitFeeAmount || 149} by UPI</b>
-                  {qrUrl ? <><img src={qrUrl} alt="UPI QR code for property visit fee" width="180" height="180" loading="lazy"/><small>Scan with any UPI app. Admin will verify the payment offline. No screenshot or transaction ID upload is required.</small></> : <small>UPI QR code will appear after Saha-yak configures its UPI ID.</small>}
-                </div>}
-              </div>
-              <span className={`dashboard-status ${x.status.toLowerCase()}`}>{x.status}</span>
-            </article>
-          })}</div>}
+        <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>My property visits</h3><p>Your requested property visits.</p></div></div>
+          {propertyVisits.length === 0 ? <div className="dashboard-empty"><b>No visits requested yet</b><p>Request a visit from a property listing to track it here.</p></div> : <div className="dashboard-list">{propertyVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle}</b><small>{x.propertyReference} · {x.preferredDate ? new Date(x.preferredDate).toLocaleDateString() : 'Date not set'} · {x.preferredTime}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
         </div>
       </>}
 
@@ -447,7 +328,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         </div>}
       </div>}
 
-      {(!workspaceLoading && (activeRole === 'Seller' || activeRole === 'Agent')) && <>
+      {(activeRole === 'Seller' || activeRole === 'Agent') && <>
         <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Property enquiries received</h3><p>People who contacted you about your published listings.</p></div></div>
           {propertyEnquiries.length === 0 ? <div className="dashboard-empty"><b>No enquiries received</b><p>New enquiries will appear here.</p></div> : <div className="dashboard-list">{propertyEnquiries.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.name}</b><small>{x.propertyReference} · {x.phone}</small><small>{x.message || 'No message'}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
         </div>
@@ -455,7 +336,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           {propertyVisits.length === 0 ? <div className="dashboard-empty"><b>No visit requests</b><p>New visit requests will appear here.</p></div> : <div className="dashboard-list">{propertyVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.name}</b><small>{x.propertyReference} · {x.phone}</small><small>{x.preferredDate ? new Date(x.preferredDate).toLocaleDateString() : 'Date not set'} · {x.preferredTime}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
         </div>
       </>}
-      {!workspaceLoading && !activeRole && <div className="dashboard-panel"><h3>No workspace roles found</h3><p>Complete your profile setup to choose Customer, Service Provider, Buyer, Seller or Agent.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Complete profile</button></div>}
+      {!activeRole && <div className="dashboard-panel"><h3>No workspace roles found</h3><p>Complete your profile setup to choose Customer, Service Provider, Buyer, Seller or Agent.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Complete profile</button></div>}
 
       {isAdmin && <div className="dashboard-admin-banner"><b>Administrator access detected</b><p>Admin tools are intentionally kept separate from user workspaces and require dedicated permission checks.</p></div>}
 

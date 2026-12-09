@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { marketplaceAPI, requestsAPI, type AdminMarketplaceAccount, type AdminStats, type ServiceRequest } from '../services/api'
-import { showToast } from '../services/uiFeedback'
 
-const statuses = ['Payment Pending', 'New', 'Contacted', 'Assigned', 'Accepted', 'In Progress', 'Completed', 'Rejected', 'Cancelled']
+const statuses = ['New', 'Contacted', 'Assigned', 'In Progress', 'Completed', 'Cancelled']
 
 export default function AdminServiceRequestsPage() {
   const [items, setItems] = useState<ServiceRequest[]>([])
@@ -34,11 +33,7 @@ export default function AdminServiceRequestsPage() {
       const updated = await requestsAPI.updateStatus(item.id, status)
       setItems(current => current.map(x => x.id === item.id ? updated : x))
       setStats(await requestsAPI.getStats())
-      showToast(`Booking ${item.referenceId} updated to ${status}.`, 'success')
-    } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'Unable to update request status.'
-      setError(message); showToast(message, 'error')
-    }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update request status.') }
     finally { setBusyId(null) }
   }
 
@@ -48,11 +43,7 @@ export default function AdminServiceRequestsPage() {
     try {
       const updated = await requestsAPI.assignProvider(item.id, providerUid)
       setItems(current => current.map(x => x.id === item.id ? updated : x))
-      showToast(`Provider assigned to booking ${item.referenceId}.`, 'success')
-    } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'Unable to assign this job.'
-      setError(message); showToast(message, 'error')
-    }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to assign this job.') }
     finally { setBusyId(null) }
   }
 

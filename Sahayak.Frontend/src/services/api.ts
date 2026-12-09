@@ -56,8 +56,6 @@ export interface ServiceRequest {
   preferredTime?: string;
   notes?: string;
   status: string;
-  paymentStatus?: string;
-  bookingFeeAmount?: number;
   submittedAt: string;
   updatedAt: string;
 }
@@ -186,14 +184,6 @@ export const requestsAPI = {
       method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status })
     });
     if (!response.ok) throw new Error(response.status === 403 ? 'This job is not assigned to your account.' : 'Unable to update job status.');
-    return response.json();
-  },
-
-  decideProviderBooking: async (id: number, decision: 'Accepted' | 'Rejected'): Promise<ServiceRequest> => {
-    const response = await fetch(`${API_BASE_URL}/requests/${id}/provider-decision`, {
-      method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ decision })
-    });
-    if (!response.ok) throw new Error(await response.text() || 'Unable to update this booking.');
     return response.json();
   },
 
@@ -370,13 +360,7 @@ export interface AdminPropertyEnquiry {
 }
 export interface AdminPropertyVisit {
   id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
-  ownerFirebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string;
-  adminAdjustedDate?: string | null; adminAdjustedTime?: string | null;
-  confirmedDate?: string | null; confirmedTime?: string | null; meetupLocationUrl?: string | null;
-  meetupInstructions?: string | null; paymentStatus: string; visitFeeAmount: number; adminRemarks?: string | null;
-  propertyType: string; propertyCity: string; propertyLocality: string; propertyPrice: number;
-  propertyArea?: number | null; propertyAreaUnit?: string | null; propertyImagesJson: string; propertyDescription: string;
-  status: string; createdAt: string;
+  ownerFirebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; status: string; createdAt: string;
 }
 
 export interface AdminServiceCategory {
@@ -596,23 +580,6 @@ export interface DashboardPropertyActivity {
   createdAt: string;
   preferredDate?: string;
   preferredTime?: string;
-  adminAdjustedDate?: string | null;
-  adminAdjustedTime?: string | null;
-  confirmedDate?: string | null;
-  confirmedTime?: string | null;
-  meetupLocationUrl?: string | null;
-  meetupInstructions?: string | null;
-  paymentStatus?: string;
-  visitFeeAmount?: number;
-  adminRemarks?: string | null;
-  propertyType?: string;
-  propertyCity?: string;
-  propertyLocality?: string;
-  propertyPrice?: number;
-  propertyArea?: number | null;
-  propertyAreaUnit?: string | null;
-  propertyImagesJson?: string;
-  propertyDescription?: string;
 }
 
 export interface AdminPropertyListing {
@@ -665,11 +632,6 @@ export const dashboardAPI = {
     if (!response.ok) throw new Error('Unable to update property enquiry.');
     return response.json() as Promise<{ id: number; status: string }>;
   },
-  updateAdminPropertyVisit: async (id: number, data: { name: string; phone: string; preferredDate: string; preferredTime: string; adminAdjustedDate?: string | null; adminAdjustedTime?: string | null; confirmedDate?: string | null; confirmedTime?: string; meetupLocationUrl?: string; meetupInstructions?: string; paymentStatus: 'AwaitingPayment' | 'Paid' | 'Rejected'; adminRemarks?: string; status: 'Requested' | 'AwaitingPayment' | 'Confirmed' | 'Rejected' | 'Cancelled' | 'Completed' }) => {
-    const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) });
-    if (!response.ok) throw new Error(await response.text() || 'Unable to update property visit.');
-    return response.json() as Promise<{ id: number; status: string; paymentStatus: string }>;
-  },
   updateAdminPropertyVisitStatus: async (id: number, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
     const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
     if (!response.ok) throw new Error('Unable to update property visit.');
@@ -681,147 +643,5 @@ export const dashboardAPI = {
     });
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to update property listing.');
     return response.json() as Promise<{ id: number; referenceId: string; status: string; updatedAt: string }>;
-  }
-};
-
-
-export interface MarketplaceNotification {
-  id: number;
-  title: string;
-  message: string;
-  type: string;
-  relatedEntityType?: string | null;
-  relatedEntityId?: string | null;
-  isRead: boolean;
-  createdAt: string;
-}
-
-export const notificationsAPI = {
-  getMine: async (): Promise<{ items: MarketplaceNotification[]; unreadCount: number }> => {
-    const response = await fetch(`${API_BASE_URL}/notifications/mine?limit=50`, { headers: await authHeaders() });
-    if (!response.ok) throw new Error('Unable to load notifications.');
-    return response.json();
-  },
-  markRead: async (id: number): Promise<void> => {
-    const response = await fetch(`${API_BASE_URL}/notifications/${id}/read`, { method: 'PUT', headers: await authHeaders() });
-    if (!response.ok) throw new Error('Unable to update notification.');
-  },
-  markAllRead: async (): Promise<void> => {
-    const response = await fetch(`${API_BASE_URL}/notifications/read-all`, { method: 'PUT', headers: await authHeaders() });
-    if (!response.ok) throw new Error('Unable to update notifications.');
-  }
-};
-
-
-export interface ProviderReview {
-  id: number;
-  serviceRequestId: number;
-  providerFirebaseUid: string;
-  rating: number;
-  comment: string;
-  createdAt: string;
-}
-
-export const reviewsAPI = {
-  getMine: async (): Promise<ProviderReview[]> => {
-    const response = await fetch(`${API_BASE_URL}/reviews/mine`, { headers: await authHeaders() });
-    if (!response.ok) throw new Error('Unable to load your reviews.');
-    return response.json();
-  },
-  submit: async (data: { serviceRequestId: number; rating: number; comment: string }): Promise<{ id: number; rating: number; comment: string; createdAt: string }> => {
-    const response = await fetch(`${API_BASE_URL}/reviews`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) });
-    if (response.status === 409) throw new Error('You have already reviewed this booking.');
-    if (!response.ok) throw new Error(await response.text() || 'Unable to submit your review.');
-    return response.json();
-  },
-  getProvider: async (providerUid: string): Promise<{ averageRating: number; reviewCount: number; reviews: Array<{ id: number; rating: number; comment: string; createdAt: string; reviewerName: string }> }> => {
-    const response = await fetch(`${API_BASE_URL}/reviews/providers/${encodeURIComponent(providerUid)}`);
-    if (!response.ok) throw new Error('Unable to load provider reviews.');
-    return response.json();
-  }
-};
-
-
-export interface SavedFavorite { id: number; itemType: 'Property' | 'Service'; itemId: string; createdAt: string }
-
-export const favoritesAPI = {
-  getMine: async (): Promise<SavedFavorite[]> => {
-    const response = await fetch(`${API_BASE_URL}/favorites/mine`, { headers: await authHeaders() });
-    if (!response.ok) throw new Error('Unable to load saved favourites.');
-    return response.json();
-  },
-  save: async (itemType: 'Property' | 'Service', itemId: string | number): Promise<SavedFavorite> => {
-    const response = await fetch(`${API_BASE_URL}/favorites`, {
-      method: 'POST', headers: await authHeaders(), body: JSON.stringify({ itemType, itemId: String(itemId) })
-    });
-    if (!response.ok) throw new Error('Unable to save this favourite.');
-    return response.json();
-  },
-  remove: async (itemType: 'Property' | 'Service', itemId: string | number): Promise<void> => {
-    const params = new URLSearchParams({ itemType, itemId: String(itemId) });
-    const response = await fetch(`${API_BASE_URL}/favorites?${params}`, { method: 'DELETE', headers: await authHeaders() });
-    if (!response.ok) throw new Error('Unable to remove this favourite.');
-  }
-};
-
-
-export interface ServicePaymentSummary {
-  serviceRequestId: number;
-  referenceId: string;
-  status: string;
-  paymentStatus: 'Unpaid' | 'Pending Verification' | 'Paid' | 'Refund Due' | 'Refunded' | 'Failed';
-  amount?: number | null;
-  method?: string | null;
-  transactionReference?: string | null;
-  updatedAt: string;
-}
-
-export interface AdminPaymentRecord extends ServicePaymentSummary {
-  customerName: string;
-  customerPhone: string;
-  adminNote?: string | null;
-}
-
-export const paymentsAPI = {
-  getMine: async (): Promise<ServicePaymentSummary[]> => {
-    const response = await fetch(`${API_BASE_URL}/payments/mine`, { headers: await authHeaders() });
-    if (!response.ok) throw new Error('Unable to load payment details.');
-    return response.json();
-  },
-  getAdmin: async (status = 'All'): Promise<AdminPaymentRecord[]> => {
-    const response = await fetch(`${API_BASE_URL}/payments/admin?status=${encodeURIComponent(status)}`, { headers: await authHeaders() });
-    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load payment records.');
-    return response.json();
-  },
-  updateAdmin: async (serviceRequestId: number, data: { status: string; amount?: number | null; method?: string; transactionReference?: string; adminNote?: string }): Promise<void> => {
-    const response = await fetch(`${API_BASE_URL}/payments/admin/${serviceRequestId}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) });
-    if (!response.ok) throw new Error(await response.text() || 'Unable to update payment record.');
-  }
-};
-
-
-export interface LandBuyerRequirement {
-  id: number; name: string; phone: string; propertyType: string; preferredLocation: string;
-  budget: string; propertySize: string; purpose: string; additionalRequirements: string;
-  status: 'New' | 'Contacted' | 'Property Shared' | 'Closed'; createdAt: string; updatedAt: string;
-}
-
-export const landBuyerRequirementsAPI = {
-  create: async (data: { name: string; phone: string; propertyType: string; preferredLocation: string; budget?: string; propertySize?: string; purpose?: string; additionalRequirements?: string; website?: string }) => {
-    const response = await fetch(`${API_BASE_URL}/land-requirements`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
-    });
-    if (!response.ok) throw new Error(await response.text() || 'Unable to submit your requirement. Please try again.');
-    return response.json() as Promise<{ submitted: boolean; id?: number; createdAt?: string }>;
-  },
-  getAdmin: async (): Promise<LandBuyerRequirement[]> => {
-    const response = await fetch(`${API_BASE_URL}/land-requirements/admin`, { headers: await authHeaders() });
-    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load buyer requirements.');
-    return response.json();
-  },
-  updateStatus: async (id: number, status: LandBuyerRequirement['status']) => {
-    const response = await fetch(`${API_BASE_URL}/land-requirements/admin/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
-    if (!response.ok) throw new Error(await response.text() || 'Unable to update buyer requirement.');
-    return response.json() as Promise<{ id: number; status: string; updatedAt: string }>;
   }
 };
