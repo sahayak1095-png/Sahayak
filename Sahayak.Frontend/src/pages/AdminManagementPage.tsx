@@ -30,6 +30,7 @@ export default function AdminManagementPage() {
   const [busyUid, setBusyUid] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -53,6 +54,7 @@ export default function AdminManagementPage() {
       setReportData(reports)
       setActivityRows(activity)
       setPaymentRows(payments)
+      setLastUpdated(new Date())
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load admin dashboard data.')
     } finally {
@@ -81,6 +83,9 @@ export default function AdminManagementPage() {
   })
   const sellerCounts = counts(sellers)
   const providerCounts = counts(providers)
+  const pendingVerificationCount = paymentRows.filter(row => row.paymentStatus === 'Pending Verification').length
+  const pendingPaymentCount = pendingVerificationCount + paymentRows.filter(row => row.paymentStatus === 'Unpaid').length
+  const refundDueCount = paymentRows.filter(row => row.paymentStatus === 'Refund Due').length
 
   const visibleUsers = useMemo(() => {
     const q = userSearch.trim().toLowerCase()
@@ -155,15 +160,16 @@ export default function AdminManagementPage() {
         <button role="tab" aria-selected={section === 'providers'} className={section === 'providers' ? 'active' : ''} onClick={() => { setSection('providers'); setFilter('All'); setSearch('') }}>Service providers <span>{providerCounts.all}</span></button>
         <button role="tab" aria-selected={section === 'properties'} className={section === 'properties' ? 'active' : ''} onClick={() => { setSection('properties'); setFilter('All'); setSearch('') }}>Property approvals</button>
         <button role="tab" aria-selected={section === 'requests'} className={section === 'requests' ? 'active' : ''} onClick={() => { setSection('requests'); setFilter('All'); setSearch('') }}>Service requests</button>
-        <button role="tab" aria-selected={section === 'payments'} className={section === 'payments' ? 'active' : ''} onClick={() => setSection('payments')}>Payments <span>{paymentRows.filter(row => row.paymentStatus === 'Unpaid').length}</span></button>
+        <button role="tab" aria-selected={section === 'payments'} className={section === 'payments' ? 'active' : ''} onClick={() => setSection('payments')}>Payments <span>{pendingPaymentCount + refundDueCount}</span></button>
       </div>
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       
 {section === 'overview' ? <>
         {loading && <p className="dashboard-empty">Loading admin overview…</p>}
+        <div className="admin-overview-progress" aria-hidden="true"><span /></div>
         <div className="admin-overview-intro">
           <div><h2>Operations overview</h2><p>A live snapshot of Saha-yak marketplace activity and items waiting for review.</p></div>
-          <span className="admin-overview-updated">Refresh to get latest counts</span>
+          <span className="admin-overview-updated"><i className={lastUpdated ? 'admin-live-dot is-live' : 'admin-live-dot'} />{lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : loading ? 'Loading live records…' : 'No refresh recorded'}</span>
         </div>
         <div className="dashboard-card-grid admin-overview-grid">
           <article className="dashboard-card"><small>Registered users</small><strong>{allUsers.length}</strong><p>{reportData?.users.newThisMonth ?? 0} joined this month</p><button className="new-btn new-btn-secondary" onClick={() => setSection('users')}>View users</button></article>
@@ -171,6 +177,7 @@ export default function AdminManagementPage() {
           <article className="dashboard-card"><small>Service providers</small><strong>{providerCounts.all}</strong><p>{providerCounts.pending} pending verification</p><button className="new-btn new-btn-secondary" onClick={() => setSection('providers')}>Manage providers</button></article>
           <article className="dashboard-card"><small>Property listings</small><strong>{propertyListings.length}</strong><p>{propertyListings.filter(x => x.status === 'Pending').length} awaiting approval</p><button className="new-btn new-btn-secondary" onClick={() => setSection('properties')}>Review properties</button></article>
           <article className="dashboard-card"><small>Service bookings</small><strong>{requestStats?.totalRequests ?? 0}</strong><p>{requestStats?.newRequests ?? 0} new requests</p><button className="new-btn new-btn-secondary" onClick={() => setSection('requests')}>Manage bookings</button></article>
+          <article className="dashboard-card"><small>Payments needing review</small><strong>{pendingPaymentCount}</strong><p>{refundDueCount} refunds due</p><button className="new-btn new-btn-secondary" onClick={() => setSection('payments')}>Review payments</button></article>
         </div>
         <div className="dashboard-panel admin-overview-actions">
           <div className="dashboard-panel-heading"><div><h3>Needs your attention</h3><p>Items that may need an administrator decision.</p></div></div>
@@ -179,8 +186,35 @@ export default function AdminManagementPage() {
             <button onClick={() => { setSection('providers'); setFilter('Pending') }}><span><b>Provider profiles pending review</b><small>Review service provider verification</small></span><strong>{providerCounts.pending}</strong></button>
             <button onClick={() => setSection('properties')}><span><b>Property listings pending approval</b><small>Publish, reject or request changes</small></span><strong>{propertyListings.filter(x => x.status === 'Pending').length}</strong></button>
             <button onClick={() => setSection('requests')}><span><b>New service bookings</b><small>Contact customers and assign providers</small></span><strong>{requestStats?.newRequests ?? 0}</strong></button>
+            <button onClick={() => setSection('payments')}><span><b>UPI payments awaiting verification</b><small>Verify receipt before assigning a provider</small></span><strong>{pendingVerificationCount}</strong></button>
+            <button onClick={() => setSection('payments')}><span><b>Customer refunds due</b><small>Complete the full refund offline, then record it</small></span><strong>{refundDueCount}</strong></button>
           </div>
         </div>
+        <div className="admin-overview-lower-grid">
+          <div className="dashboard-panel admin-overview-actions">
+            <div className="dashboard-panel-heading"><div><h3>Recent admin activity</h3><p>Latest recorded changes across the marketplace.</p></div><button className="new-btn new-btn-secondary" onClick={() => setSection('activity')}>View all</button></div>
+            {activityRows.length ? <div className="admin-activity-list">{activityRows.slice(0, 5).map(item => <article className="admin-activity-item" key={item.id}>
+              <span className="admin-activity-dot" />
+              <div><b>{item.action}</b><p>{item.summary}</p><small>{item.entityType} · {new Date(item.createdAt).toLocaleString('en-IN')}</small></div>
+            </article>)}</div> : <div className="dashboard-empty"><b>No recent activity</b><p>Recorded admin actions will appear here.</p></div>}
+          </div>
+          <div className="dashboard-panel admin-overview-actions">
+            <div className="dashboard-panel-heading"><div><h3>Payment follow-up</h3><p>Keep booking payments and refunds up to date.</p></div></div>
+            <div className="admin-overview-payment-summary">
+              <div><span>Awaiting verification / unpaid</span><b>{pendingPaymentCount}</b></div>
+              <div><span>Refunds to complete</span><b>{refundDueCount}</b></div>
+              <button className="new-btn new-btn-primary" onClick={() => setSection('payments')}>Open payment records</button>
+            </div>
+          </div>
+        </div>
+          <div className="dashboard-panel admin-overview-actions admin-overview-reminders">
+            <div className="dashboard-panel-heading"><div><h3>Important admin reminders</h3><p>Quick checks to keep bookings and listings accurate.</p></div><span className="admin-reminder-label">Admin notes</span></div>
+            <ul>
+              <li><b>Service booking fee:</b> Verify the customer’s ₹99 UPI payment manually before marking it Paid or assigning a provider.</li>
+              <li><b>Provider rejection:</b> Complete the full ₹99 refund offline, then update the payment record to Refunded.</li>
+              <li><b>Property approval:</b> Check ownership documents, listing details and location before publishing.</li>
+            </ul>
+          </div>
       </> : section === 'users' ? <>
         <div className="dashboard-panel admin-accounts-panel">
           <div className="dashboard-panel-heading"><div><h3>Registered users</h3><p>{visibleUsers.length} of {allUsers.length} marketplace accounts</p></div></div>
