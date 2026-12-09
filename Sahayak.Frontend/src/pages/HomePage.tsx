@@ -283,7 +283,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           <span className="service-category-count">{kn ? '10 ಸೇವಾ ವಿಭಾಗಗಳು' : '10 service categories'}</span>
         </div>
         <div className="new-category-grid service-category-grid">
-          {serviceCategories.map((category, index) => (
+          {serviceCategories.map(category => (
             <button className="new-category-card service-category-card" key={category.title} onClick={() => { sessionStorage.setItem('sahayak-service-search', category.title); onNavigate('services') }}>
               <span className="new-category-icon service-category-icon"><VisualIcon name={category.icon} size={23} /></span>
               <span className="service-category-copy"><b>{kn ? category.kannada : category.title}</b><small>{kn ? category.kannadaSubtitle : category.subtitle}</small></span>
