@@ -139,6 +139,9 @@ public class RequestsController : ControllerBase
         if (string.IsNullOrWhiteSpace(uid) || !await _requestService.IsProviderAsync(uid)) return Forbid();
         if (dto.Decision != "Accepted" && dto.Decision != "Rejected")
             return BadRequest("Choose Accept or Reject.");
+        var providerProfile = await _db.ServiceProviderProfiles.AsNoTracking().SingleOrDefaultAsync(x => x.FirebaseUid == uid);
+        if (providerProfile == null || providerProfile.VerificationStatus != "Verified" || providerProfile.Status != "Active")
+            return Forbid();
         var booking = await _db.ServiceRequests.SingleOrDefaultAsync(x => x.Id == id && x.AssignedProviderFirebaseUid == uid);
         if (booking == null) return NotFound();
         if (booking.Status != "Assigned") return BadRequest("Only newly assigned bookings can be accepted or rejected.");
