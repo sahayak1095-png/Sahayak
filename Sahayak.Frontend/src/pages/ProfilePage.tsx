@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { marketplaceAPI, type SavedAccountAddress } from '../services/api'
 import { getCurrentFirebaseUser, signOutCurrentUser } from '../services/firebaseAuth'
+import LoadingSkeleton from '../components/LoadingSkeleton'
 
 type AccountProfile = { displayName: string; phone: string; preferredLanguage: string; roles: string[] }
 type SavedAddress = SavedAccountAddress
@@ -117,7 +118,7 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
     catch { setError('Unable to sign out. Please try again.') }
   }
 
-  if (loading) return <section className="new-inner-page"><div className="profile-shell"><p>{kn ? 'ಪ್ರೊಫೈಲ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ…' : 'Loading your profile…'}</p></div></section>
+  if (loading) return <section className="new-inner-page"><div className="profile-shell"><LoadingSkeleton variant="profile" label={kn ? 'ಪ್ರೊಫೈಲ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ' : 'Loading your profile'} /></div></section>
 
   return (
     <section className="new-inner-page">
