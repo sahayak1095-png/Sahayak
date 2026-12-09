@@ -14,7 +14,6 @@ import ToastHost from './components/ToastHost'
 import QuickActionBar from './components/QuickActionBar'
 import InstallPrompt from './components/InstallPrompt'
 import { getCurrentFirebaseUser } from './services/firebaseAuth'
-import './new-experience.css'
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
