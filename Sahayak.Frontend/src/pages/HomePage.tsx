@@ -357,7 +357,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           </article>
         </div>
         <div className="homepage-testimonial-empty">
-          <span className="homepage-testimonial-quote"><VisualIcon name="message" size={23} /></span>
+          <span className="homepage-testimonial-quote"><VisualIcon name="spark" size={23} /></span>
           <div><b>{kn ? 'ಗ್ರಾಹಕರ ಕಥೆಗಳನ್ನು ಇಲ್ಲಿ ಶೀಘ್ರದಲ್ಲೇ ನೋಡಬಹುದು' : 'Customer testimonials are coming soon'}</b><p>{kn ? 'ನೈಜ ಗ್ರಾಹಕರ ಅನುಭವಗಳು ಲಭ್ಯವಾದಾಗ, ಅವರ ಅನುಮತಿಯೊಂದಿಗೆ ಇಲ್ಲಿ ಪ್ರಕಟಿಸುತ್ತೇವೆ.' : 'We’ll feature genuine customer experiences here as they become available, with the customers’ permission.'}</p></div>
         </div>
       </section>
