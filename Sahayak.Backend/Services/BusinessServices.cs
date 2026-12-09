@@ -55,7 +55,7 @@ public class ServiceRequestService : IServiceRequestService
             PreferredDate = dto.PreferredDate,
             PreferredTime = dto.PreferredTime,
             Notes = dto.Notes,
-            Status = "Payment Pending",
+            Status = "New",
             SubmittedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -134,13 +134,8 @@ public class ServiceRequestService : IServiceRequestService
         if (provider == null) throw new InvalidOperationException("Choose a verified, active and available service provider.");
         var request = await _context.ServiceRequests.FindAsync(id);
         if (request == null) return null;
-        var payment = await _context.ServicePayments.SingleOrDefaultAsync(x => x.ServiceRequestId == id);
-        if (payment == null || payment.Status != "Paid" || payment.Amount != 99m)
-            throw new InvalidOperationException("The exact ₹99 booking fee must be verified before assigning this booking.");
-        if (request.Status == "Payment Pending")
-            throw new InvalidOperationException("The customer's ₹99 booking fee must be verified before assigning this booking.");
-        if (request.Status == "Cancelled" || request.Status == "Completed" || request.Status == "Rejected")
-            throw new InvalidOperationException("Cancelled, rejected or completed requests cannot be assigned.");
+        if (request.Status == "Cancelled" || request.Status == "Completed")
+            throw new InvalidOperationException("Cancelled or completed requests cannot be assigned.");
         request.AssignedProviderFirebaseUid = providerFirebaseUid;
         request.Status = "Assigned";
         request.UpdatedAt = DateTime.UtcNow;
@@ -151,16 +146,12 @@ public class ServiceRequestService : IServiceRequestService
     public async Task<ServiceRequestDto?> UpdateProviderStatusAsync(int id, string providerFirebaseUid, string status)
     {
         if (status != "In Progress" && status != "Completed")
-            throw new InvalidOperationException("Providers can move accepted jobs to In Progress or Completed.");
+            throw new InvalidOperationException("Providers can move assigned jobs to In Progress or Completed.");
         var request = await _context.ServiceRequests.SingleOrDefaultAsync(r =>
             r.Id == id && r.AssignedProviderFirebaseUid == providerFirebaseUid);
         if (request == null) return null;
-        if (request.Status == "Completed" || request.Status == "Cancelled" || request.Status == "Rejected")
+        if (request.Status == "Completed" || request.Status == "Cancelled")
             throw new InvalidOperationException("This job is already closed.");
-        if (status == "In Progress" && request.Status != "Accepted")
-            throw new InvalidOperationException("Accept the booking before starting the job.");
-        if (status == "Completed" && request.Status != "In Progress")
-            throw new InvalidOperationException("Move the job to In Progress before completing it.");
         request.Status = status;
         request.UpdatedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync();

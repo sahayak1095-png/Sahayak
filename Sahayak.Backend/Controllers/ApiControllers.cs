@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Sahayak.Backend.Models;
@@ -37,16 +36,6 @@ public class RequestsController : ControllerBase
     }
 
     private bool IsAdmin => User.HasClaim("admin", "true");
-
-    private void AddNotification(string recipientUid, string title, string message, string type, string entityType, string entityId)
-    {
-        if (string.IsNullOrWhiteSpace(recipientUid)) return;
-        _db.MarketplaceNotifications.Add(new MarketplaceNotification
-        {
-            RecipientFirebaseUid = recipientUid, Title = title, Message = message, Type = type,
-            RelatedEntityType = entityType, RelatedEntityId = entityId, CreatedAt = DateTime.UtcNow
-        });
-    }
     private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
     [Authorize]
@@ -62,28 +51,7 @@ public class RequestsController : ControllerBase
 
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
-        await using var transaction = await _db.Database.BeginTransactionAsync();
         var result = await _requestService.CreateRequestAsync(dto, uid);
-        var now = DateTime.UtcNow;
-        _db.ServicePayments.Add(new ServicePayment
-        {
-            ServiceRequestId = result.Id,
-            Status = "Pending Verification",
-            Amount = 99m,
-            Method = "UPI",
-            AdminNote = "Customer confirmed UPI payment initiation. Admin must verify receipt before assigning a provider.",
-            UpdatedByFirebaseUid = uid,
-            CreatedAt = now,
-            UpdatedAt = now
-        });
-        result.Status = "Payment Pending";
-        result.PaymentStatus = "Pending Verification";
-        result.BookingFeeAmount = 99m;
-        AddNotification(uid, "Booking submitted — payment verification pending",
-            $"Your ₹99 booking fee for {result.ReferenceId} is awaiting admin verification. A provider will be assigned after payment is confirmed.",
-            "Payment", "ServiceRequest", result.Id.ToString());
-        await _db.SaveChangesAsync();
-        await transaction.CommitAsync();
         return CreatedAtAction(nameof(GetRequest), new { id = result.Id }, result);
     }
 
@@ -113,69 +81,7 @@ public class RequestsController : ControllerBase
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         if (!await _requestService.IsProviderAsync(uid)) return Forbid();
-        var requests = await _requestService.GetRequestsForProviderAsync(uid);
-        var ids = requests.Select(x => x.Id).ToList();
-        var payments = await _db.ServicePayments.AsNoTracking().Where(x => ids.Contains(x.ServiceRequestId))
-            .ToDictionaryAsync(x => x.ServiceRequestId);
-        foreach (var request in requests)
-        {
-            if (payments.TryGetValue(request.Id, out var payment))
-            {
-                request.PaymentStatus = payment.Status;
-                request.BookingFeeAmount = payment.Amount ?? 0m;
-            }
-            else
-            {
-                request.PaymentStatus = "Not tracked (legacy booking)";
-                request.BookingFeeAmount = 0m;
-            }
-        }
-        return Ok(requests);
-    }
-
-    [Authorize]
-    [HttpPut("{id}/provider-decision")]
-    public async Task<ActionResult<ServiceRequestDto>> DecideProviderBooking(int id, [FromBody] ProviderBookingDecisionDto dto)
-    {
-        var uid = FirebaseUid;
-        if (string.IsNullOrWhiteSpace(uid) || !await _requestService.IsProviderAsync(uid)) return Forbid();
-        if (dto.Decision != "Accepted" && dto.Decision != "Rejected")
-            return BadRequest("Choose Accept or Reject.");
-        var providerProfile = await _db.ServiceProviderProfiles.AsNoTracking().SingleOrDefaultAsync(x => x.FirebaseUid == uid);
-        if (providerProfile == null || providerProfile.VerificationStatus != "Verified" || providerProfile.Status != "Active")
-            return Forbid();
-        var booking = await _db.ServiceRequests.SingleOrDefaultAsync(x => x.Id == id && x.AssignedProviderFirebaseUid == uid);
-        if (booking == null) return NotFound();
-        if (booking.Status != "Assigned") return BadRequest("Only newly assigned bookings can be accepted or rejected.");
-        var payment = await _db.ServicePayments.SingleOrDefaultAsync(x => x.ServiceRequestId == id);
-        if (payment == null || payment.Status != "Paid" || payment.Amount != 99m)
-            return BadRequest("This booking is not available until the exact ₹99 payment is verified.");
-        var now = DateTime.UtcNow;
-        booking.Status = dto.Decision;
-        booking.UpdatedAt = now;
-        if (dto.Decision == "Rejected" && payment != null)
-        {
-            payment.Status = "Refund Due";
-            payment.AdminNote = "Provider rejected this booking. Admin must issue the full ₹99 refund and then mark it Refunded.";
-            payment.UpdatedByFirebaseUid = uid;
-            payment.UpdatedAt = now;
-        }
-        if (!string.IsNullOrWhiteSpace(booking.FirebaseUid))
-        {
-            var message = dto.Decision == "Accepted"
-                ? $"Your booking {booking.ReferenceId} has been accepted by the provider."
-                : $"Your booking {booking.ReferenceId} was rejected by the provider. A full ₹99 refund is due; Saha-yak admin will process and confirm it.";
-            AddNotification(booking.FirebaseUid, dto.Decision == "Accepted" ? "Booking accepted" : "Booking rejected — refund due",
-                message, dto.Decision == "Accepted" ? "Booking" : "Payment", "ServiceRequest", id.ToString());
-        }
-        await _db.SaveChangesAsync();
-        var result = await _requestService.GetRequestAsync(id);
-        if (result != null && payment != null)
-        {
-            result.PaymentStatus = payment.Status;
-            result.BookingFeeAmount = payment.Amount ?? 0m;
-        }
-        return Ok(result);
+        return Ok(await _requestService.GetRequestsForProviderAsync(uid));
     }
 
     [Authorize]
@@ -188,10 +94,6 @@ public class RequestsController : ControllerBase
         {
             var result = await _requestService.AssignProviderAsync(id, dto.ProviderFirebaseUid);
             if (result == null) return NotFound();
-            AddNotification(dto.ProviderFirebaseUid, "New job assigned", $"Booking {result.ReferenceId} has been assigned to you.", "Assignment", "ServiceRequest", id.ToString());
-            if (!string.IsNullOrWhiteSpace(result.FirebaseUid))
-                AddNotification(result.FirebaseUid, "Provider assigned", $"A service provider has been assigned to booking {result.ReferenceId}.", "Booking", "ServiceRequest", id.ToString());
-            await _db.SaveChangesAsync();
             await RecordAdminActivityAsync("Assigned provider", "ServiceRequest", id.ToString(),
                 $"Booking {result.ReferenceId} assigned to provider {dto.ProviderFirebaseUid}");
             return Ok(result);
@@ -208,11 +110,7 @@ public class RequestsController : ControllerBase
         try
         {
             var result = await _requestService.UpdateProviderStatusAsync(id, uid, dto.Status);
-            if (result == null) return NotFound();
-            if (!string.IsNullOrWhiteSpace(result.FirebaseUid))
-                AddNotification(result.FirebaseUid, "Booking updated", $"Your booking {result.ReferenceId} is now {result.Status}.", "Booking", "ServiceRequest", id.ToString());
-            await _db.SaveChangesAsync();
-            return Ok(result);
+            return result == null ? NotFound() : Ok(result);
         }
         catch (InvalidOperationException ex) { return BadRequest(ex.Message); }
     }
@@ -243,9 +141,6 @@ public class RequestsController : ControllerBase
         if (!IsAdmin) return Forbid();
         var result = await _requestService.UpdateStatusAsync(id, dto.Status);
         if (result == null) return NotFound();
-        if (!string.IsNullOrWhiteSpace(result.FirebaseUid))
-            AddNotification(result.FirebaseUid, "Booking status updated", $"Your booking {result.ReferenceId} is now {result.Status}.", "Booking", "ServiceRequest", id.ToString());
-        await _db.SaveChangesAsync();
         await RecordAdminActivityAsync("Updated booking status", "ServiceRequest", id.ToString(),
             $"Booking {result.ReferenceId} status changed to {dto.Status}");
         return Ok(result);
@@ -485,15 +380,36 @@ public class ServiceItemsController : ControllerBase
 
 [ApiController]
 [Route("api/[controller]")]
-public class AdminController(IServiceRequestService requestService) : ControllerBase
+public class AdminController : ControllerBase
 {
+    private readonly IServiceRequestService _requestService;
+    private readonly IConfiguration _configuration;
+
+    public AdminController(IServiceRequestService requestService, IConfiguration configuration)
+    {
+        _requestService = requestService;
+        _configuration = configuration;
+    }
+
     [HttpPost("login")]
     public ActionResult<LoginResponseDto> Login([FromBody] LoginDto dto)
     {
-        return StatusCode(410, new LoginResponseDto
+        var adminPassword = _configuration["AdminSettings:Password"] ?? "sahayak";
+        
+        if (dto.Password == adminPassword)
+        {
+            return Ok(new LoginResponseDto
+            {
+                Success = true,
+                Message = "Login successful",
+                Token = GenerateSimpleToken()
+            });
+        }
+
+        return Unauthorized(new LoginResponseDto
         {
             Success = false,
-            Message = "Password-based admin login is disabled. Sign in with your verified Firebase mobile number and the trusted admin account."
+            Message = "Invalid password"
         });
     }
 
@@ -502,8 +418,13 @@ public class AdminController(IServiceRequestService requestService) : Controller
     public async Task<ActionResult<AdminStatsDto>> GetStats()
     {
         if (!User.HasClaim("admin", "true")) return Forbid();
-        var stats = await requestService.GetStatsAsync();
+        var stats = await _requestService.GetStatsAsync();
         return Ok(stats);
+    }
+
+    private static string GenerateSimpleToken()
+    {
+        return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(DateTime.UtcNow.Ticks.ToString()));
     }
 }
 
