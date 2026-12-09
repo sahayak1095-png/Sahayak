@@ -146,7 +146,13 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .OrderByDescending(x => x.CreatedAt).Take(250)
             .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title,
                 PropertyReference = x.PropertyListing!.ReferenceId, OwnerFirebaseUid = x.PropertyListing!.OwnerFirebaseUid,
-                x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.CreatedAt })
+                x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.ConfirmedDate, x.ConfirmedTime,
+                x.MeetupLocationUrl, x.MeetupInstructions, x.PaymentStatus, x.VisitFeeAmount, x.AdminRemarks,
+                PropertyType = x.PropertyListing!.PropertyType, PropertyCity = x.PropertyListing!.City,
+                PropertyLocality = x.PropertyListing!.Locality, PropertyPrice = x.PropertyListing!.Price,
+                PropertyArea = x.PropertyListing!.LandArea, PropertyAreaUnit = x.PropertyListing!.LandAreaUnit,
+                PropertyImagesJson = x.PropertyListing!.ImagesJson, PropertyDescription = x.PropertyListing!.Description,
+                x.Status, x.CreatedAt })
             .ToListAsync();
         return Ok(rows);
     }
