@@ -166,9 +166,10 @@ export default function AdminManagementPage() {
       
 {section === 'overview' ? <>
         {loading && <p className="dashboard-empty">Loading admin overview…</p>}
+        <div className="admin-overview-progress" aria-hidden="true"><span /></div>
         <div className="admin-overview-intro">
           <div><h2>Operations overview</h2><p>A live snapshot of Saha-yak marketplace activity and items waiting for review.</p></div>
-          <span className="admin-overview-updated">{lastUpdated ? `Last updated ${lastUpdated.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : loading ? 'Loading live records…' : 'No refresh recorded'}</span>
+          <span className="admin-overview-updated"><i className={lastUpdated ? 'admin-live-dot is-live' : 'admin-live-dot'} />{lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : loading ? 'Loading live records…' : 'No refresh recorded'}</span>
         </div>
         <div className="dashboard-card-grid admin-overview-grid">
           <article className="dashboard-card"><small>Registered users</small><strong>{allUsers.length}</strong><p>{reportData?.users.newThisMonth ?? 0} joined this month</p><button className="new-btn new-btn-secondary" onClick={() => setSection('users')}>View users</button></article>
@@ -206,6 +207,14 @@ export default function AdminManagementPage() {
             </div>
           </div>
         </div>
+          <div className="dashboard-panel admin-overview-actions admin-overview-reminders">
+            <div className="dashboard-panel-heading"><div><h3>Important admin reminders</h3><p>Quick checks to keep bookings and listings accurate.</p></div><span className="admin-reminder-label">Admin notes</span></div>
+            <ul>
+              <li><b>Service booking fee:</b> Verify the customer’s ₹99 UPI payment manually before marking it Paid or assigning a provider.</li>
+              <li><b>Provider rejection:</b> Complete the full ₹99 refund offline, then update the payment record to Refunded.</li>
+              <li><b>Property approval:</b> Check ownership documents, listing details and location before publishing.</li>
+            </ul>
+          </div>
       </> : section === 'users' ? <>
         <div className="dashboard-panel admin-accounts-panel">
           <div className="dashboard-panel-heading"><div><h3>Registered users</h3><p>{visibleUsers.length} of {allUsers.length} marketplace accounts</p></div></div>
