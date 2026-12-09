@@ -99,9 +99,28 @@ export interface AdminStats {
 
 export const landBuyerRequirementsAPI = {
   create: async (data: LandBuyerRequirementInput): Promise<LandBuyerRequirementResult> => {
-    const response = await fetch(`${API_BASE_URL}/land-buyer-requirements`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
-    if (!response.ok) { const detail = await response.text(); throw new Error(detail || 'Unable to submit your land requirement.'); }
-    return response.json();
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 45000)
+    try {
+      const response = await fetch(`${API_BASE_URL}/land-buyer-requirements`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(data),
+        signal: controller.signal
+      })
+      const body = await response.text()
+      if (!response.ok) {
+        let detail = body
+        try { const parsed = JSON.parse(body); detail = parsed.detail || parsed.title || parsed.message || body } catch { /* Keep the API's plain-text validation message. */ }
+        throw new Error(detail || `Enquiry could not be submitted (HTTP ${response.status}). Please try again.`)
+      }
+      try { return JSON.parse(body) as LandBuyerRequirementResult }
+      catch { throw new Error('The server received a response we could not read. Please contact the Saha-yak team before submitting again.') }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') throw new Error('The server is taking longer than expected. Please try again in a moment. Your form has not been cleared.')
+      if (error instanceof TypeError) throw new Error('Could not reach Saha-yak. Check your internet connection and try again.')
+      throw error
+    } finally { window.clearTimeout(timeout) }
   }
 };
 
