@@ -88,6 +88,8 @@ public class PropertyVisit
     [Required, MaxLength(20)] public string Phone { get; set; } = string.Empty;
     public DateTime PreferredDate { get; set; }
     [MaxLength(40)] public string PreferredTime { get; set; } = string.Empty;
+    public DateTime? AdminAdjustedDate { get; set; }
+    [MaxLength(40)] public string? AdminAdjustedTime { get; set; }
     public DateTime? ConfirmedDate { get; set; }
     [MaxLength(40)] public string? ConfirmedTime { get; set; }
     [MaxLength(1000)] public string? MeetupLocationUrl { get; set; }
