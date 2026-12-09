@@ -1,0 +1,92 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Sahayak.Backend.Data;
+using Sahayak.Backend.Models;
+
+namespace Sahayak.Backend.Controllers;
+
+[ApiController]
+[Route("api/land-buyer-requirements")]
+public class LandBuyerRequirementsController(SahayakContext db) : ControllerBase
+{
+    private bool IsAdmin => User.HasClaim("admin", "true");
+
+    [AllowAnonymous]
+    [HttpPost]
+    public async Task<IActionResult> Create(CreateLandBuyerRequirementDto dto)
+    {
+        // Quietly accept bot submissions into the void when the hidden honeypot is filled.
+        if (!string.IsNullOrWhiteSpace(dto.Website)) return Ok(new { accepted = true });
+        var digits = new string(dto.Phone.Where(char.IsDigit).ToArray());
+        if (digits.Length < 10 || digits.Length > 15) return BadRequest("Enter a valid mobile number.");
+        var whatsapp = new string((dto.WhatsApp ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (whatsapp.Length > 0 && (whatsapp.Length < 10 || whatsapp.Length > 15))
+            return BadRequest("Enter a valid WhatsApp number or leave it blank.");
+
+        var item = new LandBuyerRequirement
+        {
+            ReferenceId = "LB-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
+            Name = dto.Name.Trim(),
+            Phone = digits,
+            WhatsApp = whatsapp,
+            PreferredLocation = dto.PreferredLocation.Trim(),
+            LandType = dto.LandType.Trim(),
+            LandArea = dto.LandArea?.Trim() ?? string.Empty,
+            LandAreaUnit = dto.LandAreaUnit?.Trim() ?? "Acre",
+            Budget = dto.Budget?.Trim() ?? string.Empty,
+            Purpose = dto.Purpose?.Trim() ?? string.Empty,
+            Notes = dto.Notes?.Trim() ?? string.Empty,
+            Status = "New",
+            CreatedAt = DateTime.UtcNow
+        };
+        db.LandBuyerRequirements.Add(item);
+        await db.SaveChangesAsync();
+        return Created("/api/land-buyer-requirements/" + item.Id, new { item.Id, item.ReferenceId, item.Status, item.CreatedAt });
+    }
+
+    [Authorize]
+    [HttpGet("admin")]
+    public async Task<IActionResult> AdminList()
+    {
+        if (!IsAdmin) return Forbid();
+        var items = await db.LandBuyerRequirements.AsNoTracking()
+            .OrderByDescending(x => x.CreatedAt).Take(500).ToListAsync();
+        return Ok(items);
+    }
+
+    [Authorize]
+    [HttpPut("admin/{id:int}/status")]
+    public async Task<IActionResult> UpdateStatus(int id, UpdateLandBuyerRequirementStatusDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (!new[] { "New", "Contacted", "Interested", "Closed" }.Contains(dto.Status))
+            return BadRequest("Unsupported enquiry status.");
+        var item = await db.LandBuyerRequirements.FindAsync(id);
+        if (item == null) return NotFound();
+        item.Status = dto.Status;
+        await db.SaveChangesAsync();
+        return Ok(new { item.Id, item.Status });
+    }
+}
+
+public class CreateLandBuyerRequirementDto
+{
+    [Required, MaxLength(120)] public string Name { get; set; } = string.Empty;
+    [Required, MaxLength(20)] public string Phone { get; set; } = string.Empty;
+    [MaxLength(20)] public string? WhatsApp { get; set; }
+    [Required, MaxLength(180)] public string PreferredLocation { get; set; } = string.Empty;
+    [Required, MaxLength(40)] public string LandType { get; set; } = string.Empty;
+    [MaxLength(60)] public string? LandArea { get; set; }
+    [MaxLength(20)] public string? LandAreaUnit { get; set; }
+    [MaxLength(100)] public string? Budget { get; set; }
+    [MaxLength(60)] public string? Purpose { get; set; }
+    [MaxLength(1500)] public string? Notes { get; set; }
+    [MaxLength(200)] public string? Website { get; set; }
+}
+
+public class UpdateLandBuyerRequirementStatusDto
+{
+    [Required, MaxLength(20)] public string Status { get; set; } = string.Empty;
+}

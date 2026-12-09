@@ -12,6 +12,9 @@ async function authHeaders() {
   return { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` };
 }
 
+export interface LandBuyerRequirementInput { name:string; phone:string; whatsapp?:string; preferredLocation:string; landType:string; landArea?:string; landAreaUnit?:string; budget?:string; purpose?:string; notes?:string; website?:string }
+export interface LandBuyerRequirementResult { id:number; referenceId:string; status:string; createdAt:string }
+
 export interface ServiceCategory {
   id: number;
   name: string;
@@ -93,6 +96,14 @@ export interface AdminStats {
   contactedRequests: number;
   completedRequests: number;
 }
+
+export const landBuyerRequirementsAPI = {
+  create: async (data: LandBuyerRequirementInput): Promise<LandBuyerRequirementResult> => {
+    const response = await fetch(`${API_BASE_URL}/land-buyer-requirements`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+    if (!response.ok) { const detail = await response.text(); throw new Error(detail || 'Unable to submit your land requirement.'); }
+    return response.json();
+  }
+};
 
 // Categories API
 export const categoriesAPI = {
@@ -568,6 +579,8 @@ export async function uploadPropertyImage(file: File, onProgress?: (percent: num
 }
 
 
+export interface AdminLandBuyerRequirement { id:number; referenceId:string; name:string; phone:string; whatsApp?:string; preferredLocation:string; landType:string; landArea?:string; landAreaUnit?:string; budget?:string; purpose?:string; notes?:string; status:string; createdAt:string }
+
 export interface DashboardPropertyActivity {
   id: number;
   propertyListingId: number;
@@ -625,6 +638,12 @@ export const dashboardAPI = {
   getReceivedPropertyEnquiries: () => dashboardGet<DashboardPropertyActivity[]>('received-property-enquiries'),
   getReceivedPropertyVisits: () => dashboardGet<DashboardPropertyActivity[]>('received-property-visits'),
   getAdminProperties: () => dashboardGet<AdminPropertyListing[]>('admin/properties'),
+  getAdminLandBuyerRequirements: async (): Promise<AdminLandBuyerRequirement[]> => { const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin`, { headers: await authHeaders() }); if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load land buyer requirements.'); return response.json(); },
+  updateAdminLandBuyerRequirementStatus: async (id:number,status:'New'|'Contacted'|'Interested'|'Closed') => {
+    const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin/${id}/status`, {method:'PUT',headers:await authHeaders(),body:JSON.stringify({status})});
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to update land buyer requirement.');
+    return response.json() as Promise<{id:number;status:string}>;
+  },
   getAdminPropertyEnquiries: () => dashboardGet<AdminPropertyEnquiry[]>('admin/property-enquiries'),
   getAdminPropertyVisits: () => dashboardGet<AdminPropertyVisit[]>('admin/property-visits'),
   updateAdminPropertyEnquiryStatus: async (id: number, status: 'New' | 'Contacted' | 'Closed') => {
