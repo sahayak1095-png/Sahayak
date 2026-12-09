@@ -158,7 +158,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     try {
       const position = await readBestLocation()
       const { latitude, longitude, accuracy } = position.coords
-      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) || accuracy > 1000) {
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) || accuracy > 500) {
         setGeoStatus('error')
         setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳದ ನಿಖರತೆ ಸಾಕಾಗಿಲ್ಲ. Location ಸೇವೆ ಆನ್ ಮಾಡಿ ಹೊರಾಂಗಣದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಸ್ಥಳವನ್ನು ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.' : 'The location is not accurate enough to identify your area reliably. Turn on device location and retry outdoors, or choose your area manually.')
         return
@@ -299,7 +299,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             {pendingAddress && <div className="location-address-review" aria-live="polite">
               <strong>{lang === 'kn' ? 'ಪತ್ತೆಯಾದ ಪೂರ್ಣ ವಿಳಾಸ' : 'Detected full address'}</strong>
               <p>{pendingAddress.formattedAddress}</p>
-              <small>{pendingAddress.latitude.toFixed(6)}, {pendingAddress.longitude.toFixed(6)} · ±{pendingAddress.accuracyMeters} m accuracy</small>
+              <small>{pendingAddress.latitude.toFixed(6)}, {pendingAddress.longitude.toFixed(6)} · {lang === 'kn' ? `ನಿಖರತೆ ±${pendingAddress.accuracyMeters} ಮೀ` : `±${pendingAddress.accuracyMeters} m accuracy`}</small>
               <button type="button" className="location-gps-button" onClick={confirmDetectedAddress}>{lang === 'kn' ? 'ಈ ವಿಳಾಸ ದೃಢೀಕರಿಸಿ' : 'Confirm and use this address'}</button>
             </div>}
             <input className="location-search" value={locationSearch} onChange={event => setLocationSearch(event.target.value)} placeholder={lang === 'kn' ? 'ನಗರ ಅಥವಾ ಊರನ್ನು ಹುಡುಕಿ' : 'Search city or town'} autoFocus />
