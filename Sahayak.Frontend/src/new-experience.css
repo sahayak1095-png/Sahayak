@@ -1069,3 +1069,25 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .notification-item-copy span{font-size:12px;line-height:1.45;color:var(--ink-soft)}
 .notification-item-copy small{font-size:10px;color:var(--ink-muted,var(--ink-soft))}
 @media(prefers-reduced-motion:reduce){.notification-item{scroll-behavior:auto}}
+
+.booking-review-box{margin:0 0 14px;padding:13px 14px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(29,114,104,.035)}
+.booking-review-form{display:grid;gap:9px}
+.booking-review-form>b{font-size:13px;color:var(--ink)}
+.booking-review-controls{display:grid;grid-template-columns:minmax(180px,220px) 1fr auto;gap:9px;align-items:end}
+.booking-review-controls label{display:grid;gap:5px;font-size:11px;font-weight:700;color:var(--ink-soft)}
+.booking-review-controls select,.booking-review-controls textarea{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px}
+.booking-review-thanks{margin:0;color:var(--teal);font-size:12px;font-weight:700}
+@media(max-width:680px){.booking-review-controls{grid-template-columns:1fr}.booking-review-controls .new-btn{width:100%}}
+
+.dashboard-payment-summary{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px;border-radius:9px;background:var(--surface-soft,rgba(15,61,57,.045));font-size:11px;color:var(--ink-soft)}
+.dashboard-payment-summary>span:first-child{font-weight:700}
+.dashboard-payment-status{font-size:11px;font-weight:800}
+.dashboard-payment-status.paid{color:var(--teal)}
+.dashboard-payment-status.unpaid{color:#a66a12}
+.dashboard-payment-status.failed,.dashboard-payment-status.refunded{color:var(--coral)}
+.payment-admin-row{align-items:flex-start;gap:16px}
+.payment-admin-controls{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:9px;flex:1;min-width:min(100%,420px)}
+.payment-admin-controls label{display:grid;gap:4px;font-size:11px;font-weight:700;color:var(--ink-soft)}
+.payment-admin-controls input,.payment-admin-controls select{width:100%;min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px}
+.payment-admin-controls .new-btn{align-self:end}
+@media(max-width:700px){.payment-admin-row{display:grid}.payment-admin-controls{grid-template-columns:1fr;min-width:0}}

@@ -20,6 +20,9 @@ public class SahayakContext : DbContext
     public DbSet<PropertyVisit> PropertyVisits { get; set; }
     public DbSet<AdminActivityLog> AdminActivityLogs { get; set; }
     public DbSet<MarketplaceNotification> MarketplaceNotifications { get; set; }
+    public DbSet<ProviderReview> ProviderReviews { get; set; }
+    public DbSet<SavedMarketplaceFavorite> SavedMarketplaceFavorites { get; set; }
+    public DbSet<ServicePayment> ServicePayments { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -46,5 +49,13 @@ public class SahayakContext : DbContext
             .HasForeignKey(x => x.PropertyListingId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<AdminActivityLog>().HasIndex(x => x.CreatedAt);
         modelBuilder.Entity<MarketplaceNotification>().HasIndex(x => new { x.RecipientFirebaseUid, x.CreatedAt });
+        modelBuilder.Entity<ProviderReview>().HasIndex(x => x.ServiceRequestId).IsUnique();
+        modelBuilder.Entity<ProviderReview>().HasIndex(x => new { x.ProviderFirebaseUid, x.CreatedAt });
+        modelBuilder.Entity<ProviderReview>().HasOne<ServiceRequest>().WithMany().HasForeignKey(x => x.ServiceRequestId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<SavedMarketplaceFavorite>().HasIndex(x => new { x.FirebaseUid, x.ItemType, x.ItemId }).IsUnique();
+        modelBuilder.Entity<ServicePayment>().Property(x => x.Amount).HasPrecision(18, 2);
+        modelBuilder.Entity<ServicePayment>().HasIndex(x => x.ServiceRequestId).IsUnique();
+        modelBuilder.Entity<ServicePayment>().HasIndex(x => new { x.Status, x.UpdatedAt });
+        modelBuilder.Entity<ServicePayment>().HasOne<ServiceRequest>().WithMany().HasForeignKey(x => x.ServiceRequestId).OnDelete(DeleteBehavior.Cascade);
     }
 }
