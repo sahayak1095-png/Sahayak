@@ -31,9 +31,9 @@ function HomepageSmartSearch({ onNavigate, kn, listings, loadingListings }: { on
       id: `location-${city}`, label: city, detail: kn ? 'ಸ್ಥಳ' : 'Location', kind: 'location', value: city
     }))
     const propertyListings: SearchSuggestion[] = listings.slice(0, 30).map(item => ({
-      id: `listing-${item.id}`, label: item.name,
+      id: `listing-${item.id}`, label: item.title,
       detail: [item.propertyType, item.locality, item.city].filter(Boolean).join(' · '),
-      kind: 'listing', value: item.name, location: item.city
+      kind: 'listing', value: item.title, location: item.city
     }))
     const all = [...services, ...propertyTypes, ...locations, ...propertyListings]
     const term = query.trim().toLocaleLowerCase()
@@ -117,7 +117,7 @@ function propertyPhotos(value: string): string[] {
 function FeaturedProperties({ onNavigate, kn, properties, loading, failed }: { onNavigate: (page: string) => void; kn: boolean; properties: PropertyListing[]; loading: boolean; failed: boolean }) {
 
   const openProperty = (item?: PropertyListing) => {
-    if (item) sessionStorage.setItem('sahayak-home-search', JSON.stringify({ query: item.name, type: '', location: '' }))
+    if (item) sessionStorage.setItem('sahayak-home-search', JSON.stringify({ query: item.title, type: '', location: '' }))
     onNavigate('property')
   }
 
@@ -148,12 +148,12 @@ function FeaturedProperties({ onNavigate, kn, properties, loading, failed }: { o
           const photo = propertyPhotos(item.imagesJson)[0]
           return <button type="button" className="featured-property-card" key={item.id} onClick={() => openProperty(item)}>
             <span className="featured-property-photo">
-              {photo ? <img src={photo} alt={item.name} loading="lazy" /> : <span className="featured-property-photo-placeholder"><VisualIcon name="home" size={34} /></span>}
+              {photo ? <img src={photo} alt={item.title} loading="lazy" /> : <span className="featured-property-photo-placeholder"><VisualIcon name="home" size={34} /></span>}
               <span className="featured-property-tag">{item.listingType === 'Rent' ? (kn ? 'ಬಾಡಿಗೆ' : 'For rent') : (kn ? 'ಮಾರಾಟಕ್ಕೆ' : 'For sale')}</span>
             </span>
             <span className="featured-property-copy">
               <span className="featured-property-type">{item.propertyType}</span>
-              <b className="featured-property-title">{item.name}</b>
+              <b className="featured-property-title">{item.title}</b>
               <span className="featured-property-location"><VisualIcon name="pin" size={14} />{[item.locality, item.city].filter(Boolean).join(', ')}</span>
               <strong className="featured-property-price">₹{Number(item.price).toLocaleString('en-IN')}</strong>
               <span className="featured-property-meta">
