@@ -127,6 +127,95 @@ function HomepageSmartSearch({ onNavigate, kn }: { onNavigate: (page: string) =>
   )
 }
 
+
+
+function propertyPhotos(value: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(value || '[]')
+    return Array.isArray(parsed) ? parsed.filter((url): url is string => typeof url === 'string' && /^https?:\\/\\//i.test(url)) : []
+  } catch { return [] }
+}
+
+function FeaturedProperties({ onNavigate, kn }: { onNavigate: (page: string) => void; kn: boolean }) {
+  const [properties, setProperties] = useState<PropertyListing[]>([])
+  const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    marketplaceAPI.getProperties()
+      .then(items => {
+        if (!active) return
+        const latest = [...items]
+          .filter(item => item.status.toLowerCase() === 'published')
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+          .slice(0, 4)
+        setProperties(latest)
+      })
+      .catch(() => { if (active) setFailed(true) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [])
+
+  const openProperty = (item?: PropertyListing) => {
+    if (item) sessionStorage.setItem('sahayak-home-search', JSON.stringify({ query: item.title, type: '', location: '' }))
+    onNavigate('property')
+  }
+
+  return (
+    <section className="new-section featured-properties-section">
+      <div className="featured-properties-heading">
+        <div className="new-section-heading compact-heading">
+          <span className="new-eyebrow"><i />{kn ? 'ಹೊಸ ಆಸ್ತಿ ಅವಕಾಶಗಳು' : 'LATEST PROPERTY OPPORTUNITIES'}</span>
+          <h2>{kn ? 'ಆಯ್ದ ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Featured properties.'}</h2>
+          <p>{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಹೂಡಿಕೆ ಅಥವಾ ಮನೆಯ ಅವಕಾಶವನ್ನು ಕಂಡುಕೊಳ್ಳಿ.' : 'Explore recently published properties across our marketplace.'}</p>
+        </div>
+        <button type="button" className="new-text-link featured-view-all" onClick={() => openProperty()}>
+          {kn ? 'ಎಲ್ಲಾ ಆಸ್ತಿಗಳನ್ನು ನೋಡಿ' : 'View all properties'} <span>→</span>
+        </button>
+      </div>
+
+      {loading && <div className="featured-property-grid" aria-label={kn ? 'ಆಸ್ತಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ' : 'Loading featured properties'}>
+        {Array.from({ length: 4 }, (_, index) => <div className="featured-property-skeleton" key={index}><span /><div><i /><i /><i /></div></div>)}
+      </div>}
+
+      {!loading && failed && <div className="featured-property-empty" role="status">
+        <p>{kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿಗಳನ್ನು ಈಗ ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.' : 'Featured properties are temporarily unavailable.'}</p>
+        <button type="button" className="new-text-link" onClick={() => openProperty()}>{kn ? 'ಆಸ್ತಿ ವಿಭಾಗ ತೆರೆಯಿರಿ' : 'Explore properties'} →</button>
+      </div>}
+
+      {!loading && !failed && properties.length > 0 && <div className="featured-property-grid">
+        {properties.map(item => {
+          const photo = propertyPhotos(item.imagesJson)[0]
+          return <button type="button" className="featured-property-card" key={item.id} onClick={() => openProperty(item)}>
+            <span className="featured-property-photo">
+              {photo ? <img src={photo} alt={item.title} loading="lazy" /> : <span className="featured-property-photo-placeholder"><VisualIcon name="home" size={34} /></span>}
+              <span className="featured-property-tag">{item.listingType === 'Rent' ? (kn ? 'ಬಾಡಿಗೆ' : 'For rent') : (kn ? 'ಮಾರಾಟಕ್ಕೆ' : 'For sale')}</span>
+            </span>
+            <span className="featured-property-copy">
+              <span className="featured-property-type">{item.propertyType}</span>
+              <b className="featured-property-title">{item.title}</b>
+              <span className="featured-property-location"><VisualIcon name="pin" size={14} />{[item.locality, item.city].filter(Boolean).join(', ')}</span>
+              <strong className="featured-property-price">₹{Number(item.price).toLocaleString('en-IN')}</strong>
+              <span className="featured-property-meta">
+                {item.landArea ? <span>{item.landArea} {item.landAreaUnit || ''}</span> : <span>{item.referenceId}</span>}
+                <span>{kn ? 'ವಿವರಗಳನ್ನು ನೋಡಿ' : 'View details'} <b>→</b></span>
+              </span>
+            </span>
+          </button>
+        })}
+      </div>}
+
+      {!loading && !failed && properties.length === 0 && <div className="featured-property-empty">
+        <span><VisualIcon name="home" size={27} /></span>
+        <b>{kn ? 'ಹೊಸ ಆಸ್ತಿ ಪಟ್ಟಿಗಳು ಶೀಘ್ರದಲ್ಲೇ' : 'New properties coming soon'}</b>
+        <p>{kn ? 'ಹೊಸ ಪ್ರಕಟಿತ ಆಸ್ತಿಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.' : 'Recently approved property listings will appear here.'}</p>
+        <button type="button" className="new-text-link" onClick={() => openProperty()}>{kn ? 'ಎಲ್ಲಾ ಆಸ್ತಿಗಳನ್ನು ನೋಡಿ' : 'Explore all properties'} →</button>
+      </div>}
+    </section>
+  )
+}
+
 export default function HomePage({ onNavigate }: HomePageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
@@ -181,6 +270,8 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           </button>
         </div>
       </section>
+
+      <FeaturedProperties onNavigate={onNavigate} kn={kn} />
 
       <section className="new-section new-category-section">
         <div className="new-section-heading compact-heading">
