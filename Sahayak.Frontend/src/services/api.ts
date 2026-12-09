@@ -638,7 +638,7 @@ export const dashboardAPI = {
   getReceivedPropertyEnquiries: () => dashboardGet<DashboardPropertyActivity[]>('received-property-enquiries'),
   getReceivedPropertyVisits: () => dashboardGet<DashboardPropertyActivity[]>('received-property-visits'),
   getAdminProperties: () => dashboardGet<AdminPropertyListing[]>('admin/properties'),
-  getAdminLandBuyerRequirements: () => dashboardGet<AdminLandBuyerRequirement[]>('admin/land-buyer-requirements'),
+  getAdminLandBuyerRequirements: async (): Promise<AdminLandBuyerRequirement[]> => { const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin`, { headers: await authHeaders() }); if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load land buyer requirements.'); return response.json(); },
   updateAdminLandBuyerRequirementStatus: async (id:number,status:'New'|'Contacted'|'Interested'|'Closed') => {
     const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin/${id}/status`, {method:'PUT',headers:await authHeaders(),body:JSON.stringify({status})});
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to update land buyer requirement.');
