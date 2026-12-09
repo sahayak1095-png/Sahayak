@@ -331,6 +331,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
                 <strong>₹{Number(x.propertyPrice || 0).toLocaleString('en-IN')}{x.propertyArea ? ` · ${x.propertyArea} ${x.propertyAreaUnit || ''}` : ''}</strong>
                 {x.propertyDescription && <small>{x.propertyDescription}</small>}
                 <small>Your requested date/time: {x.preferredDate ? new Date(x.preferredDate).toLocaleDateString('en-IN') : 'Not set'} · {x.preferredTime}</small>
+                <small>Admin-adjusted date/time: {x.adminAdjustedDate ? new Date(x.adminAdjustedDate).toLocaleDateString('en-IN') : 'No adjustment'} · {x.adminAdjustedTime || 'Not set'}</small>
                 <small>Admin-confirmed date/time: {x.confirmedDate ? new Date(x.confirmedDate).toLocaleDateString('en-IN') : 'Awaiting confirmation'} · {x.confirmedTime || 'Not set'}</small>
                 <small>Payment: {x.paymentStatus || 'AwaitingPayment'} · Visit fee ₹{x.visitFeeAmount || 149}</small>
                 {x.meetupInstructions && <small>Meetup instructions: {x.meetupInstructions}</small>}
