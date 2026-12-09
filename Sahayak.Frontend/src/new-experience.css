@@ -1590,3 +1590,22 @@ button[aria-busy="true"]::after, button.is-loading::after {
 @media (prefers-reduced-motion: reduce) {
   .loading-skeleton-line, .loading-skeleton-image, .loading-skeleton-avatar { animation: none !important; }
 }
+
+/* Clear, lightweight progress indicator for actions currently being saved. */
+.new-btn[aria-busy="true"] { cursor: progress; }
+.new-btn[aria-busy="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: -1px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: sahayak-action-spin .7s linear infinite;
+}
+@keyframes sahayak-action-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .new-btn[aria-busy="true"]::before { animation: none; border-right-color: currentColor; }
+}
