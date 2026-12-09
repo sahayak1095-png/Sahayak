@@ -139,8 +139,8 @@ public class ServiceRequestService : IServiceRequestService
             throw new InvalidOperationException("The customer's ₹99 booking fee must be verified before assigning this booking.");
         if (request.Status == "Payment Pending")
             throw new InvalidOperationException("The customer's ₹99 booking fee must be verified before assigning this booking.");
-        if (request.Status == "Cancelled" || request.Status == "Completed")
-            throw new InvalidOperationException("Cancelled or completed requests cannot be assigned.");
+        if (request.Status == "Cancelled" || request.Status == "Completed" || request.Status == "Rejected")
+            throw new InvalidOperationException("Cancelled, rejected or completed requests cannot be assigned.");
         request.AssignedProviderFirebaseUid = providerFirebaseUid;
         request.Status = "Assigned";
         request.UpdatedAt = DateTime.UtcNow;
