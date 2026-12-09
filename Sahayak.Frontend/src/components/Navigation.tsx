@@ -31,8 +31,8 @@ type ConfirmMapProps = { latitude: number; longitude: number; onMove: (latitude:
 
 function ConfirmLocationMap({ latitude, longitude, onMove, lang }: ConfirmMapProps) {
   const mapElement = useRef<HTMLDivElement>(null)
-  const mapInstance = useRef<L.Map | null>(null)
-  const markerInstance = useRef<L.Marker | null>(null)
+  const mapInstance = useRef<any>(null)
+  const markerInstance = useRef<any>(null)
   const onMoveRef = useRef(onMove)
   onMoveRef.current = onMove
 
@@ -49,7 +49,7 @@ function ConfirmLocationMap({ latitude, longitude, onMove, lang }: ConfirmMapPro
       const point = marker.getLatLng()
       onMoveRef.current(point.lat, point.lng)
     })
-    map.on('click', event => {
+    map.on('click', (event: { latlng: { lat: number; lng: number } }) => {
       marker.setLatLng(event.latlng)
       onMoveRef.current(event.latlng.lat, event.latlng.lng)
     })
@@ -269,7 +269,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     const a = result.address || {}
     const city = a.city || a.town || a.village || a.municipality || a.suburb || a.county || result.display_name.split(',')[0]
     const address: SavedAccountAddress = { formattedAddress: result.display_name, houseNumber: a.house_number || '', road: a.road || '', neighbourhood: a.neighbourhood || a.quarter || '', suburb: a.suburb || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || 'India', latitude: Number(result.lat), longitude: Number(result.lon) }
-    setPendingAddress({ ...address, accuracyMeters: 0 })
+    setPendingAddress({ formattedAddress: address.formattedAddress, houseNumber: address.houseNumber || '', road: address.road || '', neighbourhood: address.neighbourhood || '', suburb: address.suburb || '', city: address.city, district: address.district || '', state: address.state || '', postcode: address.postcode || '', country: address.country || 'India', latitude: address.latitude ?? Number(result.lat), longitude: address.longitude ?? Number(result.lon), accuracyMeters: 0 })
     setGeoStatus('success')
     setGeoMessage(lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Review the pin on the map and confirm your location.')
     return
