@@ -2496,5 +2496,121 @@ html, body {
   .new-home > .new-section .module-kicker { margin-top: 11px; }
   .new-home > .new-section .module-card h3 { font-size: 20px; }
   .new-home > .new-section .module-card p { font-size: 12px; }
-  .new-home > .new-section .module-link { margin-top: 10px; }
+  .new-home > .new-section .module-link { margin-top: 10px;
+
+Coordinated motion polish: subtle brand movement, ambient hero, and useful feedback. */
+.new-home > .new-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.new-home > .new-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -35%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 18% 35%, rgba(91,174,137,.18), transparent 38%),
+    radial-gradient(ellipse at 82% 62%, rgba(242,169,59,.13), transparent 34%),
+    radial-gradient(ellipse at 58% 12%, rgba(126,104,196,.08), transparent 32%);
+  animation: sahayak-hero-ambient 18s ease-in-out infinite alternate;
+}
+@keyframes sahayak-hero-ambient {
+  0% { transform: translate3d(-2%, -1%, 0) scale(.98); }
+  50% { transform: translate3d(2%, 1.5%, 0) scale(1.035); }
+  100% { transform: translate3d(-1%, 2%, 0) scale(1.01); }
+}
+.new-home .hero-float-card.float-service { animation: sahayak-float-service 5.8s ease-in-out infinite; }
+.new-home .hero-float-card.float-property { animation: sahayak-float-property 6.4s ease-in-out infinite; }
+@keyframes sahayak-float-service {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes sahayak-float-property {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+/* Brand signature line under the existing wordmark. */
+.brand { position: relative; }
+.brand::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 42%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #dca443, rgba(220,164,67,0));
+  transform-origin: left;
+  animation: sahayak-brand-sweep 4.5s ease-in-out infinite;
+}
+@keyframes sahayak-brand-sweep {
+  0%,100% { transform: scaleX(.55); opacity: .65; }
+  50% { transform: scaleX(1.45); opacity: 1; }
+}
+/* A restrained location pulse, not a constant flashing marker. */
+.location-pin { position: relative; }
+.location-pin::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1px solid rgba(29,114,104,.42);
+  border-radius: inherit;
+  animation: sahayak-location-pulse 2.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes sahayak-location-pulse {
+  0% { transform: scale(.86); opacity: .65; }
+  75%,100% { transform: scale(1.42); opacity: 0; }
+}
+/* Bell rings only when the existing UI exposes an unread/new state. */
+.notification-trigger.has-unread > span:first-child,
+.notification-trigger[data-unread="true"] > span:first-child,
+.notification-trigger[aria-label*="unread" i] > span:first-child {
+  transform-origin: 50% 15%;
+  animation: sahayak-notification-ring 1.25s ease-in-out 2;
+}
+@keyframes sahayak-notification-ring {
+  0%,100% { transform: rotate(0); }
+  15%,45%,75% { transform: rotate(-13deg); }
+  30%,60%,90% { transform: rotate(13deg); }
+}
+/* Scroll reveal: elements remain visible when JS/observer is unavailable. */
+.new-home.motion-ready > .land-buyer-cta,
+.new-home.motion-ready > .new-section,
+.new-home.motion-ready > .new-bottom-cta {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1);
+}
+.new-home.motion-ready > .motion-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.new-home .land-buyer-success,
+.property-listing-success-icon,
+.account-finish-icon {
+  animation: sahayak-success-pop .42s cubic-bezier(.2,.8,.2,1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-home > .new-hero::before,
+  .new-home .hero-float-card.float-service,
+  .new-home .hero-float-card.float-property,
+  .brand::after,
+  .location-pin::after,
+  .notification-trigger.has-unread > span:first-child,
+  .notification-trigger[data-unread="true"] > span:first-child,
+  .notification-trigger[aria-label*="unread" i] > span:first-child {
+    animation: none !important;
+  }
+  .new-home.motion-ready > .land-buyer-cta,
+  .new-home.motion-ready > .new-section,
+  .new-home.motion-ready > .new-bottom-cta {
+    opacity: 1;
+    transform: none;
+    transition: none;
+ 
+@keyframes sahayak-success-pop { from { transform: scale(.88); opacity: .65; } to { transform: scale(1); opacity: 1; } }
+ }
 }
