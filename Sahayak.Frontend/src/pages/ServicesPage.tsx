@@ -3,7 +3,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
 import EmptyState from '../components/EmptyState'
 
-interface ServicesPageProps { onNavigate: (page: string) => void }
+interface ServicesPageProps { onNavigate: (page: string) => void; selectedLocation: string }
 
 const categories: { icon: VisualIconName; name: string; kannada: string; items: string[] }[] = [
   { icon: 'bolt', name: 'Electrical', kannada: 'ಎಲೆಕ್ಟ್ರಿಕಲ್', items: ['Electrical repairs', 'Wiring & installation', 'Lighting & fans'] },
@@ -18,7 +18,7 @@ const categories: { icon: VisualIconName; name: string; kannada: string; items: 
   { icon: 'box', name: 'Moving & Shifting', kannada: 'ಮನೆ ಬದಲಾವಣೆ', items: ['House shifting', 'Packing assistance', 'Loading & unloading'] }
 ]
 
-export default function ServicesPage({ onNavigate }: ServicesPageProps) {
+export default function ServicesPage({ onNavigate, selectedLocation }: ServicesPageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const [search, setSearch] = useState('')
@@ -33,6 +33,7 @@ export default function ServicesPage({ onNavigate }: ServicesPageProps) {
           <h1>{kn ? 'ನಿಮ್ಮ ದಿನನಿತ್ಯದ ಕೆಲಸಗಳಿಗೆ ವಿಶ್ವಾಸಾರ್ಹ ಸಹಾಯ.' : 'Trusted help for your everyday tasks.'}</h1>
           <p>{kn ? 'ನಿಮಗೆ ಬೇಕಾದ ಸೇವೆಯನ್ನು ಹುಡುಕಿ ಮತ್ತು ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ಪ್ರಾರಂಭಿಸಿ.' : 'Explore service categories and find the right kind of help for your home and routine.'}</p>
           <label className="new-search"><VisualIcon name="search" size={20} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder={kn ? 'ಸೇವೆಯನ್ನು ಹುಡುಕಿ...' : 'Search services or categories...'} /></label>
+          <div className="services-trust-line">⌖ {kn ? 'ನಿಮ್ಮ ಸ್ಥಳ:' : 'Your location:'} <strong>{selectedLocation}</strong></div>
           <div className="services-trust-line"><VisualIcon name="shield" size={15} /> {kn ? 'ಸ್ಥಳೀಯ ಸೇವಾ ಪಾಲುದಾರರೊಂದಿಗೆ ಸರಳ ಬುಕಿಂಗ್' : 'Simple booking with local service partners'}</div>
         </div>
         <div className="services-hero-image" aria-hidden="true"><div className="services-image-chip"><VisualIcon name="spark" size={17} /> {kn ? 'ನಿಮ್ಮ ದಿನವನ್ನು ಸುಲಭಗೊಳಿಸಿ' : 'Make your day easier'}</div></div>
