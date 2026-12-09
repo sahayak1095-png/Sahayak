@@ -26,7 +26,7 @@ type GeoStatus = 'idle' | 'locating' | 'success' | 'error'
 type AddressDetails = { formattedAddress: string; houseNumber: string; road: string; neighbourhood: string; suburb: string; city: string; district: string; state: string; postcode: string; country: string; latitude: number; longitude: number; accuracyMeters: number }
 
 type ReverseGeocodeAddress = Record<string, string>
-type LocationSearchResult = { place_id: number; display_name: string; lat: string; lon: string; address?: ReverseGeocodeAddress }
+type LocationSearchResult = { place_id: string | number; display_name: string; lat: string; lon: string; address?: ReverseGeocodeAddress }
 
 type ConfirmMapProps = { latitude: number; longitude: number; onMove: (latitude: number, longitude: number) => void; lang: string; initialZoom?: number }
 
@@ -92,7 +92,7 @@ const readBestLocation = (): Promise<GeolocationPosition> => new Promise((resolv
     readings.push(position)
     const best = readings.reduce((current, item) => item.coords.accuracy < current.coords.accuracy ? item : current)
     // Give the device a chance to improve its fix; stop early once two good readings agree on quality.
-    if ((readings.length >= 2 && best.coords.accuracy <= 250) || readings.length >= 4) finish(best)
+    if ((readings.length >= 2 && best.coords.accuracy <= 120) || readings.length >= 4) finish(best)
   }, error => {
     if (error.code === error.PERMISSION_DENIED || readings.length === 0) finish(undefined, error)
     else finish()
@@ -145,7 +145,13 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [geoMessage, setGeoMessage] = useState('')
   const [pendingAddress, setPendingAddress] = useState<AddressDetails | null>(null)
   const [manualMapOpen, setManualMapOpen] = useState(false)
-  const [manualMapPoint, setManualMapPoint] = useState({ latitude: 20.5937, longitude: 78.9629 })
+  const [manualMapPoint, setManualMapPoint] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null') as SavedAccountAddress | null
+      if (Number.isFinite(saved?.latitude) && Number.isFinite(saved?.longitude)) return { latitude: saved!.latitude!, longitude: saved!.longitude! }
+    } catch { /* Use the neutral India overview when no saved point exists. */ }
+    return { latitude: 20.5937, longitude: 78.9629 }
+  })
   const accountAddressLoaded = useRef(false)
   const [savedAddress, setSavedAddress] = useState(() => {
     try { return JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')?.formattedAddress || '' } catch { return '' }
@@ -209,9 +215,9 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     try {
       const position = await readBestLocation()
       const { latitude, longitude, accuracy } = position.coords
-      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) || accuracy > 500) {
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) || accuracy > 1500) {
         setGeoStatus('error')
-        setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳದ ನಿಖರತೆ ಸಾಕಾಗಿಲ್ಲ. Location ಸೇವೆ ಆನ್ ಮಾಡಿ ಹೊರಾಂಗಣದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಸ್ಥಳವನ್ನು ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.' : 'The location is not accurate enough to identify your area reliably. Turn on device location and retry outdoors, or choose your area manually.')
+        setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳದ ನಿಖರತೆ ಸಾಕಾಗಿಲ್ಲ. Location ಸೇವೆ ಆನ್ ಮಾಡಿ ಹೊರಾಂಗಣದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಸ್ಥಳವನ್ನು ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.' : 'GPS accuracy is currently over 1.5 km. Move outdoors for a better fix, or adjust the pin on the map before confirming.')
         return
       }
 
@@ -257,14 +263,55 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     if (query.length < 2) { setManualSearchMessage(lang === 'kn' ? 'ಕನಿಷ್ಠ 2 ಅಕ್ಷರಗಳನ್ನು ನಮೂದಿಸಿ.' : 'Enter at least 2 characters to search.'); return }
     setManualSearchLoading(true); setManualSearchMessage('')
     try {
-      // Explicit search button only: the public Nominatim service does not permit client-side autocomplete.
-      const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=7&q=' + encodeURIComponent(query)
-      const response = await fetch(url, { headers: { Accept: 'application/json' } })
-      if (!response.ok) throw new Error('location-search-failed')
-      const results = await response.json() as LocationSearchResult[]
-      setManualResults(results)
-      setManualSearchMessage(results.length ? '' : (lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹುಡುಕಿ.' : 'No matching places found. Try another area or spelling.'))
-    } catch { setManualResults([]); setManualSearchMessage(lang === 'kn' ? 'ಸ್ಥಳ ಹುಡುಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Could not search locations. Please try again.') }
+      // Photon provides locality-aware search suggestions without requiring a client API key.
+      // Nominatim remains a fallback for places Photon cannot resolve.
+      const photonUrl = 'https://photon.komoot.io/api/?lang=' + (lang === 'kn' ? 'en' : 'en') + '&limit=7&lat=15.3&lon=75.7&q=' + encodeURIComponent(query)
+      const photonResponse = await fetch(photonUrl, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(9000) })
+      if (!photonResponse.ok) throw new Error('photon-search-failed')
+      const photon = await photonResponse.json() as { features?: Array<{ geometry?: { coordinates?: number[] }; properties?: Record<string, unknown> }> }
+      const photonResults: LocationSearchResult[] = (photon.features || []).flatMap((feature, index) => {
+        const coordinates = feature.geometry?.coordinates
+        const p = feature.properties || {}
+        if (!coordinates || coordinates.length < 2 || !Number.isFinite(coordinates[0]) || !Number.isFinite(coordinates[1])) return []
+        const address: ReverseGeocodeAddress = {
+          name: String(p.name || ''),
+          house_number: String(p.housenumber || ''),
+          road: String(p.street || ''),
+          neighbourhood: String(p.neighbourhood || p.district || ''),
+          suburb: String(p.suburb || ''),
+          city: String(p.city || p.town || p.village || ''),
+          state_district: String(p.county || ''),
+          state: String(p.state || ''),
+          postcode: String(p.postcode || ''),
+          country: String(p.country || 'India')
+        }
+        const display = [p.name, p.street, p.suburb, p.city || p.town || p.village, p.state, p.country].filter((value): value is string => typeof value === 'string' && Boolean(value)).filter((value, i, all) => all.indexOf(value) === i).join(', ')
+        return [{ place_id: String(p.osm_type || 'photon') + '-' + String(p.osm_id || index), display_name: display || query, lat: String(coordinates[1]), lon: String(coordinates[0]), address }]
+      })
+      if (photonResults.length) {
+        setManualResults(photonResults)
+        setManualSearchMessage('')
+      } else {
+        const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=7&q=' + encodeURIComponent(query)
+        const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(9000) })
+        if (!response.ok) throw new Error('location-search-failed')
+        const results = await response.json() as LocationSearchResult[]
+        setManualResults(results)
+        setManualSearchMessage(results.length ? '' : (lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹುಡುಕಿ.' : 'No matching places found. Try another area or spelling.'))
+      }
+    } catch {
+      try {
+        const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=7&q=' + encodeURIComponent(query)
+        const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(9000) })
+        if (!response.ok) throw new Error('location-search-failed')
+        const results = await response.json() as LocationSearchResult[]
+        setManualResults(results)
+        setManualSearchMessage(results.length ? '' : (lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹುಡುಕಿ.' : 'No matching places found. Try another area or spelling.'))
+      } catch {
+        setManualResults([])
+        setManualSearchMessage(lang === 'kn' ? 'ಸ್ಥಳ ಹುಡುಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Location search is temporarily unavailable. Try again or use the map pin.')
+      }
+    }
     finally { setManualSearchLoading(false) }
   }
 
@@ -379,7 +426,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             </button>
             {geoMessage && <p className={`location-gps-message ${geoStatus}`} role="status">{geoMessage}</p>}
             <button type="button" className="location-search-button" onClick={() => { setManualMapOpen(open => !open); setPendingAddress(null); setGeoMessage(''); setGeoStatus('idle') }}>{lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Select location on map'}</button>
-            {manualMapOpen && <div className="location-address-review"><strong>{lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಆಯ್ಕೆಮಾಡಿ' : 'Choose a point on the map'}</strong><ConfirmLocationMap latitude={manualMapPoint.latitude} longitude={manualMapPoint.longitude} initialZoom={5} lang={lang} onMove={(latitude, longitude) => setManualMapPoint({ latitude, longitude })} /><button type="button" className="location-gps-button" onClick={confirmManualMapPoint} disabled={geoStatus === 'locating'}>{lang === 'kn' ? 'ಈ ಪಿನ್ ಬಳಸಿ' : 'Use this pin'}</button></div>}
+            {manualMapOpen && <div className="location-address-review"><strong>{lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಆಯ್ಕೆಮಾಡಿ' : 'Choose a point on the map'}</strong><ConfirmLocationMap latitude={manualMapPoint.latitude} longitude={manualMapPoint.longitude} initialZoom={manualMapPoint.latitude === 20.5937 && manualMapPoint.longitude === 78.9629 ? 5 : 15} lang={lang} onMove={(latitude, longitude) => setManualMapPoint({ latitude, longitude })} /><button type="button" className="location-gps-button" onClick={confirmManualMapPoint} disabled={geoStatus === 'locating'}>{lang === 'kn' ? 'ಈ ಪಿನ್ ಬಳಸಿ' : 'Use this pin'}</button></div>}
             {pendingAddress && <div className="location-address-review" aria-live="polite">
               <strong>{lang === 'kn' ? 'ಪತ್ತೆಯಾದ ಪೂರ್ಣ ವಿಳಾಸ' : 'Detected full address'}</strong>
               <p>{pendingAddress.formattedAddress}</p>
@@ -388,7 +435,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
               <button type="button" className="location-gps-button" onClick={confirmDetectedAddress}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ದೃಢೀಕರಿಸಿ' : 'Confirm this location'}</button>
             </div>}
             <div className="location-search-row">
-              <input className="location-search" value={locationSearch} onChange={event => { setLocationSearch(event.target.value); setManualResults([]); setManualSearchMessage('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void searchManualLocation() } }} placeholder={lang === 'kn' ? 'ಪ್ರದೇಶ, ರಸ್ತೆ ಅಥವಾ ಊರನ್ನು ನಮೂದಿಸಿ' : 'Enter area, street, city or town'} autoFocus />
+              <input className="location-search" value={locationSearch} onChange={event => { setLocationSearch(event.target.value); setManualResults([]); setManualSearchMessage('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void searchManualLocation() } }} placeholder={lang === 'kn' ? 'ಪ್ರದೇಶ, ಗ್ರಾಮ, ಲ್ಯಾಂಡ್‌ಮಾರ್ಕ್ ಅಥವಾ PIN ಕೋಡ್' : 'Search locality, village, landmark or PIN code'} autoFocus />
               <button type="button" className="location-search-button" onClick={searchManualLocation} disabled={manualSearchLoading || locationSearch.trim().length < 2}>{manualSearchLoading ? '…' : (lang === 'kn' ? 'ಹುಡುಕಿ' : 'Search')}</button>
             </div>
             {manualSearchMessage && <p className="location-search-message" role="status">{manualSearchMessage}</p>}
