@@ -327,6 +327,41 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
+      <section className="new-section homepage-stories-section" aria-labelledby="homepage-stories-title">
+        <div className="homepage-stories-heading">
+          <div>
+            <span className="new-eyebrow"><i />{kn ? 'ಸಹಾಯಕ ಸಮುದಾಯ' : 'THE SAHAYAK COMMUNITY'}</span>
+            <h2 id="homepage-stories-title">{kn ? 'ಪ್ರತಿ ಉತ್ತಮ ಅನುಭವವೂ ಒಂದು ಕಥೆ.' : 'Every good experience has a story.'}</h2>
+            <p>{kn ? 'ಸೇವೆ ಹುಡುಕುವುದರಿಂದ ಆಸ್ತಿ ಭೇಟಿವರೆಗೆ — ಸಹಾಯಕದಲ್ಲಿ ನಿಮ್ಮ ಮುಂದಿನ ಹೆಜ್ಜೆ ಸುಲಭವಾಗಲಿ.' : 'From finding local help to exploring a property, make your next step with more clarity.'}</p>
+          </div>
+          <span className="homepage-stories-note">{kn ? 'ಗ್ರಾಹಕರ ನೈಜ ಪ್ರತಿಕ್ರಿಯೆಗಳು ಶೀಘ್ರದಲ್ಲೇ' : 'Customer feedback coming soon'}</span>
+        </div>
+        <div className="homepage-story-grid">
+          <article className="homepage-story-card story-service">
+            <div className="homepage-story-top"><span className="homepage-story-icon"><VisualIcon name="tools" size={22} /></span><span className="homepage-story-label">{kn ? 'ಸೇವಾ ಪ್ರಯಾಣ' : 'SERVICE JOURNEY'}</span></div>
+            <h3>{kn ? 'ಸ್ಥಳೀಯ ಸಹಾಯವನ್ನು ಸುಲಭವಾಗಿ ಕಂಡುಕೊಳ್ಳಿ' : 'Find the right local help'}</h3>
+            <p>{kn ? 'ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ, ಲಭ್ಯವಿರುವ ಸೇವಾ ಪಾಲುದಾರರನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ನಿಮ್ಮ ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸಿ.' : 'Choose a category, review available service partners and send a request for the help you need.'}</p>
+            <span className="homepage-story-foot">{kn ? 'ಹುಡುಕಿ → ಪರಿಶೀಲಿಸಿ → ವಿನಂತಿಸಿ' : 'Discover → Review → Request'}</span>
+          </article>
+          <article className="homepage-story-card story-property">
+            <div className="homepage-story-top"><span className="homepage-story-icon"><VisualIcon name="home" size={22} /></span><span className="homepage-story-label">{kn ? 'ಆಸ್ತಿ ಪ್ರಯಾಣ' : 'PROPERTY JOURNEY'}</span></div>
+            <h3>{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಆಸ್ತಿಯನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore your next property'}</h3>
+            <p>{kn ? 'ವಿಭಾಗ ಮತ್ತು ಸ್ಥಳದ ಆಧಾರದ ಮೇಲೆ ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ, ವಿವರಗಳನ್ನು ನೋಡಿ ಮತ್ತು ಭೇಟಿಗಾಗಿ ವಿನಂತಿಸಿ.' : 'Search by category and location, review listing details and request a property visit.'}</p>
+            <span className="homepage-story-foot">{kn ? 'ಹುಡುಕಿ → ವಿವರಗಳನ್ನು ನೋಡಿ → ಭೇಟಿ ವಿನಂತಿಸಿ' : 'Search → Compare details → Request a visit'}</span>
+          </article>
+          <article className="homepage-story-card story-feedback">
+            <div className="homepage-story-top"><span className="homepage-story-icon"><VisualIcon name="spark" size={22} /></span><span className="homepage-story-label">{kn ? 'ನಿಮ್ಮ ಧ್ವನಿ' : 'YOUR VOICE'}</span></div>
+            <h3>{kn ? 'ನಿಮ್ಮ ಅನುಭವವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ' : 'Your experience matters'}</h3>
+            <p>{kn ? 'ಸೇವೆ ಪೂರ್ಣಗೊಂಡ ನಂತರ ನಿಮ್ಮ ಪ್ರಾಮಾಣಿಕ ಪ್ರತಿಕ್ರಿಯೆ ಮತ್ತು ರೇಟಿಂಗ್ ಹಂಚಿಕೊಳ್ಳಿ. ಅದು ಇತರರಿಗೆ ಉತ್ತಮ ನಿರ್ಧಾರಕ್ಕೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ.' : 'After a service is completed, share an honest rating and review to help other customers make informed choices.'}</p>
+            <span className="homepage-story-foot">{kn ? 'ನೈಜ ಪ್ರತಿಕ್ರಿಯೆ. ಉತ್ತಮ ಆಯ್ಕೆಗಳು.' : 'Real feedback. Better-informed choices.'}</span>
+          </article>
+        </div>
+        <div className="homepage-testimonial-empty">
+          <span className="homepage-testimonial-quote"><VisualIcon name="message" size={23} /></span>
+          <div><b>{kn ? 'ಗ್ರಾಹಕರ ಕಥೆಗಳನ್ನು ಇಲ್ಲಿ ಶೀಘ್ರದಲ್ಲೇ ನೋಡಬಹುದು' : 'Customer testimonials are coming soon'}</b><p>{kn ? 'ನೈಜ ಗ್ರಾಹಕರ ಅನುಭವಗಳು ಲಭ್ಯವಾದಾಗ, ಅವರ ಅನುಮತಿಯೊಂದಿಗೆ ಇಲ್ಲಿ ಪ್ರಕಟಿಸುತ್ತೇವೆ.' : 'We’ll feature genuine customer experiences here as they become available, with the customers’ permission.'}</p></div>
+        </div>
+      </section>
+
       <section className="new-bottom-cta">
         <div><span className="new-eyebrow"><i />{kn ? 'ಒಂದೇ ಖಾತೆ. ಹಲವು ಸಾಧ್ಯತೆಗಳು.' : 'ONE ACCOUNT, MULTIPLE ROLES'}</span><h2>{kn ? 'ಸಹಾಯಕದೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಲು ಸಿದ್ಧರಿದ್ದೀರಾ?' : 'Ready to make Sahayak yours?'}</h2><p>{kn ? 'ಗ್ರಾಹಕ, ಸೇವಾ ಪಾಲುದಾರ, ಖರೀದಿದಾರ, ಮಾಲೀಕ ಅಥವಾ ಏಜೆಂಟ್ — ನಿಮ್ಮ ಪಾತ್ರಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Choose your modules and roles. You can be a customer, service partner, buyer, owner or agent.'}</p></div>
         <button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>{kn ? 'ಖಾತೆ ರಚಿಸಿ' : 'Create your account'} <VisualIcon name="arrow" size={17} /></button>
