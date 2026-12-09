@@ -361,6 +361,7 @@ export interface AdminPropertyEnquiry {
 export interface AdminPropertyVisit {
   id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
   ownerFirebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string;
+  adminAdjustedDate?: string | null; adminAdjustedTime?: string | null;
   confirmedDate?: string | null; confirmedTime?: string | null; meetupLocationUrl?: string | null;
   meetupInstructions?: string | null; paymentStatus: string; visitFeeAmount: number; adminRemarks?: string | null;
   propertyType: string; propertyCity: string; propertyLocality: string; propertyPrice: number;
@@ -652,7 +653,7 @@ export const dashboardAPI = {
     if (!response.ok) throw new Error('Unable to update property enquiry.');
     return response.json() as Promise<{ id: number; status: string }>;
   },
-  updateAdminPropertyVisit: async (id: number, data: { name: string; phone: string; preferredDate: string; preferredTime: string; confirmedDate?: string | null; confirmedTime?: string; meetupLocationUrl?: string; meetupInstructions?: string; paymentStatus: 'AwaitingPayment' | 'Paid' | 'Rejected'; adminRemarks?: string; status: 'Requested' | 'AwaitingPayment' | 'Confirmed' | 'Rejected' | 'Cancelled' | 'Completed' }) => {
+  updateAdminPropertyVisit: async (id: number, data: { name: string; phone: string; preferredDate: string; preferredTime: string; adminAdjustedDate?: string | null; adminAdjustedTime?: string | null; confirmedDate?: string | null; confirmedTime?: string; meetupLocationUrl?: string; meetupInstructions?: string; paymentStatus: 'AwaitingPayment' | 'Paid' | 'Rejected'; adminRemarks?: string; status: 'Requested' | 'AwaitingPayment' | 'Confirmed' | 'Rejected' | 'Cancelled' | 'Completed' }) => {
     const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) });
     if (!response.ok) throw new Error(await response.text() || 'Unable to update property visit.');
     return response.json() as Promise<{ id: number; status: string; paymentStatus: string }>;
