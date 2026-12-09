@@ -83,7 +83,8 @@ export default function AdminManagementPage() {
   })
   const sellerCounts = counts(sellers)
   const providerCounts = counts(providers)
-  const pendingPaymentCount = paymentRows.filter(row => row.paymentStatus === 'Pending Verification' || row.paymentStatus === 'Unpaid').length
+  const pendingVerificationCount = paymentRows.filter(row => row.paymentStatus === 'Pending Verification').length
+  const pendingPaymentCount = pendingVerificationCount + paymentRows.filter(row => row.paymentStatus === 'Unpaid').length
   const refundDueCount = paymentRows.filter(row => row.paymentStatus === 'Refund Due').length
 
   const visibleUsers = useMemo(() => {
@@ -184,7 +185,7 @@ export default function AdminManagementPage() {
             <button onClick={() => { setSection('providers'); setFilter('Pending') }}><span><b>Provider profiles pending review</b><small>Review service provider verification</small></span><strong>{providerCounts.pending}</strong></button>
             <button onClick={() => setSection('properties')}><span><b>Property listings pending approval</b><small>Publish, reject or request changes</small></span><strong>{propertyListings.filter(x => x.status === 'Pending').length}</strong></button>
             <button onClick={() => setSection('requests')}><span><b>New service bookings</b><small>Contact customers and assign providers</small></span><strong>{requestStats?.newRequests ?? 0}</strong></button>
-            <button onClick={() => setSection('payments')}><span><b>UPI payments awaiting verification</b><small>Verify receipt before assigning a provider</small></span><strong>{pendingPaymentCount}</strong></button>
+            <button onClick={() => setSection('payments')}><span><b>UPI payments awaiting verification</b><small>Verify receipt before assigning a provider</small></span><strong>{pendingVerificationCount}</strong></button>
             <button onClick={() => setSection('payments')}><span><b>Customer refunds due</b><small>Complete the full refund offline, then record it</small></span><strong>{refundDueCount}</strong></button>
           </div>
         </div>
