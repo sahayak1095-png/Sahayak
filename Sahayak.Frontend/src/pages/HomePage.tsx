@@ -310,17 +310,17 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             <p>{kn ? 'ಬುಕ್ ಮಾಡುವ ಮೊದಲು ಲಭ್ಯವಿರುವ ಸೇವಾ ಪಾಲುದಾರರ ಪ್ರೊಫೈಲ್ ಮತ್ತು ಮಾಹಿತಿಯನ್ನು ನೋಡಿ.' : 'Check available service partner profiles and service information before you book.'}</p>
           </article>
           <article className="homepage-trust-card">
-            <span className="homepage-trust-icon"><VisualIcon name="check" size={23} /></span>
+            <span className="homepage-trust-icon"><VisualIcon name="building" size={23} /></span>
             <h3>{kn ? 'ಆಸ್ತಿ ಪರಿಶೀಲನಾ ಪ್ರಕ್ರಿಯೆ' : 'Property review process'}</h3>
             <p>{kn ? 'ಪ್ರಕಟಿಸುವ ಮೊದಲು ಆಸ್ತಿ ಪಟ್ಟಿಗಳು ನಿರ್ವಹಣಾ ಅನುಮೋದನಾ ಪ್ರಕ್ರಿಯೆಯ ಮೂಲಕ ಸಾಗುತ್ತವೆ.' : 'Property listings go through an admin approval process before they are published.'}</p>
           </article>
           <article className="homepage-trust-card">
-            <span className="homepage-trust-icon"><VisualIcon name="star" size={23} /></span>
+            <span className="homepage-trust-icon"><VisualIcon name="spark" size={23} /></span>
             <h3>{kn ? 'ರೇಟಿಂಗ್ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ' : 'Ratings and feedback'}</h3>
             <p>{kn ? 'ಲಭ್ಯವಿದ್ದಲ್ಲಿ ಗ್ರಾಹಕರ ರೇಟಿಂಗ್ ಮತ್ತು ವಿಮರ್ಶೆಗಳನ್ನು ನೋಡಿ ನಿರ್ಧಾರ ತೆಗೆದುಕೊಳ್ಳಿ.' : 'Use customer ratings and reviews, where available, to help make your decision.'}</p>
           </article>
           <article className="homepage-trust-card">
-            <span className="homepage-trust-icon"><VisualIcon name="calendar" size={23} /></span>
+            <span className="homepage-trust-icon"><VisualIcon name="pin" size={23} /></span>
             <h3>{kn ? 'ಸ್ಪಷ್ಟ ಬುಕ್ಕಿಂಗ್ ಅಪ್‌ಡೇಟ್‌ಗಳು' : 'Clear booking updates'}</h3>
             <p>{kn ? 'ಸೇವೆ ಮತ್ತು ಆಸ್ತಿ ಭೇಟಿಗಳ ವಿನಂತಿ, ದೃಢೀಕರಣ ಹಾಗೂ ಮುಂದಿನ ಹಂತಗಳ ಸ್ಥಿತಿಯನ್ನು ತಿಳಿದುಕೊಳ್ಳಿ.' : 'Keep track of service and property visit requests, confirmations and next steps.'}</p>
           </article>
