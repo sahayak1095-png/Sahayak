@@ -38,14 +38,12 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const filteredLocations = locationOptions.filter(item => item.toLowerCase().includes(locationSearch.toLowerCase()))
 
   useEffect(() => {
-    let active = true
     const loadAccountAddress = async () => {
       if (!getCurrentFirebaseUser() || accountAddressLoaded.current) return
       accountAddressLoaded.current = true
       try {
         const cached = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null') as SavedAccountAddress | null
         const profile = await marketplaceAPI.getMyProfile()
-        if (!active) return
         // A location selected on this device is authoritative; never replace it during navigation.
         if (cached?.city && cached?.formattedAddress) {
           setSavedAddress(cached.formattedAddress)
@@ -58,11 +56,11 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           onLocationChange(getPreferredLocation(profile.savedAddress))
         }
       } catch {
+        accountAddressLoaded.current = false
         // Keep the current device's selected location if the account profile is unavailable.
       }
     }
     void loadAccountAddress()
-    return () => { active = false }
   }, [currentPage, onLocationChange])
 
   useEffect(() => {
