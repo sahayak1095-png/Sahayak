@@ -102,6 +102,8 @@ public class PaymentsController(SahayakContext db) : ControllerBase
         }
         if (dto.Status == "Refunded" && booking.Status != "Rejected")
             return BadRequest("A service booking can only be marked refunded after it has been rejected or cancelled.");
+        if (dto.Status == "Refunded" && booking.Status == "Rejected" && dto.Amount != 99m)
+            return BadRequest("Record the full ₹99 booking fee refund before marking this payment Refunded.");
         if (!string.IsNullOrWhiteSpace(booking.FirebaseUid))
             db.MarketplaceNotifications.Add(new MarketplaceNotification
             {
