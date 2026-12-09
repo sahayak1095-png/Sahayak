@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { marketplaceAPI, type PropertyListing } from '../services/api'
+import { favoritesAPI, marketplaceAPI, type PropertyListing } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import PropertyListingForm from '../components/PropertyListingForm'
@@ -45,7 +45,47 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [galleryIndex, setGalleryIndex] = useState<Record<number, number>>({})
   const visibleListings = favoritesOnly ? listings.filter(item => favorites.includes(item.id)) : listings
-  const toggleFavorite = (id: number) => setFavorites(current => { const next = current.includes(id) ? current.filter(value => value !== id) : [...current, id]; localStorage.setItem('sahayak-favorite-properties', JSON.stringify(next)); showToast(current.includes(id) ? 'Removed from saved properties' : 'Property saved to your favourites', 'success'); return next })
+  const toggleFavorite = async (id: number) => {
+    const removing = favorites.includes(id)
+    const next = removing ? favorites.filter(value => value !== id) : [...favorites, id]
+    setFavorites(next)
+    localStorage.setItem('sahayak-favorite-properties', JSON.stringify(next))
+    try {
+      if (getCurrentFirebaseUser()) {
+        if (removing) await favoritesAPI.remove('Property', id)
+        else await favoritesAPI.save('Property', id)
+      }
+      showToast(removing ? 'Removed from saved properties' : 'Property saved to your favourites', 'success')
+    } catch {
+      showToast('Saved on this device, but cloud sync failed. Please try again later.', 'error')
+    }
+  }
+
+  useEffect(() => {
+    const user = getCurrentFirebaseUser()
+    if (!user) return
+    let active = true
+    const syncFavorites = async () => {
+      try {
+        const saved = await favoritesAPI.getMine()
+        const cloudIds = saved.filter(item => item.itemType === 'Property').map(item => Number(item.itemId)).filter(Number.isFinite)
+        const localIds = favorites
+        const cloudSet = new Set(cloudIds)
+        for (const id of localIds) {
+          if (!cloudSet.has(id)) await favoritesAPI.save('Property', id)
+        }
+        const merged = Array.from(new Set([...cloudIds, ...localIds]))
+        if (active) {
+          setFavorites(merged)
+          localStorage.setItem('sahayak-favorite-properties', JSON.stringify(merged))
+        }
+      } catch {
+        // Keep local favourites available if the account service is temporarily unavailable.
+      }
+    }
+    void syncFavorites()
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     let active = true

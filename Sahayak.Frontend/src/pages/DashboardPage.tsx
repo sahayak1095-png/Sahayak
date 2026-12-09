@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { dashboardAPI, marketplaceAPI, requestsAPI, reviewsAPI, type DashboardPropertyActivity, type PropertyListing, type ServiceRequest } from '../services/api'
+import { dashboardAPI, marketplaceAPI, requestsAPI, reviewsAPI, paymentsAPI, type ServicePaymentSummary, type DashboardPropertyActivity, type PropertyListing, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import AdminManagementPage from './AdminManagementPage'
@@ -22,6 +22,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [profile, setProfile] = useState<{ displayName: string; phone: string; roles: string[] } | null>(null)
   const [properties, setProperties] = useState<PropertyListing[]>([])
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([])
+  const [paymentRows, setPaymentRows] = useState<ServicePaymentSummary[]>([])
   const [reviewedBookingIds, setReviewedBookingIds] = useState<number[]>([])
   const [reviewRatings, setReviewRatings] = useState<Record<number, number>>({})
   const [reviewComments, setReviewComments] = useState<Record<number, string>>({})
@@ -84,8 +85,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     const loadWorkspace = async () => {
       try {
         if (activeRole === 'Customer') {
-          const [rows, reviews] = await Promise.all([requestsAPI.getMine(), reviewsAPI.getMine()])
-          if (active) { setServiceRequests(rows); setReviewedBookingIds(reviews.map(review => review.serviceRequestId)) }
+          const [rows, reviews, payments] = await Promise.all([requestsAPI.getMine(), reviewsAPI.getMine(), paymentsAPI.getMine()])
+          if (active) { setServiceRequests(rows); setReviewedBookingIds(reviews.map(review => review.serviceRequestId)); setPaymentRows(payments) }
         } else if (activeRole === 'Provider') {
           const [provider, jobs] = await Promise.all([
             dashboardAPI.getProviderProfile().catch(() => null),
@@ -295,6 +296,10 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
                   <span className={'dashboard-status ' + item.status.toLowerCase().replace(/ /g, '-')}>{item.status}</span>
                 </div>
                 <div className="dashboard-booking-meta"><span>📍 {item.area}, {item.city}</span><span>Booked {new Date(item.submittedAt).toLocaleDateString()}</span></div>
+                {(() => {
+                  const payment = paymentRows.find(row => row.serviceRequestId === item.id)
+                  return <div className="dashboard-payment-summary"><span>Payment</span><b className={`dashboard-payment-status ${(payment?.paymentStatus || 'Unpaid').toLowerCase()}`}>{payment?.paymentStatus || 'Unpaid'}</b>{payment?.amount != null && <span>₹{payment.amount.toLocaleString('en-IN')}</span>}{payment?.method && <small>{payment.method}</small>}</div>
+                })()}
                 {cancelled ? <div className="dashboard-booking-cancelled">This booking has been cancelled. Contact Saha-yak support if you need help.</div> :
                   <ol className="booking-progress" aria-label={'Booking progress: ' + item.status}>
                     {stages.map((stage, index) => <li className={index < currentStage ? 'complete' : index === currentStage ? 'current' : ''} key={stage}>
