@@ -1,21 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
+import { serviceCategories } from '../config/serviceCategories'
 import { marketplaceAPI, requestsAPI, type CreateServiceRequestDTO, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { showToast } from '../services/uiFeedback'
-
-const serviceOptions = [
-  { name: 'Electrical', items: ['Electrical repairs', 'Wiring & installation', 'Lighting & fans'] },
-  { name: 'Plumbing', items: ['Leak repairs', 'Tap & fitting installation', 'Bathroom plumbing'] },
-  { name: 'AC & Appliance Repair', items: ['AC service', 'Refrigerator repair', 'Washing machine repair'] },
-  { name: 'Home Cleaning', items: ['Deep cleaning', 'Kitchen cleaning', 'Bathroom cleaning'] },
-  { name: 'Carpentry', items: ['Furniture repair', 'Door & lock work', 'Custom woodwork'] },
-  { name: 'Painting & Home Maintenance', items: ['Interior painting', 'Exterior painting', 'General maintenance'] },
-  { name: 'Vehicle Care', items: ['Car wash', 'Two-wheeler care', 'Basic vehicle maintenance'] },
-  { name: 'Gardening', items: ['Garden maintenance', 'Plant care', 'Lawn care'] },
-  { name: 'Education & Personal Assistance', items: ['Home tutoring', 'Personal assistance', 'Everyday errands'] },
-  { name: 'Moving & Shifting', items: ['House shifting', 'Packing assistance', 'Loading & unloading'] }
-]
 
 const emptyForm = {
   name: '', phone: '', floor: '', building: '', street: '', area: '',
@@ -37,7 +25,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
   const upiId = (import.meta.env as ImportMetaEnv & { VITE_PROPERTY_VISIT_UPI_ID?: string }).VITE_PROPERTY_VISIT_UPI_ID?.trim() || ''
   const bookingUpiUri = upiId ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Saha-yak')}&am=99.00&cu=INR&tn=${encodeURIComponent('Service booking ' + form.phone)}` : ''
   const bookingQrUrl = bookingUpiUri ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(bookingUpiUri)}` : ''
-  const selectedCategory = serviceOptions.find(option => option.name === category)
+  const selectedCategory = serviceCategories.find(option => option.name === category)
   const labels = kn
     ? ['ಸೇವೆ', 'ಸ್ಥಳ', 'ಸಂಪರ್ಕ ಮತ್ತು ಸಮಯ', 'ಪರಿಶೀಲಿಸಿ']
     : ['Service', 'Location', 'Contact & time', 'Review']
@@ -155,7 +143,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
           <label className="request-field"><span>{kn ? 'ಸೇವಾ ವಿಭಾಗ' : 'Service category'} *</span>
             <select value={category} onChange={event => { setCategory(event.target.value); setSelectedServices([]) }} required>
               <option value="">{kn ? 'ವಿಭಾಗ ಆಯ್ಕೆಮಾಡಿ' : 'Select a category'}</option>
-              {serviceOptions.map(option => <option key={option.name} value={option.name}>{option.name}</option>)}
+              {serviceCategories.map(option => <option key={option.name} value={option.name}>{option.name}</option>)}
             </select>
           </label>
           {selectedCategory && <div className="request-service-options">
