@@ -12,20 +12,9 @@ interface HomePageProps {
 
 type SearchSuggestion = { id: string; label: string; detail: string; kind: 'service' | 'propertyType' | 'location' | 'listing'; value: string; location?: string }
 
-function HomepageSmartSearch({ onNavigate, kn }: { onNavigate: (page: string) => void; kn: boolean }) {
+function HomepageSmartSearch({ onNavigate, kn, listings, loadingListings }: { onNavigate: (page: string) => void; kn: boolean; listings: PropertyListing[]; loadingListings: boolean }) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(false)
-  const [listings, setListings] = useState<PropertyListing[]>([])
-  const [loadingListings, setLoadingListings] = useState(true)
-
-  useEffect(() => {
-    let activeRequest = true
-    marketplaceAPI.getProperties()
-      .then(items => { if (activeRequest) setListings(items) })
-      .catch(() => { if (activeRequest) setListings([]) })
-      .finally(() => { if (activeRequest) setLoadingListings(false) })
-    return () => { activeRequest = false }
-  }, [])
 
   const suggestions = useMemo<SearchSuggestion[]>(() => {
     const services: SearchSuggestion[] = serviceCategories.map(item => ({
@@ -125,26 +114,7 @@ function propertyPhotos(value: string): string[] {
   } catch { return [] }
 }
 
-function FeaturedProperties({ onNavigate, kn }: { onNavigate: (page: string) => void; kn: boolean }) {
-  const [properties, setProperties] = useState<PropertyListing[]>([])
-  const [loading, setLoading] = useState(true)
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    let active = true
-    marketplaceAPI.getProperties()
-      .then(items => {
-        if (!active) return
-        const latest = [...items]
-          .filter(item => item.status.toLowerCase() === 'published')
-          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-          .slice(0, 4)
-        setProperties(latest)
-      })
-      .catch(() => { if (active) setFailed(true) })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [])
+function FeaturedProperties({ onNavigate, kn, properties, loading, failed }: { onNavigate: (page: string) => void; kn: boolean; properties: PropertyListing[]; loading: boolean; failed: boolean }) {
 
   const openProperty = (item?: PropertyListing) => {
     if (item) sessionStorage.setItem('sahayak-home-search', JSON.stringify({ query: item.name, type: '', location: '' }))
@@ -208,6 +178,23 @@ function FeaturedProperties({ onNavigate, kn }: { onNavigate: (page: string) => 
 export default function HomePage({ onNavigate }: HomePageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
+  const [allProperties, setAllProperties] = useState<PropertyListing[]>([])
+  const [propertiesLoading, setPropertiesLoading] = useState(true)
+  const [propertiesFailed, setPropertiesFailed] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    marketplaceAPI.getProperties()
+      .then(items => { if (active) setAllProperties(items) })
+      .catch(() => { if (active) setPropertiesFailed(true) })
+      .finally(() => { if (active) setPropertiesLoading(false) })
+    return () => { active = false }
+  }, [])
+
+  const featuredProperties = useMemo(() => [...allProperties]
+    .filter(item => item.status.toLowerCase() === 'published')
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 4), [allProperties])
 
   return (
     <div className="new-home">
@@ -220,7 +207,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             <button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>{kn ? 'ಪ್ರಾರಂಭಿಸಿ' : 'Get started'} <VisualIcon name="arrow" size={17} /></button>
             <button className="new-btn new-btn-secondary" onClick={() => onNavigate('services')}>{kn ? 'ಸೇವೆಗಳನ್ನು ನೋಡಿ' : 'Explore services'}</button>
           </div>
-          <HomepageSmartSearch onNavigate={onNavigate} kn={kn} />
+          <HomepageSmartSearch onNavigate={onNavigate} kn={kn} listings={allProperties} loadingListings={propertiesLoading} />
           <div className="new-coverage"><VisualIcon name="pin" size={17} /> Bengaluru <b>·</b> Uttara Kannada <b>·</b> English & Kannada</div>
           <div className="hero-trust"><span><VisualIcon name="shield" size={15} /> {kn ? 'ವಿಶ್ವಾಸಾರ್ಹ ಸಹಾಯ' : 'Trusted local help'}</span><span><VisualIcon name="spark" size={15} /> {kn ? 'ಸರಳ ಮತ್ತು ವೇಗ' : 'Simple & convenient'}</span></div>
         </div>
@@ -260,7 +247,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      <FeaturedProperties onNavigate={onNavigate} kn={kn} />
+      <FeaturedProperties onNavigate={onNavigate} kn={kn} properties={featuredProperties} loading={propertiesLoading} failed={propertiesFailed} />
 
       <section className="new-section new-category-section">
         <div className="service-category-heading">
