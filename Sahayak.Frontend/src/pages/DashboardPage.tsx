@@ -336,7 +336,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
                 {x.meetupInstructions && <small>Meetup instructions: {x.meetupInstructions}</small>}
                 {x.adminRemarks && <small>Admin note: {x.adminRemarks}</small>}
                 {x.meetupLocationUrl && <a href={x.meetupLocationUrl} target="_blank" rel="noreferrer">📍 Open meetup location in Google Maps ↗</a>}
-                {x.paymentStatus !== 'Paid' && x.status !== 'Rejected' && x.status !== 'Cancelled' && <div className="property-visit-payment">
+                {x.status === 'AwaitingPayment' && x.paymentStatus !== 'Paid' && x.meetupLocationUrl && <div className="property-visit-payment">
                   <b>Pay ₹{x.visitFeeAmount || 149} by UPI</b>
                   {qrUrl ? <><img src={qrUrl} alt="UPI QR code for property visit fee" width="180" height="180" loading="lazy"/><small>Scan with any UPI app. Admin will verify the payment offline. No screenshot or transaction ID upload is required.</small></> : <small>UPI QR code will appear after Saha-yak configures its UPI ID.</small>}
                 </div>}
