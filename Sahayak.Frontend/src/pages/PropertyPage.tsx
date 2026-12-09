@@ -5,6 +5,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import PropertyListingForm from '../components/PropertyListingForm'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
 import { showToast } from '../services/uiFeedback'
+import LandBuyerRequirementForm from '../components/LandBuyerRequirementForm'
 
 interface PropertyPageProps { onNavigate: (page: string) => void; selectedLocation: string }
 
@@ -124,6 +125,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
         <button className="new-btn new-btn-primary" onClick={() => document.getElementById(intent === 'sell' ? 'property-listing' : 'property-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{intent === 'buy' ? (kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ' : 'Find properties') : (kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List my property')} <VisualIcon name="arrow" size={17} /></button>
       </section>
       {intent === 'sell' && <div id="property-listing"><PropertyListingForm onNavigate={onNavigate} defaultCity={selectedLocation} /></div>}
+      {intent === 'buy' && <LandBuyerRequirementForm />}
       <section className="new-inner-section" id="property-results">
         <div className="new-results-heading"><div><span className="new-eyebrow"><i />{kn ? 'ಆಸ್ತಿ ವಿಭಾಗಗಳು' : 'EXPLORE PROPERTY'}</span><h2>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕ ಆಸ್ತಿ' : 'Explore by property type.'}</h2></div></div>
         <div className="property-type-grid">
