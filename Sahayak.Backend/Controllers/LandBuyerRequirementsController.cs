@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Sahayak.Backend.Data;
 using Sahayak.Backend.Models;
@@ -14,11 +15,13 @@ public class LandBuyerRequirementsController(SahayakContext db) : ControllerBase
     private bool IsAdmin => User.HasClaim("admin", "true");
 
     [AllowAnonymous]
+    [EnableRateLimiting("PublicLeadSubmission")]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateLandBuyerRequirementDto dto)
     {
         // Honeypot field: silently accept bot submissions without storing them.
         if (!string.IsNullOrWhiteSpace(dto.Website)) return Ok(new { submitted = true });
+        if (!ModelState.IsValid) return ValidationProblem(ModelState);
         var allowedTypes = new[] { "Agricultural land", "Residential plot", "House / Villa", "Commercial property", "Any property" };
         if (!allowedTypes.Contains(dto.PropertyType)) return BadRequest("Select a valid property type.");
         var item = new LandBuyerRequirement
