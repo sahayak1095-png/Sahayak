@@ -45,8 +45,8 @@ function App() {
         <InstallPrompt />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <main>
-          {currentPage === 'home' && <HomePage onNavigate={navigate} />}
-          {currentPage === 'services' && <ServicesPage onNavigate={navigate} />}
+          {currentPage === 'home' && <HomePage onNavigate={navigate} selectedLocation={selectedLocation} />}
+          {currentPage === 'services' && <ServicesPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'request' && <ServiceRequestPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'property' && <PropertyPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'onboarding' && <NewAccountPage onNavigate={navigate} />}
