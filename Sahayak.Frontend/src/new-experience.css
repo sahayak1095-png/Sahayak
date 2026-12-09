@@ -1245,3 +1245,26 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media(max-width:850px){.homepage-how-grid{grid-template-columns:1fr 1fr}.homepage-how-card:last-child{grid-column:1/-1}}
 @media(max-width:560px){.homepage-how-heading{text-align:left}.homepage-how-grid{grid-template-columns:1fr;gap:10px}.homepage-how-card,.homepage-how-card:last-child{grid-column:auto;padding:17px;border-radius:15px}.homepage-how-top{margin-bottom:13px}.homepage-how-card h3{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.homepage-how-link span{transition:none}}
+
+
+/* Provider workspace and ₹99 service booking payment */
+.provider-metrics-grid .dashboard-card { min-width: 0; }
+.provider-job-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 170px; }
+.provider-job-actions .dashboard-status { align-self: flex-start; }
+.provider-job-actions .new-btn { justify-content: center; white-space: nowrap; }
+.provider-refund-note { color: #9a5b16; font-size: 12px; line-height: 1.45; max-width: 210px; }
+.request-booking-fee { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 22px; padding: 22px; border: 1px solid var(--border-color, #e5e7eb); border-radius: 18px; background: var(--surface-soft, #f8fafc); text-align: center; }
+.request-booking-fee > div:first-child { display: flex; flex-direction: column; gap: 4px; }
+.request-booking-fee > div:first-child span { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--text-muted, #64748b); }
+.request-booking-fee > div:first-child strong { font-size: 32px; line-height: 1.15; }
+.request-booking-fee > div:first-child small, .request-booking-fee p { color: var(--text-muted, #64748b); font-size: 13px; line-height: 1.55; max-width: 560px; }
+.request-booking-fee img { width: 180px; height: 180px; object-fit: contain; border-radius: 12px; background: #fff; }
+.request-payment-config-warning { color: #a14d19; font-size: 13px; }
+.request-payment-pending { display: flex; flex-direction: column; gap: 5px; margin: 16px auto; max-width: 440px; padding: 14px 18px; border: 1px solid #e9c98c; border-radius: 12px; background: #fff8e9; text-align: center; }
+.request-payment-pending b { color: #86520c; }
+.request-payment-pending small { color: #795d31; line-height: 1.5; }
+@media (max-width: 640px) {
+  .provider-job-actions { width: 100%; min-width: 0; }
+  .provider-job-actions .new-btn { width: 100%; }
+  .request-booking-fee { padding: 18px 14px; }
+}
