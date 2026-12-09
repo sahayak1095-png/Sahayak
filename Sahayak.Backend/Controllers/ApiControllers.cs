@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using Sahayak.Backend.Models;
 using Sahayak.Backend.Services;
 using Sahayak.Backend.Data;
