@@ -6,6 +6,7 @@ import PropertyListingForm from '../components/PropertyListingForm'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
 import { showToast } from '../services/uiFeedback'
 import LandBuyerRequirementForm from '../components/LandBuyerRequirementForm'
+import LoadingSkeleton from '../components/LoadingSkeleton'
 
 interface PropertyPageProps { onNavigate: (page: string) => void; selectedLocation: string }
 
@@ -131,7 +132,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
         <div className="property-type-grid">
           {propertyCards.map(item => <button className="property-type-card" key={item.title} onClick={() => { setType(item.filter); window.scrollTo({ top: 300, behavior: 'smooth' }) }}><span className="property-type-icon"><VisualIcon name={item.icon} size={25} /></span><b>{kn ? (item.title === 'Agricultural land' ? 'ಕೃಷಿ ಭೂಮಿ' : item.title === 'Residential plots' ? 'ವಸತಿ ನಿವೇಶನ' : item.title === 'Houses & villas' ? 'ಮನೆಗಳು ಮತ್ತು ವಿಲ್ಲಾಗಳು' : 'ವಾಣಿಜ್ಯ ಆಸ್ತಿ') : item.title}</b><small>{item.sub}</small><em>{kn ? 'ಅನ್ವೇಷಿಸಿ' : 'Explore'} →</em></button>)}
         </div>
-        {loading && <div className="property-empty"><h3>{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…' : 'Loading property listings…'}</h3></div>}
+        {loading && <LoadingSkeleton variant="properties" label={kn ? 'ಆಸ್ತಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ' : 'Loading property listings'} />}
         {!loading && loadError && <div className="property-empty" role="alert"><h3>{loadError}</h3><button className="new-text-link" onClick={() => setReloadKey(current => current + 1)}>{kn ? 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ' : 'Try again'} →</button></div>}
         {!loading && !loadError && listings.length > 0 && <>
           <div className="property-favourites-toolbar"><label className="property-listing-search"><VisualIcon name="search" size={16} /><input value={listingSearch} onChange={event => setListingSearch(event.target.value)} placeholder="Filter property listings..." /></label><button type="button" className={favoritesOnly ? 'active' : ''} onClick={() => setFavoritesOnly(value => !value)}>♥ {favoritesOnly ? 'Show all properties' : `Saved properties (${favorites.length})`}</button></div>

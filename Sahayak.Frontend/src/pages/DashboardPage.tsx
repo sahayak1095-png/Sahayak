@@ -40,6 +40,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [activeRole, setActiveRole] = useState<Role | ''>('')
   const [pendingRole, setPendingRole] = useState<Role | ''>('')
   const [loading, setLoading] = useState(true)
+  const [workspaceLoading, setWorkspaceLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -81,7 +82,9 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
 
   useEffect(() => {
     let active = true
-    if (!profile || !activeRole) return
+    if (!profile) return
+    if (!activeRole) { setWorkspaceLoading(false); return }
+    setWorkspaceLoading(true)
     const loadWorkspace = async () => {
       try {
         if (activeRole === 'Customer') {
@@ -123,6 +126,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         }
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load this workspace.')
+      } finally {
+        if (active) setWorkspaceLoading(false)
       }
     }
     void loadWorkspace()
@@ -245,7 +250,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     }
   }
 
-  if (loading) return <section className="new-inner-page"><div className="dashboard-shell"><p>{kn ? 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Loading your Saha-yak account…'}</p><LoadingSkeleton rows={5} card /></div></section>
+  if (loading) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-heading"><div><span className="new-eyebrow"><i />SAHA-YAK</span><h1>{kn ? 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Your dashboard'}</h1><p>{kn ? 'ನಿಮ್ಮ ಕಾರ್ಯಸ್ಥಳವನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ…' : 'Getting your workspace ready…'}</p></div></div><LoadingSkeleton variant="workspace" label="Loading your account dashboard" /></div></section>
   if (error && !profile) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-alert" role="alert">{error}</div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Verify phone / sign in</button></div></section>
 
   const current = activeRole ? roleLabels[activeRole] : null
@@ -283,9 +288,10 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <button className="new-btn new-btn-secondary" disabled={!pendingRole || saving} onClick={() => void addRole()}>{saving ? 'Saving…' : 'Add role'}</button>
       </div>
 
-      {current && <div className="dashboard-welcome"><span className="dashboard-welcome-icon">{activeRole === 'Provider' ? '🧰' : activeRole === 'Customer' ? '🛎️' : activeRole === 'Buyer' ? '🔎' : activeRole === 'Seller' ? '🏡' : '🤝'}</span><div><h2>{current.title}</h2><p>{current.intro}</p></div></div>}
+      {workspaceLoading && <LoadingSkeleton variant="workspace" label={`Loading ${activeRole || 'your'} workspace`} />}
+      {!workspaceLoading && current && <div className="dashboard-welcome"><span className="dashboard-welcome-icon">{activeRole === 'Provider' ? '🧰' : activeRole === 'Customer' ? '🛎️' : activeRole === 'Buyer' ? '🔎' : activeRole === 'Seller' ? '🏡' : '🤝'}</span><div><h2>{current.title}</h2><p>{current.intro}</p></div></div>}
 
-      {activeRole === 'Customer' && <>
+      {!workspaceLoading && activeRole === 'Customer' && <>
         <div className="dashboard-card-grid">
           <article className="dashboard-card"><span>🛠️</span><h3>Book a service</h3><p>Choose a service category, share the work details and submit a request.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('request')}>Create service request →</button></article>
           <article className="dashboard-card"><span>📍</span><h3>Service area</h3><p>Your selected area is <b>{selectedLocation}</b>. Change it from the location selector above.</p><button className="new-btn new-btn-secondary" onClick={() => onNavigate('services')}>Browse services →</button></article>
@@ -347,7 +353,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         </div>
       </>}
 
-      {activeRole === 'Provider' && <>
+      {!workspaceLoading && activeRole === 'Provider' && <>
         <div className="dashboard-card-grid provider-metrics-grid">
           <article className="dashboard-card"><small>Incoming requests</small><strong>{providerJobs.filter(job => job.status === 'Assigned').length}</strong><p>Bookings waiting for your response.</p></article>
           <article className="dashboard-card"><small>Accepted</small><strong>{providerJobs.filter(job => job.status === 'Accepted').length}</strong><p>Requests you have agreed to handle.</p></article>
@@ -394,7 +400,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         </div>
       </>}
 
-      {activeRole === 'Buyer' && <>
+      {!workspaceLoading && activeRole === 'Buyer' && <>
         <div className="dashboard-card-grid">
           <article className="dashboard-card"><span>🏘️</span><h3>Find your next property</h3><p>Search published land, plots, homes and commercial listings in your preferred area.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('property')}>Explore properties →</button></article>
           <article className="dashboard-card"><span>📅</span><h3>Property activity</h3><p>Track enquiries and visit requests submitted from this account.</p><button className="new-btn new-btn-secondary" onClick={() => onNavigate('property')}>Browse listings →</button></article>
@@ -441,7 +447,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         </div>}
       </div>}
 
-      {(activeRole === 'Seller' || activeRole === 'Agent') && <>
+      {(!workspaceLoading && (activeRole === 'Seller' || activeRole === 'Agent')) && <>
         <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Property enquiries received</h3><p>People who contacted you about your published listings.</p></div></div>
           {propertyEnquiries.length === 0 ? <div className="dashboard-empty"><b>No enquiries received</b><p>New enquiries will appear here.</p></div> : <div className="dashboard-list">{propertyEnquiries.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.name}</b><small>{x.propertyReference} · {x.phone}</small><small>{x.message || 'No message'}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
         </div>
@@ -449,7 +455,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           {propertyVisits.length === 0 ? <div className="dashboard-empty"><b>No visit requests</b><p>New visit requests will appear here.</p></div> : <div className="dashboard-list">{propertyVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.name}</b><small>{x.propertyReference} · {x.phone}</small><small>{x.preferredDate ? new Date(x.preferredDate).toLocaleDateString() : 'Date not set'} · {x.preferredTime}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
         </div>
       </>}
-      {!activeRole && <div className="dashboard-panel"><h3>No workspace roles found</h3><p>Complete your profile setup to choose Customer, Service Provider, Buyer, Seller or Agent.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Complete profile</button></div>}
+      {!workspaceLoading && !activeRole && <div className="dashboard-panel"><h3>No workspace roles found</h3><p>Complete your profile setup to choose Customer, Service Provider, Buyer, Seller or Agent.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Complete profile</button></div>}
 
       {isAdmin && <div className="dashboard-admin-banner"><b>Administrator access detected</b><p>Admin tools are intentionally kept separate from user workspaces and require dedicated permission checks.</p></div>}
 
