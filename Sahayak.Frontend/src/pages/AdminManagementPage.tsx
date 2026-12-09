@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { adminConsoleAPI, dashboardAPI, marketplaceAPI, requestsAPI, paymentsAPI, type AdminPaymentRecord, type AdminActivityItem, type AdminConsoleUser, type AdminMarketplaceAccount, type AdminPropertyListing, type AdminReportData, type AdminStats } from '../services/api'
+import { adminConsoleAPI, dashboardAPI, marketplaceAPI, requestsAPI, paymentsAPI, landBuyerRequirementsAPI, type LandBuyerRequirement, type AdminPaymentRecord, type AdminActivityItem, type AdminConsoleUser, type AdminMarketplaceAccount, type AdminPropertyListing, type AdminReportData, type AdminStats } from '../services/api'
 import AdminPropertyManagementPage from './AdminPropertyManagementPage'
 import AdminServiceRequestsPage from './AdminServiceRequestsPage'
 import AdminServiceCataloguePage from './AdminServiceCataloguePage'
 
-type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'payments'
+type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'payments' | 'buyerRequirements'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
@@ -19,6 +19,8 @@ export default function AdminManagementPage() {
   const [reportData, setReportData] = useState<AdminReportData | null>(null)
   const [activityRows, setActivityRows] = useState<AdminActivityItem[]>([])
   const [paymentRows, setPaymentRows] = useState<AdminPaymentRecord[]>([])
+  const [buyerRequirements, setBuyerRequirements] = useState<LandBuyerRequirement[]>([])
+  const [buyerRequirementBusyId, setBuyerRequirementBusyId] = useState<number | null>(null)
   const [paymentEdits, setPaymentEdits] = useState<Record<number, { status: string; amount: string; method: string; transactionReference: string; adminNote: string }>>({})
   const [paymentBusyId, setPaymentBusyId] = useState<number | null>(null)
   const [userSearch, setUserSearch] = useState('')
@@ -36,7 +38,7 @@ export default function AdminManagementPage() {
     setLoading(true)
     setError('')
     try {
-      const [sellerRows, providerRows, propertyRows, serviceStats, userRows, reports, activity, payments] = await Promise.all([
+      const [sellerRows, providerRows, propertyRows, serviceStats, userRows, reports, activity, payments, buyerRows] = await Promise.all([
         marketplaceAPI.getAdminSellers(),
         marketplaceAPI.getAdminProviders(),
         dashboardAPI.getAdminProperties(),
@@ -44,7 +46,8 @@ export default function AdminManagementPage() {
         adminConsoleAPI.getUsers().catch(() => []),
         adminConsoleAPI.getReports().catch(() => null),
         adminConsoleAPI.getActivity(100).catch(() => []),
-        paymentsAPI.getAdmin().catch(() => [])
+        paymentsAPI.getAdmin().catch(() => []),
+        landBuyerRequirementsAPI.getAdmin().catch(() => [])
       ])
       setSellers(sellerRows)
       setProviders(providerRows)
@@ -54,6 +57,7 @@ export default function AdminManagementPage() {
       setReportData(reports)
       setActivityRows(activity)
       setPaymentRows(payments)
+      setBuyerRequirements(buyerRows)
       setLastUpdated(new Date())
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load admin dashboard data.')
@@ -161,6 +165,7 @@ export default function AdminManagementPage() {
         <button role="tab" aria-selected={section === 'properties'} className={section === 'properties' ? 'active' : ''} onClick={() => { setSection('properties'); setFilter('All'); setSearch('') }}>Property approvals</button>
         <button role="tab" aria-selected={section === 'requests'} className={section === 'requests' ? 'active' : ''} onClick={() => { setSection('requests'); setFilter('All'); setSearch('') }}>Service requests</button>
         <button role="tab" aria-selected={section === 'payments'} className={section === 'payments' ? 'active' : ''} onClick={() => setSection('payments')}>Payments <span>{pendingPaymentCount + refundDueCount}</span></button>
+        <button role="tab" aria-selected={section === 'buyerRequirements'} className={section === 'buyerRequirements' ? 'active' : ''} onClick={() => setSection('buyerRequirements')}>Buyer requirements <span>{buyerRequirements.filter(x => x.status === 'New').length}</span></button>
       </div>
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       
@@ -177,6 +182,7 @@ export default function AdminManagementPage() {
           <article className="dashboard-card"><small>Service providers</small><strong>{providerCounts.all}</strong><p>{providerCounts.pending} pending verification</p><button className="new-btn new-btn-secondary" onClick={() => setSection('providers')}>Manage providers</button></article>
           <article className="dashboard-card"><small>Property listings</small><strong>{propertyListings.length}</strong><p>{propertyListings.filter(x => x.status === 'Pending').length} awaiting approval</p><button className="new-btn new-btn-secondary" onClick={() => setSection('properties')}>Review properties</button></article>
           <article className="dashboard-card"><small>Service bookings</small><strong>{requestStats?.totalRequests ?? 0}</strong><p>{requestStats?.newRequests ?? 0} new requests</p><button className="new-btn new-btn-secondary" onClick={() => setSection('requests')}>Manage bookings</button></article>
+          <article className="dashboard-card"><small>Land buyer requirements</small><strong>{buyerRequirements.length}</strong><p>{buyerRequirements.filter(x => x.status === 'New').length} new enquiries</p><button className="new-btn new-btn-secondary" onClick={() => setSection('buyerRequirements')}>View requirements</button></article>
           <article className="dashboard-card"><small>Payments needing review</small><strong>{pendingPaymentCount}</strong><p>{refundDueCount} refunds due</p><button className="new-btn new-btn-secondary" onClick={() => setSection('payments')}>Review payments</button></article>
         </div>
         <div className="dashboard-panel admin-overview-actions">
@@ -186,7 +192,8 @@ export default function AdminManagementPage() {
             <button onClick={() => { setSection('providers'); setFilter('Pending') }}><span><b>Provider profiles pending review</b><small>Review service provider verification</small></span><strong>{providerCounts.pending}</strong></button>
             <button onClick={() => setSection('properties')}><span><b>Property listings pending approval</b><small>Publish, reject or request changes</small></span><strong>{propertyListings.filter(x => x.status === 'Pending').length}</strong></button>
             <button onClick={() => setSection('requests')}><span><b>New service bookings</b><small>Contact customers and assign providers</small></span><strong>{requestStats?.newRequests ?? 0}</strong></button>
-            <button onClick={() => setSection('payments')}><span><b>UPI payments awaiting verification</b><small>Verify receipt before assigning a provider</small></span><strong>{pendingVerificationCount}</strong></button>
+            <button onClick={() => setSection('buyerRequirements')}><span><b>New land buyer requirements</b><small>Follow up with buyers and share matching properties</small></span><strong>{buyerRequirements.filter(x => x.status === 'New').length}</strong></button>
+             <button onClick={() => setSection('payments')}><span><b>UPI payments awaiting verification</b><small>Verify receipt before assigning a provider</small></span><strong>{pendingVerificationCount}</strong></button>
             <button onClick={() => setSection('payments')}><span><b>Customer refunds due</b><small>Complete the full refund offline, then record it</small></span><strong>{refundDueCount}</strong></button>
           </div>
         </div>
@@ -264,6 +271,14 @@ export default function AdminManagementPage() {
             <div><b>{item.action}</b><p>{item.summary}</p><small>{item.entityType} · {item.entityId} · Admin {item.actorFirebaseUid.slice(0, 9)}…</small></div>
             <time>{new Date(item.createdAt).toLocaleString('en-IN')}</time>
           </article>)}</div> : <div className="dashboard-empty"><b>No admin actions recorded yet</b><p>New provider, seller, property and booking changes will appear here.</p></div>}
+        </div>
+      </> : section === 'buyerRequirements' ? <>
+        <div className="dashboard-panel admin-accounts-panel">
+          <div className="dashboard-panel-heading"><div><h3>Land buyer requirements</h3><p>Contact buyers and share matching properties from the marketplace.</p></div><span className="admin-overview-updated">{buyerRequirements.length} request(s)</span></div>
+          {buyerRequirements.length ? <div className="dashboard-list">{buyerRequirements.map(row => <article className="dashboard-list-item buyer-requirement-admin-row" key={row.id}>
+            <div className="admin-account-info"><b>{row.name} · {row.phone}</b><small>{row.propertyType} · {row.preferredLocation}</small><small>Budget: {row.budget || 'Not specified'} · Size: {row.propertySize || 'Not specified'} · Purpose: {row.purpose || 'Not specified'}</small>{row.additionalRequirements && <p>{row.additionalRequirements}</p>}<small>Submitted {new Date(row.createdAt).toLocaleString('en-IN')}</small></div>
+            <div className="buyer-requirement-admin-controls"><span className={`dashboard-status ${row.status.toLowerCase().replace(/ /g, '-')}`}>{row.status}</span><a href={`tel:${row.phone}`} className="new-btn new-btn-secondary">Call buyer</a><a href={`https://wa.me/${row.phone.replace(/\D/g, '')}?text=${encodeURIComponent('Hello ' + row.name + ', we received your property requirement on Saha-yak. Our team would like to help you find a suitable property.')}`} target="_blank" rel="noreferrer" className="new-btn new-btn-secondary">WhatsApp</a><label>Status<select value={row.status} disabled={buyerRequirementBusyId === row.id} onChange={async event => { const status = event.target.value as LandBuyerRequirement['status']; setBuyerRequirementBusyId(row.id); setError(''); setNotice(''); try { await landBuyerRequirementsAPI.updateStatus(row.id, status); setBuyerRequirements(current => current.map(item => item.id === row.id ? { ...item, status } : item)); setNotice(`Requirement from ${row.name} updated.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update buyer requirement.'); } finally { setBuyerRequirementBusyId(null); } }}>{(['New', 'Contacted', 'Property Shared', 'Closed'] as LandBuyerRequirement['status'][]).map(value => <option key={value}>{value}</option>)}</select></label></div>
+          </article>)}</div> : <div className="dashboard-empty"><b>No buyer requirements yet</b><p>New submissions from the Property Buy & Sell page will appear here.</p></div>}
         </div>
       </> : section === 'payments' ? <>
         <div className="dashboard-panel admin-accounts-panel">

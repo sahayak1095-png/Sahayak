@@ -107,6 +107,26 @@ namespace Sahayak.Backend.Migrations
                     b.ToTable("ServiceCategories");
                 });
 
+            modelBuilder.Entity("Sahayak.Backend.Models.LandBuyerRequirement", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<string>("AdditionalRequirements").IsRequired().HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.Property<string>("Budget").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Name").IsRequired().HasMaxLength(120).HasColumnType("character varying(120)");
+                    b.Property<string>("Phone").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<string>("PreferredLocation").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
+                    b.Property<string>("PropertySize").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("PropertyType").IsRequired().HasMaxLength(40).HasColumnType("character varying(40)");
+                    b.Property<string>("Purpose").IsRequired().HasMaxLength(40).HasColumnType("character varying(40)");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("Status", "CreatedAt");
+                    b.ToTable("LandBuyerRequirements");
+                });
+
             modelBuilder.Entity("Sahayak.Backend.Models.ServiceItem", b =>
                 {
                     b.Property<int>("Id")

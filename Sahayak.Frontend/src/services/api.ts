@@ -798,3 +798,30 @@ export const paymentsAPI = {
     if (!response.ok) throw new Error(await response.text() || 'Unable to update payment record.');
   }
 };
+
+
+export interface LandBuyerRequirement {
+  id: number; name: string; phone: string; propertyType: string; preferredLocation: string;
+  budget: string; propertySize: string; purpose: string; additionalRequirements: string;
+  status: 'New' | 'Contacted' | 'Property Shared' | 'Closed'; createdAt: string; updatedAt: string;
+}
+
+export const landBuyerRequirementsAPI = {
+  create: async (data: { name: string; phone: string; propertyType: string; preferredLocation: string; budget?: string; propertySize?: string; purpose?: string; additionalRequirements?: string; website?: string }) => {
+    const response = await fetch(`${API_BASE_URL}/land-requirements`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to submit your requirement. Please try again.');
+    return response.json() as Promise<{ submitted: boolean; id?: number; createdAt?: string }>;
+  },
+  getAdmin: async (): Promise<LandBuyerRequirement[]> => {
+    const response = await fetch(`${API_BASE_URL}/land-requirements/admin`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load buyer requirements.');
+    return response.json();
+  },
+  updateStatus: async (id: number, status: LandBuyerRequirement['status']) => {
+    const response = await fetch(`${API_BASE_URL}/land-requirements/admin/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update buyer requirement.');
+    return response.json() as Promise<{ id: number; status: string; updatedAt: string }>;
+  }
+};
