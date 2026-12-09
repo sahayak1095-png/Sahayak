@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { dashboardAPI, marketplaceAPI, requestsAPI, type DashboardPropertyActivity, type PropertyListing, type ServiceRequest } from '../services/api'
+import { dashboardAPI, marketplaceAPI, requestsAPI, reviewsAPI, paymentsAPI, type ServicePaymentSummary, type DashboardPropertyActivity, type PropertyListing, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import AdminManagementPage from './AdminManagementPage'
@@ -22,8 +22,14 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [profile, setProfile] = useState<{ displayName: string; phone: string; roles: string[] } | null>(null)
   const [properties, setProperties] = useState<PropertyListing[]>([])
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([])
+  const [paymentRows, setPaymentRows] = useState<ServicePaymentSummary[]>([])
+  const [reviewedBookingIds, setReviewedBookingIds] = useState<number[]>([])
+  const [reviewRatings, setReviewRatings] = useState<Record<number, number>>({})
+  const [reviewComments, setReviewComments] = useState<Record<number, string>>({})
+  const [submittingReviewId, setSubmittingReviewId] = useState<number | null>(null)
   const [providerJobs, setProviderJobs] = useState<ServiceRequest[]>([])
   const [providerAvailable, setProviderAvailable] = useState(true)
+  const [providerRating, setProviderRating] = useState({ averageRating: 0, reviewCount: 0 })
   const [refreshingProviderJobs, setRefreshingProviderJobs] = useState(false)
   const [busyJobId, setBusyJobId] = useState<number | null>(null)
   const [refreshingRequests, setRefreshingRequests] = useState(false)
@@ -79,14 +85,17 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     const loadWorkspace = async () => {
       try {
         if (activeRole === 'Customer') {
-          const rows = await requestsAPI.getMine()
-          if (active) setServiceRequests(rows)
+          const [rows, reviews, payments] = await Promise.all([requestsAPI.getMine(), reviewsAPI.getMine(), paymentsAPI.getMine()])
+          if (active) { setServiceRequests(rows); setReviewedBookingIds(reviews.map(review => review.serviceRequestId)); setPaymentRows(payments) }
         } else if (activeRole === 'Provider') {
           const [provider, jobs] = await Promise.all([
             dashboardAPI.getProviderProfile().catch(() => null),
             requestsAPI.getProviderMine()
           ])
+          const currentUser = getCurrentFirebaseUser()
+          const rating = currentUser ? await reviewsAPI.getProvider(currentUser.uid).catch(() => null) : null
           if (!active) return
+          if (rating) setProviderRating({ averageRating: rating.averageRating, reviewCount: rating.reviewCount })
           if (provider) {
             setCategory(provider.primaryCategory || 'Electrical')
             setServiceAreas(JSON.parse(provider.serviceAreasJson || '[]').join(', '))
@@ -156,6 +165,24 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
       setError(cause instanceof Error ? cause.message : 'Unable to add this role.')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const submitBookingReview = async (booking: ServiceRequest) => {
+    setSubmittingReviewId(booking.id)
+    setError('')
+    try {
+      await reviewsAPI.submit({
+        serviceRequestId: booking.id,
+        rating: reviewRatings[booking.id] || 5,
+        comment: reviewComments[booking.id] || ''
+      })
+      setReviewedBookingIds(current => [...current, booking.id])
+      showToast('Thanks for reviewing your service provider.', 'success')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to submit your review.')
+    } finally {
+      setSubmittingReviewId(null)
     }
   }
 
@@ -269,6 +296,10 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
                   <span className={'dashboard-status ' + item.status.toLowerCase().replace(/ /g, '-')}>{item.status}</span>
                 </div>
                 <div className="dashboard-booking-meta"><span>📍 {item.area}, {item.city}</span><span>Booked {new Date(item.submittedAt).toLocaleDateString()}</span></div>
+                {(() => {
+                  const payment = paymentRows.find(row => row.serviceRequestId === item.id)
+                  return <div className="dashboard-payment-summary"><span>Payment</span><b className={`dashboard-payment-status ${(payment?.paymentStatus || 'Unpaid').toLowerCase()}`}>{payment?.paymentStatus || 'Unpaid'}</b>{payment?.amount != null && <span>₹{payment.amount.toLocaleString('en-IN')}</span>}{payment?.method && <small>{payment.method}</small>}</div>
+                })()}
                 {cancelled ? <div className="dashboard-booking-cancelled">This booking has been cancelled. Contact Saha-yak support if you need help.</div> :
                   <ol className="booking-progress" aria-label={'Booking progress: ' + item.status}>
                     {stages.map((stage, index) => <li className={index < currentStage ? 'complete' : index === currentStage ? 'current' : ''} key={stage}>
@@ -279,6 +310,28 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
                   <span>{item.updatedAt ? 'Last updated ' + new Date(item.updatedAt).toLocaleString() : 'Status updates will appear here.'}</span>
                   <span>{item.preferredDate ? 'Preferred: ' + new Date(item.preferredDate).toLocaleDateString() : 'Flexible date'}{item.preferredTime ? ' · ' + item.preferredTime : ''}</span>
                 </div>
+                {item.status === 'Completed' && item.assignedProviderFirebaseUid && (
+                  <div className="booking-review-box">
+                    {reviewedBookingIds.includes(item.id)
+                      ? <p className="booking-review-thanks">✓ Thank you — your provider review has been submitted.</p>
+                      : <div className="booking-review-form">
+                          <b>How was your service?</b>
+                          <div className="booking-review-controls">
+                            <label>Rating
+                              <select value={reviewRatings[item.id] || 5} onChange={event => setReviewRatings(current => ({ ...current, [item.id]: Number(event.target.value) }))}>
+                                <option value={5}>★★★★★ — Excellent</option>
+                                <option value={4}>★★★★☆ — Good</option>
+                                <option value={3}>★★★☆☆ — Average</option>
+                                <option value={2}>★★☆☆☆ — Poor</option>
+                                <option value={1}>★☆☆☆☆ — Very poor</option>
+                              </select>
+                            </label>
+                            <textarea value={reviewComments[item.id] || ''} onChange={event => setReviewComments(current => ({ ...current, [item.id]: event.target.value }))} maxLength={1000} placeholder="Share a few words about the service (optional)" rows={2} />
+                            <button className="new-btn new-btn-secondary" disabled={submittingReviewId === item.id} onClick={() => void submitBookingReview(item)}>{submittingReviewId === item.id ? 'Submitting…' : 'Submit review'}</button>
+                          </div>
+                        </div>}
+                  </div>
+                )}
               </article>
             })}</div>}
         </div>
@@ -288,6 +341,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <div className="dashboard-card-grid">
           <article className="dashboard-card"><small>Verification</small><strong>{providerVerification}</strong><p>Your profile must be verified before jobs can be assigned.</p></article>
           <article className="dashboard-card"><small>Account status</small><strong>{providerStatus}</strong><p>Only active providers can receive assignments.</p></article>
+          <article className="dashboard-card"><small>Customer rating</small><strong>{providerRating.reviewCount ? `★ ${providerRating.averageRating.toFixed(1)} / 5` : 'Not rated yet'}</strong><p>{providerRating.reviewCount} customer review{providerRating.reviewCount === 1 ? '' : 's'} received.</p></article>
           <article className="dashboard-card"><small>Availability</small><strong>{providerAvailable ? 'Available' : 'Unavailable'}</strong><p>{providerAvailable ? 'Eligible for new job assignments.' : 'You will not appear in the admin assignment list.'}</p><button className="new-btn new-btn-secondary" disabled={saving || providerStatus === 'Suspended'} onClick={() => void toggleProviderAvailability()}>{saving ? 'Saving…' : providerAvailable ? 'Set unavailable' : 'Set available'}</button></article>
         </div>
         <div className="dashboard-panel">
