@@ -1,47 +1,25 @@
 import { useEffect, useMemo, useState } from 'react'
 import { marketplaceAPI, type PropertyListing } from '../services/api'
 import { useLanguage } from '../contexts/LanguageContext'
-import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
+import VisualIcon from '../components/VisualIcon'
+import { serviceCategories } from '../config/serviceCategories'
 
 interface HomePageProps {
   onNavigate: (page: string) => void
 }
 
-const serviceCategories: { icon: VisualIconName; title: string; kannada: string; subtitle: string; kannadaSubtitle: string }[] = [
-  { icon: 'bolt', title: 'Electrical', kannada: 'ಎಲೆಕ್ಟ್ರಿಕಲ್', subtitle: 'Repairs, wiring & installations', kannadaSubtitle: 'ವೈರಿಂಗ್, ದುರಸ್ತಿ ಮತ್ತು ಅಳವಡಿಕೆ' },
-  { icon: 'droplet', title: 'Plumbing', kannada: 'ಪ್ಲಂಬಿಂಗ್', subtitle: 'Leaks, fittings & maintenance', kannadaSubtitle: 'ಸೋರಿಕೆ, ಪೈಪ್ ಮತ್ತು ನಲ್ಲಿಗಳ ದುರಸ್ತಿ' },
-  { icon: 'snow', title: 'AC & Appliance Repair', kannada: 'ಎಸಿ ಮತ್ತು ಉಪಕರಣ ರಿಪೇರಿ', subtitle: 'Service for everyday appliances', kannadaSubtitle: 'ಎಸಿ ಮತ್ತು ಗೃಹೋಪಯೋಗಿ ಉಪಕರಣಗಳ ಸೇವೆ' },
-  { icon: 'clean', title: 'Home Cleaning', kannada: 'ಮನೆ ಸ್ವಚ್ಛತೆ', subtitle: 'A cleaner, more comfortable home', kannadaSubtitle: 'ಮನೆ ಸ್ವಚ್ಛತೆ ಮತ್ತು ನಿರ್ವಹಣೆ' },
-  { icon: 'tools', title: 'Carpentry', kannada: 'ಮರಗೆಲಸ', subtitle: 'Furniture, doors & woodwork', kannadaSubtitle: 'ಪೀಠೋಪಕರಣ, ಬಾಗಿಲು ಮತ್ತು ಮರಗೆಲಸ' },
-  { icon: 'paint', title: 'Painting & Home Maintenance', kannada: 'ಪೇಂಟಿಂಗ್ ಮತ್ತು ನಿರ್ವಹಣೆ', subtitle: 'Refresh and maintain your space', kannadaSubtitle: 'ಬಣ್ಣ ಹಚ್ಚುವುದು ಮತ್ತು ಮನೆ ನಿರ್ವಹಣೆ' },
-  { icon: 'car', title: 'Vehicle Care', kannada: 'ವಾಹನ ಆರೈಕೆ', subtitle: 'Care and maintenance for vehicles', kannadaSubtitle: 'ವಾಹನಗಳ ಆರೈಕೆ ಮತ್ತು ನಿರ್ವಹಣೆ' },
-  { icon: 'leaf', title: 'Gardening', kannada: 'ತೋಟಗಾರಿಕೆ', subtitle: 'Garden care and upkeep', kannadaSubtitle: 'ತೋಟ ಮತ್ತು ಸಸ್ಯಗಳ ಆರೈಕೆ' },
-  { icon: 'book', title: 'Education & Personal Assistance', kannada: 'ಶಿಕ್ಷಣ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸಹಾಯ', subtitle: 'Learning and everyday support', kannadaSubtitle: 'ಕಲಿಕೆ ಮತ್ತು ದೈನಂದಿನ ವೈಯಕ್ತಿಕ ಸಹಾಯ' },
-  { icon: 'box', title: 'Moving & Shifting', kannada: 'ಮನೆ ಬದಲಾವಣೆ', subtitle: 'Help with moving and relocation', kannadaSubtitle: 'ಮನೆ ಸ್ಥಳಾಂತರ ಮತ್ತು ಸಾಮಾನು ಸಾಗಣೆ' }
-]
 
 
 type SearchSuggestion = { id: string; label: string; detail: string; kind: 'service' | 'propertyType' | 'location' | 'listing'; value: string; location?: string }
 
-function HomepageSmartSearch({ onNavigate, kn }: { onNavigate: (page: string) => void; kn: boolean }) {
+function HomepageSmartSearch({ onNavigate, kn, listings, loadingListings }: { onNavigate: (page: string) => void; kn: boolean; listings: PropertyListing[]; loadingListings: boolean }) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(false)
-  const [listings, setListings] = useState<PropertyListing[]>([])
-  const [loadingListings, setLoadingListings] = useState(true)
-
-  useEffect(() => {
-    let activeRequest = true
-    marketplaceAPI.getProperties()
-      .then(items => { if (activeRequest) setListings(items) })
-      .catch(() => { if (activeRequest) setListings([]) })
-      .finally(() => { if (activeRequest) setLoadingListings(false) })
-    return () => { activeRequest = false }
-  }, [])
 
   const suggestions = useMemo<SearchSuggestion[]>(() => {
     const services: SearchSuggestion[] = serviceCategories.map(item => ({
-      id: `service-${item.title}`, label: kn ? item.kannada : item.title,
-      detail: [item.subtitle, item.title === 'Plumbing' ? 'plumber water leak taps' : item.title === 'Electrical' ? 'electrician wiring lights' : item.title === 'AC & Appliance Repair' ? 'AC technician refrigerator washing machine' : ''].filter(Boolean).join(' · '), kind: 'service', value: item.title
+      id: `service-${item.name}`, label: kn ? item.kannada : item.name,
+      detail: [item.subtitle, item.name === 'Plumbing' ? 'plumber water leak taps' : item.name === 'Electrical' ? 'electrician wiring lights' : item.name === 'AC & Appliance Repair' ? 'AC technician refrigerator washing machine' : ''].filter(Boolean).join(' · '), kind: 'service', value: item.name
     }))
     const propertyTypes: SearchSuggestion[] = [
       { id: 'type-land', label: kn ? 'ಕೃಷಿ ಭೂಮಿ' : 'Agricultural land', detail: kn ? 'ಆಸ್ತಿ ವಿಭಾಗ' : 'Property category', kind: 'propertyType', value: 'Agricultural land' },
@@ -136,26 +114,7 @@ function propertyPhotos(value: string): string[] {
   } catch { return [] }
 }
 
-function FeaturedProperties({ onNavigate, kn }: { onNavigate: (page: string) => void; kn: boolean }) {
-  const [properties, setProperties] = useState<PropertyListing[]>([])
-  const [loading, setLoading] = useState(true)
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    let active = true
-    marketplaceAPI.getProperties()
-      .then(items => {
-        if (!active) return
-        const latest = [...items]
-          .filter(item => item.status.toLowerCase() === 'published')
-          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-          .slice(0, 4)
-        setProperties(latest)
-      })
-      .catch(() => { if (active) setFailed(true) })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [])
+function FeaturedProperties({ onNavigate, kn, properties, loading, failed }: { onNavigate: (page: string) => void; kn: boolean; properties: PropertyListing[]; loading: boolean; failed: boolean }) {
 
   const openProperty = (item?: PropertyListing) => {
     if (item) sessionStorage.setItem('sahayak-home-search', JSON.stringify({ query: item.title, type: '', location: '' }))
@@ -219,6 +178,23 @@ function FeaturedProperties({ onNavigate, kn }: { onNavigate: (page: string) => 
 export default function HomePage({ onNavigate }: HomePageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
+  const [allProperties, setAllProperties] = useState<PropertyListing[]>([])
+  const [propertiesLoading, setPropertiesLoading] = useState(true)
+  const [propertiesFailed, setPropertiesFailed] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    marketplaceAPI.getProperties()
+      .then(items => { if (active) setAllProperties(items) })
+      .catch(() => { if (active) setPropertiesFailed(true) })
+      .finally(() => { if (active) setPropertiesLoading(false) })
+    return () => { active = false }
+  }, [])
+
+  const featuredProperties = useMemo(() => [...allProperties]
+    .filter(item => item.status.toLowerCase() === 'published')
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 4), [allProperties])
 
   return (
     <div className="new-home">
@@ -231,7 +207,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             <button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>{kn ? 'ಪ್ರಾರಂಭಿಸಿ' : 'Get started'} <VisualIcon name="arrow" size={17} /></button>
             <button className="new-btn new-btn-secondary" onClick={() => onNavigate('services')}>{kn ? 'ಸೇವೆಗಳನ್ನು ನೋಡಿ' : 'Explore services'}</button>
           </div>
-          <HomepageSmartSearch onNavigate={onNavigate} kn={kn} />
+          <HomepageSmartSearch onNavigate={onNavigate} kn={kn} listings={allProperties} loadingListings={propertiesLoading} />
           <div className="new-coverage"><VisualIcon name="pin" size={17} /> Bengaluru <b>·</b> Uttara Kannada <b>·</b> English & Kannada</div>
           <div className="hero-trust"><span><VisualIcon name="shield" size={15} /> {kn ? 'ವಿಶ್ವಾಸಾರ್ಹ ಸಹಾಯ' : 'Trusted local help'}</span><span><VisualIcon name="spark" size={15} /> {kn ? 'ಸರಳ ಮತ್ತು ವೇಗ' : 'Simple & convenient'}</span></div>
         </div>
@@ -271,7 +247,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      <FeaturedProperties onNavigate={onNavigate} kn={kn} />
+      <FeaturedProperties onNavigate={onNavigate} kn={kn} properties={featuredProperties} loading={propertiesLoading} failed={propertiesFailed} />
 
       <section className="new-section new-category-section">
         <div className="service-category-heading">
@@ -284,9 +260,9 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         </div>
         <div className="new-category-grid service-category-grid">
           {serviceCategories.map(category => (
-            <button className="new-category-card service-category-card" key={category.title} onClick={() => { sessionStorage.setItem('sahayak-service-search', category.title); onNavigate('services') }}>
+            <button className="new-category-card service-category-card" key={category.name} onClick={() => { sessionStorage.setItem('sahayak-service-search', category.name); onNavigate('services') }}>
               <span className="new-category-icon service-category-icon"><VisualIcon name={category.icon} size={23} /></span>
-              <span className="service-category-copy"><b>{kn ? category.kannada : category.title}</b><small>{kn ? category.kannadaSubtitle : category.subtitle}</small></span>
+              <span className="service-category-copy"><b>{kn ? category.kannada : category.name}</b><small>{kn ? category.kannadaSubtitle : category.subtitle}</small></span>
               <span className="category-chevron"><VisualIcon name="arrow" size={17} /></span>
             </button>
           ))}
