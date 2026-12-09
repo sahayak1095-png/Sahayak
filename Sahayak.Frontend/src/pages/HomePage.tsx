@@ -85,6 +85,11 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
 
       </section>
 
+      <section className="land-buyer-cta" aria-labelledby="land-buyer-title">
+        <div className="land-buyer-cta-art"><VisualIcon name="home" size={42} /><span>LAND • INVEST • GROW</span></div>
+        <div className="land-buyer-cta-copy"><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಜಮೀನನ್ನು ಹುಡುಕುತ್ತಿದ್ದೀರಾ?' : 'YOUR LAND SEARCH STARTS HERE'}</span><h2 id="land-buyer-title">{kn ? 'ಜಮೀನು ಖರೀದಿಸಲು ಬಯಸುತ್ತೀರಾ?' : 'Looking to Buy Land?'}</h2><p>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯಗಳನ್ನು ತಿಳಿಸಿ. ಸೂಕ್ತ ಜಮೀನಿನ ಆಯ್ಕೆಗಳನ್ನು ಹುಡುಕಲು ನಮ್ಮ ತಂಡ ಸಂಪರ್ಕಿಸುತ್ತದೆ.' : 'Tell us what you need. Our team will help you find land that matches your requirements.'}</p><button className="new-btn new-btn-primary" onClick={() => { setShowLandBuyerForm(true); setLandRequirementMessage(''); setLandRequirementError('') }}>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ಸಲ್ಲಿಸಿ' : 'Submit Your Requirement'} <VisualIcon name="arrow" size={17} /></button></div>
+      </section>
+
       <section className="new-section">
         <div className="new-section-heading">
           <span className="new-eyebrow"><i />{kn ? 'ಸಹಾಯಕದಲ್ಲಿ ಏನು ಮಾಡಬಹುದು?' : 'WHAT WOULD YOU LIKE TO DO?'}</span>
@@ -109,10 +114,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
         </div>
       </section>
 
-      <section className="land-buyer-cta" aria-labelledby="land-buyer-title">
-        <div className="land-buyer-cta-art"><VisualIcon name="home" size={42} /><span>LAND • INVEST • GROW</span></div>
-        <div className="land-buyer-cta-copy"><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಜಮೀನನ್ನು ಹುಡುಕುತ್ತಿದ್ದೀರಾ?' : 'YOUR LAND SEARCH STARTS HERE'}</span><h2 id="land-buyer-title">{kn ? 'ಜಮೀನು ಖರೀದಿಸಲು ಬಯಸುತ್ತೀರಾ?' : 'Looking to Buy Land?'}</h2><p>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯಗಳನ್ನು ತಿಳಿಸಿ. ಸೂಕ್ತ ಜಮೀನಿನ ಆಯ್ಕೆಗಳನ್ನು ಹುಡುಕಲು ನಮ್ಮ ತಂಡ ಸಂಪರ್ಕಿಸುತ್ತದೆ.' : 'Tell us what you need. Our team will help you find land that matches your requirements.'}</p><button className="new-btn new-btn-primary" onClick={() => { setShowLandBuyerForm(true); setLandRequirementMessage(''); setLandRequirementError('') }}>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ಸಲ್ಲಿಸಿ' : 'Submit Your Requirement'} <VisualIcon name="arrow" size={17} /></button></div>
-      </section>
+
 
       <section className="new-section new-category-section">
         <div className="new-section-heading compact-heading">
