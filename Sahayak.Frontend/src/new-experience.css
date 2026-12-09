@@ -1351,3 +1351,111 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .request-form-section { margin-bottom: 16px; padding-bottom: 16px; }
   .request-confirmation { width: calc(100% - 24px); margin: 36px auto 48px; padding: 24px 16px; }
 }
+
+
+/* Application-wide mobile responsiveness pass */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-width: 320px; overflow-x: hidden; }
+#root, .app, main { width: 100%; min-width: 0; }
+img, video, iframe, svg { max-width: 100%; }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { touch-action: manipulation; }
+main, section, article, aside, form, .dashboard-shell, .new-inner-page { min-width: 0; }
+@media (max-width: 900px) {
+  .nav { padding: 12px 18px; gap: 12px; }
+  .brand { gap: 9px; min-width: 0; }
+  .brand-mark { width: 36px; height: 36px; flex: 0 0 36px; }
+  .brand-name { font-size: 21px; }
+  .brand-sub { font-size: 10px; }
+  .controls { gap: 8px; min-width: 0; }
+  .hamburger, .language-picker, .nav-cta { margin-left: 0; }
+  .nav-links { gap: 14px; }
+  .location-trigger { max-width: 190px; }
+  .location-full-address { display: none; }
+  .dashboard-shell { width: min(100% - 28px, 100%); }
+  .dashboard-heading { gap: 14px; }
+  .dashboard-heading h1 { font-size: clamp(22px, 4vw, 32px); }
+  .admin-management-tabs { overflow-x: auto; overscroll-behavior-x: contain; white-space: nowrap; scrollbar-width: thin; }
+  .admin-management-tabs > * { flex: 0 0 auto; }
+}
+@media (max-width: 720px) {
+  .nav { position: sticky; padding: 10px 12px; align-items: center; }
+  .brand-copy { gap: 1px; }
+  .brand-name { font-size: 19px; }
+  .brand-sub { font-size: 9px; }
+  .controls { flex: 0 1 auto; gap: 6px; }
+  .hamburger { width: 40px; height: 40px; flex: 0 0 40px; }
+  .language-picker select { min-width: 0; max-width: 92px; padding: 9px 8px; font-size: 12px; }
+  .location-trigger { max-width: 138px; min-width: 0; padding: 7px 9px; gap: 6px; }
+  .location-trigger-copy { min-width: 0; }
+  .location-trigger-copy strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 82px; font-size: 12px; }
+  .location-trigger-copy > small:first-child { font-size: 8px; }
+  .location-panel { position: fixed; top: 68px; left: 10px; right: 10px; width: auto; max-height: calc(100dvh - 82px); overflow-y: auto; z-index: 100; }
+  .nav-links.open { position: absolute; top: calc(100% + 10px); left: 0; right: 0; z-index: 90; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 12px; border: 1px solid var(--line-soft); border-radius: 14px; background: var(--surface); box-shadow: 0 18px 40px rgba(15,61,57,.16); }
+  .nav-links.open .navlink { width: 100%; min-height: 44px; justify-content: flex-start; text-align: left; }
+  .new-section, .new-inner-section { padding-left: 16px; padding-right: 16px; }
+  .new-section-heading, .services-section-head, .new-results-heading { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .new-section-heading h2, .services-section-head h2 { font-size: clamp(23px, 6vw, 32px); }
+  .module-grid, .new-service-grid, .new-category-grid, .categories-grid-redesigned, .services-items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .property-search-panel, .services-items-section, .services-cta-section { padding: 16px; }
+  .property-search-panel > *, .property-search-row > *, .search-controls > * { min-width: 0; max-width: 100%; }
+  .dashboard-shell { width: calc(100% - 24px); padding: 16px 0 24px; }
+  .dashboard-heading { align-items: flex-start; flex-wrap: wrap; }
+  .dashboard-heading > div { min-width: 0; flex: 1 1 100%; }
+  .dashboard-heading > button { min-height: 40px; }
+  .admin-management-tabs { display: flex; gap: 6px; padding-bottom: 7px; }
+  .admin-management-tabs button { min-height: 40px; padding: 9px 12px; }
+  .admin-account-row, .dashboard-list-item { align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .admin-account-main { flex: 1 1 100%; min-width: 0; }
+  .admin-account-controls, .admin-account-actions { flex-wrap: wrap; }
+  .admin-account-actions button, .dashboard-actions button { flex: 1 1 auto; }
+  .admin-stats, .dashboard-stats, .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-card, .dashboard-panel, .admin-panel { min-width: 0; }
+  .dashboard-table-wrap, .table-responsive, .admin-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 620px; }
+  input, select, textarea { max-width: 100%; }
+  .new-btn, .new-button, .account-next { min-height: 44px; }
+  .modal, .dialog, .popup-panel { width: calc(100% - 24px); max-width: 560px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+  .quick-action-bar { max-width: calc(100vw - 24px); }
+}
+@media (max-width: 520px) {
+  .nav { padding: 9px 10px; gap: 6px; }
+  .brand-mark { width: 32px; height: 32px; flex-basis: 32px; border-radius: 11px; font-size: 16px; }
+  .brand-name { font-size: 17px; }
+  .brand-sub { font-size: 8px; }
+  .controls { gap: 5px; }
+  .hamburger { width: 36px; height: 36px; flex-basis: 36px; }
+  .language-picker select { max-width: 76px; padding: 8px 5px; font-size: 11px; }
+  .location-trigger { max-width: 104px; padding: 6px; }
+  .location-trigger-copy > small:first-child { display: none; }
+  .location-trigger-copy strong { max-width: 65px; font-size: 11px; }
+  .module-grid, .new-service-grid, .new-category-grid, .categories-grid-redesigned, .services-items-grid { grid-template-columns: minmax(0, 1fr); }
+  .module-card { min-height: 0; }
+  .property-type-grid, .property-grid, .featured-properties-grid, .testimonial-grid, .trust-grid { grid-template-columns: minmax(0, 1fr); }
+  .new-hero h1, .new-page-hero h1, .property-hero h1 { font-size: clamp(29px, 9vw, 40px); overflow-wrap: anywhere; }
+  .new-hero-actions, .hero-actions, .account-actions { flex-direction: column; align-items: stretch; }
+  .new-hero-actions > *, .hero-actions > *, .account-actions > * { width: 100%; }
+  .services-section-head { flex-direction: column; }
+  .services-total { align-items: flex-start; }
+  .dashboard-shell { width: calc(100% - 20px); }
+  .admin-stats, .dashboard-stats, .stats-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-account-controls { width: 100%; }
+  .admin-account-actions { width: 100%; }
+  .admin-account-actions button { min-width: 0; }
+  .dashboard-card, .dashboard-panel, .admin-panel { padding: 14px; }
+  .request-fields-grid, .field-row, .field-row.three { grid-template-columns: minmax(0, 1fr); }
+  .request-form { width: calc(100% - 16px); }
+  .request-booking-fee img { width: 156px; height: 156px; }
+  .account-card { padding: 18px 14px; }
+  .account-otp-input { width: 100%; max-width: 100%; }
+  .quick-action-bar { left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 360px) {
+  .brand-sub { display: none; }
+  .location-trigger { max-width: 88px; }
+  .location-trigger-copy strong { max-width: 52px; }
+  .language-picker select { max-width: 68px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
