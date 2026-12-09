@@ -75,7 +75,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .Where(x => x.VisitorFirebaseUid == uid)
             .OrderByDescending(x => x.CreatedAt)
             .Take(100)
-            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyType = x.PropertyListing!.PropertyType, PropertyReference = x.PropertyListing!.ReferenceId, PropertyCity = x.PropertyListing!.City, PropertyLocality = x.PropertyListing!.Locality, PropertyPrice = x.PropertyListing!.Price, PropertyArea = x.PropertyListing!.LandArea, PropertyAreaUnit = x.PropertyListing!.LandAreaUnit, PropertyImagesJson = x.PropertyListing!.ImagesJson, PropertyDescription = x.PropertyListing!.Description, x.PreferredDate, x.PreferredTime, x.ConfirmedDate, x.ConfirmedTime, x.MeetupLocationUrl, x.MeetupInstructions, x.PaymentStatus, x.VisitFeeAmount, x.AdminRemarks, x.Status, x.CreatedAt })
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyType = x.PropertyListing!.PropertyType, PropertyReference = x.PropertyListing!.ReferenceId, PropertyCity = x.PropertyListing!.City, PropertyLocality = x.PropertyListing!.Locality, PropertyPrice = x.PropertyListing!.Price, PropertyArea = x.PropertyListing!.LandArea, PropertyAreaUnit = x.PropertyListing!.LandAreaUnit, PropertyImagesJson = x.PropertyListing!.ImagesJson, PropertyDescription = x.PropertyListing!.Description, x.PreferredDate, x.PreferredTime, x.AdminAdjustedDate, x.AdminAdjustedTime, x.ConfirmedDate, x.ConfirmedTime, x.MeetupLocationUrl, x.MeetupInstructions, x.PaymentStatus, x.VisitFeeAmount, x.AdminRemarks, x.Status, x.CreatedAt })
             .ToListAsync();
         return Ok(rows);
     }
@@ -103,7 +103,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .Where(x => x.PropertyListing!.OwnerFirebaseUid == uid)
             .OrderByDescending(x => x.CreatedAt)
             .Take(100)
-            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.ConfirmedDate, x.ConfirmedTime, x.MeetupLocationUrl, x.MeetupInstructions, x.PaymentStatus, x.VisitFeeAmount, x.AdminRemarks, x.Status, x.CreatedAt, PropertyType = x.PropertyListing!.PropertyType, PropertyCity = x.PropertyListing!.City, PropertyLocality = x.PropertyListing!.Locality, PropertyPrice = x.PropertyListing!.Price, PropertyArea = x.PropertyListing!.LandArea, PropertyAreaUnit = x.PropertyListing!.LandAreaUnit, PropertyImagesJson = x.PropertyListing!.ImagesJson, PropertyDescription = x.PropertyListing!.Description })
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.AdminAdjustedDate, x.AdminAdjustedTime, x.ConfirmedDate, x.ConfirmedTime, x.MeetupLocationUrl, x.MeetupInstructions, x.PaymentStatus, x.VisitFeeAmount, x.AdminRemarks, x.Status, x.CreatedAt, PropertyType = x.PropertyListing!.PropertyType, PropertyCity = x.PropertyListing!.City, PropertyLocality = x.PropertyListing!.Locality, PropertyPrice = x.PropertyListing!.Price, PropertyArea = x.PropertyListing!.LandArea, PropertyAreaUnit = x.PropertyListing!.LandAreaUnit, PropertyImagesJson = x.PropertyListing!.ImagesJson, PropertyDescription = x.PropertyListing!.Description })
             .ToListAsync();
         return Ok(rows);
     }
@@ -147,7 +147,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .OrderByDescending(x => x.CreatedAt).Take(250)
             .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title,
                 PropertyReference = x.PropertyListing!.ReferenceId, OwnerFirebaseUid = x.PropertyListing!.OwnerFirebaseUid,
-                x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.ConfirmedDate, x.ConfirmedTime,
+                x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.AdminAdjustedDate, x.AdminAdjustedTime, x.ConfirmedDate, x.ConfirmedTime,
                 x.MeetupLocationUrl, x.MeetupInstructions, x.PaymentStatus, x.VisitFeeAmount, x.AdminRemarks,
                 PropertyType = x.PropertyListing!.PropertyType, PropertyCity = x.PropertyListing!.City,
                 PropertyLocality = x.PropertyListing!.Locality, PropertyPrice = x.PropertyListing!.Price,
@@ -194,8 +194,8 @@ public class DashboardController(SahayakContext db) : ControllerBase
             return BadRequest("Enter a valid Google Maps URL.");
         if (!string.IsNullOrWhiteSpace(dto.Name)) item.Name = dto.Name.Trim();
         if (!string.IsNullOrWhiteSpace(dto.Phone)) item.Phone = dto.Phone.Trim();
-        item.PreferredDate = DateTime.SpecifyKind(dto.PreferredDate, DateTimeKind.Utc);
-        item.PreferredTime = dto.PreferredTime.Trim();
+        item.AdminAdjustedDate = dto.AdminAdjustedDate.HasValue ? DateTime.SpecifyKind(dto.AdminAdjustedDate.Value, DateTimeKind.Utc) : null;
+        item.AdminAdjustedTime = dto.AdminAdjustedTime?.Trim();
         item.ConfirmedDate = dto.ConfirmedDate.HasValue ? DateTime.SpecifyKind(dto.ConfirmedDate.Value, DateTimeKind.Utc) : null;
         item.ConfirmedTime = dto.ConfirmedTime?.Trim();
         item.MeetupLocationUrl = dto.MeetupLocationUrl?.Trim();
@@ -237,6 +237,8 @@ public class AdminPropertyVisitUpdateDto
     [Required, MaxLength(20)] public string Phone { get; set; } = string.Empty;
     public DateTime PreferredDate { get; set; }
     [Required, MaxLength(40)] public string PreferredTime { get; set; } = string.Empty;
+    public DateTime? AdminAdjustedDate { get; set; }
+    [MaxLength(40)] public string? AdminAdjustedTime { get; set; }
     public DateTime? ConfirmedDate { get; set; }
     [MaxLength(40)] public string? ConfirmedTime { get; set; }
     [MaxLength(1000)] public string? MeetupLocationUrl { get; set; }
