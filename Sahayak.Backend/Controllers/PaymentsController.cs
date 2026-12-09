@@ -93,6 +93,8 @@ public class PaymentsController(SahayakContext db) : ControllerBase
         payment.AdminNote = string.IsNullOrWhiteSpace(dto.AdminNote) ? null : dto.AdminNote.Trim();
         payment.UpdatedByFirebaseUid = FirebaseUid ?? string.Empty;
         payment.UpdatedAt = now;
+        if (dto.Status == "Paid" && booking.Status == "Rejected")
+            return BadRequest("A rejected booking cannot be marked paid. Process its refund instead.");
         if (dto.Status == "Paid" && booking.Status == "Payment Pending")
         {
             booking.Status = "New";
