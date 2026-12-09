@@ -1079,3 +1079,113 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .location-picker { max-width:calc(100vw - 166px); }
   .language-picker,.language-picker select { flex-basis:96px; width:96px; }
 }
+
+
+/* Final mobile header layout: reserve separate grid columns for location, menu and language. */
+@media (max-width: 640px) {
+  .controls {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 48px 104px;
+    grid-template-rows: 48px;
+    align-items: center;
+    column-gap: 9px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    position: relative;
+  }
+  .location-picker {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    justify-self: stretch;
+  }
+  .location-trigger {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 5px 8px;
+    gap: 7px;
+  }
+  .location-pin {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+  }
+  .location-trigger-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .location-trigger-copy small {
+    font-size: 8px;
+    white-space: nowrap;
+  }
+  .location-trigger-copy strong {
+    display: block;
+    max-width: 100%;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .location-chevron { flex: 0 0 auto; }
+  .hamburger {
+    grid-column: 2;
+    grid-row: 1;
+    display: inline-flex;
+    justify-self: center;
+    align-self: center;
+    flex: none;
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px;
+    height: 48px;
+    min-height: 48px;
+    margin: 0 !important;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .nav-links.open {
+    position: absolute;
+    z-index: 60;
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
+    width: min(280px, calc(100vw - 28px));
+  }
+  .language-picker {
+    grid-column: 3;
+    grid-row: 1;
+    width: 104px;
+    min-width: 0;
+    margin: 0 !important;
+    justify-self: end;
+  }
+  .language-picker select {
+    display: block;
+    width: 104px;
+    min-width: 0;
+    min-height: 46px;
+    padding: 8px 9px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr) 44px 88px;
+    column-gap: 6px;
+  }
+  .hamburger {
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .language-picker, .language-picker select {
+    width: 88px;
+  }
+}
