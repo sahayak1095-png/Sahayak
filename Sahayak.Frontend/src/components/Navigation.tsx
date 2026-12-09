@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { marketplaceAPI, type SavedAccountAddress } from '../services/api'
@@ -30,6 +30,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle')
   const [geoMessage, setGeoMessage] = useState('')
   const [pendingAddress, setPendingAddress] = useState<AddressDetails | null>(null)
+  const accountAddressLoaded = useRef(false)
   const [savedAddress, setSavedAddress] = useState(() => {
     try { return JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')?.formattedAddress || '' } catch { return '' }
   })
@@ -37,35 +38,30 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const filteredLocations = locationOptions.filter(item => item.toLowerCase().includes(locationSearch.toLowerCase()))
 
   useEffect(() => {
-    let active = true
     const loadAccountAddress = async () => {
-      if (!getCurrentFirebaseUser()) return
+      if (!getCurrentFirebaseUser() || accountAddressLoaded.current) return
+      accountAddressLoaded.current = true
       try {
+        const cached = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null') as SavedAccountAddress | null
         const profile = await marketplaceAPI.getMyProfile()
-        if (!active) return
-        if (profile.savedAddress) {
+        // A location selected on this device is authoritative; never replace it during navigation.
+        if (cached?.city && cached?.formattedAddress) {
+          setSavedAddress(cached.formattedAddress)
+          await marketplaceAPI.saveMyAddress(cached).catch(() => undefined)
+          return
+        }
+        if (profile.savedAddress?.formattedAddress) {
           localStorage.setItem('sahayak-location-details', JSON.stringify(profile.savedAddress))
           setSavedAddress(profile.savedAddress.formattedAddress)
           onLocationChange(getPreferredLocation(profile.savedAddress))
-          return
-        }
-        // If this device already has a chosen location, sync it to the signed-in account once.
-        try {
-          const cached = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null') as SavedAccountAddress | null
-          if (cached?.city && cached?.formattedAddress) {
-            await marketplaceAPI.saveMyAddress(cached)
-            if (active) setSavedAddress(cached.formattedAddress)
-          }
-        } catch {
-          // Keep the cached location available on this device if account sync is not possible yet.
         }
       } catch {
-        // Keep the current device's cached location if the account address cannot be loaded.
+        accountAddressLoaded.current = false
+        // Keep the current device's selected location if the account profile is unavailable.
       }
     }
     void loadAccountAddress()
-    return () => { active = false }
-  }, [currentPage])
+  }, [currentPage, onLocationChange])
 
   useEffect(() => {
     if (!navOpen) return
@@ -98,21 +94,53 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     navigator.geolocation.getCurrentPosition(async position => {
       try {
         const { latitude, longitude, accuracy } = position.coords
-        if (!Number.isFinite(accuracy) || accuracy > 1000) {
+        if (!Number.isFinite(accuracy) || accuracy > 5000) {
           setGeoStatus('error')
-          setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳದ ನಿಖರತೆ ಕಡಿಮೆಯಾಗಿದೆ. ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ Precise location ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'GPS accuracy is too low to identify your area reliably. Turn on Precise location in your phone settings and try again.')
+          setGeoMessage(lang === 'kn' ? 'GPS ಸ್ಥಳದ ನಿಖರತೆ ಸಾಕಾಗಿಲ್ಲ. Location ಸೇವೆ ಆನ್ ಮಾಡಿ ಹೊರಾಂಗಣದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Your GPS reading is too imprecise to identify the area. Turn on device location and try again outdoors.')
           return
         }
-        const response = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
-          { headers: { Accept: 'application/json' } }
-        )
-        if (!response.ok) throw new Error('reverse-geocode-failed')
-        const data = await response.json()
-        const a = data.address || {}
+
+        // Try OpenStreetMap first, then use a second reverse-geocoding source if it is unavailable.
+        let a: Record<string, string> = {}
+        let formattedAddress = ''
+        try {
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=17&addressdetails=1`,
+            { headers: { Accept: 'application/json' } }
+          )
+          if (response.ok) {
+            const data = await response.json()
+            a = data.address || {}
+            formattedAddress = String(data.display_name || '')
+          }
+        } catch {
+          // Continue with the fallback geocoder below.
+        }
+
+        if (!formattedAddress || !(a.neighbourhood || a.suburb || a.city || a.town || a.village || a.municipality)) {
+          const fallbackResponse = await fetch(
+            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`,
+            { headers: { Accept: 'application/json' } }
+          )
+          if (!fallbackResponse.ok) throw new Error('reverse-geocode-failed')
+          const fallback = await fallbackResponse.json()
+          const locality = fallback.locality || fallback.city || fallback.localityInfo?.administrative?.[0]?.name || ''
+          const subdivision = fallback.localityInfo?.administrative?.[1]?.name || ''
+          a = {
+            neighbourhood: fallback.locality || '',
+            suburb: fallback.city || '',
+            city: fallback.city || fallback.locality || '',
+            state_district: subdivision,
+            state: fallback.principalSubdivision || '',
+            postcode: fallback.postcode || '',
+            country: fallback.countryName || ''
+          }
+          formattedAddress = [locality, fallback.city, subdivision, fallback.principalSubdivision, fallback.countryName].filter(Boolean).filter((value, index, values) => values.indexOf(value) === index).join(', ')
+        }
+
         const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
         const details: AddressDetails = {
-          formattedAddress: String(data.display_name || [a.house_number, a.road, a.neighbourhood || a.suburb, city, a.state_district, a.state, a.postcode, a.country].filter(Boolean).join(', ')),
+          formattedAddress: String(formattedAddress || [a.house_number, a.road, a.neighbourhood || a.suburb, city, a.state_district, a.state, a.postcode, a.country].filter(Boolean).join(', ')),
           houseNumber: a.house_number || '',
           road: a.road || a.pedestrian || a.residential || '',
           neighbourhood: a.neighbourhood || a.quarter || a.residential || '',
@@ -142,7 +170,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       } else {
         setGeoMessage(lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ. GPS ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Could not get your location. Turn on device location and try again.')
       }
-    }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 })
+    }, { enableHighAccuracy: true, timeout: 45000, maximumAge: 10000 })
   }
 
   const persistManualLocation = (city: string) => {
