@@ -43,6 +43,8 @@ public class ServiceRequestDto
     public string? PreferredTime { get; set; }
     public string? Notes { get; set; }
     public string Status { get; set; } = string.Empty;
+    public string PaymentStatus { get; set; } = "Unpaid";
+    public decimal BookingFeeAmount { get; set; }
     public DateTime SubmittedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }
