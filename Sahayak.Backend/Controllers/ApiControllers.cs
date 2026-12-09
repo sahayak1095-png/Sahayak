@@ -122,6 +122,11 @@ public class RequestsController : ControllerBase
                 request.PaymentStatus = payment.Status;
                 request.BookingFeeAmount = payment.Amount ?? 0m;
             }
+            else
+            {
+                request.PaymentStatus = "Not tracked (legacy booking)";
+                request.BookingFeeAmount = 0m;
+            }
         }
         return Ok(requests);
     }
