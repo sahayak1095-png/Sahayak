@@ -230,16 +230,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         setGeoMessage(lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ. GPS ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Could not get your location. Turn on device location and try again.')
       }
     }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 })
-      setGeoStatus('error')
-      const code = typeof error === 'object' && error !== null && 'code' in error ? Number((error as GeolocationPositionError).code) : 0
-      if (code === 1) {
-        setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿಸಿ.' : 'Location permission was denied. Allow it in your browser settings and try again.')
-      } else if (code === 3) {
-        setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳ ಪತ್ತೆ ಸಮಯ ಮೀರಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Location request timed out. Please try again.')
-      } else {
-        setGeoMessage(lang === 'kn' ? 'ನಿಖರವಾದ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಸ್ಥಳವನ್ನು ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.' : 'Could not retrieve a reliable address. Please choose your area manually.')
-      }
-    }
   }
 
   const searchManualLocation = async () => {
