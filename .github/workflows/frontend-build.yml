@@ -25,5 +25,14 @@ jobs:
           cache-dependency-path: Sahayak.Frontend/package-lock.json
       - name: Install
         run: npm install
+      - name: Capture dependency audit report
+        run: npm audit --json > npm-audit-report.json || true
+      - name: Upload dependency audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-npm-audit-report
+          path: Sahayak.Frontend/npm-audit-report.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Build
         run: npm run build
