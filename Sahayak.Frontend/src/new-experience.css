@@ -1186,3 +1186,17 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media(max-width:1050px){.new-category-grid.service-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.service-category-heading{align-items:flex-start;flex-direction:column;gap:10px}.new-category-grid.service-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.new-category-card.service-category-card{min-height:160px;padding:13px;gap:10px}.service-category-icon{width:42px;height:42px;flex-basis:42px}.service-category-copy b{font-size:11px}.service-category-copy small{font-size:9px}.service-category-footer{align-items:flex-start;flex-direction:column;gap:7px}}
 @media(prefers-reduced-motion:reduce){.new-category-card.service-category-card,.service-category-icon{transition:none}}
+
+/* Homepage trust and safety */
+.homepage-trust-section { background:linear-gradient(180deg,rgba(237,243,238,.38),rgba(255,255,255,0)); }
+.homepage-trust-heading { max-width:720px; margin:0 auto 25px; text-align:center; }
+.homepage-trust-heading h2 { margin:10px 0 9px; color:var(--ink); font-size:clamp(25px,3vw,36px); line-height:1.16; }
+.homepage-trust-heading p { margin:0; color:var(--ink-faint); font-size:13px; line-height:1.65; }
+.homepage-trust-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.homepage-trust-card { min-width:0; padding:21px 18px; border:1px solid var(--line); border-radius:17px; background:var(--surface); box-shadow:0 7px 22px rgba(15,61,57,.045); }
+.homepage-trust-icon { display:grid; place-items:center; width:46px; height:46px; margin-bottom:16px; border-radius:14px; background:rgba(29,114,104,.09); color:var(--teal); }
+.homepage-trust-card h3 { margin:0 0 8px; color:var(--ink); font-size:14px; line-height:1.35; }
+.homepage-trust-card p { margin:0; color:var(--ink-faint); font-size:11px; line-height:1.65; }
+@media(max-width:900px) { .homepage-trust-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:560px) { .homepage-trust-section { padding-top:38px; padding-bottom:42px; } .homepage-trust-heading { text-align:left; } .homepage-trust-grid { gap:10px; } .homepage-trust-card { padding:15px 13px; border-radius:14px; } .homepage-trust-icon { width:39px; height:39px; margin-bottom:12px; border-radius:11px; } .homepage-trust-card h3 { font-size:12px; } .homepage-trust-card p { font-size:10px; } }
+@media(prefers-reduced-motion:reduce) { .homepage-trust-card { scroll-behavior:auto; } }
