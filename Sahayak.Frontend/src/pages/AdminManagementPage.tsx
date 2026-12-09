@@ -144,10 +144,10 @@ export default function AdminManagementPage() {
         <span className={`dashboard-status ${row.verificationStatus.toLowerCase()}`}>{row.verificationStatus}</span>
         <span className={`dashboard-status ${row.status.toLowerCase()}`}>{row.status}</span>
         <div className="admin-account-actions">
-          {row.verificationStatus === 'Pending' && <button className="new-btn new-btn-primary" disabled={!!busyUid} onClick={() => void moderate(row, 'verify')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Verify'}</button>}
-          {!rejected && !suspended && <button className="new-btn new-btn-secondary" disabled={!!busyUid} onClick={() => void moderate(row, 'suspend')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Suspend'}</button>}
-          {suspended && <button className="new-btn new-btn-primary" disabled={!!busyUid} onClick={() => void moderate(row, 'activate')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Reactivate'}</button>}
-          {row.verificationStatus === 'Pending' && <button className="new-btn new-btn-secondary" disabled={!!busyUid} onClick={() => void moderate(row, 'reject')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Reject'}</button>}
+          {row.verificationStatus === 'Pending' && <button className="new-btn new-btn-primary" disabled={!!busyUid} aria-busy={busyUid === row.firebaseUid} onClick={() => void moderate(row, 'verify')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Verify'}</button>}
+          {!rejected && !suspended && <button className="new-btn new-btn-secondary" disabled={!!busyUid} aria-busy={busyUid === row.firebaseUid} onClick={() => void moderate(row, 'suspend')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Suspend'}</button>}
+          {suspended && <button className="new-btn new-btn-primary" disabled={!!busyUid} aria-busy={busyUid === row.firebaseUid} onClick={() => void moderate(row, 'activate')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Reactivate'}</button>}
+          {row.verificationStatus === 'Pending' && <button className="new-btn new-btn-secondary" disabled={!!busyUid} aria-busy={busyUid === row.firebaseUid} onClick={() => void moderate(row, 'reject')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Reject'}</button>}
         </div>
       </div>
     </article>
