@@ -187,6 +187,14 @@ export const requestsAPI = {
     return response.json();
   },
 
+  decideProviderBooking: async (id: number, decision: 'Accepted' | 'Rejected'): Promise<ServiceRequest> => {
+    const response = await fetch(`${API_BASE_URL}/requests/${id}/provider-decision`, {
+      method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ decision })
+    });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update this booking.');
+    return response.json();
+  },
+
   getById: async (id: number): Promise<ServiceRequest> => {
     const response = await fetch(`${API_BASE_URL}/requests/${id}`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Failed to fetch request');
@@ -759,7 +767,7 @@ export interface ServicePaymentSummary {
   serviceRequestId: number;
   referenceId: string;
   status: string;
-  paymentStatus: 'Unpaid' | 'Paid' | 'Refunded' | 'Failed';
+  paymentStatus: 'Unpaid' | 'Pending Verification' | 'Paid' | 'Refund Due' | 'Refunded' | 'Failed';
   amount?: number | null;
   method?: string | null;
   transactionReference?: string | null;
