@@ -10,6 +10,9 @@ interface NavigationProps {
   onLocationChange: (location: string) => void
 }
 
+const getPreferredLocation = (address: Pick<AddressDetails, 'neighbourhood' | 'suburb' | 'city'>) =>
+  address.neighbourhood || address.suburb || address.city
+
 const MENU_OPTIONS = [
   { page: 'home', labelKey: 'nav.home' },
   { page: 'services', labelKey: 'nav.services' },
@@ -43,7 +46,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         if (profile.savedAddress) {
           localStorage.setItem('sahayak-location-details', JSON.stringify(profile.savedAddress))
           setSavedAddress(profile.savedAddress.formattedAddress)
-          onLocationChange(profile.savedAddress.city)
+          onLocationChange(getPreferredLocation(profile.savedAddress))
           return
         }
         // If this device already has a chosen location, sync it to the signed-in account once.
@@ -94,7 +97,12 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     setGeoStatus('locating')
     navigator.geolocation.getCurrentPosition(async position => {
       try {
-        const { latitude, longitude } = position.coords
+        const { latitude, longitude, accuracy } = position.coords
+        if (!Number.isFinite(accuracy) || accuracy > 1000) {
+          setGeoStatus('error')
+          setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳದ ನಿಖರತೆ ಕಡಿಮೆಯಾಗಿದೆ. ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ Precise location ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'GPS accuracy is too low to identify your area reliably. Turn on Precise location in your phone settings and try again.')
+          return
+        }
         const response = await fetch(
           `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
           { headers: { Accept: 'application/json' } }
@@ -107,8 +115,8 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           formattedAddress: String(data.display_name || [a.house_number, a.road, a.neighbourhood || a.suburb, city, a.state_district, a.state, a.postcode, a.country].filter(Boolean).join(', ')),
           houseNumber: a.house_number || '',
           road: a.road || a.pedestrian || a.residential || '',
-          neighbourhood: a.neighbourhood || a.quarter || '',
-          suburb: a.suburb || a.city_district || '',
+          neighbourhood: a.neighbourhood || a.quarter || a.residential || '',
+          suburb: a.suburb || a.city_district || a.hamlet || '',
           city,
           district: a.state_district || a.county || '',
           state: a.state || '',
@@ -117,7 +125,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           latitude,
           longitude
         }
-        if (!details.formattedAddress || !city) throw new Error('address-not-found')
+        if (!details.formattedAddress || !(details.neighbourhood || details.suburb || city)) throw new Error('address-not-found')
         setPendingAddress(details)
         setGeoStatus('success')
         setGeoMessage(lang === 'kn' ? 'ಪತ್ತೆಯಾದ ವಿಳಾಸವನ್ನು ಪರಿಶೀಲಿಸಿ.' : 'Please review the detected address before confirming.')
@@ -134,7 +142,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       } else {
         setGeoMessage(lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ. GPS ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Could not get your location. Turn on device location and try again.')
       }
-    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 })
+    }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 })
   }
 
   const persistManualLocation = (city: string) => {
@@ -157,7 +165,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     const address = pendingAddress as SavedAccountAddress
     localStorage.setItem('sahayak-location-details', JSON.stringify(address))
     setSavedAddress(address.formattedAddress)
-    onLocationChange(address.city)
+    onLocationChange(getPreferredLocation(address))
     setLocationSearch('')
     const user = getCurrentFirebaseUser()
     if (user) {
