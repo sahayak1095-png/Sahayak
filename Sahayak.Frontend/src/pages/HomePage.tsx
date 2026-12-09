@@ -7,17 +7,17 @@ interface HomePageProps {
   onNavigate: (page: string) => void
 }
 
-const serviceCategories: { icon: VisualIconName; title: string; kannada: string; subtitle: string }[] = [
-  { icon: 'bolt', title: 'Electrical', kannada: 'ಎಲೆಕ್ಟ್ರಿಕಲ್', subtitle: 'Repairs, wiring & installations' },
-  { icon: 'droplet', title: 'Plumbing', kannada: 'ಪ್ಲಂಬಿಂಗ್', subtitle: 'Leaks, fittings & maintenance' },
-  { icon: 'snow', title: 'AC & Appliance Repair', kannada: 'ಎಸಿ ಮತ್ತು ಉಪಕರಣ ರಿಪೇರಿ', subtitle: 'Service for everyday appliances' },
-  { icon: 'clean', title: 'Home Cleaning', kannada: 'ಮನೆ ಸ್ವಚ್ಛತೆ', subtitle: 'A cleaner, more comfortable home' },
-  { icon: 'tools', title: 'Carpentry', kannada: 'ಮರಗೆಲಸ', subtitle: 'Furniture, doors & woodwork' },
-  { icon: 'paint', title: 'Painting & Home Maintenance', kannada: 'ಪೇಂಟಿಂಗ್ ಮತ್ತು ನಿರ್ವಹಣೆ', subtitle: 'Refresh and maintain your space' },
-  { icon: 'car', title: 'Vehicle Care', kannada: 'ವಾಹನ ಆರೈಕೆ', subtitle: 'Care and maintenance for vehicles' },
-  { icon: 'leaf', title: 'Gardening', kannada: 'ತೋಟಗಾರಿಕೆ', subtitle: 'Garden care and upkeep' },
-  { icon: 'book', title: 'Education & Personal Assistance', kannada: 'ಶಿಕ್ಷಣ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸಹಾಯ', subtitle: 'Learning and everyday support' },
-  { icon: 'box', title: 'Moving & Shifting', kannada: 'ಮನೆ ಬದಲಾವಣೆ', subtitle: 'Help with moving and relocation' }
+const serviceCategories: { icon: VisualIconName; title: string; kannada: string; subtitle: string; kannadaSubtitle: string }[] = [
+  { icon: 'bolt', title: 'Electrical', kannada: 'ಎಲೆಕ್ಟ್ರಿಕಲ್', subtitle: 'Repairs, wiring & installations', kannadaSubtitle: 'ವೈರಿಂಗ್, ದುರಸ್ತಿ ಮತ್ತು ಅಳವಡಿಕೆ' },
+  { icon: 'droplet', title: 'Plumbing', kannada: 'ಪ್ಲಂಬಿಂಗ್', subtitle: 'Leaks, fittings & maintenance', kannadaSubtitle: 'ಸೋರಿಕೆ, ಪೈಪ್ ಮತ್ತು ನಲ್ಲಿಗಳ ದುರಸ್ತಿ' },
+  { icon: 'snow', title: 'AC & Appliance Repair', kannada: 'ಎಸಿ ಮತ್ತು ಉಪಕರಣ ರಿಪೇರಿ', subtitle: 'Service for everyday appliances', kannadaSubtitle: 'ಎಸಿ ಮತ್ತು ಗೃಹೋಪಯೋಗಿ ಉಪಕರಣಗಳ ಸೇವೆ' },
+  { icon: 'clean', title: 'Home Cleaning', kannada: 'ಮನೆ ಸ್ವಚ್ಛತೆ', subtitle: 'A cleaner, more comfortable home', kannadaSubtitle: 'ಮನೆ ಸ್ವಚ್ಛತೆ ಮತ್ತು ನಿರ್ವಹಣೆ' },
+  { icon: 'tools', title: 'Carpentry', kannada: 'ಮರಗೆಲಸ', subtitle: 'Furniture, doors & woodwork', kannadaSubtitle: 'ಪೀಠೋಪಕರಣ, ಬಾಗಿಲು ಮತ್ತು ಮರಗೆಲಸ' },
+  { icon: 'paint', title: 'Painting & Home Maintenance', kannada: 'ಪೇಂಟಿಂಗ್ ಮತ್ತು ನಿರ್ವಹಣೆ', subtitle: 'Refresh and maintain your space', kannadaSubtitle: 'ಬಣ್ಣ ಹಚ್ಚುವುದು ಮತ್ತು ಮನೆ ನಿರ್ವಹಣೆ' },
+  { icon: 'car', title: 'Vehicle Care', kannada: 'ವಾಹನ ಆರೈಕೆ', subtitle: 'Care and maintenance for vehicles', kannadaSubtitle: 'ವಾಹನಗಳ ಆರೈಕೆ ಮತ್ತು ನಿರ್ವಹಣೆ' },
+  { icon: 'leaf', title: 'Gardening', kannada: 'ತೋಟಗಾರಿಕೆ', subtitle: 'Garden care and upkeep', kannadaSubtitle: 'ತೋಟ ಮತ್ತು ಸಸ್ಯಗಳ ಆರೈಕೆ' },
+  { icon: 'book', title: 'Education & Personal Assistance', kannada: 'ಶಿಕ್ಷಣ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸಹಾಯ', subtitle: 'Learning and everyday support', kannadaSubtitle: 'ಕಲಿಕೆ ಮತ್ತು ದೈನಂದಿನ ವೈಯಕ್ತಿಕ ಸಹಾಯ' },
+  { icon: 'box', title: 'Moving & Shifting', kannada: 'ಮನೆ ಬದಲಾವಣೆ', subtitle: 'Help with moving and relocation', kannadaSubtitle: 'ಮನೆ ಸ್ಥಳಾಂತರ ಮತ್ತು ಸಾಮಾನು ಸಾಗಣೆ' }
 ]
 
 
@@ -274,20 +274,27 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       <FeaturedProperties onNavigate={onNavigate} kn={kn} />
 
       <section className="new-section new-category-section">
-        <div className="new-section-heading compact-heading">
-          <span className="new-eyebrow"><i />{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'EVERYDAY SERVICES'}</span>
-          <h2>{kn ? 'ನಿಮ್ಮ ಕೆಲಸಕ್ಕೆ ಸರಿಯಾದ ಸಹಾಯ' : 'Help for the jobs on your list.'}</h2>
+        <div className="service-category-heading">
+          <div className="new-section-heading compact-heading">
+            <span className="new-eyebrow"><i />{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'SERVICES FOR EVERYDAY LIFE'}</span>
+            <h2>{kn ? 'ನಿಮಗೆ ಬೇಕಾದ ಸೇವೆಯನ್ನು ಕಂಡುಕೊಳ್ಳಿ' : 'What can we help you with?'}</h2>
+            <p>{kn ? 'ವಿಶ್ವಾಸಾರ್ಹ ಸ್ಥಳೀಯ ಸಹಾಯಕ್ಕಾಗಿ ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Browse by category and find the right local help for the job.'}</p>
+          </div>
+          <span className="service-category-count">{kn ? '10 ಸೇವಾ ವಿಭಾಗಗಳು' : '10 service categories'}</span>
         </div>
-        <div className="new-category-grid">
-          {serviceCategories.map(category => (
-            <button className="new-category-card" key={category.title} onClick={() => onNavigate('services')}>
-              <span className="new-category-icon"><VisualIcon name={category.icon} size={21} /></span>
-              <span><b>{kn ? category.kannada : category.title}</b><small>{category.subtitle}</small></span>
+        <div className="new-category-grid service-category-grid">
+          {serviceCategories.map((category, index) => (
+            <button className="new-category-card service-category-card" key={category.title} onClick={() => { sessionStorage.setItem('sahayak-service-search', category.title); onNavigate('services') }}>
+              <span className="new-category-icon service-category-icon"><VisualIcon name={category.icon} size={23} /></span>
+              <span className="service-category-copy"><b>{kn ? category.kannada : category.title}</b><small>{kn ? category.kannadaSubtitle : category.subtitle}</small></span>
               <span className="category-chevron"><VisualIcon name="arrow" size={17} /></span>
             </button>
           ))}
         </div>
-        <button className="new-text-link" onClick={() => onNavigate('services')}>{kn ? 'ಎಲ್ಲಾ ಸೇವೆಗಳನ್ನು ನೋಡಿ' : 'View all services'} <span>→</span></button>
+        <div className="service-category-footer">
+          <span>{kn ? 'ನಿಮಗೆ ಬೇಕಾದ ಸೇವೆ ಕಾಣುತ್ತಿಲ್ಲವೇ?' : 'Can’t find the service you need?'}</span>
+          <button className="new-text-link" onClick={() => onNavigate('services')}>{kn ? 'ಎಲ್ಲಾ ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore all services'} <span>→</span></button>
+        </div>
       </section>
 
       <section className="new-bottom-cta">
