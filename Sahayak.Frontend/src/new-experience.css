@@ -1053,3 +1053,29 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
  .page-transition,.booking-progress li.complete .booking-progress-dot,.booking-progress li.current .booking-progress-dot,.app-toast { animation:none; }
  .new-btn,.booking-progress li .booking-progress-dot { transition:none; }
 }
+
+
+/* Mobile location header: keep the selected city compact and the full address in the picker only. */
+.location-trigger { min-width:0; max-width:100%; }
+.location-trigger-copy { flex:1 1 auto; min-width:0; }
+.location-trigger-copy strong { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.location-chevron { flex:0 0 auto; }
+@media (max-width:640px) {
+  .nav { flex-wrap:wrap; align-items:center; row-gap:9px; padding:10px 14px; }
+  .brand { flex:1 1 100%; width:100%; }
+  .controls { display:flex; flex:1 1 100%; width:100%; min-width:0; align-items:center; justify-content:space-between; gap:8px; }
+  .location-picker { flex:1 1 auto; min-width:0; max-width: min(190px, calc(100vw - 170px)); }
+  .location-trigger { width:100%; min-height:42px; padding:5px 8px; gap:7px; border-radius:13px; }
+  .location-pin { flex:0 0 28px; width:28px; height:28px; }
+  .location-trigger-copy small { font-size:8px; }
+  .location-trigger-copy strong { max-width:100%; font-size:12px; }
+  .location-full-address { display:none; }
+  .hamburger { flex:0 0 42px; }
+  .language-picker { flex:0 0 104px; }
+  .language-picker select { width:104px; min-height:42px; font-size:13px; }
+  .location-panel { right:0; width:min(340px, calc(100vw - 28px)); }
+}
+@media (max-width:360px) {
+  .location-picker { max-width:calc(100vw - 166px); }
+  .language-picker,.language-picker select { flex-basis:96px; width:96px; }
+}
