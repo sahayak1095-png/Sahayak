@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { dashboardAPI, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit } from '../services/api'
+import { dashboardAPI, type AdminLandBuyerRequirement, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit } from '../services/api'
 
 type PropertyFilter = 'All' | 'Pending' | 'Published' | 'Rejected' | 'NeedsChanges'
 type PropertyTab = 'listings' | 'enquiries' | 'visits' | 'buyerRequirements'
