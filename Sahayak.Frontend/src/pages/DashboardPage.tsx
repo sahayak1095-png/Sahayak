@@ -316,8 +316,34 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>My property enquiries</h3><p>Responses to your property enquiries will be reflected here.</p></div></div>
           {propertyEnquiries.length === 0 ? <div className="dashboard-empty"><b>No enquiries yet</b><p>Enquire about a published property to see it here.</p></div> : <div className="dashboard-list">{propertyEnquiries.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle}</b><small>{x.propertyReference} · {x.message || 'No message'}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
         </div>
-        <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>My property visits</h3><p>Your requested property visits.</p></div></div>
-          {propertyVisits.length === 0 ? <div className="dashboard-empty"><b>No visits requested yet</b><p>Request a visit from a property listing to track it here.</p></div> : <div className="dashboard-list">{propertyVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle}</b><small>{x.propertyReference} · {x.preferredDate ? new Date(x.preferredDate).toLocaleDateString() : 'Date not set'} · {x.preferredTime}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
+        <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>My property visits</h3><p>Your requested schedule, admin confirmation, meetup point and payment status.</p></div></div>
+          {propertyVisits.length === 0 ? <div className="dashboard-empty"><b>No visits requested yet</b><p>Request a visit from a property listing to track it here.</p></div> : <div className="dashboard-list">{propertyVisits.map(x => {
+            let photos: string[] = []
+            try { const parsed = JSON.parse(x.propertyImagesJson || '[]'); if (Array.isArray(parsed)) photos = parsed.filter((url): url is string => typeof url === 'string' && /^https?:\\/\\//i.test(url)).slice(0, 2) } catch { photos = [] }
+            const upiId = (import.meta.env as ImportMetaEnv & { VITE_PROPERTY_VISIT_UPI_ID?: string }).VITE_PROPERTY_VISIT_UPI_ID?.trim()
+            const upiUri = upiId ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Saha-yak')}&am=${encodeURIComponent(String(x.visitFeeAmount || 149))}&cu=INR&tn=${encodeURIComponent('Property visit #' + x.id)}` : ''
+            const qrUrl = upiUri ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}` : ''
+            return <article className="dashboard-list-item property-visit-buyer-card" key={x.id}>
+              <div className="property-visit-summary-photos">{photos.map((src, index) => <img key={src + index} src={src} alt={x.propertyTitle + ' photo ' + (index + 1)} loading="lazy" />)}</div>
+              <div className="admin-account-info">
+                <b>{x.propertyTitle}</b>
+                <small>{x.propertyType} · {x.propertyLocality}, {x.propertyCity} · {x.propertyReference}</small>
+                <strong>₹{Number(x.propertyPrice || 0).toLocaleString('en-IN')}{x.propertyArea ? ` · ${x.propertyArea} ${x.propertyAreaUnit || ''}` : ''}</strong>
+                {x.propertyDescription && <small>{x.propertyDescription}</small>}
+                <small>Your requested date/time: {x.preferredDate ? new Date(x.preferredDate).toLocaleDateString('en-IN') : 'Not set'} · {x.preferredTime}</small>
+                <small>Admin-confirmed date/time: {x.confirmedDate ? new Date(x.confirmedDate).toLocaleDateString('en-IN') : 'Awaiting confirmation'} · {x.confirmedTime || 'Not set'}</small>
+                <small>Payment: {x.paymentStatus || 'AwaitingPayment'} · Visit fee ₹{x.visitFeeAmount || 149}</small>
+                {x.meetupInstructions && <small>Meetup instructions: {x.meetupInstructions}</small>}
+                {x.adminRemarks && <small>Admin note: {x.adminRemarks}</small>}
+                {x.meetupLocationUrl && <a href={x.meetupLocationUrl} target="_blank" rel="noreferrer">📍 Open meetup location in Google Maps ↗</a>}
+                {x.paymentStatus !== 'Paid' && x.status !== 'Rejected' && x.status !== 'Cancelled' && <div className="property-visit-payment">
+                  <b>Pay ₹{x.visitFeeAmount || 149} by UPI</b>
+                  {qrUrl ? <><img src={qrUrl} alt="UPI QR code for property visit fee" width="180" height="180" loading="lazy"/><small>Scan with any UPI app. Admin will verify the payment offline. No screenshot or transaction ID upload is required.</small></> : <small>UPI QR code will appear after Saha-yak configures its UPI ID.</small>}
+                </div>}
+              </div>
+              <span className={`dashboard-status ${x.status.toLowerCase()}`}>{x.status}</span>
+            </article>
+          })}</div>}
         </div>
       </>}
 
