@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { landBuyerRequirementsAPI } from '../services/api'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
@@ -24,6 +24,27 @@ const serviceCategories: { icon: VisualIconName; title: string; kannada: string;
 export default function HomePage({ onNavigate, selectedLocation }: HomePageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
+  useEffect(() => {
+    const root = document.querySelector('.new-home')
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    root.classList.add('motion-ready')
+    const targets = root.querySelectorAll<HTMLElement>(':scope > .land-buyer-cta, :scope > .new-section, :scope > .new-bottom-cta')
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach(target => target.classList.add('motion-visible'))
+      return
+    }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('motion-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' })
+    targets.forEach(target => observer.observe(target))
+    return () => observer.disconnect()
+  }, [])
+
   const [showLandBuyerForm, setShowLandBuyerForm] = useState(false)
   const [submittingLandRequirement, setSubmittingLandRequirement] = useState(false)
   const [landRequirementMessage, setLandRequirementMessage] = useState('')
