@@ -19,6 +19,7 @@ public class SahayakContext : DbContext
     public DbSet<PropertyEnquiry> PropertyEnquiries { get; set; }
     public DbSet<PropertyVisit> PropertyVisits { get; set; }
     public DbSet<AdminActivityLog> AdminActivityLogs { get; set; }
+    public DbSet<LandBuyerRequirement> LandBuyerRequirements { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
