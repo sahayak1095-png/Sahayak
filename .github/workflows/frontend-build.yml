@@ -1,5 +1,8 @@
 name: Validate Saha-yak frontend
 
+permissions:
+  contents: write
+
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -26,6 +29,18 @@ jobs:
           cache-dependency-path: Sahayak.Frontend/package-lock.json
       - name: Install
         run: npm install
+      - name: Commit refreshed lockfile for this security PR
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'security/harden-payments-rate-limit-dependencies')
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+        run: |
+          if ! git diff --quiet -- Sahayak.Frontend/package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add Sahayak.Frontend/package-lock.json
+            git commit -m "chore: refresh frontend security lockfile"
+            git push origin "HEAD:${BRANCH_NAME}"
+          fi
       - name: Capture dependency audit report
         run: npm audit --json > npm-audit-report.json || true
       - name: Upload dependency audit report
