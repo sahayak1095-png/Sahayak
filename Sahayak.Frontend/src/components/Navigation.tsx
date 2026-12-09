@@ -10,7 +10,7 @@ interface NavigationProps {
   onLocationChange: (location: string) => void
 }
 
-const getPreferredLocation = (address: Pick<AddressDetails, 'neighbourhood' | 'suburb' | 'city'>) =>
+const getPreferredLocation = (address: Pick<SavedAccountAddress, 'neighbourhood' | 'suburb' | 'city'>): string =>
   address.neighbourhood || address.suburb || address.city
 
 const MENU_OPTIONS = [
