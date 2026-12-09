@@ -43,6 +43,12 @@ function App() {
         <ToastHost />
         <InstallPrompt />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
+        <div className="development-status" role="status" aria-label="Application development is in progress">
+          <div className="development-status-track">
+            <span className="development-status-message"><span className="development-status-dot" aria-hidden="true" /> Saha-yak application development is in progress — We are continuously improving your experience.</span>
+            <span className="development-status-message" aria-hidden="true"><span className="development-status-dot" /> Saha-yak application development is in progress — We are continuously improving your experience.</span>
+          </div>
+        </div>
         <main>
           {currentPage === 'home' && <HomePage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'services' && <ServicesPage onNavigate={navigate} selectedLocation={selectedLocation} />}
