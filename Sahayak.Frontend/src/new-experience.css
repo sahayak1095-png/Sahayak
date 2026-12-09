@@ -1459,3 +1459,31 @@ main, section, article, aside, form, .dashboard-shell, .new-inner-page { min-wid
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Land buyer requirement form */
+.land-buyer-requirement { margin: 22px 0; padding: clamp(16px, 2.5vw, 28px); }
+.land-buyer-requirement .dashboard-panel-heading { align-items: flex-start; }
+.land-buyer-requirement .dashboard-panel-heading h2 { margin: 6px 0; }
+.land-buyer-requirement-form { display: grid; gap: 16px; }
+.land-buyer-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.land-buyer-form-grid label, .buyer-requirement-admin-controls label { display: grid; gap: 6px; color: var(--text-secondary, #64748b); font-size: 13px; font-weight: 600; min-width: 0; }
+.land-buyer-form-grid input, .land-buyer-form-grid select, .land-buyer-form-grid textarea, .buyer-requirement-admin-controls select { width: 100%; min-width: 0; border: 1px solid var(--border, #dbe2ea); border-radius: 10px; padding: 11px 12px; color: var(--text, #172033); background: var(--surface, #fff); font: inherit; }
+.land-buyer-form-grid textarea { resize: vertical; }
+.land-buyer-wide { grid-column: 1 / -1; }
+.land-buyer-honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
+.land-buyer-submit-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.land-buyer-submit-row small { color: var(--text-secondary, #64748b); }
+.buyer-requirement-admin-row { align-items: flex-start; gap: 18px; }
+.buyer-requirement-admin-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; min-width: min(100%, 250px); }
+.buyer-requirement-admin-controls label { min-width: 145px; }
+@media (max-width: 640px) {
+  .land-buyer-form-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .land-buyer-wide { grid-column: auto; }
+  .land-buyer-submit-row { align-items: stretch; flex-direction: column; }
+  .land-buyer-submit-row .new-btn { width: 100%; justify-content: center; }
+  .buyer-requirement-admin-row { flex-direction: column; }
+  .buyer-requirement-admin-controls { justify-content: flex-start; width: 100%; }
+  .buyer-requirement-admin-controls .new-btn { flex: 1 1 auto; justify-content: center; }
+  .buyer-requirement-admin-controls label { width: 100%; }
+}
