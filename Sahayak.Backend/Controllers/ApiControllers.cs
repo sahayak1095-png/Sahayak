@@ -148,8 +148,8 @@ public class RequestsController : ControllerBase
         if (booking == null) return NotFound();
         if (booking.Status != "Assigned") return BadRequest("Only newly assigned bookings can be accepted or rejected.");
         var payment = await _db.ServicePayments.SingleOrDefaultAsync(x => x.ServiceRequestId == id);
-        if (payment != null && payment.Status != "Paid")
-            return BadRequest("This booking is not available until the ₹99 payment is verified.");
+        if (payment == null || payment.Status != "Paid" || payment.Amount != 99m)
+            return BadRequest("This booking is not available until the exact ₹99 payment is verified.");
         var now = DateTime.UtcNow;
         booking.Status = dto.Decision;
         booking.UpdatedAt = now;
