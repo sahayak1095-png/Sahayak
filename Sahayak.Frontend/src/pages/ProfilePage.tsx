@@ -3,6 +3,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import { marketplaceAPI, type SavedAccountAddress } from '../services/api'
 import { getCurrentFirebaseUser, signOutCurrentUser } from '../services/firebaseAuth'
 import LoadingSkeleton from '../components/LoadingSkeleton'
+import { showToast } from '../services/uiFeedback'
 
 type AccountProfile = { displayName: string; phone: string; preferredLanguage: string; roles: string[] }
 type SavedAddress = SavedAccountAddress
@@ -90,8 +91,10 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
       setProfile(current => current ? { ...current, displayName: name.trim() } : current)
       setEditing(false)
       setMessage('Your profile name has been updated.')
+      showToast('Your profile name has been updated.', 'success')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to update your profile.')
+      const message = cause instanceof Error ? cause.message : 'Unable to update your profile.'
+      setError(message); showToast(message, 'error')
     } finally { setSaving(false) }
   }
 
@@ -108,8 +111,10 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
       setProfile(current => current ? { ...current, roles: [...current.roles, newRole] } : current)
       setNewRole('')
       setMessage('The additional role has been added to your account.')
+      showToast('The additional role has been added to your account.', 'success')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to add this role.')
+      const message = cause instanceof Error ? cause.message : 'Unable to add this role.'
+      setError(message); showToast(message, 'error')
     } finally { setSaving(false) }
   }
 
@@ -145,13 +150,13 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
                 <div><small>FULL NAME</small>{editing ? <input className="profile-input" value={name} onChange={event => setName(event.target.value)} maxLength={120} autoComplete="name" /> : <strong>{profile.displayName || 'Not added'}</strong>}</div>
                 <div><small>VERIFIED MOBILE</small><strong>{profile.phone || getCurrentFirebaseUser()?.phoneNumber || 'Not available'}</strong><span className="profile-verified">✓ Verified</span></div>
               </div>
-              {editing && <div className="profile-actions"><button className="new-btn new-btn-primary" onClick={saveName} disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</button></div>}
+              {editing && <div className="profile-actions"><button className="new-btn new-btn-primary" onClick={saveName} disabled={saving} aria-busy={saving}>{saving ? 'Saving…' : 'Save changes'}</button></div>}
             </div>
 
             <div className="profile-panel">
               <div className="profile-panel-heading"><div><h2>Your roles</h2><p>One account can support multiple Saha-yak roles.</p></div></div>
               <div className="profile-role-list">{profile.roles.map(role => <span className="profile-role-chip" key={role}>{role}</span>)}</div>
-              <div className="profile-add-role"><select value={newRole} onChange={event => setNewRole(event.target.value)} aria-label="Add another role"><option value="">Add another role…</option>{roleOptions.filter(role => !profile.roles.includes(role.value)).map(role => <option key={role.value} value={role.value}>{role.label}</option>)}</select><button className="new-btn new-btn-secondary" onClick={addRole} disabled={!newRole || saving}>{saving ? 'Saving…' : 'Add role'}</button></div>
+              <div className="profile-add-role"><select value={newRole} onChange={event => setNewRole(event.target.value)} aria-label="Add another role"><option value="">Add another role…</option>{roleOptions.filter(role => !profile.roles.includes(role.value)).map(role => <option key={role.value} value={role.value}>{role.label}</option>)}</select><button className="new-btn new-btn-secondary" onClick={addRole} disabled={!newRole || saving} aria-busy={saving}>{saving ? 'Saving…' : 'Add role'}</button></div>
               <small className="profile-note">Existing roles are kept. Additional roles can be added here.</small>
             </div>
 

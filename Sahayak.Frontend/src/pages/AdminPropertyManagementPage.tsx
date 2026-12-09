@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { dashboardAPI, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit } from '../services/api'
+import { showToast } from '../services/uiFeedback'
 
 type PropertyFilter = 'All' | 'Pending' | 'Published' | 'Rejected' | 'NeedsChanges'
 type PropertyTab = 'listings' | 'enquiries' | 'visits'
@@ -53,7 +54,11 @@ export default function AdminPropertyManagementPage() {
       await dashboardAPI.moderateProperty(item.id, status)
       setItems(current => current.map(x => x.id === item.id ? { ...x, status } : x))
       setNotice(`${item.referenceId} updated to ${status}.`)
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update this listing.') }
+      showToast(`${item.referenceId} ${status === 'Published' ? 'published' : status === 'Rejected' ? 'rejected' : 'marked for changes'}.`, 'success')
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : 'Unable to update this listing.'
+      setError(message); showToast(message, 'error')
+    }
     finally { setBusyId(null) }
   }
 
@@ -63,7 +68,11 @@ export default function AdminPropertyManagementPage() {
       await dashboardAPI.updateAdminPropertyEnquiryStatus(item.id, status)
       setEnquiries(current => current.map(x => x.id === item.id ? { ...x, status } : x))
       setNotice(`Enquiry for ${item.propertyReference} updated to ${status}.`)
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update enquiry.') }
+      showToast(`Enquiry ${item.propertyReference} moved to ${status}.`, 'success')
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : 'Unable to update enquiry.'
+      setError(message); showToast(message, 'error')
+    }
     finally { setBusyId(null) }
   }
 
@@ -96,9 +105,13 @@ export default function AdminPropertyManagementPage() {
         confirmedDate: visitDraft.confirmedDate || null
       })
       setNotice(`Visit request #${editingVisit.id} updated.`)
+      showToast(`Visit request #${editingVisit.id} saved successfully.`, 'success')
       setEditingVisit(null)
       await load()
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to save visit details.') }
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : 'Unable to save visit details.'
+      setError(message); showToast(message, 'error')
+    }
     finally { setBusyId(null) }
   }
 
@@ -133,9 +146,9 @@ export default function AdminPropertyManagementPage() {
           </div></div>
           <div className="admin-account-controls"><span className={`dashboard-status ${item.status.toLowerCase()}`}>{item.status === 'NeedsChanges' ? 'Needs changes' : item.status}</span>
             <div className="admin-account-actions">
-              {item.status !== 'Published' && <button className="new-btn new-btn-primary" disabled={busyId !== null} onClick={() => void moderate(item, 'Published')}>{busyId === item.id ? 'Saving…' : 'Publish'}</button>}
-              {item.status !== 'Rejected' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void moderate(item, 'Rejected')}>Reject</button>}
-              {item.status === 'Pending' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void moderate(item, 'NeedsChanges')}>Needs changes</button>}
+              {item.status !== 'Published' && <button className="new-btn new-btn-primary" disabled={busyId !== null} aria-busy={busyId === item.id} onClick={() => void moderate(item, 'Published')}>{busyId === item.id ? 'Saving…' : 'Publish'}</button>}
+              {item.status !== 'Rejected' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} aria-busy={busyId === item.id} onClick={() => void moderate(item, 'Rejected')}>{busyId === item.id ? 'Saving…' : 'Reject'}</button>}
+              {item.status === 'Pending' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} aria-busy={busyId === item.id} onClick={() => void moderate(item, 'NeedsChanges')}>{busyId === item.id ? 'Saving…' : 'Needs changes'}</button>}
             </div>
           </div>
         </article>)}</div>}
@@ -177,7 +190,7 @@ export default function AdminPropertyManagementPage() {
           <label className="request-field request-field-wide"><span>Admin remarks (visible to buyer)</span><textarea rows={2} maxLength={1000} value={visitDraft.adminRemarks} onChange={e => setVisitDraft(x => ({...x,adminRemarks:e.target.value}))}/></label>
         </div>
         <p className="dashboard-note">The buyer's original requested date/time is preserved. Admin-adjusted and final confirmed schedules are stored separately. Mark payment as Paid only after checking the UPI credit in your bank or UPI app.</p>
-        <button type="submit" className="new-btn new-btn-primary" disabled={busyId !== null}>{busyId === editingVisit.id ? 'Saving…' : 'Save all visit changes'}</button>
+        <button type="submit" className="new-btn new-btn-primary" disabled={busyId !== null} aria-busy={busyId === editingVisit.id}>{busyId === editingVisit.id ? 'Saving…' : 'Save all visit changes'}</button>
       </form>}
     </>}
   </div>
