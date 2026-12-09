@@ -1124,3 +1124,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
  .property-listing-search { width:100%; flex-basis:100%; }
 }
 @media(prefers-reduced-motion:reduce) { .home-search-suggestion { scroll-behavior:auto; } }
+
+/* Keep homepage search suggestions visible above the following section */
+.new-hero { overflow:visible; }
+.new-hero-copy { z-index:20; }
+.new-hero-art { z-index:0; }
