@@ -2125,3 +2125,141 @@ html, body {
   .development-status-track { animation: none; min-width: 100%; }
   .development-status-message[aria-hidden="true"] { display: none; }
 }
+
+
+/* Homepage spacing refinement: keep the landing page compact without shrinking content. */
+.new-home > .new-hero {
+  min-height: 0;
+  padding: 30px clamp(20px, 4vw, 52px);
+  gap: 20px;
+}
+.new-home > .new-hero .new-hero-art { min-height: 280px; }
+.new-home > .new-hero .new-hero h1 { margin-top: 14px; }
+.new-home > .new-section {
+  padding: 38px 24px;
+}
+.new-home > .new-section .new-section-heading { margin-bottom: 18px; }
+.new-home > .new-section .new-section-heading h2 { margin-top: 8px; }
+.new-home > .new-section .module-grid { gap: 14px; }
+.new-home > .new-section .module-card {
+  min-height: 190px;
+  padding: 20px;
+}
+.new-home > .new-section .module-card p { min-height: 0; }
+.new-home > .new-section.new-category-section { padding-top: 24px; padding-bottom: 30px; }
+.new-home > .land-buyer-cta {
+  margin: 10px auto 18px;
+  padding: 22px;
+  gap: 20px;
+  border-radius: 20px;
+}
+.new-home > .new-bottom-cta {
+  margin: 10px auto 28px;
+  padding: 22px 26px;
+  gap: 18px;
+}
+@media (max-width: 640px) {
+  .new-home > .new-hero {
+    padding: 22px 16px 18px;
+    gap: 8px;
+  }
+  .new-home > .new-hero .new-hero-art { min-height: 190px; }
+  .new-home > .new-section { padding: 24px 14px; }
+  .new-home > .new-section .new-section-heading { margin-bottom: 13px; }
+  .new-home > .new-section .module-grid { gap: 8px; }
+  .new-home > .new-section .module-card {
+    min-height: 0;
+    padding: 15px;
+    border-radius: 15px;
+  }
+  .new-home > .land-buyer-cta {
+    margin: 8px 12px 14px;
+    padding: 16px;
+    gap: 12px;
+    grid-template-columns: 1fr;
+  }
+  .new-home > .land-buyer-cta .land-buyer-cta-art { min-height: 96px; }
+  .new-home > .new-bottom-cta {
+    width: calc(100% - 24px);
+    margin: 8px 12px 22px;
+    padding: 17px;
+    gap: 12px;
+  }
+}
+
+
+/* Compact land-buyer enquiry strip: a clear entry point without a large homepage card. */
+.new-home > .land-buyer-cta {
+  width: min(1104px, calc(100% - 48px));
+  max-width: 1104px;
+  min-height: 0;
+  margin: 10px auto 18px;
+  padding: 13px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border: 1px solid rgba(239,179,77,.45);
+  border-radius: 15px;
+  background: linear-gradient(105deg, #123f38 0%, #1d6555 68%, #286b5b 100%);
+  color: #fff;
+  box-shadow: 0 9px 24px rgba(18,63,56,.10);
+}
+.new-home > .land-buyer-cta .land-buyer-cta-art { display: none; }
+.new-home > .land-buyer-cta .land-buyer-cta-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 13px;
+}
+.new-home > .land-buyer-cta .new-eyebrow {
+  flex: 0 0 100%;
+  color: #f7d18e;
+  font-size: 9px;
+  letter-spacing: .12em;
+}
+.new-home > .land-buyer-cta .new-eyebrow i { width: 6px; height: 6px; }
+.new-home > .land-buyer-cta h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(16px, 2vw, 20px);
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+.new-home > .land-buyer-cta p {
+  margin: 0;
+  color: rgba(255,255,255,.78);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.new-home > .land-buyer-cta .new-btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 10px;
+  gap: 8px;
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  .new-home > .land-buyer-cta {
+    width: calc(100% - 24px);
+    margin: 8px 12px 14px;
+    padding: 13px 14px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .new-home > .land-buyer-cta .land-buyer-cta-copy {
+    display: grid;
+    gap: 5px;
+  }
+  .new-home > .land-buyer-cta h2 { font-size: 17px; }
+  .new-home > .land-buyer-cta p { font-size: 11px; }
+  .new-home > .land-buyer-cta .new-btn {
+    width: 100%;
+    min-height: 40px;
+    justify-content: center;
+  }
+}
