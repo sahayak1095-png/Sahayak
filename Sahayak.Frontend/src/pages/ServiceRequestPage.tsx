@@ -35,7 +35,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
   const [error, setError] = useState('')
   const [request, setRequest] = useState<ServiceRequest | null>(null)
   const upiId = (import.meta.env as ImportMetaEnv & { VITE_PROPERTY_VISIT_UPI_ID?: string }).VITE_PROPERTY_VISIT_UPI_ID?.trim() || ''
-  const bookingUpiUri = upiId ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Saha-yak')}&am=99.00&cu=INR&tn=${encodeURIComponent('Saha-yak service booking')}` : ''
+  const bookingUpiUri = upiId ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Saha-yak')}&am=99.00&cu=INR&tn=${encodeURIComponent('Service booking ' + form.phone)}` : ''
   const bookingQrUrl = bookingUpiUri ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(bookingUpiUri)}` : ''
   const selectedCategory = serviceOptions.find(option => option.name === category)
   const labels = kn
