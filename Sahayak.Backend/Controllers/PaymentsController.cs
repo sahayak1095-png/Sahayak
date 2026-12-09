@@ -76,6 +76,10 @@ public class PaymentsController(SahayakContext db) : ControllerBase
         if (!validStatuses.Contains(dto.Status)) return BadRequest("Unsupported payment status.");
         if (!string.IsNullOrWhiteSpace(dto.Method) && !validMethods.Contains(dto.Method)) return BadRequest("Unsupported payment method.");
         if (dto.Amount < 0) return BadRequest("Payment amount cannot be negative.");
+        if (dto.Status == "Paid" && dto.Amount != 99m)
+            return BadRequest("A service booking can only be marked Paid after verifying the exact ₹99 booking fee.");
+        if (dto.Status == "Refunded" && dto.Amount != 99m)
+            return BadRequest("Record the full ₹99 booking fee refund before marking this payment Refunded.");
         var booking = await db.ServiceRequests.SingleOrDefaultAsync(x => x.Id == serviceRequestId);
         if (booking == null) return NotFound("Booking not found.");
 
@@ -102,8 +106,7 @@ public class PaymentsController(SahayakContext db) : ControllerBase
         }
         if (dto.Status == "Refunded" && booking.Status != "Rejected")
             return BadRequest("A service booking can only be marked refunded after it has been rejected or cancelled.");
-        if (dto.Status == "Refunded" && booking.Status == "Rejected" && dto.Amount != 99m)
-            return BadRequest("Record the full ₹99 booking fee refund before marking this payment Refunded.");
+
         if (!string.IsNullOrWhiteSpace(booking.FirebaseUid))
             db.MarketplaceNotifications.Add(new MarketplaceNotification
             {
