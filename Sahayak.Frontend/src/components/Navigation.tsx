@@ -27,18 +27,18 @@ type AddressDetails = { formattedAddress: string; houseNumber: string; road: str
 type ReverseGeocodeAddress = Record<string, string>
 type LocationSearchResult = { place_id: number; display_name: string; lat: string; lon: string; address?: ReverseGeocodeAddress }
 
-type ConfirmMapProps = { latitude: number; longitude: number; onMove: (latitude: number, longitude: number) => void; lang: string }
+type ConfirmMapProps = { latitude: number; longitude: number; onMove: (latitude: number, longitude: number) => void; lang: string; initialZoom?: number }
 
-function ConfirmLocationMap({ latitude, longitude, onMove, lang }: ConfirmMapProps) {
+function ConfirmLocationMap({ latitude, longitude, onMove, lang, initialZoom = 17 }: ConfirmMapProps) {
   const mapElement = useRef<HTMLDivElement>(null)
-  const mapInstance = useRef<L.Map | null>(null)
-  const markerInstance = useRef<L.Marker | null>(null)
+  const mapInstance = useRef<any>(null)
+  const markerInstance = useRef<any>(null)
   const onMoveRef = useRef(onMove)
   onMoveRef.current = onMove
 
   useEffect(() => {
     if (!mapElement.current || mapInstance.current) return
-    const map = L.map(mapElement.current, { zoomControl: true, scrollWheelZoom: false }).setView([latitude, longitude], 17)
+    const map = L.map(mapElement.current, { zoomControl: true, scrollWheelZoom: false }).setView([latitude, longitude], initialZoom)
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -49,7 +49,7 @@ function ConfirmLocationMap({ latitude, longitude, onMove, lang }: ConfirmMapPro
       const point = marker.getLatLng()
       onMoveRef.current(point.lat, point.lng)
     })
-    map.on('click', event => {
+    map.on('click', (event: { latlng: { lat: number; lng: number } }) => {
       marker.setLatLng(event.latlng)
       onMoveRef.current(event.latlng.lat, event.latlng.lng)
     })
@@ -143,6 +143,8 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle')
   const [geoMessage, setGeoMessage] = useState('')
   const [pendingAddress, setPendingAddress] = useState<AddressDetails | null>(null)
+  const [manualMapOpen, setManualMapOpen] = useState(false)
+  const [manualMapPoint, setManualMapPoint] = useState({ latitude: 20.5937, longitude: 78.9629 })
   const accountAddressLoaded = useRef(false)
   const [savedAddress, setSavedAddress] = useState(() => {
     try { return JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')?.formattedAddress || '' } catch { return '' }
@@ -269,12 +271,24 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     const a = result.address || {}
     const city = a.city || a.town || a.village || a.municipality || a.suburb || a.county || result.display_name.split(',')[0]
     const address: SavedAccountAddress = { formattedAddress: result.display_name, houseNumber: a.house_number || '', road: a.road || '', neighbourhood: a.neighbourhood || a.quarter || '', suburb: a.suburb || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || 'India', latitude: Number(result.lat), longitude: Number(result.lon) }
-    setPendingAddress({ ...address, accuracyMeters: 0 })
+    setPendingAddress({ formattedAddress: address.formattedAddress, houseNumber: address.houseNumber || '', road: address.road || '', neighbourhood: address.neighbourhood || '', suburb: address.suburb || '', city: address.city, district: address.district || '', state: address.state || '', postcode: address.postcode || '', country: address.country || 'India', latitude: address.latitude ?? Number(result.lat), longitude: address.longitude ?? Number(result.lon), accuracyMeters: 0 })
     setGeoStatus('success')
     setGeoMessage(lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Review the pin on the map and confirm your location.')
     return
   }
 
+  const confirmManualMapPoint = async () => {
+    setGeoStatus('locating')
+    setGeoMessage(lang === 'kn' ? 'ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳದ ವಿಳಾಸ ಪಡೆಯಲಾಗುತ್ತಿದೆ…' : 'Getting the address for your selected map point…')
+    try {
+      const result = await reverseGeocode(manualMapPoint.latitude, manualMapPoint.longitude)
+      const a = result.address
+      const city = a.city || a.town || a.village || a.municipality || ''
+      const details: AddressDetails = { formattedAddress: result.formattedAddress, houseNumber: a.house_number || '', road: a.road || a.pedestrian || '', neighbourhood: a.neighbourhood || a.quarter || a.residential || '', suburb: a.suburb || a.city_district || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || 'India', latitude: manualMapPoint.latitude, longitude: manualMapPoint.longitude, accuracyMeters: 0 }
+      setPendingAddress(details); setManualMapOpen(false); setGeoStatus('success')
+      setGeoMessage(lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿನ ಸ್ಥಳ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Review the selected map location and confirm it.')
+    } catch { setGeoStatus('error'); setGeoMessage(lang === 'kn' ? 'ಈ ಸ್ಥಳದ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಪಿನ್ ಬೇರೆ ಸ್ಥಳಕ್ಕೆ ಸರಿಸಿ.' : 'Could not find an address for this point. Move the pin to another nearby spot and try again.') }
+  }
   const confirmDetectedAddress = async () => {
     if (!pendingAddress) return
     let address: SavedAccountAddress = pendingAddress as SavedAccountAddress
@@ -363,6 +377,8 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
                 : (lang === 'kn' ? 'ನನ್ನ ಪ್ರಸ್ತುತ ಸ್ಥಳ ಬಳಸಿ' : 'Use my current location')}
             </button>
             {geoMessage && <p className={`location-gps-message ${geoStatus}`} role="status">{geoMessage}</p>}
+            <button type="button" className="location-search-button" onClick={() => { setManualMapOpen(open => !open); setPendingAddress(null); setGeoMessage(''); setGeoStatus('idle') }}>{lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Select location on map'}</button>
+            {manualMapOpen && <div className="location-address-review"><strong>{lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಆಯ್ಕೆಮಾಡಿ' : 'Choose a point on the map'}</strong><ConfirmLocationMap latitude={manualMapPoint.latitude} longitude={manualMapPoint.longitude} initialZoom={5} lang={lang} onMove={(latitude, longitude) => setManualMapPoint({ latitude, longitude })} /><button type="button" className="location-gps-button" onClick={confirmManualMapPoint} disabled={geoStatus === 'locating'}>{lang === 'kn' ? 'ಈ ಪಿನ್ ಬಳಸಿ' : 'Use this pin'}</button></div>}
             {pendingAddress && <div className="location-address-review" aria-live="polite">
               <strong>{lang === 'kn' ? 'ಪತ್ತೆಯಾದ ಪೂರ್ಣ ವಿಳಾಸ' : 'Detected full address'}</strong>
               <p>{pendingAddress.formattedAddress}</p>
