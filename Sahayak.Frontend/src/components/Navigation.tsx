@@ -23,6 +23,7 @@ type GeoStatus = 'idle' | 'locating' | 'success' | 'error'
 type AddressDetails = { formattedAddress: string; houseNumber: string; road: string; neighbourhood: string; suburb: string; city: string; district: string; state: string; postcode: string; country: string; latitude: number; longitude: number; accuracyMeters: number }
 
 type ReverseGeocodeAddress = Record<string, string>
+type LocationSearchResult = { place_id: number; display_name: string; lat: string; lon: string; address?: ReverseGeocodeAddress }
 
 const readBestLocation = (): Promise<GeolocationPosition> => new Promise((resolve, reject) => {
   if (!navigator.geolocation) { reject(new Error('geolocation-unavailable')); return }
@@ -90,6 +91,9 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [navOpen, setNavOpen] = useState(false)
   const [locationOpen, setLocationOpen] = useState(false)
   const [locationSearch, setLocationSearch] = useState('')
+  const [manualResults, setManualResults] = useState<LocationSearchResult[]>([])
+  const [manualSearchLoading, setManualSearchLoading] = useState(false)
+  const [manualSearchMessage, setManualSearchMessage] = useState('')
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle')
   const [geoMessage, setGeoMessage] = useState('')
   const [pendingAddress, setPendingAddress] = useState<AddressDetails | null>(null)
@@ -97,8 +101,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [savedAddress, setSavedAddress] = useState(() => {
     try { return JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')?.formattedAddress || '' } catch { return '' }
   })
-  const locationOptions = ['Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Gokarna', 'Ankola']
-  const filteredLocations = locationOptions.filter(item => item.toLowerCase().includes(locationSearch.toLowerCase()))
 
   useEffect(() => {
     const loadAccountAddress = async () => {
@@ -201,19 +203,31 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     }
   }
 
-  const persistManualLocation = (city: string) => {
-    const address: SavedAccountAddress = { formattedAddress: city, city }
+  const searchManualLocation = async () => {
+    const query = locationSearch.trim()
+    if (query.length < 2) { setManualSearchMessage(lang === 'kn' ? 'ಕನಿಷ್ಠ 2 ಅಕ್ಷರಗಳನ್ನು ನಮೂದಿಸಿ.' : 'Enter at least 2 characters to search.'); return }
+    setManualSearchLoading(true); setManualSearchMessage('')
+    try {
+      // Explicit search button only: the public Nominatim service does not permit client-side autocomplete.
+      const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=7&q=' + encodeURIComponent(query)
+      const response = await fetch(url, { headers: { Accept: 'application/json' } })
+      if (!response.ok) throw new Error('location-search-failed')
+      const results = await response.json() as LocationSearchResult[]
+      setManualResults(results)
+      setManualSearchMessage(results.length ? '' : (lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹುಡುಕಿ.' : 'No matching places found. Try another area or spelling.'))
+    } catch { setManualResults([]); setManualSearchMessage(lang === 'kn' ? 'ಸ್ಥಳ ಹುಡುಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Could not search locations. Please try again.') }
+    finally { setManualSearchLoading(false) }
+  }
+
+  const persistManualLocation = (result: LocationSearchResult) => {
+    const a = result.address || {}
+    const city = a.city || a.town || a.village || a.municipality || a.suburb || a.county || result.display_name.split(',')[0]
+    const address: SavedAccountAddress = { formattedAddress: result.display_name, houseNumber: a.house_number || '', road: a.road || '', neighbourhood: a.neighbourhood || a.quarter || '', suburb: a.suburb || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || 'India', latitude: Number(result.lat), longitude: Number(result.lon) }
     localStorage.setItem('sahayak-location-details', JSON.stringify(address))
-    setSavedAddress(city)
-    onLocationChange(city)
-    setPendingAddress(null)
-    setLocationOpen(false)
+    setSavedAddress(address.formattedAddress); onLocationChange(address.neighbourhood || address.suburb || city)
+    setPendingAddress(null); setLocationOpen(false); setLocationSearch(''); setManualResults([])
     const user = getCurrentFirebaseUser()
-    if (user) {
-      void marketplaceAPI.saveMyAddress(address).catch(() => {
-        // Device storage remains the fallback until the account profile is available.
-      })
-    }
+    if (user) void marketplaceAPI.saveMyAddress(address).catch(() => undefined)
   }
 
   const confirmDetectedAddress = async () => {
@@ -302,13 +316,16 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
               <small>{pendingAddress.latitude.toFixed(6)}, {pendingAddress.longitude.toFixed(6)} · {lang === 'kn' ? `ನಿಖರತೆ ±${pendingAddress.accuracyMeters} ಮೀ` : `±${pendingAddress.accuracyMeters} m accuracy`}</small>
               <button type="button" className="location-gps-button" onClick={confirmDetectedAddress}>{lang === 'kn' ? 'ಈ ವಿಳಾಸ ದೃಢೀಕರಿಸಿ' : 'Confirm and use this address'}</button>
             </div>}
-            <input className="location-search" value={locationSearch} onChange={event => setLocationSearch(event.target.value)} placeholder={lang === 'kn' ? 'ನಗರ ಅಥವಾ ಊರನ್ನು ಹುಡುಕಿ' : 'Search city or town'} autoFocus />
-            <div className="location-options">
-              {filteredLocations.map(item => <button type="button" key={item} className={selectedLocation === item ? 'selected' : ''} onClick={() => persistManualLocation(item)}><span>⌖</span>{item}<b>{selectedLocation === item ? '✓' : '→'}</b></button>)}
-              {filteredLocations.length === 0 && locationSearch.trim() && <button type="button" className="location-custom" onClick={() => persistManualLocation(locationSearch.trim())}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ಬಳಸಿ' : 'Use'} “{locationSearch}”</button>}
+            <div className="location-search-row">
+              <input className="location-search" value={locationSearch} onChange={event => { setLocationSearch(event.target.value); setManualResults([]); setManualSearchMessage('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void searchManualLocation() } }} placeholder={lang === 'kn' ? 'ಪ್ರದೇಶ, ರಸ್ತೆ ಅಥವಾ ಊರನ್ನು ನಮೂದಿಸಿ' : 'Enter area, street, city or town'} autoFocus />
+              <button type="button" className="location-search-button" onClick={searchManualLocation} disabled={manualSearchLoading || locationSearch.trim().length < 2}>{manualSearchLoading ? '…' : (lang === 'kn' ? 'ಹುಡುಕಿ' : 'Search')}</button>
             </div>
-            <small className="location-coverage">{lang === 'kn' ? 'ಪ್ರಸ್ತುತ ವ್ಯಾಪ್ತಿ: ಬೆಂಗಳೂರು ಮತ್ತು ಉತ್ತರ ಕನ್ನಡ' : 'Current coverage: Bengaluru & Uttara Kannada'}</small>
-            <small className="location-attribution">Location names by OpenStreetMap contributors</small>
+            {manualSearchMessage && <p className="location-search-message" role="status">{manualSearchMessage}</p>}
+            <div className="location-options">
+              {manualResults.map(item => <button type="button" key={item.place_id} className="location-result" onClick={() => persistManualLocation(item)}><span aria-hidden="true">⌖</span><span className="location-result-copy">{item.display_name}</span><b>→</b></button>)}
+            </div>
+            <small className="location-coverage">{lang === 'kn' ? 'ಹುಡುಕಾಟದ ಫಲಿತಾಂಶಗಳಲ್ಲಿ ನಿಮ್ಮ ಪ್ರದೇಶವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Choose the matching area from the search results.'}</small>
+            <small className="location-attribution">Search data © OpenStreetMap contributors</small>
           </div>}
         </div>
         <div className="language-picker">

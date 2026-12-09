@@ -3082,3 +3082,13 @@ footer {
   .account-next { padding: 0 16px; font-size: 12px; }
   .account-trust { gap: 9px 14px; font-size: 10px; }
 }
+
+/* Location search: explicit submit + selectable geocoded results */
+.location-search-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: stretch; }
+.location-search-row .location-search { min-width: 0; width: 100%; }
+.location-search-button { border: 0; border-radius: 12px; padding: 0 18px; background: var(--teal); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.location-search-button:disabled { opacity: .5; cursor: not-allowed; }
+.location-search-message { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: rgba(239,111,83,.1); color: #9b4537; font-size: 13px; }
+.location-options .location-result { display: grid; grid-template-columns: 20px minmax(0,1fr) 18px; align-items: center; gap: 10px; width: 100%; text-align: left; }
+.location-result-copy { min-width: 0; line-height: 1.45; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .location-search-row { grid-template-columns: minmax(0,1fr) 88px; gap: 6px; } .location-search-button { padding: 0 10px; font-size: 13px; } }
