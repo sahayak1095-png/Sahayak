@@ -3092,3 +3092,13 @@ footer {
 .location-options .location-result { display: grid; grid-template-columns: 20px minmax(0,1fr) 18px; align-items: center; gap: 10px; width: 100%; text-align: left; }
 .location-result-copy { min-width: 0; line-height: 1.45; overflow-wrap: anywhere; }
 @media (max-width: 520px) { .location-search-row { grid-template-columns: minmax(0,1fr) 88px; gap: 6px; } .location-search-button { padding: 0 10px; font-size: 13px; } }
+
+/* Confirm detected/manual locations on an interactive map */
+.location-map-wrap { margin: 12px 0 14px; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 14px; background: #f3f5ef; }
+.location-map { width: 100%; height: 220px; z-index: 0; background: #e8eee8; }
+.location-map-wrap > small { display: block; padding: 9px 11px; color: var(--ink-soft); font-size: 11px; line-height: 1.45; }
+.sahayak-map-pin { background: transparent; border: 0; }
+.sahayak-map-pin span { display: block; width: 22px; height: 22px; margin: 4px; border: 4px solid #fff; border-radius: 50% 50% 50% 0; background: #1d7268; box-shadow: 0 2px 9px rgba(0,0,0,.35); transform: rotate(-45deg); }
+.location-address-review { min-width: 0; }
+.location-address-review > p { overflow-wrap: anywhere; }
+@media (max-width: 520px) { .location-map { height: 190px; } }
