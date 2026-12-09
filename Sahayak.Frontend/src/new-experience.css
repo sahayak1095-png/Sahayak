@@ -917,6 +917,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .admin-overview-action-list button strong { display:grid; place-items:center; min-width:34px; height:30px; padding:0 8px; border-radius:9px; background:#edf4ef; color:var(--teal); font-size:13px; }
 .admin-overview-action-list button:hover b { color:var(--teal); }
 @media(max-width:700px) { .admin-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-overview-intro { align-items:flex-start; flex-direction:column; } }
+.admin-overview-lower-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr); gap:14px; margin-top:14px; }
+.admin-overview-lower-grid .admin-overview-actions { min-width:0; margin-top:0; }
+.admin-overview-lower-grid .dashboard-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.admin-overview-lower-grid .dashboard-panel-heading .new-btn { min-height:32px; padding:0 10px; font-size:11px; }
+.admin-overview-lower-grid .admin-activity-item { grid-template-columns:12px minmax(0,1fr); padding:12px 0; }
+.admin-overview-lower-grid .admin-activity-item small { display:block; }
+.admin-overview-payment-summary { display:grid; gap:0; }
+.admin-overview-payment-summary > div { display:flex; justify-content:space-between; gap:12px; padding:14px 0; border-top:1px solid var(--line-soft); }
+.admin-overview-payment-summary > div span { color:var(--ink-soft); font-size:12px; }
+.admin-overview-payment-summary > div b { color:var(--ink); font-size:16px; }
+.admin-overview-payment-summary .new-btn { justify-self:start; margin-top:12px; }
+@media(max-width:700px) { .admin-overview-lower-grid { grid-template-columns:1fr; } }
 @media(max-width:420px) { .admin-overview-grid { gap:8px; } .admin-overview-grid .dashboard-card { padding:13px; min-height:150px; } .admin-overview-grid .dashboard-card strong { font-size:25px; } }
 
 
