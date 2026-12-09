@@ -353,6 +353,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           <article className="dashboard-card"><small>Accepted</small><strong>{providerJobs.filter(job => job.status === 'Accepted').length}</strong><p>Requests you have agreed to handle.</p></article>
           <article className="dashboard-card"><small>In progress</small><strong>{providerJobs.filter(job => job.status === 'In Progress').length}</strong><p>Jobs currently being completed.</p></article>
           <article className="dashboard-card"><small>Completed</small><strong>{providerJobs.filter(job => job.status === 'Completed').length}</strong><p>Jobs successfully finished.</p></article>
+          <article className="dashboard-card"><small>Verification</small><strong>{providerVerification}</strong><p>Your profile must be verified before jobs can be assigned.</p></article>
+          <article className="dashboard-card"><small>Account status</small><strong>{providerStatus}</strong><p>Only active providers can receive assignments.</p></article>
           <article className="dashboard-card"><small>Customer rating</small><strong>{providerRating.reviewCount ? `★ ${providerRating.averageRating.toFixed(1)} / 5` : 'Not rated yet'}</strong><p>{providerRating.reviewCount} customer review{providerRating.reviewCount === 1 ? '' : 's'} received.</p></article>
           <article className="dashboard-card"><small>Availability</small><strong>{providerAvailable ? 'Available' : 'Unavailable'}</strong><p>{providerAvailable ? 'Eligible for new job assignments.' : 'You will not appear in the admin assignment list.'}</p><button className="new-btn new-btn-secondary" disabled={saving || providerStatus === 'Suspended'} onClick={() => void toggleProviderAvailability()}>{saving ? 'Saving…' : providerAvailable ? 'Set unavailable' : 'Set available'}</button></article>
         </div>
@@ -376,7 +378,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
                 {job.landmark && <small>Landmark: {job.landmark}</small>}
                 <small>Preferred: {job.preferredDate || 'Flexible date'} · {job.preferredTime || 'Any time'}</small>
                 {job.notes && <small>Customer notes: {job.notes}</small>}
-                <small>Booking fee: ₹{job.bookingFeeAmount || 99} · Payment: {job.paymentStatus || 'Paid (legacy booking)'}</small>
+                <small>Booking fee: {job.bookingFeeAmount > 0 ? '₹' + job.bookingFeeAmount : 'Not applicable'} · Payment: {job.paymentStatus || 'Not tracked'}</small>
               </div>
               <div className="admin-account-controls provider-job-actions">
                 <span className={`dashboard-status ${job.status.toLowerCase().replace(/ /g, '-')}`}>{job.status}</span>
