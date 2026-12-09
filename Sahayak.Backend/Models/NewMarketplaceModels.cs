@@ -92,3 +92,22 @@ public class PropertyVisit
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public PropertyListing? PropertyListing { get; set; }
 }
+
+
+public class LandBuyerRequirement
+{
+    public int Id { get; set; }
+    [Required, MaxLength(30)] public string ReferenceId { get; set; } = string.Empty;
+    [Required, MaxLength(120)] public string Name { get; set; } = string.Empty;
+    [Required, MaxLength(20)] public string Phone { get; set; } = string.Empty;
+    [MaxLength(20)] public string WhatsApp { get; set; } = string.Empty;
+    [Required, MaxLength(180)] public string PreferredLocation { get; set; } = string.Empty;
+    [Required, MaxLength(40)] public string LandType { get; set; } = string.Empty;
+    [MaxLength(60)] public string LandArea { get; set; } = string.Empty;
+    [MaxLength(20)] public string LandAreaUnit { get; set; } = "Acre";
+    [MaxLength(100)] public string Budget { get; set; } = string.Empty;
+    [MaxLength(60)] public string Purpose { get; set; } = string.Empty;
+    [MaxLength(1500)] public string Notes { get; set; } = string.Empty;
+    [MaxLength(20)] public string Status { get; set; } = "New";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
