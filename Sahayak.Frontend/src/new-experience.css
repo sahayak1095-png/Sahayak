@@ -1223,3 +1223,25 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media(max-width:850px) { .homepage-story-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .homepage-story-card:last-child { grid-column:1/-1; } }
 @media(max-width:560px) { .homepage-stories-heading { align-items:flex-start; flex-direction:column; gap:12px; } .homepage-story-grid { grid-template-columns:1fr; gap:10px; } .homepage-story-card,.homepage-story-card:last-child { grid-column:auto; padding:17px; border-radius:15px; } .homepage-story-top { margin-bottom:14px; } .homepage-story-card p { min-height:0; } .homepage-testimonial-empty { align-items:flex-start; padding:15px; } }
 @media(prefers-reduced-motion:reduce) { .homepage-story-card { scroll-behavior:auto; } }
+
+
+/* Homepage how Sahayak works */
+.homepage-how-section{background:linear-gradient(180deg,rgba(237,243,238,.42),rgba(255,255,255,0))}
+.homepage-how-heading{max-width:760px;margin:0 auto 25px;text-align:center}
+.homepage-how-heading h2{margin:10px 0 9px;color:var(--ink);font-size:clamp(25px,3vw,36px);line-height:1.16}
+.homepage-how-heading p{margin:0;color:var(--ink-faint);font-size:13px;line-height:1.65}
+.homepage-how-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.homepage-how-card{display:flex;min-width:0;flex-direction:column;padding:21px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 8px 24px rgba(15,61,57,.045)}
+.homepage-how-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.homepage-how-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(29,114,104,.09);color:var(--teal)}
+.homepage-how-number{color:var(--ink-faint);font-size:12px;font-weight:800;letter-spacing:.1em}
+.homepage-how-kicker{margin-bottom:7px;color:var(--teal);font-size:9px;font-weight:800;letter-spacing:.09em}
+.homepage-how-card h3{margin:0 0 11px;color:var(--ink);font-size:17px;line-height:1.35}
+.homepage-how-card ol{display:grid;gap:9px;margin:0 0 18px;padding-left:19px;color:var(--ink-faint);font-size:11px;line-height:1.6}
+.homepage-how-card li{padding-left:3px}
+.homepage-how-link{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin-top:auto;padding:0;border:0;background:transparent;color:var(--teal);font:700 11px 'Work Sans',sans-serif;cursor:pointer}
+.homepage-how-link span{font-size:16px;transition:transform .2s ease}
+.homepage-how-link:hover span{transform:translateX(3px)}
+@media(max-width:850px){.homepage-how-grid{grid-template-columns:1fr 1fr}.homepage-how-card:last-child{grid-column:1/-1}}
+@media(max-width:560px){.homepage-how-heading{text-align:left}.homepage-how-grid{grid-template-columns:1fr;gap:10px}.homepage-how-card,.homepage-how-card:last-child{grid-column:auto;padding:17px;border-radius:15px}.homepage-how-top{margin-bottom:13px}.homepage-how-card h3{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.homepage-how-link span{transition:none}}
