@@ -146,9 +146,9 @@ export default function AdminPropertyManagementPage() {
           </div></div>
           <div className="admin-account-controls"><span className={`dashboard-status ${item.status.toLowerCase()}`}>{item.status === 'NeedsChanges' ? 'Needs changes' : item.status}</span>
             <div className="admin-account-actions">
-              {item.status !== 'Published' && <button className="new-btn new-btn-primary" disabled={busyId !== null} onClick={() => void moderate(item, 'Published')}>{busyId === item.id ? 'Saving…' : 'Publish'}</button>}
-              {item.status !== 'Rejected' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void moderate(item, 'Rejected')}>{busyId === item.id ? 'Saving…' : 'Reject'}</button>}
-              {item.status === 'Pending' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void moderate(item, 'NeedsChanges')}>{busyId === item.id ? 'Saving…' : 'Needs changes'}</button>}
+              {item.status !== 'Published' && <button className="new-btn new-btn-primary" disabled={busyId !== null} aria-busy={busyId === item.id} onClick={() => void moderate(item, 'Published')}>{busyId === item.id ? 'Saving…' : 'Publish'}</button>}
+              {item.status !== 'Rejected' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} aria-busy={busyId === item.id} onClick={() => void moderate(item, 'Rejected')}>{busyId === item.id ? 'Saving…' : 'Reject'}</button>}
+              {item.status === 'Pending' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} aria-busy={busyId === item.id} onClick={() => void moderate(item, 'NeedsChanges')}>{busyId === item.id ? 'Saving…' : 'Needs changes'}</button>}
             </div>
           </div>
         </article>)}</div>}
@@ -190,7 +190,7 @@ export default function AdminPropertyManagementPage() {
           <label className="request-field request-field-wide"><span>Admin remarks (visible to buyer)</span><textarea rows={2} maxLength={1000} value={visitDraft.adminRemarks} onChange={e => setVisitDraft(x => ({...x,adminRemarks:e.target.value}))}/></label>
         </div>
         <p className="dashboard-note">The buyer's original requested date/time is preserved. Admin-adjusted and final confirmed schedules are stored separately. Mark payment as Paid only after checking the UPI credit in your bank or UPI app.</p>
-        <button type="submit" className="new-btn new-btn-primary" disabled={busyId !== null}>{busyId === editingVisit.id ? 'Saving…' : 'Save all visit changes'}</button>
+        <button type="submit" className="new-btn new-btn-primary" disabled={busyId !== null} aria-busy={busyId === editingVisit.id}>{busyId === editingVisit.id ? 'Saving…' : 'Save all visit changes'}</button>
       </form>}
     </>}
   </div>
