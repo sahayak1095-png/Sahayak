@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { dashboardAPI, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit } from '../services/api'
 
 type PropertyFilter = 'All' | 'Pending' | 'Published' | 'Rejected' | 'NeedsChanges'
@@ -83,7 +83,7 @@ export default function AdminPropertyManagementPage() {
     })
   }
 
-  const saveVisit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const saveVisit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!editingVisit) return
     setBusyId(editingVisit.id); setError(''); setNotice('')
