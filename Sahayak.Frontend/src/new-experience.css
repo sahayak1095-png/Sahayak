@@ -2496,9 +2496,10 @@ html, body {
   .new-home > .new-section .module-kicker { margin-top: 11px; }
   .new-home > .new-section .module-card h3 { font-size: 20px; }
   .new-home > .new-section .module-card p { font-size: 12px; }
-  .new-home > .new-section .module-link { margin-top: 10px;
+  .new-home > .new-section .module-link { margin-top: 10px; }
+}
 
-Coordinated motion polish: subtle brand movement, ambient hero, and useful feedback. */
+/* Coordinated motion polish: subtle brand movement, ambient hero, and useful feedback. */
 .new-home > .new-hero {
   position: relative;
   isolation: isolate;
@@ -2610,10 +2611,10 @@ Coordinated motion polish: subtle brand movement, ambient hero, and useful feedb
     opacity: 1;
     transform: none;
     transition: none;
- 
-@keyframes sahayak-success-pop { from { transform: scale(.88); opacity: .65; } to { transform: scale(1); opacity: 1; } }
- }
+  }
 }
+
+@keyframes sahayak-success-pop { from { transform: scale(.88); opacity: .65; } to { transform: scale(1); opacity: 1; } }
 
 
 /* Compact the homepage "What would you like to do?" module section. */
