@@ -71,7 +71,7 @@ public class PaymentsController(SahayakContext db) : ControllerBase
     public async Task<IActionResult> Update(int serviceRequestId, [FromBody] UpdateServicePaymentDto dto)
     {
         if (!IsAdmin) return Forbid();
-        var validStatuses = new[] { "Unpaid", "Paid", "Refunded", "Failed" };
+        var validStatuses = new[] { "Unpaid", "Pending Verification", "Paid", "Refund Due", "Refunded", "Failed" };
         var validMethods = new[] { "Cash", "UPI", "Bank Transfer", "Online", "Other" };
         if (!validStatuses.Contains(dto.Status)) return BadRequest("Unsupported payment status.");
         if (!string.IsNullOrWhiteSpace(dto.Method) && !validMethods.Contains(dto.Method)) return BadRequest("Unsupported payment method.");
@@ -93,6 +93,17 @@ public class PaymentsController(SahayakContext db) : ControllerBase
         payment.AdminNote = string.IsNullOrWhiteSpace(dto.AdminNote) ? null : dto.AdminNote.Trim();
         payment.UpdatedByFirebaseUid = FirebaseUid ?? string.Empty;
         payment.UpdatedAt = now;
+        if (dto.Status == "Paid" && booking.Status == "Rejected")
+            return BadRequest("A rejected booking cannot be marked paid. Process its refund instead.");
+        if (dto.Status == "Paid" && booking.Status == "Payment Pending")
+        {
+            booking.Status = "New";
+            booking.UpdatedAt = now;
+        }
+        if (dto.Status == "Refunded" && booking.Status != "Rejected")
+            return BadRequest("A service booking can only be marked refunded after it has been rejected or cancelled.");
+        if (dto.Status == "Refunded" && booking.Status == "Rejected" && dto.Amount != 99m)
+            return BadRequest("Record the full ₹99 booking fee refund before marking this payment Refunded.");
         if (!string.IsNullOrWhiteSpace(booking.FirebaseUid))
             db.MarketplaceNotifications.Add(new MarketplaceNotification
             {

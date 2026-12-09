@@ -62,9 +62,28 @@ public class RequestsController : ControllerBase
 
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        await using var transaction = await _db.Database.BeginTransactionAsync();
         var result = await _requestService.CreateRequestAsync(dto, uid);
-        AddNotification(uid, "Booking received", $"Your booking {result.ReferenceId} has been received.", "Booking", "ServiceRequest", result.Id.ToString());
+        var now = DateTime.UtcNow;
+        _db.ServicePayments.Add(new ServicePayment
+        {
+            ServiceRequestId = result.Id,
+            Status = "Pending Verification",
+            Amount = 99m,
+            Method = "UPI",
+            AdminNote = "Customer confirmed UPI payment initiation. Admin must verify receipt before assigning a provider.",
+            UpdatedByFirebaseUid = uid,
+            CreatedAt = now,
+            UpdatedAt = now
+        });
+        result.Status = "Payment Pending";
+        result.PaymentStatus = "Pending Verification";
+        result.BookingFeeAmount = 99m;
+        AddNotification(uid, "Booking submitted — payment verification pending",
+            $"Your ₹99 booking fee for {result.ReferenceId} is awaiting admin verification. A provider will be assigned after payment is confirmed.",
+            "Payment", "ServiceRequest", result.Id.ToString());
         await _db.SaveChangesAsync();
+        await transaction.CommitAsync();
         return CreatedAtAction(nameof(GetRequest), new { id = result.Id }, result);
     }
 
@@ -94,7 +113,69 @@ public class RequestsController : ControllerBase
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         if (!await _requestService.IsProviderAsync(uid)) return Forbid();
-        return Ok(await _requestService.GetRequestsForProviderAsync(uid));
+        var requests = await _requestService.GetRequestsForProviderAsync(uid);
+        var ids = requests.Select(x => x.Id).ToList();
+        var payments = await _db.ServicePayments.AsNoTracking().Where(x => ids.Contains(x.ServiceRequestId))
+            .ToDictionaryAsync(x => x.ServiceRequestId);
+        foreach (var request in requests)
+        {
+            if (payments.TryGetValue(request.Id, out var payment))
+            {
+                request.PaymentStatus = payment.Status;
+                request.BookingFeeAmount = payment.Amount ?? 0m;
+            }
+            else
+            {
+                request.PaymentStatus = "Not tracked (legacy booking)";
+                request.BookingFeeAmount = 0m;
+            }
+        }
+        return Ok(requests);
+    }
+
+    [Authorize]
+    [HttpPut("{id}/provider-decision")]
+    public async Task<ActionResult<ServiceRequestDto>> DecideProviderBooking(int id, [FromBody] ProviderBookingDecisionDto dto)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid) || !await _requestService.IsProviderAsync(uid)) return Forbid();
+        if (dto.Decision != "Accepted" && dto.Decision != "Rejected")
+            return BadRequest("Choose Accept or Reject.");
+        var providerProfile = await _db.ServiceProviderProfiles.AsNoTracking().SingleOrDefaultAsync(x => x.FirebaseUid == uid);
+        if (providerProfile == null || providerProfile.VerificationStatus != "Verified" || providerProfile.Status != "Active")
+            return Forbid();
+        var booking = await _db.ServiceRequests.SingleOrDefaultAsync(x => x.Id == id && x.AssignedProviderFirebaseUid == uid);
+        if (booking == null) return NotFound();
+        if (booking.Status != "Assigned") return BadRequest("Only newly assigned bookings can be accepted or rejected.");
+        var payment = await _db.ServicePayments.SingleOrDefaultAsync(x => x.ServiceRequestId == id);
+        if (payment != null && payment.Status != "Paid")
+            return BadRequest("This booking is not available until the ₹99 payment is verified.");
+        var now = DateTime.UtcNow;
+        booking.Status = dto.Decision;
+        booking.UpdatedAt = now;
+        if (dto.Decision == "Rejected" && payment != null)
+        {
+            payment.Status = "Refund Due";
+            payment.AdminNote = "Provider rejected this booking. Admin must issue the full ₹99 refund and then mark it Refunded.";
+            payment.UpdatedByFirebaseUid = uid;
+            payment.UpdatedAt = now;
+        }
+        if (!string.IsNullOrWhiteSpace(booking.FirebaseUid))
+        {
+            var message = dto.Decision == "Accepted"
+                ? $"Your booking {booking.ReferenceId} has been accepted by the provider."
+                : $"Your booking {booking.ReferenceId} was rejected by the provider. A full ₹99 refund is due; Saha-yak admin will process and confirm it.";
+            AddNotification(booking.FirebaseUid, dto.Decision == "Accepted" ? "Booking accepted" : "Booking rejected — refund due",
+                message, dto.Decision == "Accepted" ? "Booking" : "Payment", "ServiceRequest", id.ToString());
+        }
+        await _db.SaveChangesAsync();
+        var result = await _requestService.GetRequestAsync(id);
+        if (result != null && payment != null)
+        {
+            result.PaymentStatus = payment.Status;
+            result.BookingFeeAmount = payment.Amount ?? 0m;
+        }
+        return Ok(result);
     }
 
     [Authorize]

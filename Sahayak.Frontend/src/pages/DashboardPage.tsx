@@ -215,6 +215,16 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     finally { setBusyJobId(null) }
   }
 
+  const decideProviderBooking = async (job: ServiceRequest, decision: 'Accepted' | 'Rejected') => {
+    setBusyJobId(job.id); setError(''); setMessage('')
+    try {
+      const updated = await requestsAPI.decideProviderBooking(job.id, decision)
+      setProviderJobs(current => current.map(item => item.id === job.id ? updated : item))
+      setMessage(decision === 'Accepted' ? `Booking ${job.referenceId} accepted.` : `Booking ${job.referenceId} rejected. A full ₹99 refund is now due for admin processing.`)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to respond to this booking.') }
+    finally { setBusyJobId(null) }
+  }
+
   const saveProvider = async () => {
     setError('')
     setMessage('')
@@ -287,9 +297,9 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           </div>
           {serviceRequests.length === 0 ? <div className="dashboard-empty"><span>🧾</span><b>No service bookings yet</b><p>Your new bookings will appear here with their latest status.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('request')}>Book your first service</button></div> :
             <div className="dashboard-booking-list">{serviceRequests.map(item => {
-              const stages = ['New', 'Contacted', 'Assigned', 'In Progress', 'Completed']
+              const stages = ['Payment Pending', 'New', 'Contacted', 'Assigned', 'Accepted', 'In Progress', 'Completed']
               const currentStage = stages.indexOf(item.status)
-              const cancelled = item.status === 'Cancelled'
+              const cancelled = item.status === 'Cancelled' || item.status === 'Rejected'
               return <article className="dashboard-booking-card" key={item.id}>
                 <div className="dashboard-booking-header">
                   <div><span className="dashboard-booking-reference">{item.referenceId}</span><h4>{item.category}</h4><p>{item.selectedServices.join(', ')}</p></div>
@@ -300,7 +310,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
                   const payment = paymentRows.find(row => row.serviceRequestId === item.id)
                   return <div className="dashboard-payment-summary"><span>Payment</span><b className={`dashboard-payment-status ${(payment?.paymentStatus || 'Unpaid').toLowerCase()}`}>{payment?.paymentStatus || 'Unpaid'}</b>{payment?.amount != null && <span>₹{payment.amount.toLocaleString('en-IN')}</span>}{payment?.method && <small>{payment.method}</small>}</div>
                 })()}
-                {cancelled ? <div className="dashboard-booking-cancelled">This booking has been cancelled. Contact Saha-yak support if you need help.</div> :
+                {cancelled ? <div className="dashboard-booking-cancelled">{item.status === 'Rejected' ? 'The provider rejected this booking. A full ₹99 refund is due and will be confirmed by Saha-yak admin.' : 'This booking has been cancelled. Contact Saha-yak support if you need help.'}</div> :
                   <ol className="booking-progress" aria-label={'Booking progress: ' + item.status}>
                     {stages.map((stage, index) => <li className={index < currentStage ? 'complete' : index === currentStage ? 'current' : ''} key={stage}>
                       <span className="booking-progress-dot">{index < currentStage ? '✓' : index + 1}</span><span>{stage}</span>
@@ -338,7 +348,11 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
       </>}
 
       {activeRole === 'Provider' && <>
-        <div className="dashboard-card-grid">
+        <div className="dashboard-card-grid provider-metrics-grid">
+          <article className="dashboard-card"><small>Incoming requests</small><strong>{providerJobs.filter(job => job.status === 'Assigned').length}</strong><p>Bookings waiting for your response.</p></article>
+          <article className="dashboard-card"><small>Accepted</small><strong>{providerJobs.filter(job => job.status === 'Accepted').length}</strong><p>Requests you have agreed to handle.</p></article>
+          <article className="dashboard-card"><small>In progress</small><strong>{providerJobs.filter(job => job.status === 'In Progress').length}</strong><p>Jobs currently being completed.</p></article>
+          <article className="dashboard-card"><small>Completed</small><strong>{providerJobs.filter(job => job.status === 'Completed').length}</strong><p>Jobs successfully finished.</p></article>
           <article className="dashboard-card"><small>Verification</small><strong>{providerVerification}</strong><p>Your profile must be verified before jobs can be assigned.</p></article>
           <article className="dashboard-card"><small>Account status</small><strong>{providerStatus}</strong><p>Only active providers can receive assignments.</p></article>
           <article className="dashboard-card"><small>Customer rating</small><strong>{providerRating.reviewCount ? `★ ${providerRating.averageRating.toFixed(1)} / 5` : 'Not rated yet'}</strong><p>{providerRating.reviewCount} customer review{providerRating.reviewCount === 1 ? '' : 's'} received.</p></article>
@@ -353,11 +367,29 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           <button className="new-btn new-btn-primary" disabled={saving} onClick={() => void saveProvider()}>{saving ? 'Saving…' : 'Save provider profile'}</button>
         </div>
         <div className="dashboard-panel">
-          <div className="dashboard-panel-heading"><div><h3>Assigned jobs</h3><p>Customer requests assigned to your provider account.</p></div><button className="new-btn new-btn-secondary" onClick={() => void refreshProviderJobs()} disabled={refreshingProviderJobs}>{refreshingProviderJobs ? 'Refreshing…' : '↻ Refresh jobs'}</button></div>
-          {providerJobs.length === 0 ? <div className="dashboard-empty"><span>🧰</span><b>No jobs assigned yet</b><p>When an administrator assigns a verified booking to you, it will appear here.</p></div> :
+          <div className="dashboard-panel-heading"><div><h3>Service requests</h3><p>Review incoming bookings, respond to customers and track each job through completion.</p></div><button className="new-btn new-btn-secondary" onClick={() => void refreshProviderJobs()} disabled={refreshingProviderJobs}>{refreshingProviderJobs ? 'Refreshing…' : '↻ Refresh requests'}</button></div>
+          {providerJobs.length === 0 ? <div className="dashboard-empty"><span>🧰</span><b>No service requests yet</b><p>Bookings assigned to your verified provider account will appear here.</p></div> :
             <div className="dashboard-list">{providerJobs.map(job => <article className="dashboard-list-item provider-job-card" key={job.id}>
-              <div className="admin-account-info"><b>{job.category} · {job.referenceId}</b><small>{job.selectedServices.join(', ') || 'Service details not specified'}</small><small>Customer: {job.name} · {job.phone}</small><small>Address: {[job.floor, job.building, job.street, job.area, job.city, job.pinCode].filter(Boolean).join(', ')}</small><small>{job.landmark ? 'Landmark: ' + job.landmark : ''}</small><small>{job.preferredDate || 'Flexible date'} · {job.preferredTime || 'Any time'}</small>{job.notes && <small>Customer notes: {job.notes}</small>}</div>
-              <div className="admin-account-controls"><span className={`dashboard-status ${job.status.toLowerCase().replace(/ /g, '-')}`}>{job.status}</span>{job.status !== 'Completed' && job.status !== 'Cancelled' && <select aria-label={`Update job status for ${job.referenceId}`} value={job.status === 'In Progress' ? 'In Progress' : 'Assigned'} disabled={busyJobId === job.id} onChange={event => void updateProviderJobStatus(job, event.target.value as 'In Progress' | 'Completed')}><option value="Assigned" disabled>Assigned</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select>}</div>
+              <div className="admin-account-info">
+                <b>{job.category} · {job.referenceId}</b>
+                <small>{job.selectedServices.join(', ') || 'Service details not specified'}</small>
+                <small>Customer: {job.name} · {job.phone}</small>
+                <small>Address: {[job.floor, job.building, job.street, job.area, job.city, job.pinCode].filter(Boolean).join(', ')}</small>
+                {job.landmark && <small>Landmark: {job.landmark}</small>}
+                <small>Preferred: {job.preferredDate || 'Flexible date'} · {job.preferredTime || 'Any time'}</small>
+                {job.notes && <small>Customer notes: {job.notes}</small>}
+                <small>Booking fee: {(job.bookingFeeAmount ?? 0) > 0 ? '₹' + job.bookingFeeAmount : 'Not applicable'} · Payment: {job.paymentStatus || 'Not tracked'}</small>
+              </div>
+              <div className="admin-account-controls provider-job-actions">
+                <span className={`dashboard-status ${job.status.toLowerCase().replace(/ /g, '-')}`}>{job.status}</span>
+                {job.status === 'Assigned' && <>
+                  <button className="new-btn new-btn-primary" disabled={busyJobId === job.id} onClick={() => void decideProviderBooking(job, 'Accepted')}>{busyJobId === job.id ? 'Saving…' : 'Accept booking'}</button>
+                  <button className="new-btn new-btn-secondary" disabled={busyJobId === job.id} onClick={() => void decideProviderBooking(job, 'Rejected')}>Reject booking</button>
+                </>}
+                {job.status === 'Accepted' && <button className="new-btn new-btn-secondary" disabled={busyJobId === job.id} onClick={() => void updateProviderJobStatus(job, 'In Progress')}>Start job</button>}
+                {job.status === 'In Progress' && <button className="new-btn new-btn-primary" disabled={busyJobId === job.id} onClick={() => void updateProviderJobStatus(job, 'Completed')}>Mark completed</button>}
+                {job.status === 'Rejected' && <small className="provider-refund-note">Customer refund: ₹99 due for admin processing.</small>}
+              </div>
             </article>)}</div>}
         </div>
       </>}

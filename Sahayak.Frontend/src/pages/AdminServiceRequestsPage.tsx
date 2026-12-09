@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { marketplaceAPI, requestsAPI, type AdminMarketplaceAccount, type AdminStats, type ServiceRequest } from '../services/api'
 
-const statuses = ['New', 'Contacted', 'Assigned', 'In Progress', 'Completed', 'Cancelled']
+const statuses = ['Payment Pending', 'New', 'Contacted', 'Assigned', 'Accepted', 'In Progress', 'Completed', 'Rejected', 'Cancelled']
 
 export default function AdminServiceRequestsPage() {
   const [items, setItems] = useState<ServiceRequest[]>([])

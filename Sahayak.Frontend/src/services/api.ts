@@ -56,6 +56,8 @@ export interface ServiceRequest {
   preferredTime?: string;
   notes?: string;
   status: string;
+  paymentStatus?: string;
+  bookingFeeAmount?: number;
   submittedAt: string;
   updatedAt: string;
 }
@@ -184,6 +186,14 @@ export const requestsAPI = {
       method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status })
     });
     if (!response.ok) throw new Error(response.status === 403 ? 'This job is not assigned to your account.' : 'Unable to update job status.');
+    return response.json();
+  },
+
+  decideProviderBooking: async (id: number, decision: 'Accepted' | 'Rejected'): Promise<ServiceRequest> => {
+    const response = await fetch(`${API_BASE_URL}/requests/${id}/provider-decision`, {
+      method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ decision })
+    });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update this booking.');
     return response.json();
   },
 
@@ -759,7 +769,7 @@ export interface ServicePaymentSummary {
   serviceRequestId: number;
   referenceId: string;
   status: string;
-  paymentStatus: 'Unpaid' | 'Paid' | 'Refunded' | 'Failed';
+  paymentStatus: 'Unpaid' | 'Pending Verification' | 'Paid' | 'Refund Due' | 'Refunded' | 'Failed';
   amount?: number | null;
   method?: string | null;
   transactionReference?: string | null;
