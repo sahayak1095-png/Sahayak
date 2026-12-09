@@ -297,6 +297,36 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
+      <section className="new-section homepage-trust-section" aria-labelledby="homepage-trust-title">
+        <div className="homepage-trust-heading">
+          <span className="new-eyebrow"><i />{kn ? 'ವಿಶ್ವಾಸದೊಂದಿಗೆ ಆಯ್ಕೆಮಾಡಿ' : 'A MORE CONFIDENT WAY TO CHOOSE'}</span>
+          <h2 id="homepage-trust-title">{kn ? 'ಪ್ರತಿ ಹಂತದಲ್ಲೂ ಸ್ಪಷ್ಟತೆ ಮತ್ತು ವಿಶ್ವಾಸ.' : 'Clarity and confidence at every step.'}</h2>
+          <p>{kn ? 'ಸೇವೆ ಬುಕ್ ಮಾಡುವಾಗ ಅಥವಾ ಆಸ್ತಿ ಅನ್ವೇಷಿಸುವಾಗ, ನಿಮಗೆ ಬೇಕಾದ ಮಾಹಿತಿಯನ್ನು ಸುಲಭವಾಗಿ ತಿಳಿದುಕೊಳ್ಳಿ.' : 'Whether you are booking a service or exploring a property, know what to expect before you take the next step.'}</p>
+        </div>
+        <div className="homepage-trust-grid">
+          <article className="homepage-trust-card">
+            <span className="homepage-trust-icon"><VisualIcon name="shield" size={23} /></span>
+            <h3>{kn ? 'ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ' : 'Review the details'}</h3>
+            <p>{kn ? 'ಬುಕ್ ಮಾಡುವ ಮೊದಲು ಲಭ್ಯವಿರುವ ಸೇವಾ ಪಾಲುದಾರರ ಪ್ರೊಫೈಲ್ ಮತ್ತು ಮಾಹಿತಿಯನ್ನು ನೋಡಿ.' : 'Check available service partner profiles and service information before you book.'}</p>
+          </article>
+          <article className="homepage-trust-card">
+            <span className="homepage-trust-icon"><VisualIcon name="building" size={23} /></span>
+            <h3>{kn ? 'ಆಸ್ತಿ ಪರಿಶೀಲನಾ ಪ್ರಕ್ರಿಯೆ' : 'Property review process'}</h3>
+            <p>{kn ? 'ಪ್ರಕಟಿಸುವ ಮೊದಲು ಆಸ್ತಿ ಪಟ್ಟಿಗಳು ನಿರ್ವಹಣಾ ಅನುಮೋದನಾ ಪ್ರಕ್ರಿಯೆಯ ಮೂಲಕ ಸಾಗುತ್ತವೆ.' : 'Property listings go through an admin approval process before they are published.'}</p>
+          </article>
+          <article className="homepage-trust-card">
+            <span className="homepage-trust-icon"><VisualIcon name="spark" size={23} /></span>
+            <h3>{kn ? 'ರೇಟಿಂಗ್ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ' : 'Ratings and feedback'}</h3>
+            <p>{kn ? 'ಲಭ್ಯವಿದ್ದಲ್ಲಿ ಗ್ರಾಹಕರ ರೇಟಿಂಗ್ ಮತ್ತು ವಿಮರ್ಶೆಗಳನ್ನು ನೋಡಿ ನಿರ್ಧಾರ ತೆಗೆದುಕೊಳ್ಳಿ.' : 'Use customer ratings and reviews, where available, to help make your decision.'}</p>
+          </article>
+          <article className="homepage-trust-card">
+            <span className="homepage-trust-icon"><VisualIcon name="pin" size={23} /></span>
+            <h3>{kn ? 'ಸ್ಪಷ್ಟ ಬುಕ್ಕಿಂಗ್ ಅಪ್‌ಡೇಟ್‌ಗಳು' : 'Clear booking updates'}</h3>
+            <p>{kn ? 'ಸೇವೆ ಮತ್ತು ಆಸ್ತಿ ಭೇಟಿಗಳ ವಿನಂತಿ, ದೃಢೀಕರಣ ಹಾಗೂ ಮುಂದಿನ ಹಂತಗಳ ಸ್ಥಿತಿಯನ್ನು ತಿಳಿದುಕೊಳ್ಳಿ.' : 'Keep track of service and property visit requests, confirmations and next steps.'}</p>
+          </article>
+        </div>
+      </section>
+
       <section className="new-bottom-cta">
         <div><span className="new-eyebrow"><i />{kn ? 'ಒಂದೇ ಖಾತೆ. ಹಲವು ಸಾಧ್ಯತೆಗಳು.' : 'ONE ACCOUNT, MULTIPLE ROLES'}</span><h2>{kn ? 'ಸಹಾಯಕದೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಲು ಸಿದ್ಧರಿದ್ದೀರಾ?' : 'Ready to make Sahayak yours?'}</h2><p>{kn ? 'ಗ್ರಾಹಕ, ಸೇವಾ ಪಾಲುದಾರ, ಖರೀದಿದಾರ, ಮಾಲೀಕ ಅಥವಾ ಏಜೆಂಟ್ — ನಿಮ್ಮ ಪಾತ್ರಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Choose your modules and roles. You can be a customer, service partner, buyer, owner or agent.'}</p></div>
         <button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>{kn ? 'ಖಾತೆ ರಚಿಸಿ' : 'Create your account'} <VisualIcon name="arrow" size={17} /></button>
