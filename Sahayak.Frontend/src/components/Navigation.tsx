@@ -20,7 +20,70 @@ const MENU_OPTIONS = [
 ]
 
 type GeoStatus = 'idle' | 'locating' | 'success' | 'error'
-type AddressDetails = { formattedAddress: string; houseNumber: string; road: string; neighbourhood: string; suburb: string; city: string; district: string; state: string; postcode: string; country: string; latitude: number; longitude: number }
+type AddressDetails = { formattedAddress: string; houseNumber: string; road: string; neighbourhood: string; suburb: string; city: string; district: string; state: string; postcode: string; country: string; latitude: number; longitude: number; accuracyMeters: number }
+
+type ReverseGeocodeAddress = Record<string, string>
+
+const readBestLocation = (): Promise<GeolocationPosition> => new Promise((resolve, reject) => {
+  if (!navigator.geolocation) { reject(new Error('geolocation-unavailable')); return }
+  const readings: GeolocationPosition[] = []
+  let watchId: number | undefined
+  let settled = false
+  const finish = (position?: GeolocationPosition, error?: GeolocationPositionError) => {
+    if (settled) return
+    settled = true
+    if (watchId !== undefined) navigator.geolocation.clearWatch(watchId)
+    window.clearTimeout(timer)
+    if (position) resolve(position)
+    else if (readings.length) resolve(readings.reduce((best, item) => item.coords.accuracy < best.coords.accuracy ? item : best))
+    else reject(error || new Error('location-unavailable'))
+  }
+  const timer = window.setTimeout(() => finish(), 18000)
+  watchId = navigator.geolocation.watchPosition(position => {
+    if (!Number.isFinite(position.coords.accuracy)) return
+    readings.push(position)
+    const best = readings.reduce((current, item) => item.coords.accuracy < current.coords.accuracy ? item : current)
+    // Give the device a chance to improve its fix; stop early once two good readings agree on quality.
+    if ((readings.length >= 2 && best.coords.accuracy <= 250) || readings.length >= 4) finish(best)
+  }, error => {
+    if (error.code === error.PERMISSION_DENIED || readings.length === 0) finish(undefined, error)
+    else finish()
+  }, { enableHighAccuracy: true, timeout: 18000, maximumAge: 0 })
+})
+
+const reverseGeocode = async (latitude: number, longitude: number): Promise<{ address: ReverseGeocodeAddress; formattedAddress: string }> => {
+  try {
+    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`, { headers: { Accept: 'application/json' } })
+    if (response.ok) {
+      const data = await response.json()
+      const address = (data.address || {}) as ReverseGeocodeAddress
+      const city = address.city || address.town || address.village || address.municipality || ''
+      if (data.display_name && (address.neighbourhood || address.suburb || address.quarter || city)) return { address, formattedAddress: String(data.display_name) }
+    }
+  } catch {
+    // Try the independent fallback geocoder below.
+  }
+
+  const fallbackResponse = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`, { headers: { Accept: 'application/json' } })
+  if (!fallbackResponse.ok) throw new Error('reverse-geocode-failed')
+  const fallback = await fallbackResponse.json()
+  const city = String(fallback.city || '')
+  const locality = String(fallback.locality || '')
+  const administrative = Array.isArray(fallback.localityInfo?.administrative) ? fallback.localityInfo.administrative as Array<{ name?: string; adminLevel?: number }> : []
+  const district = administrative.find(item => item.adminLevel === 6)?.name || administrative.find(item => item.adminLevel === 5)?.name || ''
+  const address: ReverseGeocodeAddress = {
+    neighbourhood: '',
+    suburb: locality && locality !== city ? locality : '',
+    city,
+    state_district: String(district),
+    state: String(fallback.principalSubdivision || ''),
+    postcode: String(fallback.postcode || ''),
+    country: String(fallback.countryName || '')
+  }
+  const formattedAddress = [locality, city, district, fallback.principalSubdivision, fallback.countryName].filter((value): value is string => Boolean(value)).filter((value, index, values) => values.indexOf(value) === index).join(', ')
+  if (!formattedAddress || !(locality || city)) throw new Error('address-not-found')
+  return { address, formattedAddress }
+}
 
 export default function Navigation({ currentPage, onPageChange, selectedLocation, onLocationChange }: NavigationProps) {
   const { lang, setLang, t } = useLanguage()
@@ -77,7 +140,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     setNavOpen(false)
   }
 
-  const detectCurrentLocation = () => {
+  const detectCurrentLocation = async () => {
     setGeoMessage('')
     setPendingAddress(null)
     if (!('geolocation' in navigator)) {
@@ -90,87 +153,52 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       setGeoMessage(lang === 'kn' ? 'GPS ಬಳಸಲು ಸುರಕ್ಷಿತ HTTPS ಸಂಪರ್ಕ ಅಗತ್ಯ.' : 'GPS requires a secure HTTPS connection.')
       return
     }
+
     setGeoStatus('locating')
-    navigator.geolocation.getCurrentPosition(async position => {
-      try {
-        const { latitude, longitude, accuracy } = position.coords
-        if (!Number.isFinite(accuracy) || accuracy > 5000) {
-          setGeoStatus('error')
-          setGeoMessage(lang === 'kn' ? 'GPS ಸ್ಥಳದ ನಿಖರತೆ ಸಾಕಾಗಿಲ್ಲ. Location ಸೇವೆ ಆನ್ ಮಾಡಿ ಹೊರಾಂಗಣದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Your GPS reading is too imprecise to identify the area. Turn on device location and try again outdoors.')
-          return
-        }
-
-        // Try OpenStreetMap first, then use a second reverse-geocoding source if it is unavailable.
-        let a: Record<string, string> = {}
-        let formattedAddress = ''
-        try {
-          const response = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=17&addressdetails=1`,
-            { headers: { Accept: 'application/json' } }
-          )
-          if (response.ok) {
-            const data = await response.json()
-            a = data.address || {}
-            formattedAddress = String(data.display_name || '')
-          }
-        } catch {
-          // Continue with the fallback geocoder below.
-        }
-
-        if (!formattedAddress || !(a.neighbourhood || a.suburb || a.city || a.town || a.village || a.municipality)) {
-          const fallbackResponse = await fetch(
-            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`,
-            { headers: { Accept: 'application/json' } }
-          )
-          if (!fallbackResponse.ok) throw new Error('reverse-geocode-failed')
-          const fallback = await fallbackResponse.json()
-          const locality = fallback.locality || fallback.city || fallback.localityInfo?.administrative?.[0]?.name || ''
-          const subdivision = fallback.localityInfo?.administrative?.[1]?.name || ''
-          a = {
-            neighbourhood: fallback.locality || '',
-            suburb: fallback.city || '',
-            city: fallback.city || fallback.locality || '',
-            state_district: subdivision,
-            state: fallback.principalSubdivision || '',
-            postcode: fallback.postcode || '',
-            country: fallback.countryName || ''
-          }
-          formattedAddress = [locality, fallback.city, subdivision, fallback.principalSubdivision, fallback.countryName].filter(Boolean).filter((value, index, values) => values.indexOf(value) === index).join(', ')
-        }
-
-        const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
-        const details: AddressDetails = {
-          formattedAddress: String(formattedAddress || [a.house_number, a.road, a.neighbourhood || a.suburb, city, a.state_district, a.state, a.postcode, a.country].filter(Boolean).join(', ')),
-          houseNumber: a.house_number || '',
-          road: a.road || a.pedestrian || a.residential || '',
-          neighbourhood: a.neighbourhood || a.quarter || a.residential || '',
-          suburb: a.suburb || a.city_district || a.hamlet || '',
-          city,
-          district: a.state_district || a.county || '',
-          state: a.state || '',
-          postcode: a.postcode || '',
-          country: a.country || '',
-          latitude,
-          longitude
-        }
-        if (!details.formattedAddress || !(details.neighbourhood || details.suburb || city)) throw new Error('address-not-found')
-        setPendingAddress(details)
-        setGeoStatus('success')
-        setGeoMessage(lang === 'kn' ? 'ಪತ್ತೆಯಾದ ವಿಳಾಸವನ್ನು ಪರಿಶೀಲಿಸಿ.' : 'Please review the detected address before confirming.')
-      } catch {
+    try {
+      const position = await readBestLocation()
+      const { latitude, longitude, accuracy } = position.coords
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) || accuracy > 1000) {
         setGeoStatus('error')
-        setGeoMessage(lang === 'kn' ? 'ಪೂರ್ಣ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಸ್ಥಳವನ್ನು ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.' : 'Could not retrieve the full address. Please choose your area manually.')
+        setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳದ ನಿಖರತೆ ಸಾಕಾಗಿಲ್ಲ. Location ಸೇವೆ ಆನ್ ಮಾಡಿ ಹೊರಾಂಗಣದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಸ್ಥಳವನ್ನು ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.' : 'The location is not accurate enough to identify your area reliably. Turn on device location and retry outdoors, or choose your area manually.')
+        return
       }
-    }, error => {
+
+      const { address: a, formattedAddress } = await reverseGeocode(latitude, longitude)
+      // A county or district is not a city. Keep administrative levels separate to avoid misleading locality labels.
+      const city = a.city || a.town || a.village || a.municipality || ''
+      const neighbourhood = a.neighbourhood || a.quarter || a.residential || ''
+      const suburb = a.suburb || a.city_district || a.hamlet || a.borough || ''
+      const details: AddressDetails = {
+        formattedAddress: String(formattedAddress || [a.house_number, a.road, neighbourhood || suburb, city, a.state_district || a.county, a.state, a.postcode, a.country].filter(Boolean).join(', ')),
+        houseNumber: a.house_number || '',
+        road: a.road || a.pedestrian || a.residential || '',
+        neighbourhood,
+        suburb,
+        city,
+        district: a.state_district || a.county || '',
+        state: a.state || '',
+        postcode: a.postcode || '',
+        country: a.country || '',
+        latitude,
+        longitude,
+        accuracyMeters: Math.round(accuracy)
+      }
+      if (!details.formattedAddress || !(details.neighbourhood || details.suburb || city)) throw new Error('address-not-found')
+      setPendingAddress(details)
+      setGeoStatus('success')
+      setGeoMessage(lang === 'kn' ? 'ಪತ್ತೆಯಾದ ವಿಳಾಸವನ್ನು ಪರಿಶೀಲಿಸಿ.' : 'Please review the detected address before confirming.')
+    } catch (error) {
       setGeoStatus('error')
-      if (error.code === error.PERMISSION_DENIED) {
+      const code = error instanceof GeolocationPositionError ? error.code : 0
+      if (code === 1) {
         setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿಸಿ.' : 'Location permission was denied. Allow it in your browser settings and try again.')
-      } else if (error.code === error.TIMEOUT) {
+      } else if (code === 3) {
         setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳ ಪತ್ತೆ ಸಮಯ ಮೀರಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Location request timed out. Please try again.')
       } else {
-        setGeoMessage(lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ. GPS ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Could not get your location. Turn on device location and try again.')
+        setGeoMessage(lang === 'kn' ? 'ನಿಖರವಾದ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಸ್ಥಳವನ್ನು ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.' : 'Could not retrieve a reliable address. Please choose your area manually.')
       }
-    }, { enableHighAccuracy: true, timeout: 45000, maximumAge: 10000 })
+    }
   }
 
   const persistManualLocation = (city: string) => {
@@ -271,7 +299,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             {pendingAddress && <div className="location-address-review" aria-live="polite">
               <strong>{lang === 'kn' ? 'ಪತ್ತೆಯಾದ ಪೂರ್ಣ ವಿಳಾಸ' : 'Detected full address'}</strong>
               <p>{pendingAddress.formattedAddress}</p>
-              <small>{pendingAddress.latitude.toFixed(6)}, {pendingAddress.longitude.toFixed(6)}</small>
+              <small>{pendingAddress.latitude.toFixed(6)}, {pendingAddress.longitude.toFixed(6)} · ±{pendingAddress.accuracyMeters} m accuracy</small>
               <button type="button" className="location-gps-button" onClick={confirmDetectedAddress}>{lang === 'kn' ? 'ಈ ವಿಳಾಸ ದೃಢೀಕರಿಸಿ' : 'Confirm and use this address'}</button>
             </div>}
             <input className="location-search" value={locationSearch} onChange={event => setLocationSearch(event.target.value)} placeholder={lang === 'kn' ? 'ನಗರ ಅಥವಾ ಊರನ್ನು ಹುಡುಕಿ' : 'Search city or town'} autoFocus />
