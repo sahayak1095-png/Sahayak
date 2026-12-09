@@ -2473,3 +2473,28 @@ html, body {
     font-size: 12px;
   }
 }
+
+
+/* Homepage primary module cards: reduce their footprint while retaining comfortable touch spacing. */
+.new-home > .new-section .module-grid { gap: 14px; }
+.new-home > .new-section .module-card {
+  min-height: 150px;
+  padding: 18px;
+  border-radius: 18px;
+}
+.new-home > .new-section .module-card-top { align-items: center; }
+.new-home > .new-section .module-icon { width: 44px; height: 44px; border-radius: 13px; font-size: 22px; }
+.new-home > .new-section .module-arrow { font-size: 20px; }
+.new-home > .new-section .module-kicker { margin-top: 13px; font-size: 9px; }
+.new-home > .new-section .module-card h3 { margin: 6px 0; font-size: 21px; }
+.new-home > .new-section .module-card p { min-height: 0; font-size: 12px; line-height: 1.5; }
+.new-home > .new-section .module-link { margin-top: 12px; gap: 8px; font-size: 12px; }
+@media (max-width: 640px) {
+  .new-home > .new-section .module-grid { gap: 12px; }
+  .new-home > .new-section .module-card { min-height: 0; padding: 16px; border-radius: 16px; }
+  .new-home > .new-section .module-icon { width: 42px; height: 42px; font-size: 21px; }
+  .new-home > .new-section .module-kicker { margin-top: 11px; }
+  .new-home > .new-section .module-card h3 { font-size: 20px; }
+  .new-home > .new-section .module-card p { font-size: 12px; }
+  .new-home > .new-section .module-link { margin-top: 10px; }
+}
