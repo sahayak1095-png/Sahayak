@@ -132,7 +132,7 @@ function HomepageSmartSearch({ onNavigate, kn }: { onNavigate: (page: string) =>
 function propertyPhotos(value: string): string[] {
   try {
     const parsed: unknown = JSON.parse(value || '[]')
-    return Array.isArray(parsed) ? parsed.filter((url): url is string => typeof url === 'string' && /^https?:\\/\\//i.test(url)) : []
+    return Array.isArray(parsed) ? parsed.filter((url): url is string => typeof url === 'string' && /^https?:\/\//i.test(url)) : []
   } catch { return [] }
 }
 
