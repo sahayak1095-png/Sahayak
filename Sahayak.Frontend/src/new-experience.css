@@ -1927,3 +1927,93 @@ input:focus,select:focus,textarea:focus {
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+
+/* Color-rich motion layer — accessible, lightweight, and mobile friendly. */
+:root {
+  --saha-violet: #7656c8;
+  --saha-coral: #ef7868;
+  --saha-sky: #4c9fc4;
+  --saha-mint: #55a889;
+  --saha-sun: #f2b84b;
+}
+@keyframes saha-rise-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes saha-soft-float {
+  0%, 100% { transform: translateY(0) rotate(-7deg); }
+  50% { transform: translateY(-9px) rotate(-5deg); }
+}
+@keyframes saha-orbit-glow {
+  0%, 100% { opacity: .45; filter: saturate(.9); }
+  50% { opacity: .9; filter: saturate(1.3); }
+}
+@keyframes saha-gradient-flow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.new-hero, .new-page-hero, .property-hero {
+  background-size: 180% 180%;
+  animation: saha-gradient-flow 18s ease-in-out infinite;
+}
+.new-hero h1, .new-page-hero h1, .property-hero h1 {
+  background: linear-gradient(100deg, var(--teal) 0%, #367c69 48%, var(--saha-violet) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.hero-main-symbol { animation: saha-soft-float 6s ease-in-out infinite; }
+.hero-orbit { animation: saha-orbit-glow 7s ease-in-out infinite; }
+.module-services { background: linear-gradient(135deg,#e4f3e9 0%,#f5fbf5 55%,#fff 100%); }
+.module-property { background: linear-gradient(135deg,#fff0d9 0%,#fff7eb 55%,#fff 100%); }
+.module-card, .new-category-card, .new-service-card, .property-type-card,
+.featured-property-card, .property-card, .dashboard-card, .stat-card {
+  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease, background-color .24s ease;
+}
+.module-card:hover, .new-category-card:hover, .new-service-card:hover,
+.property-type-card:hover, .featured-property-card:hover, .property-card:hover,
+.dashboard-card:hover, .stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 34px rgba(34, 76, 67, .12);
+}
+.new-category-icon, .module-icon {
+  background: linear-gradient(145deg, rgba(85,168,137,.18), rgba(118,86,200,.12));
+}
+.new-category-card:nth-child(4n+2) .new-category-icon { background: rgba(239,120,104,.16); }
+.new-category-card:nth-child(4n+3) .new-category-icon { background: rgba(76,159,196,.16); }
+.new-category-card:nth-child(4n) .new-category-icon { background: rgba(242,184,75,.2); }
+.new-btn-primary {
+  background-size: 180% 180%;
+  background-image: linear-gradient(110deg, var(--marigold), #ffcf70, var(--saha-coral));
+  transition: transform .2s ease, box-shadow .2s ease, background-position .4s ease;
+}
+.new-btn-primary:hover { background-position: 100% 50%; box-shadow: 0 13px 28px rgba(239,120,104,.25); }
+.new-eyebrow i { animation: saha-orbit-glow 2.8s ease-in-out infinite; }
+.property-sun { animation: saha-soft-float 7s ease-in-out infinite; }
+.request-success-mark { background: linear-gradient(145deg,#d9f4e7,#e7e0ff); color: #367c69; }
+.request-form, .request-confirmation, .property-search-panel {
+  box-shadow: 0 16px 46px rgba(37, 77, 69, .08);
+}
+.request-field input:focus, .request-field select:focus, .request-field textarea:focus,
+.new-search:focus-within, .property-search-panel select:focus {
+  border-color: var(--saha-violet);
+  box-shadow: 0 0 0 3px rgba(118,86,200,.13);
+}
+.request-check:has(input:checked) { border-color: var(--saha-mint); background: #eff9f3; }
+.property-intent-tabs button.active { background: linear-gradient(110deg,var(--teal),#397e6b); }
+.new-bottom-cta { background: linear-gradient(115deg,#123f39,#286b5b 60%,#7656a9); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+@media (max-width: 640px) {
+  .new-hero, .new-page-hero, .property-hero { animation-duration: 28s; }
+  .module-card:hover, .new-category-card:hover, .new-service-card:hover,
+  .property-type-card:hover, .featured-property-card:hover, .property-card:hover,
+  .dashboard-card:hover, .stat-card:hover { transform: none; }
+}
