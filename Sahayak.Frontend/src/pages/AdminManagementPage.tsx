@@ -3,6 +3,7 @@ import { adminConsoleAPI, dashboardAPI, marketplaceAPI, requestsAPI, paymentsAPI
 import AdminPropertyManagementPage from './AdminPropertyManagementPage'
 import AdminServiceRequestsPage from './AdminServiceRequestsPage'
 import AdminServiceCataloguePage from './AdminServiceCataloguePage'
+import LoadingSkeleton from '../components/LoadingSkeleton'
 
 type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'payments' | 'buyerRequirements'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
@@ -147,6 +148,8 @@ export default function AdminManagementPage() {
       </div>
     </article>
   }
+
+  if (loading && !lastUpdated) return <section className="new-inner-page"><div className="dashboard-shell admin-management-shell"><div className="dashboard-heading"><div><span className="new-eyebrow"><i />SAHAYAK ADMINISTRATION</span><h1>Marketplace management</h1><p>Preparing live marketplace records…</p></div></div><LoadingSkeleton variant="admin" label="Loading admin operations dashboard" /></div></section>
 
   return <section className="new-inner-page">
     <div className="dashboard-shell admin-management-shell">
