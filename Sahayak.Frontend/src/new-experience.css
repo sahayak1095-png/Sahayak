@@ -2614,3 +2614,80 @@ Coordinated motion polish: subtle brand movement, ambient hero, and useful feedb
 @keyframes sahayak-success-pop { from { transform: scale(.88); opacity: .65; } to { transform: scale(1); opacity: 1; } }
  }
 }
+
+
+/* Compact the homepage "What would you like to do?" module section. */
+.new-home > .new-section {
+  padding: 54px 28px;
+}
+.new-home > .new-section .new-section-heading {
+  max-width: 620px;
+  margin-bottom: 22px;
+}
+.new-home > .new-section .new-section-heading h2 {
+  margin: 9px 0 6px;
+  font-size: clamp(25px, 3.1vw, 36px);
+  line-height: 1.12;
+}
+.new-home > .new-section .new-section-heading p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.new-home > .new-section .module-grid {
+  gap: 12px;
+}
+.new-home > .new-section .module-card {
+  min-height: 132px;
+  padding: 16px;
+  border-radius: 17px;
+}
+.new-home > .new-section .module-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 20px;
+}
+.new-home > .new-section .module-arrow {
+  font-size: 18px;
+}
+.new-home > .new-section .module-kicker {
+  margin-top: 11px;
+  font-size: 9px;
+}
+.new-home > .new-section .module-card h3 {
+  margin: 5px 0;
+  font-size: 21px;
+  line-height: 1.2;
+}
+.new-home > .new-section .module-card p {
+  min-height: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.new-home > .new-section .module-link {
+  margin-top: 10px;
+  gap: 7px;
+  font-size: 11px;
+}
+@media (max-width: 640px) {
+  .new-home > .new-section {
+    padding: 38px 16px;
+  }
+  .new-home > .new-section .new-section-heading h2 {
+    font-size: 25px;
+  }
+  .new-home > .new-section .module-grid {
+    gap: 10px;
+  }
+  .new-home > .new-section .module-card {
+    min-height: 0;
+    padding: 13px;
+    border-radius: 15px;
+  }
+  .new-home > .new-section .module-card h3 {
+    font-size: 18px;
+  }
+  .new-home > .new-section .module-card p {
+    font-size: 11px;
+  }
+}

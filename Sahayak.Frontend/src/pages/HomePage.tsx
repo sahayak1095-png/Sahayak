@@ -52,6 +52,48 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
   const [propertyCategory, setPropertyCategory] = useState('Agricultural land')
   const isHomeEnquiry = ['Independent house', 'Apartment', 'Villa'].includes(propertyCategory)
 
+  // Keep the page behind the enquiry dialog stationary, including on iOS Safari.
+  useEffect(() => {
+    if (!showLandBuyerForm) return
+
+    const scrollY = window.scrollY
+    const body = document.body
+    const html = document.documentElement
+    const previousBodyStyles = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+    }
+    const previousHtmlStyles = {
+      overflow: html.style.overflow,
+      overscrollBehavior: html.style.overscrollBehavior,
+    }
+
+    body.style.position = 'fixed'
+    body.style.top = `-${scrollY}px`
+    body.style.left = '0'
+    body.style.right = '0'
+    body.style.width = '100%'
+    body.style.overflow = 'hidden'
+    html.style.overflow = 'hidden'
+    html.style.overscrollBehavior = 'none'
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowLandBuyerForm(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape)
+      Object.assign(body.style, previousBodyStyles)
+      Object.assign(html.style, previousHtmlStyles)
+      window.scrollTo(0, scrollY)
+    }
+  }, [showLandBuyerForm])
+
   const submitLandRequirement = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = event.currentTarget
