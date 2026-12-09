@@ -1,3 +1,5 @@
+import { useEffect, useMemo, useState } from 'react'
+import { marketplaceAPI, type PropertyListing } from '../services/api'
 import { useLanguage } from '../contexts/LanguageContext'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
 
@@ -18,6 +20,113 @@ const serviceCategories: { icon: VisualIconName; title: string; kannada: string;
   { icon: 'box', title: 'Moving & Shifting', kannada: 'ಮನೆ ಬದಲಾವಣೆ', subtitle: 'Help with moving and relocation' }
 ]
 
+
+type SearchSuggestion = { id: string; label: string; detail: string; kind: 'service' | 'propertyType' | 'location' | 'listing'; value: string; location?: string }
+
+function HomepageSmartSearch({ onNavigate, kn }: { onNavigate: (page: string) => void; kn: boolean }) {
+  const [query, setQuery] = useState('')
+  const [active, setActive] = useState(false)
+  const [listings, setListings] = useState<PropertyListing[]>([])
+  const [loadingListings, setLoadingListings] = useState(true)
+
+  useEffect(() => {
+    let activeRequest = true
+    marketplaceAPI.getProperties()
+      .then(items => { if (activeRequest) setListings(items) })
+      .catch(() => { if (activeRequest) setListings([]) })
+      .finally(() => { if (activeRequest) setLoadingListings(false) })
+    return () => { activeRequest = false }
+  }, [])
+
+  const suggestions = useMemo<SearchSuggestion[]>(() => {
+    const services: SearchSuggestion[] = serviceCategories.map(item => ({
+      id: `service-${item.title}`, label: kn ? item.kannada : item.title,
+      detail: [item.subtitle, item.title === 'Plumbing' ? 'plumber water leak taps' : item.title === 'Electrical' ? 'electrician wiring lights' : item.title === 'AC & Appliance Repair' ? 'AC technician refrigerator washing machine' : ''].filter(Boolean).join(' · '), kind: 'service', value: item.title
+    }))
+    const propertyTypes: SearchSuggestion[] = [
+      { id: 'type-land', label: kn ? 'ಕೃಷಿ ಭೂಮಿ' : 'Agricultural land', detail: kn ? 'ಆಸ್ತಿ ವಿಭಾಗ' : 'Property category', kind: 'propertyType', value: 'Agricultural land' },
+      { id: 'type-plots', label: kn ? 'ವಸತಿ ನಿವೇಶನ' : 'Residential plots', detail: kn ? 'ಆಸ್ತಿ ವಿಭಾಗ' : 'Property category', kind: 'propertyType', value: 'Residential plots' },
+      { id: 'type-houses', label: kn ? 'ಮನೆಗಳು ಮತ್ತು ವಿಲ್ಲಾಗಳು' : 'Houses & villas', detail: kn ? 'ಆಸ್ತಿ ವಿಭಾಗ' : 'Property category', kind: 'propertyType', value: 'Houses' },
+      { id: 'type-commercial', label: kn ? 'ವಾಣಿಜ್ಯ ಆಸ್ತಿ' : 'Commercial property', detail: kn ? 'ಆಸ್ತಿ ವಿಭಾಗ' : 'Property category', kind: 'propertyType', value: 'Commercial' }
+    ]
+    const locations: SearchSuggestion[] = ['Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Ankola', 'Gokarna', 'Karwar'].map(city => ({
+      id: `location-${city}`, label: city, detail: kn ? 'ಸ್ಥಳ' : 'Location', kind: 'location', value: city
+    }))
+    const propertyListings: SearchSuggestion[] = listings.slice(0, 30).map(item => ({
+      id: `listing-${item.id}`, label: item.title,
+      detail: [item.propertyType, item.locality, item.city].filter(Boolean).join(' · '),
+      kind: 'listing', value: item.title, location: item.city
+    }))
+    const all = [...services, ...propertyTypes, ...locations, ...propertyListings]
+    const term = query.trim().toLocaleLowerCase()
+    if (!term) return [
+      { id: 'popular-land', label: kn ? 'ಕೃಷಿ ಭೂಮಿ' : 'Agricultural land', detail: kn ? 'ಜನಪ್ರಿಯ ಆಸ್ತಿ ಹುಡುಕಾಟ' : 'Popular property search', kind: 'propertyType', value: 'Agricultural land' },
+      { id: 'popular-plumbing', label: kn ? 'ಪ್ಲಂಬಿಂಗ್' : 'Plumbing', detail: kn ? 'ಸೇವಾ ವಿಭಾಗ' : 'Popular service', kind: 'service', value: 'Plumbing' },
+      { id: 'popular-kumta', label: 'Kumta', detail: kn ? 'ಸ್ಥಳ' : 'Search by location', kind: 'location', value: 'Kumta' }
+    ]
+    const terms = term.split(/\\s+/).filter(token => token.length > 1 && !['near', 'around', 'within'].includes(token))
+    return all.filter(item => { const haystack = `${item.label} ${item.detail} ${item.value}`.toLocaleLowerCase(); return terms.some(token => haystack.includes(token)) }).slice(0, 7)
+  }, [query, listings, kn])
+
+  const choose = (item: SearchSuggestion) => {
+    if (item.kind === 'service') {
+      sessionStorage.setItem('sahayak-service-search', item.value)
+      onNavigate('services')
+    } else {
+      sessionStorage.setItem('sahayak-home-search', JSON.stringify({
+        query: item.kind === 'listing' ? item.value : '',
+        type: item.kind === 'propertyType' ? item.value : '',
+        location: item.kind === 'location' ? item.value : item.location || ''
+      }))
+      onNavigate('property')
+    }
+    setActive(false)
+  }
+
+  const submit = () => {
+    const first = suggestions[0]
+    if (first) choose(first)
+    else if (query.trim()) {
+      sessionStorage.setItem('sahayak-home-search', JSON.stringify({ query: query.trim(), type: '', location: '' }))
+      onNavigate('property')
+      setActive(false)
+    }
+  }
+
+  return (
+    <div className="home-smart-search">
+      <div className="home-smart-search-box">
+        <VisualIcon name="search" size={21} />
+        <input
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+          onFocus={() => setActive(true)}
+          onBlur={() => window.setTimeout(() => setActive(false), 120)}
+          onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); submit() } if (event.key === 'Escape') setActive(false) }}
+          placeholder={kn ? 'ಸೇವೆಗಳು, ಆಸ್ತಿ, ವಿಭಾಗ ಅಥವಾ ಸ್ಥಳ ಹುಡುಕಿ...' : 'Search services, properties, categories or locations...'}
+          aria-label={kn ? 'ಸೇವೆಗಳು, ಆಸ್ತಿ ಮತ್ತು ಸ್ಥಳ ಹುಡುಕಿ' : 'Search services, properties, categories and locations'}
+          aria-expanded={active}
+          aria-controls="home-smart-search-results"
+        />
+        {query && <button type="button" className="home-search-clear" onClick={() => setQuery('')} aria-label="Clear search">×</button>}
+        <button type="button" className="home-smart-search-submit" onClick={submit}>{kn ? 'ಹುಡುಕಿ' : 'Search'} <VisualIcon name="arrow" size={17} /></button>
+      </div>
+      {active && <div className="home-smart-search-popover" id="home-smart-search-results">
+        <div className="home-search-popover-heading">{query ? (kn ? 'ಹುಡುಕಾಟದ ಫಲಿತಾಂಶಗಳು' : 'SUGGESTED RESULTS') : (kn ? 'ಜನಪ್ರಿಯ ಹುಡುಕಾಟಗಳು' : 'POPULAR SEARCHES')}</div>
+        {suggestions.length > 0 ? suggestions.map(item => (
+          <button type="button" className="home-search-suggestion" key={item.id} onMouseDown={event => event.preventDefault()} onClick={() => choose(item)}>
+            <span className="home-search-suggestion-icon"><VisualIcon name={item.kind === 'service' ? 'tools' : item.kind === 'location' ? 'pin' : item.kind === 'listing' ? 'home' : 'land'} size={18} /></span>
+            <span><b>{item.label}</b><small>{item.detail}</small></span>
+            <span className="home-search-suggestion-arrow">↗</span>
+          </button>
+        )) : <div className="home-search-no-results">{kn ? 'ಹೊಂದಾಣಿಕೆಯ ಫಲಿತಾಂಶಗಳಿಲ್ಲ. ಬೇರೆ ಪದ ಬಳಸಿ.' : 'No matches yet. Try a service, property type or city.'}</div>}
+        {loadingListings && <div className="home-search-loading">{kn ? 'ಆಸ್ತಿ ಹುಡುಕಾಟ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…' : 'Loading property suggestions…'}</div>}
+      </div>}
+      <div className="home-search-hints">{kn ? 'ಉದಾ: ಪ್ಲಂಬಿಂಗ್ · ಕೃಷಿ ಭೂಮಿ · ಕುಮಟಾ' : 'Try “Plumbing”, “Agricultural land” or “Kumta”'}</div>
+    </div>
+  )
+}
+
 export default function HomePage({ onNavigate }: HomePageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
@@ -33,6 +142,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             <button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>{kn ? 'ಪ್ರಾರಂಭಿಸಿ' : 'Get started'} <VisualIcon name="arrow" size={17} /></button>
             <button className="new-btn new-btn-secondary" onClick={() => onNavigate('services')}>{kn ? 'ಸೇವೆಗಳನ್ನು ನೋಡಿ' : 'Explore services'}</button>
           </div>
+          <HomepageSmartSearch onNavigate={onNavigate} kn={kn} />
           <div className="new-coverage"><VisualIcon name="pin" size={17} /> Bengaluru <b>·</b> Uttara Kannada <b>·</b> English & Kannada</div>
           <div className="hero-trust"><span><VisualIcon name="shield" size={15} /> {kn ? 'ವಿಶ್ವಾಸಾರ್ಹ ಸಹಾಯ' : 'Trusted local help'}</span><span><VisualIcon name="spark" size={15} /> {kn ? 'ಸರಳ ಮತ್ತು ವೇಗ' : 'Simple & convenient'}</span></div>
         </div>

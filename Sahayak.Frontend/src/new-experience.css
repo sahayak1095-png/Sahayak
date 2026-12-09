@@ -1091,3 +1091,41 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .payment-admin-controls input,.payment-admin-controls select{width:100%;min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px}
 .payment-admin-controls .new-btn{align-self:end}
 @media(max-width:700px){.payment-admin-row{display:grid}.payment-admin-controls{grid-template-columns:1fr;min-width:0}}
+
+
+/* Homepage smart search */
+.home-smart-search { position:relative; z-index:12; width:min(100%,650px); margin:23px 0 8px; }
+.home-smart-search-box { display:flex; align-items:center; gap:12px; min-height:62px; padding:7px 8px 7px 17px; border:1px solid rgba(255,255,255,.72); border-radius:16px; background:rgba(255,255,255,.97); color:var(--teal); box-shadow:0 14px 36px rgba(13,55,49,.15); }
+.home-smart-search-box>svg { flex:0 0 auto; }
+.home-smart-search-box input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:var(--ink); font:500 13px 'Work Sans',sans-serif; }
+.home-smart-search-box input::placeholder { color:var(--ink-faint); opacity:1; }
+.home-smart-search-submit { display:flex; align-items:center; justify-content:center; gap:8px; min-height:46px; flex:0 0 auto; padding:0 17px; border:0; border-radius:11px; background:var(--teal); color:#fff; font:700 12px 'Work Sans',sans-serif; cursor:pointer; }
+.home-smart-search-submit:hover { background:var(--teal-bright); }
+.home-search-clear { display:grid; place-items:center; width:28px; height:28px; flex:0 0 auto; border:0; border-radius:50%; background:var(--surface-muted); color:var(--ink-soft); font-size:19px; cursor:pointer; }
+.home-smart-search-popover { position:absolute; top:calc(100% - 1px); left:0; right:0; max-height:340px; overflow:auto; padding:9px; border:1px solid var(--line); border-radius:0 0 15px 15px; background:var(--surface); box-shadow:0 18px 38px rgba(15,61,57,.16); }
+.home-search-popover-heading { padding:7px 10px 9px; color:var(--ink-faint); font-size:9px; font-weight:800; letter-spacing:.12em; }
+.home-search-suggestion { display:flex; align-items:center; gap:11px; width:100%; padding:10px; border:0; border-radius:10px; background:transparent; color:var(--ink); text-align:left; cursor:pointer; }
+.home-search-suggestion:hover { background:var(--surface-muted); }
+.home-search-suggestion-icon { display:grid; place-items:center; width:36px; height:36px; flex:0 0 36px; border-radius:10px; background:rgba(29,114,104,.09); color:var(--teal); }
+.home-search-suggestion>span:nth-child(2) { display:grid; gap:3px; min-width:0; flex:1; }
+.home-search-suggestion b { overflow:hidden; color:var(--ink); font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
+.home-search-suggestion small { color:var(--ink-faint); font-size:10px; }
+.home-search-suggestion-arrow { color:var(--ink-faint); font-size:16px; }
+.home-search-no-results,.home-search-loading { padding:13px 10px; color:var(--ink-faint); font-size:11px; }
+.home-search-hints { margin:8px 4px 0; color:rgba(255,255,255,.8); font-size:10px; }
+.property-listing-search { display:flex; align-items:center; gap:8px; min-width:180px; flex:1; padding:8px 11px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink-faint); }
+.property-listing-search input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:var(--ink); font:500 11px 'Work Sans',sans-serif; }
+@media(max-width:700px) {
+ .home-smart-search { margin:18px 0 8px; }
+ .home-smart-search-box { min-height:56px; gap:8px; padding:6px 6px 6px 12px; border-radius:13px; }
+ .home-smart-search-box input { font-size:11px; }
+ .home-smart-search-submit { min-height:42px; gap:5px; padding:0 11px; font-size:11px; }
+ .home-search-hints { font-size:9px; }
+ .property-listing-search { width:100%; flex-basis:100%; }
+}
+@media(prefers-reduced-motion:reduce) { .home-search-suggestion { scroll-behavior:auto; } }
+
+/* Keep homepage search suggestions visible above the following section */
+.new-hero { overflow:visible; }
+.new-hero-copy { z-index:20; }
+.new-hero-art { z-index:0; }

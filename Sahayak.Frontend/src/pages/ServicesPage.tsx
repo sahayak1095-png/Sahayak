@@ -21,7 +21,7 @@ const categories: { icon: VisualIconName; name: string; kannada: string; items: 
 export default function ServicesPage({ onNavigate }: ServicesPageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(() => { const saved = sessionStorage.getItem('sahayak-service-search'); if (saved) sessionStorage.removeItem('sahayak-service-search'); return saved || '' })
   const [selected, setSelected] = useState<string | null>(null)
   const visible = useMemo(() => categories.filter(category => (category.name + ' ' + category.items.join(' ') + ' ' + category.kannada).toLowerCase().includes(search.toLowerCase())), [search])
 

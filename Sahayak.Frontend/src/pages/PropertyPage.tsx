@@ -24,9 +24,17 @@ const propertyCards: { icon: VisualIconName; title: string; sub: string; filter:
 export default function PropertyPage({ onNavigate, selectedLocation }: PropertyPageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
+  const [homepageSearch] = useState(() => { try { const saved = sessionStorage.getItem('sahayak-home-search'); if (!saved) return null; sessionStorage.removeItem('sahayak-home-search'); return JSON.parse(saved) as { query?: string; type?: string; location?: string } } catch { sessionStorage.removeItem('sahayak-home-search'); return null } })
   const [type, setType] = useState(propertyTypes[0])
   const [location, setLocation] = useState(selectedLocation)
+  const [listingSearch, setListingSearch] = useState('')
   useEffect(() => { setLocation(selectedLocation) }, [selectedLocation])
+  useEffect(() => {
+    if (!homepageSearch) return
+    if (homepageSearch.type && propertyTypes.includes(homepageSearch.type)) setType(homepageSearch.type)
+    if (homepageSearch.location) setLocation(homepageSearch.location)
+    if (homepageSearch.query) setListingSearch(homepageSearch.query)
+  }, [homepageSearch])
   const [intent, setIntent] = useState<'buy' | 'sell'>('buy')
   const [listings, setListings] = useState<PropertyListing[]>([])
   const [loading, setLoading] = useState(true)
@@ -44,7 +52,8 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [favorites, setFavorites] = useState<number[]>(() => { try { const saved: unknown = JSON.parse(localStorage.getItem('sahayak-favorite-properties') || '[]'); return Array.isArray(saved) ? saved.filter((id): id is number => typeof id === 'number') : [] } catch { return [] } })
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [galleryIndex, setGalleryIndex] = useState<Record<number, number>>({})
-  const visibleListings = favoritesOnly ? listings.filter(item => favorites.includes(item.id)) : listings
+  const searchedListings = listings.filter(item => !listingSearch.trim() || [item.title, item.propertyType, item.locality, item.city, item.referenceId].filter(Boolean).join(' ').toLowerCase().includes(listingSearch.trim().toLowerCase()))
+  const visibleListings = (favoritesOnly ? searchedListings.filter(item => favorites.includes(item.id)) : searchedListings)
   const toggleFavorite = async (id: number) => {
     const removing = favorites.includes(id)
     const next = removing ? favorites.filter(value => value !== id) : [...favorites, id]
@@ -111,7 +120,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
       </section>
       <section className="property-search-panel">
         <label><span>{kn ? 'ಆಸ್ತಿ ಪ್ರಕಾರ' : 'PROPERTY TYPE'}</span><select value={type} onChange={event => setType(event.target.value)}>{propertyTypes.map(value => <option key={value}>{value}</option>)}</select></label>
-        <label><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><select value={location} onChange={event => setLocation(event.target.value)}>{Array.from(new Set([...locations, selectedLocation])).map(value => <option key={value}>{value}</option>)}</select></label>
+        <label><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><select value={location} onChange={event => setLocation(event.target.value)}>{Array.from(new Set([...locations, selectedLocation, homepageSearch?.location || ''])).map(value => <option key={value}>{value}</option>)}</select></label>
         <button className="new-btn new-btn-primary" onClick={() => document.getElementById(intent === 'sell' ? 'property-listing' : 'property-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{intent === 'buy' ? (kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ' : 'Find properties') : (kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List my property')} <VisualIcon name="arrow" size={17} /></button>
       </section>
       {intent === 'sell' && <div id="property-listing"><PropertyListingForm onNavigate={onNavigate} defaultCity={selectedLocation} /></div>}
@@ -123,8 +132,8 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
         {loading && <div className="property-empty"><h3>{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…' : 'Loading property listings…'}</h3></div>}
         {!loading && loadError && <div className="property-empty" role="alert"><h3>{loadError}</h3><button className="new-text-link" onClick={() => setReloadKey(current => current + 1)}>{kn ? 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ' : 'Try again'} →</button></div>}
         {!loading && !loadError && listings.length > 0 && <>
-          <div className="property-favourites-toolbar"><button type="button" className={favoritesOnly ? 'active' : ''} onClick={() => setFavoritesOnly(value => !value)}>♥ {favoritesOnly ? 'Show all properties' : `Saved properties (${favorites.length})`}</button></div>
-          {visibleListings.length === 0 ? <div className="property-empty"><h3>No saved properties yet</h3><p>Tap the heart on a listing to save it here.</p></div> : <div className="property-type-grid">
+          <div className="property-favourites-toolbar"><label className="property-listing-search"><VisualIcon name="search" size={16} /><input value={listingSearch} onChange={event => setListingSearch(event.target.value)} placeholder="Filter property listings..." /></label><button type="button" className={favoritesOnly ? 'active' : ''} onClick={() => setFavoritesOnly(value => !value)}>♥ {favoritesOnly ? 'Show all properties' : `Saved properties (${favorites.length})`}</button></div>
+          {visibleListings.length === 0 ? <div className="property-empty"><h3>{favoritesOnly ? 'No saved properties yet' : 'No matching properties found'}</h3><p>{favoritesOnly ? 'Tap the heart on a listing to save it here.' : 'Try another property name, category or location.'}</p>{listingSearch && <button className="new-text-link" onClick={() => setListingSearch('')}>Clear search →</button>}</div> : <div className="property-type-grid">
           {visibleListings.map(item => {
             const photos = listingImages(item.imagesJson)
             const activePhoto = galleryIndex[item.id] || 0
