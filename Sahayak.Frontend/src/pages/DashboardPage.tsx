@@ -297,9 +297,9 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           </div>
           {serviceRequests.length === 0 ? <div className="dashboard-empty"><span>🧾</span><b>No service bookings yet</b><p>Your new bookings will appear here with their latest status.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('request')}>Book your first service</button></div> :
             <div className="dashboard-booking-list">{serviceRequests.map(item => {
-              const stages = ['New', 'Contacted', 'Assigned', 'In Progress', 'Completed']
+              const stages = ['Payment Pending', 'New', 'Contacted', 'Assigned', 'Accepted', 'In Progress', 'Completed']
               const currentStage = stages.indexOf(item.status)
-              const cancelled = item.status === 'Cancelled'
+              const cancelled = item.status === 'Cancelled' || item.status === 'Rejected'
               return <article className="dashboard-booking-card" key={item.id}>
                 <div className="dashboard-booking-header">
                   <div><span className="dashboard-booking-reference">{item.referenceId}</span><h4>{item.category}</h4><p>{item.selectedServices.join(', ')}</p></div>
@@ -310,7 +310,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
                   const payment = paymentRows.find(row => row.serviceRequestId === item.id)
                   return <div className="dashboard-payment-summary"><span>Payment</span><b className={`dashboard-payment-status ${(payment?.paymentStatus || 'Unpaid').toLowerCase()}`}>{payment?.paymentStatus || 'Unpaid'}</b>{payment?.amount != null && <span>₹{payment.amount.toLocaleString('en-IN')}</span>}{payment?.method && <small>{payment.method}</small>}</div>
                 })()}
-                {cancelled ? <div className="dashboard-booking-cancelled">This booking has been cancelled. Contact Saha-yak support if you need help.</div> :
+                {cancelled ? <div className="dashboard-booking-cancelled">{item.status === 'Rejected' ? 'The provider rejected this booking. A full ₹99 refund is due and will be confirmed by Saha-yak admin.' : 'This booking has been cancelled. Contact Saha-yak support if you need help.'}</div> :
                   <ol className="booking-progress" aria-label={'Booking progress: ' + item.status}>
                     {stages.map((stage, index) => <li className={index < currentStage ? 'complete' : index === currentStage ? 'current' : ''} key={stage}>
                       <span className="booking-progress-dot">{index < currentStage ? '✓' : index + 1}</span><span>{stage}</span>
