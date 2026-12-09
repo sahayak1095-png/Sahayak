@@ -39,10 +39,23 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       if (!getCurrentFirebaseUser()) return
       try {
         const profile = await marketplaceAPI.getMyProfile()
-        if (!active || !profile.savedAddress) return
-        localStorage.setItem('sahayak-location-details', JSON.stringify(profile.savedAddress))
-        setSavedAddress(profile.savedAddress.formattedAddress)
-        onLocationChange(profile.savedAddress.city)
+        if (!active) return
+        if (profile.savedAddress) {
+          localStorage.setItem('sahayak-location-details', JSON.stringify(profile.savedAddress))
+          setSavedAddress(profile.savedAddress.formattedAddress)
+          onLocationChange(profile.savedAddress.city)
+          return
+        }
+        // If this device already has a chosen location, sync it to the signed-in account once.
+        try {
+          const cached = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null') as SavedAccountAddress | null
+          if (cached?.city && cached?.formattedAddress) {
+            await marketplaceAPI.saveMyAddress(cached)
+            if (active) setSavedAddress(cached.formattedAddress)
+          }
+        } catch {
+          // Keep the cached location available on this device if account sync is not possible yet.
+        }
       } catch {
         // Keep the current device's cached location if the account address cannot be loaded.
       }
@@ -122,6 +135,21 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         setGeoMessage(lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ. GPS ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Could not get your location. Turn on device location and try again.')
       }
     }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 })
+  }
+
+  const persistManualLocation = (city: string) => {
+    const address: SavedAccountAddress = { formattedAddress: city, city }
+    localStorage.setItem('sahayak-location-details', JSON.stringify(address))
+    setSavedAddress(city)
+    onLocationChange(city)
+    setPendingAddress(null)
+    setLocationOpen(false)
+    const user = getCurrentFirebaseUser()
+    if (user) {
+      void marketplaceAPI.saveMyAddress(address).catch(() => {
+        // Device storage remains the fallback until the account profile is available.
+      })
+    }
   }
 
   const confirmDetectedAddress = async () => {
@@ -212,8 +240,8 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             </div>}
             <input className="location-search" value={locationSearch} onChange={event => setLocationSearch(event.target.value)} placeholder={lang === 'kn' ? 'ನಗರ ಅಥವಾ ಊರನ್ನು ಹುಡುಕಿ' : 'Search city or town'} autoFocus />
             <div className="location-options">
-              {filteredLocations.map(item => <button type="button" key={item} className={selectedLocation === item ? 'selected' : ''} onClick={() => { localStorage.removeItem('sahayak-location-details'); setSavedAddress(''); onLocationChange(item); setPendingAddress(null); setLocationOpen(false) }}><span>⌖</span>{item}<b>{selectedLocation === item ? '✓' : '→'}</b></button>)}
-              {filteredLocations.length === 0 && locationSearch.trim() && <button type="button" className="location-custom" onClick={() => { localStorage.removeItem('sahayak-location-details'); setSavedAddress(''); onLocationChange(locationSearch.trim()); setPendingAddress(null); setLocationOpen(false) }}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ಬಳಸಿ' : 'Use'} “{locationSearch}”</button>}
+              {filteredLocations.map(item => <button type="button" key={item} className={selectedLocation === item ? 'selected' : ''} onClick={() => persistManualLocation(item)}><span>⌖</span>{item}<b>{selectedLocation === item ? '✓' : '→'}</b></button>)}
+              {filteredLocations.length === 0 && locationSearch.trim() && <button type="button" className="location-custom" onClick={() => persistManualLocation(locationSearch.trim())}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ಬಳಸಿ' : 'Use'} “{locationSearch}”</button>}
             </div>
             <small className="location-coverage">{lang === 'kn' ? 'ಪ್ರಸ್ತುತ ವ್ಯಾಪ್ತಿ: ಬೆಂಗಳೂರು ಮತ್ತು ಉತ್ತರ ಕನ್ನಡ' : 'Current coverage: Bengaluru & Uttara Kannada'}</small>
             <small className="location-attribution">Location names by OpenStreetMap contributors</small>
