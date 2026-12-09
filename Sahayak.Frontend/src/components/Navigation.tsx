@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
 import { useLanguage } from '../contexts/LanguageContext'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { marketplaceAPI, type SavedAccountAddress } from '../services/api'
@@ -24,6 +26,50 @@ type AddressDetails = { formattedAddress: string; houseNumber: string; road: str
 
 type ReverseGeocodeAddress = Record<string, string>
 type LocationSearchResult = { place_id: number; display_name: string; lat: string; lon: string; address?: ReverseGeocodeAddress }
+
+type ConfirmMapProps = { latitude: number; longitude: number; onMove: (latitude: number, longitude: number) => void; lang: string }
+
+function ConfirmLocationMap({ latitude, longitude, onMove, lang }: ConfirmMapProps) {
+  const mapElement = useRef<HTMLDivElement>(null)
+  const mapInstance = useRef<L.Map | null>(null)
+  const markerInstance = useRef<L.Marker | null>(null)
+  const onMoveRef = useRef(onMove)
+  onMoveRef.current = onMove
+
+  useEffect(() => {
+    if (!mapElement.current || mapInstance.current) return
+    const map = L.map(mapElement.current, { zoomControl: true, scrollWheelZoom: false }).setView([latitude, longitude], 17)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map)
+    const pin = L.divIcon({ className: 'sahayak-map-pin', html: '<span></span>', iconSize: [28, 36], iconAnchor: [14, 34] })
+    const marker = L.marker([latitude, longitude], { icon: pin, draggable: true }).addTo(map)
+    marker.on('dragend', () => {
+      const point = marker.getLatLng()
+      onMoveRef.current(point.lat, point.lng)
+    })
+    map.on('click', event => {
+      marker.setLatLng(event.latlng)
+      onMoveRef.current(event.latlng.lat, event.latlng.lng)
+    })
+    mapInstance.current = map
+    markerInstance.current = marker
+    window.setTimeout(() => map.invalidateSize(), 80)
+    return () => { map.remove(); mapInstance.current = null; markerInstance.current = null }
+  }, [])
+
+  useEffect(() => {
+    if (!mapInstance.current || !markerInstance.current) return
+    markerInstance.current.setLatLng([latitude, longitude])
+    mapInstance.current.setView([latitude, longitude], Math.max(mapInstance.current.getZoom(), 16))
+  }, [latitude, longitude])
+
+  return <div className="location-map-wrap">
+    <div className="location-map" ref={mapElement} role="application" aria-label={lang === 'kn' ? 'ಸ್ಥಳದ ನಕ್ಷೆ. ಪಿನ್ ಸರಿಸಲು ಎಳೆಯಿರಿ ಅಥವಾ ನಕ್ಷೆಯನ್ನು ಒತ್ತಿರಿ.' : 'Location map. Drag the pin or tap the map to adjust your location.'} />
+    <small>{lang === 'kn' ? 'ಸರಿಯಾದ ಸ್ಥಳಕ್ಕೆ ಪಿನ್ ಎಳೆಯಿರಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಒತ್ತಿರಿ.' : 'Drag the pin or tap the map to fine-tune your exact location.'}</small>
+  </div>
+}
 
 const readBestLocation = (): Promise<GeolocationPosition> => new Promise((resolve, reject) => {
   if (!navigator.geolocation) { reject(new Error('geolocation-unavailable')); return }
@@ -223,16 +269,23 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     const a = result.address || {}
     const city = a.city || a.town || a.village || a.municipality || a.suburb || a.county || result.display_name.split(',')[0]
     const address: SavedAccountAddress = { formattedAddress: result.display_name, houseNumber: a.house_number || '', road: a.road || '', neighbourhood: a.neighbourhood || a.quarter || '', suburb: a.suburb || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || 'India', latitude: Number(result.lat), longitude: Number(result.lon) }
-    localStorage.setItem('sahayak-location-details', JSON.stringify(address))
-    setSavedAddress(address.formattedAddress); onLocationChange(address.neighbourhood || address.suburb || city)
-    setPendingAddress(null); setLocationOpen(false); setLocationSearch(''); setManualResults([])
-    const user = getCurrentFirebaseUser()
-    if (user) void marketplaceAPI.saveMyAddress(address).catch(() => undefined)
+    setPendingAddress({ ...address, accuracyMeters: 0 })
+    setGeoStatus('success')
+    setGeoMessage(lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Review the pin on the map and confirm your location.')
+    return
   }
 
   const confirmDetectedAddress = async () => {
     if (!pendingAddress) return
-    const address = pendingAddress as SavedAccountAddress
+    let address: SavedAccountAddress = pendingAddress as SavedAccountAddress
+    try {
+      const refreshed = await reverseGeocode(pendingAddress.latitude, pendingAddress.longitude)
+      const a = refreshed.address
+      const city = a.city || a.town || a.village || a.municipality || address.city
+      address = { ...address, formattedAddress: refreshed.formattedAddress, houseNumber: a.house_number || '', road: a.road || a.pedestrian || '', neighbourhood: a.neighbourhood || a.quarter || a.residential || '', suburb: a.suburb || a.city_district || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || address.country }
+    } catch {
+      // Keep the selected search/GPS address if reverse geocoding the adjusted pin is unavailable.
+    }
     localStorage.setItem('sahayak-location-details', JSON.stringify(address))
     setSavedAddress(address.formattedAddress)
     onLocationChange(getPreferredLocation(address))
@@ -314,7 +367,8 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
               <strong>{lang === 'kn' ? 'ಪತ್ತೆಯಾದ ಪೂರ್ಣ ವಿಳಾಸ' : 'Detected full address'}</strong>
               <p>{pendingAddress.formattedAddress}</p>
               <small>{pendingAddress.latitude.toFixed(6)}, {pendingAddress.longitude.toFixed(6)} · {lang === 'kn' ? `ನಿಖರತೆ ±${pendingAddress.accuracyMeters} ಮೀ` : `±${pendingAddress.accuracyMeters} m accuracy`}</small>
-              <button type="button" className="location-gps-button" onClick={confirmDetectedAddress}>{lang === 'kn' ? 'ಈ ವಿಳಾಸ ದೃಢೀಕರಿಸಿ' : 'Confirm and use this address'}</button>
+              <ConfirmLocationMap latitude={pendingAddress.latitude} longitude={pendingAddress.longitude} lang={lang} onMove={(latitude, longitude) => setPendingAddress(current => current ? { ...current, latitude, longitude, accuracyMeters: current.accuracyMeters } : current)} />
+              <button type="button" className="location-gps-button" onClick={confirmDetectedAddress}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ದೃಢೀಕರಿಸಿ' : 'Confirm this location'}</button>
             </div>}
             <div className="location-search-row">
               <input className="location-search" value={locationSearch} onChange={event => { setLocationSearch(event.target.value); setManualResults([]); setManualSearchMessage('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void searchManualLocation() } }} placeholder={lang === 'kn' ? 'ಪ್ರದೇಶ, ರಸ್ತೆ ಅಥವಾ ಊರನ್ನು ನಮೂದಿಸಿ' : 'Enter area, street, city or town'} autoFocus />
