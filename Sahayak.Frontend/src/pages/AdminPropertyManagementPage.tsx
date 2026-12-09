@@ -16,7 +16,7 @@ export default function AdminPropertyManagementPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [editingVisit, setEditingVisit] = useState<AdminPropertyVisit | null>(null)
-  const [visitDraft, setVisitDraft] = useState({ name: '', phone: '', preferredDate: '', preferredTime: '', confirmedDate: '', confirmedTime: '', meetupLocationUrl: '', meetupInstructions: '', paymentStatus: 'AwaitingPayment' as 'AwaitingPayment' | 'Paid' | 'Rejected', adminRemarks: '', status: 'Requested' as 'Requested' | 'AwaitingPayment' | 'Confirmed' | 'Rejected' | 'Cancelled' | 'Completed' })
+  const [visitDraft, setVisitDraft] = useState({ name: '', phone: '', preferredDate: '', preferredTime: '', adminAdjustedDate: '', adminAdjustedTime: '', confirmedDate: '', confirmedTime: '', meetupLocationUrl: '', meetupInstructions: '', paymentStatus: 'AwaitingPayment' as 'AwaitingPayment' | 'Paid' | 'Rejected', adminRemarks: '', status: 'Requested' as 'Requested' | 'AwaitingPayment' | 'Confirmed' | 'Rejected' | 'Cancelled' | 'Completed' })
 
   const load = useCallback(async () => {
     setLoading(true); setError('')
@@ -73,6 +73,8 @@ export default function AdminPropertyManagementPage() {
       name: item.name, phone: item.phone,
       preferredDate: item.preferredDate ? item.preferredDate.slice(0, 10) : '',
       preferredTime: item.preferredTime || '',
+      adminAdjustedDate: item.adminAdjustedDate ? item.adminAdjustedDate.slice(0, 10) : '',
+      adminAdjustedTime: item.adminAdjustedTime || '',
       confirmedDate: item.confirmedDate ? item.confirmedDate.slice(0, 10) : '',
       confirmedTime: item.confirmedTime || '',
       meetupLocationUrl: item.meetupLocationUrl || '',
@@ -162,8 +164,10 @@ export default function AdminPropertyManagementPage() {
         <div className="request-fields-grid">
           <label className="request-field"><span>Buyer name</span><input required value={visitDraft.name} onChange={e => setVisitDraft(x => ({...x,name:e.target.value}))}/></label>
           <label className="request-field"><span>Buyer mobile</span><input required maxLength={20} value={visitDraft.phone} onChange={e => setVisitDraft(x => ({...x,phone:e.target.value}))}/></label>
-          <label className="request-field"><span>Buyer requested date</span><input type="date" required value={visitDraft.preferredDate} onChange={e => setVisitDraft(x => ({...x,preferredDate:e.target.value}))}/></label>
-          <label className="request-field"><span>Buyer requested time</span><input required value={visitDraft.preferredTime} onChange={e => setVisitDraft(x => ({...x,preferredTime:e.target.value}))}/></label>
+          <label className="request-field"><span>Buyer requested date (original)</span><input type="date" value={visitDraft.preferredDate} readOnly disabled /></label>
+          <label className="request-field"><span>Buyer requested time (original)</span><input value={visitDraft.preferredTime} readOnly disabled /></label>
+          <label className="request-field"><span>Admin-adjusted date</span><input type="date" value={visitDraft.adminAdjustedDate} onChange={e => setVisitDraft(x => ({...x,adminAdjustedDate:e.target.value}))}/></label>
+          <label className="request-field"><span>Admin-adjusted time</span><input value={visitDraft.adminAdjustedTime} onChange={e => setVisitDraft(x => ({...x,adminAdjustedTime:e.target.value}))} placeholder="Optional proposed time"/></label>
           <label className="request-field"><span>Confirmed visit date</span><input type="date" value={visitDraft.confirmedDate} onChange={e => setVisitDraft(x => ({...x,confirmedDate:e.target.value}))}/></label>
           <label className="request-field"><span>Confirmed visit time</span><input value={visitDraft.confirmedTime} onChange={e => setVisitDraft(x => ({...x,confirmedTime:e.target.value}))} placeholder="e.g. 10:30 AM"/></label>
           <label className="request-field request-field-wide"><span>Google Maps meetup link</span><input type="url" value={visitDraft.meetupLocationUrl} onChange={e => setVisitDraft(x => ({...x,meetupLocationUrl:e.target.value}))} placeholder="https://maps.google.com/..."/></label>
@@ -172,7 +176,7 @@ export default function AdminPropertyManagementPage() {
           <label className="request-field"><span>Visit status</span><select value={visitDraft.status} onChange={e => setVisitDraft(x => ({...x,status:e.target.value as typeof x.status}))}>{['Requested','AwaitingPayment','Confirmed','Rejected','Cancelled','Completed'].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
           <label className="request-field request-field-wide"><span>Admin remarks (visible to buyer)</span><textarea rows={2} maxLength={1000} value={visitDraft.adminRemarks} onChange={e => setVisitDraft(x => ({...x,adminRemarks:e.target.value}))}/></label>
         </div>
-        <p className="dashboard-note">The buyer's original requested date/time is retained in the request history. Mark payment as Paid only after checking the UPI credit in your bank or UPI app.</p>
+        <p className="dashboard-note">The buyer's original requested date/time is preserved. Admin-adjusted and final confirmed schedules are stored separately. Mark payment as Paid only after checking the UPI credit in your bank or UPI app.</p>
         <button type="submit" className="new-btn new-btn-primary" disabled={busyId !== null}>{busyId === editingVisit.id ? 'Saving…' : 'Save all visit changes'}</button>
       </form>}
     </>}
