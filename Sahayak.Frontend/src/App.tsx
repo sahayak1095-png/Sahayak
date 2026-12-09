@@ -44,7 +44,7 @@ function App() {
         <ToastHost />
         <InstallPrompt />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
-        <main>
+        <main key={currentPage} className="app-page-transition">
           {currentPage === 'home' && <HomePage onNavigate={navigate} />}
           {currentPage === 'services' && <ServicesPage onNavigate={navigate} />}
           {currentPage === 'request' && <ServiceRequestPage onNavigate={navigate} selectedLocation={selectedLocation} />}
