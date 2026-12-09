@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { dashboardAPI, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit } from '../services/api'
 
 type PropertyFilter = 'All' | 'Pending' | 'Published' | 'Rejected' | 'NeedsChanges'
-type PropertyTab = 'listings' | 'enquiries' | 'visits'
+type PropertyTab = 'listings' | 'enquiries' | 'visits' | 'buyerRequirements'
 
 export default function AdminPropertyManagementPage() {
   const [items, setItems] = useState<AdminPropertyListing[]>([])
   const [enquiries, setEnquiries] = useState<AdminPropertyEnquiry[]>([])
   const [visits, setVisits] = useState<AdminPropertyVisit[]>([])
+  const [buyerRequirements, setBuyerRequirements] = useState<AdminLandBuyerRequirement[]>([])
   const [tab, setTab] = useState<PropertyTab>('listings')
   const [filter, setFilter] = useState<PropertyFilter>('Pending')
   const [search, setSearch] = useState('')
@@ -19,12 +20,13 @@ export default function AdminPropertyManagementPage() {
   const load = useCallback(async () => {
     setLoading(true); setError('')
     try {
-      const [propertyRows, enquiryRows, visitRows] = await Promise.all([
+      const [propertyRows, enquiryRows, visitRows, requirementRows] = await Promise.all([
         dashboardAPI.getAdminProperties(),
         dashboardAPI.getAdminPropertyEnquiries().catch(() => []),
-        dashboardAPI.getAdminPropertyVisits().catch(() => [])
+        dashboardAPI.getAdminPropertyVisits().catch(() => []),
+        dashboardAPI.getAdminLandBuyerRequirements().catch(() => [])
       ])
-      setItems(propertyRows); setEnquiries(enquiryRows); setVisits(visitRows)
+      setItems(propertyRows); setEnquiries(enquiryRows); setVisits(visitRows); setBuyerRequirements(requirementRows)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load property management data.')
     } finally { setLoading(false) }
@@ -65,6 +67,16 @@ export default function AdminPropertyManagementPage() {
     finally { setBusyId(null) }
   }
 
+  const updateBuyerRequirement = async (item: AdminLandBuyerRequirement, status: 'New' | 'Contacted' | 'Interested' | 'Closed') => {
+    setBusyId(item.id); setError(''); setNotice('')
+    try {
+      await dashboardAPI.updateAdminLandBuyerRequirementStatus(item.id, status)
+      setBuyerRequirements(current => current.map(x => x.id === item.id ? { ...x, status } : x))
+      setNotice(`${item.referenceId} updated to ${status}.`)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update buyer requirement.') }
+    finally { setBusyId(null) }
+  }
+
   const updateVisit = async (item: AdminPropertyVisit, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
     setBusyId(item.id); setError(''); setNotice('')
     try {
@@ -81,6 +93,7 @@ export default function AdminPropertyManagementPage() {
       <button role="tab" aria-selected={tab === 'listings'} className={tab === 'listings' ? 'active' : ''} onClick={() => setTab('listings')}>Listings <span>{items.length}</span></button>
       <button role="tab" aria-selected={tab === 'enquiries'} className={tab === 'enquiries' ? 'active' : ''} onClick={() => setTab('enquiries')}>Enquiries <span>{enquiries.length}</span></button>
       <button role="tab" aria-selected={tab === 'visits'} className={tab === 'visits' ? 'active' : ''} onClick={() => setTab('visits')}>Visit requests <span>{visits.length}</span></button>
+      <button role="tab" aria-selected={tab === 'buyerRequirements'} className={tab === 'buyerRequirements' ? 'active' : ''} onClick={() => setTab('buyerRequirements')}>Land buyer leads <span>{buyerRequirements.length}</span></button>
     </div>
     {error && <div className="dashboard-alert" role="alert">{error}</div>}
     {notice && <div className="dashboard-success" role="status">{notice}</div>}
@@ -118,12 +131,18 @@ export default function AdminPropertyManagementPage() {
         <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>{item.message || 'No message provided'}</small><small>Received {new Date(item.createdAt).toLocaleString('en-IN')}</small></div>
         <div className="admin-account-controls"><select aria-label={`Enquiry status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateEnquiry(item, e.target.value as 'New' | 'Contacted' | 'Closed')}>{['New', 'Contacted', 'Closed'].map(x => <option key={x}>{x}</option>)}</select></div>
       </article>)}</div> : <div className="dashboard-empty"><b>No property enquiries yet</b><p>Customer enquiries will appear here.</p></div>}
-    </> : <>
+    </> : tab === 'visits' ? <>
       <div className="dashboard-panel-heading"><div><h3>Property visit requests</h3><p>Coordinate requested visits with property owners and customers.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading visit requests…</p> : visits.length ? <div className="dashboard-list">{visits.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
         <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>Preferred: {new Date(item.preferredDate).toLocaleDateString('en-IN')} · {item.preferredTime}</small><small>Requested {new Date(item.createdAt).toLocaleString('en-IN')}</small></div>
         <div className="admin-account-controls"><select aria-label={`Visit status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateVisit(item, e.target.value as 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled')}>{['Requested', 'Confirmed', 'Completed', 'Cancelled'].map(x => <option key={x}>{x}</option>)}</select></div>
       </article>)}</div> : <div className="dashboard-empty"><b>No property visits requested yet</b><p>Visit requests will appear here.</p></div>}
+    </> : <>
+      <div className="dashboard-panel-heading"><div><h3>Land buyer requirements</h3><p>Public enquiries submitted from the home page. No OTP or login required.</p></div></div>
+      {loading ? <p className="dashboard-empty">Loading buyer requirements…</p> : buyerRequirements.length ? <div className="dashboard-list">{buyerRequirements.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
+        <div className="admin-account-info"><b>{item.name} <small>· {item.referenceId}</small></b><small>Mobile: {item.phone}{item.whatsapp ? ` · WhatsApp: ${item.whatsapp}` : ''}</small><small>Location: {item.preferredLocation} · {item.landType}</small><small>Area: {item.landArea ? `${item.landArea} ${item.landAreaUnit || ''}` : 'Not specified'} · Budget: {item.budget || 'Not specified'}</small><small>Purpose: {item.purpose || 'Not specified'} · Submitted {new Date(item.createdAt).toLocaleString('en-IN')}</small>{item.notes && <small>Notes: {item.notes}</small>}</div>
+        <div className="admin-account-controls"><select aria-label={`Land buyer lead status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateBuyerRequirement(item, e.target.value as 'New' | 'Contacted' | 'Interested' | 'Closed')}>{['New', 'Contacted', 'Interested', 'Closed'].map(x => <option key={x}>{x}</option>)}</select><a href={`https://wa.me/${item.whatsapp || item.phone}`} target="_blank" rel="noreferrer" className="new-btn new-btn-secondary">WhatsApp</a></div>
+      </article>)}</div> : <div className="dashboard-empty"><b>No land buyer requirements yet</b><p>New submissions from the home page will appear here.</p></div>}
     </>}
   </div>
 }
