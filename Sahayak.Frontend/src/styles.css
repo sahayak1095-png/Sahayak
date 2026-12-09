@@ -3128,3 +3128,36 @@ footer {
 
 /* Public land-buyer enquiry */
 .land-buyer-cta{max-width:1160px;margin:34px auto 42px;padding:30px;display:grid;grid-template-columns:minmax(180px,.72fr) 1.6fr;gap:28px;align-items:center;border:1px solid rgba(242,169,59,.28);border-radius:24px;background:radial-gradient(circle at 10% 20%,rgba(242,169,59,.22),transparent 38%),linear-gradient(120deg,#103e39,#1b665d);color:#fff;box-shadow:0 18px 42px rgba(15,61,57,.15);overflow:hidden}.land-buyer-cta-art{min-height:170px;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f2c36e}.land-buyer-cta-art span{font-size:10px;letter-spacing:.2em;font-weight:800}.land-buyer-cta-copy .new-eyebrow{color:#f4cf83}.land-buyer-cta-copy h2{color:#fff;font-size:clamp(26px,3vw,38px);margin:8px 0}.land-buyer-cta-copy p{color:rgba(255,255,255,.78);max-width:62ch;margin:0 0 18px}.land-buyer-cta-copy .new-btn-primary{background:linear-gradient(120deg,#f2c36e,#ef9c55);color:#173f39}.land-buyer-modal-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(9,27,25,.68);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:16px;animation:landBuyerFade .18s ease}.land-buyer-modal{width:min(100%,680px);max-height:min(92vh,850px);overflow:auto;background:#fff;border-radius:22px;padding:24px;box-shadow:0 28px 90px rgba(0,0,0,.28);animation:landBuyerRise .22s ease}.land-buyer-modal-head{display:flex;justify-content:space-between;gap:18px;margin-bottom:18px}.land-buyer-modal-head h2{margin:6px 0 2px;font-size:26px}.land-buyer-modal-head p{margin:0;color:var(--ink-soft);font-size:13px}.land-buyer-close{width:38px;height:38px;flex:0 0 auto;border:1px solid var(--line);border-radius:50%;background:#f7f8f5;color:var(--teal);font-size:25px;line-height:1;cursor:pointer}.land-buyer-form{display:grid;gap:13px}.land-buyer-form label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--teal)}.land-buyer-form label small{font-weight:500;color:var(--ink-faint)}.land-buyer-form input,.land-buyer-form select,.land-buyer-form textarea{width:100%;min-width:0;border:1px solid #dce5df;border-radius:10px;padding:11px 12px;background:#fbfcfa;color:var(--ink);font:inherit;font-size:14px}.land-buyer-form textarea{resize:vertical}.land-buyer-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.land-buyer-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}.land-buyer-submit{width:100%;justify-content:center}.land-buyer-privacy{margin:0;text-align:center;font-size:11px;color:var(--ink-faint)}.land-buyer-error{margin:0;color:#b42318;font-size:13px}.land-buyer-success{padding:28px 12px;text-align:center}.land-buyer-success b{font-size:22px;color:var(--teal)}.land-buyer-success p{color:var(--ink-soft)}@keyframes landBuyerFade{from{opacity:0}to{opacity:1}}@keyframes landBuyerRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@media(max-width:720px){.land-buyer-cta{margin:24px 14px 32px;padding:20px;grid-template-columns:1fr;gap:16px}.land-buyer-cta-art{min-height:100px;flex-direction:row}.land-buyer-modal{padding:18px 15px;border-radius:18px}.land-buyer-form-grid{grid-template-columns:1fr}.land-buyer-modal-head h2{font-size:22px}}@media(prefers-reduced-motion:reduce){.land-buyer-modal-backdrop,.land-buyer-modal{animation:none}}
+
+
+/* Colourful property enquiry form with clear progress and accessible feedback. */
+.land-buyer-modal {
+  border: 1px solid rgba(243, 190, 104, .55);
+  background: linear-gradient(160deg, #ffffff 0%, #f5fbf8 100%);
+}
+.land-buyer-modal-head {
+  margin: -24px -24px 18px;
+  padding: 22px 24px 18px;
+  background: linear-gradient(115deg, #123f38 0%, #176b5b 62%, #287f72 100%);
+  color: #fff;
+  border-radius: 22px 22px 14px 14px;
+}
+.land-buyer-modal-head h2 { color: #fff; }
+.land-buyer-modal-head p { color: rgba(255,255,255,.82); }
+.land-buyer-modal-head .new-eyebrow { color: #f6cf83; }
+.land-buyer-close { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.35); }
+.land-buyer-form label { color: #174d43; }
+.land-buyer-form input:focus, .land-buyer-form select:focus, .land-buyer-form textarea:focus {
+  outline: 3px solid rgba(37, 151, 126, .17);
+  border-color: #26977e;
+  background: #fff;
+}
+.land-buyer-form-grid { align-items: end; }
+.land-buyer-submit { background: linear-gradient(110deg, #f2c36e 0%, #f39b5b 52%, #ee806c 100%); color: #173f39; box-shadow: 0 8px 18px rgba(222, 139, 83, .22); }
+.land-buyer-submit:disabled { opacity: .72; cursor: wait; filter: saturate(.75); }
+.land-buyer-success { border: 1px solid #bce5d3; border-radius: 16px; background: linear-gradient(135deg, #e8faf1, #fff8e9); }
+.land-buyer-success b { color: #13734f; }
+.land-buyer-error { padding: 11px 13px; border: 1px solid #f3c1ba; border-radius: 11px; background: #fff1ef; color: #a52b20; }
+@media (max-width: 720px) {
+  .land-buyer-modal-head { margin: -18px -15px 16px; padding: 18px 15px 15px; border-radius: 18px 18px 12px 12px; }
+}
