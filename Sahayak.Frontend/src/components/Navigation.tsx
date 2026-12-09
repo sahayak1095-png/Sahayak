@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useLanguage } from '../contexts/LanguageContext'
+import NotificationCenter from './NotificationCenter'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { marketplaceAPI, type SavedAccountAddress } from '../services/api'
 
@@ -398,6 +399,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             <small className="location-attribution">Search data © OpenStreetMap contributors</small>
           </div>}
         </div>
+        <NotificationCenter />
         <div className="language-picker">
           <select value={lang} onChange={event => setLang(event.target.value as 'en' | 'kn')} aria-label="Select language">
             <option value="en">English</option>
