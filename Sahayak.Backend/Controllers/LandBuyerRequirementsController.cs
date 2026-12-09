@@ -39,7 +39,8 @@ public class LandBuyerRequirementsController(SahayakContext db) : ControllerBase
             Purpose = dto.Purpose?.Trim() ?? string.Empty,
             Notes = dto.Notes?.Trim() ?? string.Empty,
             Status = "New",
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
         };
         db.LandBuyerRequirements.Add(item);
         await db.SaveChangesAsync();
@@ -66,6 +67,7 @@ public class LandBuyerRequirementsController(SahayakContext db) : ControllerBase
         var item = await db.LandBuyerRequirements.FindAsync(id);
         if (item == null) return NotFound();
         item.Status = dto.Status;
+        item.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         return Ok(new { item.Id, item.Status });
     }
