@@ -319,7 +319,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>My property visits</h3><p>Your requested schedule, admin confirmation, meetup point and payment status.</p></div></div>
           {propertyVisits.length === 0 ? <div className="dashboard-empty"><b>No visits requested yet</b><p>Request a visit from a property listing to track it here.</p></div> : <div className="dashboard-list">{propertyVisits.map(x => {
             let photos: string[] = []
-            try { const parsed = JSON.parse(x.propertyImagesJson || '[]'); if (Array.isArray(parsed)) photos = parsed.filter((url): url is string => typeof url === 'string' && /^https?:\\/\\//i.test(url)).slice(0, 2) } catch { photos = [] }
+            try { const parsed = JSON.parse(x.propertyImagesJson || '[]'); if (Array.isArray(parsed)) photos = parsed.filter((url): url is string => typeof url === 'string' && /^https?:\/\//i.test(url)).slice(0, 2) } catch { photos = [] }
             const upiId = (import.meta.env as ImportMetaEnv & { VITE_PROPERTY_VISIT_UPI_ID?: string }).VITE_PROPERTY_VISIT_UPI_ID?.trim()
             const upiUri = upiId ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('Saha-yak')}&am=${encodeURIComponent(String(x.visitFeeAmount || 149))}&cu=INR&tn=${encodeURIComponent('Property visit #' + x.id)}` : ''
             const qrUrl = upiUri ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}` : ''
