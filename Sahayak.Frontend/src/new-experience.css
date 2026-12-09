@@ -2017,3 +2017,55 @@ input:focus,select:focus,textarea:focus {
   .property-type-card:hover, .featured-property-card:hover, .property-card:hover,
   .dashboard-card:hover, .stat-card:hover { transform: none; }
 }
+
+
+/* Ambient page backgrounds — soft layered colour across every Saha-yak workspace. */
+:root {
+  --sy-page-wash: #f5f8f3;
+  --sy-glow-mint: rgba(91, 174, 137, .13);
+  --sy-glow-violet: rgba(126, 104, 196, .09);
+  --sy-glow-gold: rgba(241, 183, 83, .12);
+}
+html, body {
+  background-color: var(--sy-page-wash);
+  background-image:
+    radial-gradient(ellipse at 8% 8%, var(--sy-glow-mint), transparent 34%),
+    radial-gradient(ellipse at 94% 18%, var(--sy-glow-violet), transparent 31%),
+    radial-gradient(ellipse at 52% 96%, var(--sy-glow-gold), transparent 38%),
+    linear-gradient(145deg, #f8faf6 0%, #f1f6f1 48%, #f8f6fb 100%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+#root, #root > *, .app, .app main,
+.new-inner-page, .page, .dashboard-shell, .admin-shell,
+.admin-management-shell, .profile-shell, .property-page {
+  background-color: transparent;
+}
+.app main {
+  background-image:
+    radial-gradient(ellipse at 0% 38%, rgba(91,174,137,.045), transparent 34%),
+    radial-gradient(ellipse at 100% 72%, rgba(126,104,196,.04), transparent 32%);
+}
+.new-section:nth-of-type(even), .new-inner-section:nth-of-type(even) {
+  background: linear-gradient(105deg, rgba(255,255,255,.34), rgba(235,244,237,.28), rgba(255,255,255,.34));
+  border-radius: 24px;
+}
+.dashboard-panel, .dashboard-booking-card, .dashboard-list-item,
+.admin-accounts-panel, .admin-overview-actions, .admin-overview-intro,
+.profile-panel, .profile-address {
+  background: rgba(255,255,255,.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+@media (max-width: 640px) {
+  html, body { background-attachment: scroll; }
+  .app main {
+    background-image:
+      radial-gradient(ellipse at 0% 10%, rgba(91,174,137,.055), transparent 42%),
+      radial-gradient(ellipse at 100% 82%, rgba(126,104,196,.045), transparent 40%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html, body { background-attachment: scroll; }
+}
