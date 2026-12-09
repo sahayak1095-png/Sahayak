@@ -586,6 +586,8 @@ export interface DashboardPropertyActivity {
   createdAt: string;
   preferredDate?: string;
   preferredTime?: string;
+  adminAdjustedDate?: string | null;
+  adminAdjustedTime?: string | null;
   confirmedDate?: string | null;
   confirmedTime?: string | null;
   meetupLocationUrl?: string | null;
