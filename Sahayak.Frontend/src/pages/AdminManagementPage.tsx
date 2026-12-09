@@ -4,6 +4,7 @@ import AdminPropertyManagementPage from './AdminPropertyManagementPage'
 import AdminServiceRequestsPage from './AdminServiceRequestsPage'
 import AdminServiceCataloguePage from './AdminServiceCataloguePage'
 import LoadingSkeleton from '../components/LoadingSkeleton'
+import { showToast } from '../services/uiFeedback'
 
 type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'payments' | 'buyerRequirements'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
@@ -112,9 +113,12 @@ export default function AdminManagementPage() {
       if (section === 'sellers') await marketplaceAPI.moderateSeller(row.firebaseUid, next)
       else await marketplaceAPI.moderateProvider(row.firebaseUid, next)
       setNotice(`${row.displayName} account updated.`)
+      showToast(`${row.displayName} account updated successfully.`, 'success')
       await load()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to update this account.')
+      const message = cause instanceof Error ? cause.message : 'Unable to update this account.'
+      setError(message)
+      showToast(message, 'error')
     } finally {
       setBusyUid('')
     }
@@ -141,9 +145,9 @@ export default function AdminManagementPage() {
         <span className={`dashboard-status ${row.status.toLowerCase()}`}>{row.status}</span>
         <div className="admin-account-actions">
           {row.verificationStatus === 'Pending' && <button className="new-btn new-btn-primary" disabled={!!busyUid} onClick={() => void moderate(row, 'verify')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Verify'}</button>}
-          {!rejected && !suspended && <button className="new-btn new-btn-secondary" disabled={!!busyUid} onClick={() => void moderate(row, 'suspend')}>Suspend</button>}
-          {suspended && <button className="new-btn new-btn-primary" disabled={!!busyUid} onClick={() => void moderate(row, 'activate')}>Reactivate</button>}
-          {row.verificationStatus === 'Pending' && <button className="new-btn new-btn-secondary" disabled={!!busyUid} onClick={() => void moderate(row, 'reject')}>Reject</button>}
+          {!rejected && !suspended && <button className="new-btn new-btn-secondary" disabled={!!busyUid} onClick={() => void moderate(row, 'suspend')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Suspend'}</button>}
+          {suspended && <button className="new-btn new-btn-primary" disabled={!!busyUid} onClick={() => void moderate(row, 'activate')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Reactivate'}</button>}
+          {row.verificationStatus === 'Pending' && <button className="new-btn new-btn-secondary" disabled={!!busyUid} onClick={() => void moderate(row, 'reject')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Reject'}</button>}
         </div>
       </div>
     </article>
