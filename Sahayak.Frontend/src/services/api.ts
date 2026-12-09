@@ -56,6 +56,8 @@ export interface ServiceRequest {
   preferredTime?: string;
   notes?: string;
   status: string;
+  paymentStatus?: string;
+  bookingFeeAmount?: number;
   submittedAt: string;
   updatedAt: string;
 }
