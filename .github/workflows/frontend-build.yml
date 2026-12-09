@@ -35,11 +35,15 @@ jobs:
           BRANCH_NAME: ${{ github.head_ref }}
         run: |
           if ! git diff --quiet -- package-lock.json; then
+            cp package-lock.json /tmp/sahayak-package-lock.json
+            git fetch origin "${BRANCH_NAME}"
+            git checkout -B "${BRANCH_NAME}" FETCH_HEAD
+            cp /tmp/sahayak-package-lock.json package-lock.json
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package-lock.json
             git commit -m "chore: refresh frontend security lockfile"
-            git push origin "HEAD:${BRANCH_NAME}"
+            git push origin "${BRANCH_NAME}"
           fi
       - name: Capture dependency audit report
         run: npm audit --json > npm-audit-report.json || true
