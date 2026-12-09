@@ -297,6 +297,49 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
+      <section className="new-section homepage-how-section" aria-labelledby="homepage-how-title">
+        <div className="homepage-how-heading">
+          <span className="new-eyebrow"><i />{kn ? 'ಸಹಾಯಕ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ' : 'GET STARTED WITH SAHAYAK'}</span>
+          <h2 id="homepage-how-title">{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಹೆಜ್ಜೆ ಕೇವಲ ಮೂರು ಸರಳ ಹಂತಗಳು.' : 'A simpler way forward, in three easy steps.'}</h2>
+          <p>{kn ? 'ನಿಮಗೆ ಬೇಕಾದ ಸಹಾಯವನ್ನು ಹುಡುಕುತ್ತಿರಲಿ ಅಥವಾ ನಿಮ್ಮ ಸೇವೆ ಮತ್ತು ಆಸ್ತಿಯನ್ನು ಹಂಚಿಕೊಳ್ಳುತ್ತಿರಲಿ — ಪ್ರಾರಂಭಿಸುವುದು ಸುಲಭ.' : 'Whether you need local help or want to offer a service or property, getting started is straightforward.'}</p>
+        </div>
+        <div className="homepage-how-grid">
+          <article className="homepage-how-card">
+            <div className="homepage-how-top"><span className="homepage-how-icon"><VisualIcon name="tools" size={23} /></span><span className="homepage-how-number">01</span></div>
+            <span className="homepage-how-kicker">{kn ? 'ಗ್ರಾಹಕರಿಗಾಗಿ · ಸೇವೆಗಳು' : 'FOR CUSTOMERS · SERVICES'}</span>
+            <h3>{kn ? 'ಸೇವೆಯನ್ನು ಬುಕ್ ಮಾಡಿ' : 'Book a service'}</h3>
+            <ol>
+              <li>{kn ? 'ನಿಮಗೆ ಬೇಕಾದ ಸೇವೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Choose the service you need.'}</li>
+              <li>{kn ? 'ಲಭ್ಯವಿರುವ ಸೇವಾ ಪಾಲುದಾರರ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.' : 'Review available service partner details.'}</li>
+              <li>{kn ? 'ನಿಮ್ಮ ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸಿ ಮತ್ತು ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಗಮನಿಸಿ.' : 'Send your request and follow its updates.'}</li>
+            </ol>
+            <button type="button" className="homepage-how-link" onClick={() => onNavigate('services')}>{kn ? 'ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore services'} <span>→</span></button>
+          </article>
+          <article className="homepage-how-card">
+            <div className="homepage-how-top"><span className="homepage-how-icon"><VisualIcon name="home" size={23} /></span><span className="homepage-how-number">02</span></div>
+            <span className="homepage-how-kicker">{kn ? 'ಖರೀದಿದಾರರು · ಆಸ್ತಿ' : 'FOR BUYERS · PROPERTY'}</span>
+            <h3>{kn ? 'ಆಸ್ತಿಯನ್ನು ಹುಡುಕಿ' : 'Find a property'}</h3>
+            <ol>
+              <li>{kn ? 'ವಿಭಾಗ ಮತ್ತು ಸ್ಥಳದ ಮೂಲಕ ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ.' : 'Search properties by category and location.'}</li>
+              <li>{kn ? 'ಫೋಟೋಗಳು ಮತ್ತು ಪಟ್ಟಿಯ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.' : 'Review photos and listing details.'}</li>
+              <li>{kn ? 'ಆಸ್ತಿ ಭೇಟಿಗಾಗಿ ವಿನಂತಿಸಿ ಮತ್ತು ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯಿರಿ.' : 'Request a property visit and wait for confirmation.'}</li>
+            </ol>
+            <button type="button" className="homepage-how-link" onClick={() => onNavigate('property')}>{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore properties'} <span>→</span></button>
+          </article>
+          <article className="homepage-how-card">
+            <div className="homepage-how-top"><span className="homepage-how-icon"><VisualIcon name="spark" size={23} /></span><span className="homepage-how-number">03</span></div>
+            <span className="homepage-how-kicker">{kn ? 'ಪಾಲುದಾರರು · ಮಾಲೀಕರು' : 'FOR PARTNERS · OWNERS'}</span>
+            <h3>{kn ? 'ಸಹಾಯಕದೊಂದಿಗೆ ಬೆಳೆಯಿರಿ' : 'Grow with Sahayak'}</h3>
+            <ol>
+              <li>{kn ? 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ರಚಿಸಿ.' : 'Create your Sahayak account.'}</li>
+              <li>{kn ? 'ಸೇವಾ ಪಾಲುದಾರ ಅಥವಾ ಆಸ್ತಿ ಮಾಲೀಕರ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Choose a service partner or property owner role.'}</li>
+              <li>{kn ? 'ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಸೇರಿಸಿ ಮತ್ತು ವಿನಂತಿಗಳು ಅಥವಾ ಪಟ್ಟಿಗಳನ್ನು ನಿರ್ವಹಿಸಿ.' : 'Add your details and manage requests or listings.'}</li>
+            </ol>
+            <button type="button" className="homepage-how-link" onClick={() => onNavigate('onboarding')}>{kn ? 'ಪ್ರಾರಂಭಿಸಿ' : 'Get started'} <span>→</span></button>
+          </article>
+        </div>
+      </section>
+
       <section className="new-section homepage-trust-section" aria-labelledby="homepage-trust-title">
         <div className="homepage-trust-heading">
           <span className="new-eyebrow"><i />{kn ? 'ವಿಶ್ವಾಸದೊಂದಿಗೆ ಆಯ್ಕೆಮಾಡಿ' : 'A MORE CONFIDENT WAY TO CHOOSE'}</span>
