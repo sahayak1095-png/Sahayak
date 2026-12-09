@@ -1296,3 +1296,58 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .admin-overview-reminders li:before { content:""; position:absolute; top:16px; left:13px; width:7px; height:7px; border-radius:50%; background:var(--teal); }
 .admin-overview-reminders li b { color:var(--ink); }
 @media(prefers-reduced-motion:reduce) { .admin-overview-progress span,.admin-live-dot.is-live { animation:none; } }
+
+/* Compact spacing pass — keep screens dense without reducing readability. */
+.new-section, .new-inner-section { padding-top: 52px; padding-bottom: 52px; }
+.new-section-heading { margin-bottom: 22px; }
+.new-hero { min-height: 500px; padding-top: 52px; padding-bottom: 48px; gap: 24px; }
+.new-page-hero { padding-top: 52px; padding-bottom: 38px; }
+.property-hero { min-height: 390px; padding-top: 48px; padding-bottom: 42px; gap: 24px; }
+.new-hero h1, .new-page-hero h1, .property-hero h1 { margin-top: 14px; margin-bottom: 12px; }
+.new-hero-copy > p, .new-page-hero > p, .property-hero-copy > p { line-height: 1.55; }
+.new-hero-actions { margin-top: 22px; }
+.new-coverage { margin-top: 18px; }
+.module-grid { gap: 14px; }
+.module-card { min-height: 260px; padding: 22px; border-radius: 19px; }
+.module-kicker { margin-top: 22px; }
+.module-link { margin-top: 18px; }
+.new-category-grid { gap: 8px; }
+.new-category-card { padding: 12px; gap: 11px; }
+.new-service-grid { gap: 10px; }
+.new-service-card { padding: 14px; gap: 11px; }
+.new-inner-section { padding-top: 40px; padding-bottom: 40px; }
+.new-results-heading { margin-bottom: 18px; }
+.property-search-panel { padding: 16px; gap: 12px; }
+.property-type-grid { gap: 10px; margin-bottom: 22px; }
+.property-type-card { min-height: 165px; padding: 16px; }
+.new-bottom-cta { margin-top: 20px; margin-bottom: 52px; padding: 26px 30px; gap: 20px; }
+.request-form { margin-bottom: 56px; padding: clamp(18px, 3vw, 30px); border-radius: 18px; }
+.request-form-section { padding-bottom: 22px; margin-bottom: 20px; }
+.request-form-section h2 { margin: 8px 0 16px; }
+.request-fields-grid { gap: 14px; }
+.request-field { gap: 6px; margin-bottom: 12px; }
+.request-field input, .request-field select, .request-field textarea, .request-phone { min-height: 44px; padding-top: 10px; padding-bottom: 10px; }
+.request-check { padding: 10px; }
+.request-confirmation { margin-top: 44px; margin-bottom: 64px; padding: 30px 22px; }
+.request-booking-fee { margin-top: 16px; padding: 18px; }
+.admin-overview-progress { margin-bottom: 12px; }
+.admin-overview-reminders ul { gap: 7px; margin-top: 10px; }
+.admin-overview-reminders li { padding-top: 8px; padding-bottom: 8px; }
+.dashboard-shell { padding-top: 22px; padding-bottom: 28px; }
+.dashboard-heading { margin-bottom: 18px; }
+.admin-management-tabs { margin-bottom: 16px; }
+.dashboard-list-item { padding-top: 12px; padding-bottom: 12px; }
+@media (max-width: 640px) {
+  .new-section, .new-inner-section { padding: 38px 16px; }
+  .new-hero { padding: 38px 18px 28px; }
+  .new-page-hero { padding: 38px 18px 28px; }
+  .property-hero { padding: 38px 18px 26px; }
+  .module-card { min-height: 225px; padding: 18px; }
+  .new-category-card { padding: 10px; }
+  .new-service-card { padding: 12px; }
+  .property-type-card { min-height: 150px; padding: 12px; }
+  .new-bottom-cta { margin: 12px 14px 34px; padding: 20px; }
+  .request-form { width: calc(100% - 20px); margin-bottom: 36px; padding: 16px 12px; }
+  .request-form-section { margin-bottom: 16px; padding-bottom: 16px; }
+  .request-confirmation { width: calc(100% - 24px); margin: 36px auto 48px; padding: 24px 16px; }
+}
