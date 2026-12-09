@@ -190,7 +190,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       setGeoMessage(lang === 'kn' ? 'ಪತ್ತೆಯಾದ ವಿಳಾಸವನ್ನು ಪರಿಶೀಲಿಸಿ.' : 'Please review the detected address before confirming.')
     } catch (error) {
       setGeoStatus('error')
-      const code = error instanceof GeolocationPositionError ? error.code : 0
+      const code = typeof error === 'object' && error !== null && 'code' in error ? Number((error as GeolocationPositionError).code) : 0
       if (code === 1) {
         setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿಸಿ.' : 'Location permission was denied. Allow it in your browser settings and try again.')
       } else if (code === 3) {
