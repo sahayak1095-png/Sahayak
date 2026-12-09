@@ -173,6 +173,18 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           } finally { setInterestBusy(false) }
         }}>
           <div className="dashboard-panel-heading"><div><h3>{interestMode === 'enquiry' ? 'Enquire about this property' : 'Request a property visit'}</h3><p>{selectedListing.title} · {selectedListing.referenceId}</p></div><button type="button" className="new-btn new-btn-secondary" onClick={() => setSelectedListing(null)}>Close</button></div>
+          {interestMode === 'visit' && <div className="property-visit-summary">
+            <div className="property-visit-summary-photos">{listingImages(selectedListing.imagesJson).slice(0, 2).map((src, index) => <img key={src + index} src={src} alt={selectedListing.title + ' photo ' + (index + 1)} />)}</div>
+            <div className="property-visit-summary-details">
+              <span className="dashboard-status">{selectedListing.propertyType}</span>
+              <b>{selectedListing.title}</b>
+              <small>{selectedListing.locality}, {selectedListing.city} · {selectedListing.referenceId}</small>
+              <strong>₹{Number(selectedListing.price).toLocaleString('en-IN')}</strong>
+              {selectedListing.landArea ? <small>{selectedListing.landArea} {selectedListing.landAreaUnit || ''}</small> : null}
+              {selectedListing.description ? <p>{selectedListing.description}</p> : null}
+            </div>
+            <div className="dashboard-alert" role="note"><b>Important – Estimated visit schedule</b><p>The date and time you select are preferences only. Your visit is not confirmed until the Saha-yak admin reviews your request and confirms the final schedule and meetup location. The admin may change the requested date or time based on availability. The ₹149 visit fee is payable after the admin shares the meetup details. Payment is checked manually; your visit is confirmed only after admin approval.</p></div>
+          </div>}
           <div className="request-fields-grid">
             <label className="request-field"><span>Your name</span><input value={interestName} onChange={e => setInterestName(e.target.value)} required /></label>
             <label className="request-field"><span>Mobile number</span><input inputMode="numeric" maxLength={10} value={interestPhone} onChange={e => setInterestPhone(e.target.value.replace(/\\D/g, '').slice(0, 10))} required /></label>

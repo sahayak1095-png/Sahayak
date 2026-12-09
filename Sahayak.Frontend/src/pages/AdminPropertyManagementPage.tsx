@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { dashboardAPI, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit } from '../services/api'
 
 type PropertyFilter = 'All' | 'Pending' | 'Published' | 'Rejected' | 'NeedsChanges'
@@ -15,6 +15,8 @@ export default function AdminPropertyManagementPage() {
   const [busyId, setBusyId] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [editingVisit, setEditingVisit] = useState<AdminPropertyVisit | null>(null)
+  const [visitDraft, setVisitDraft] = useState({ name: '', phone: '', preferredDate: '', preferredTime: '', adminAdjustedDate: '', adminAdjustedTime: '', confirmedDate: '', confirmedTime: '', meetupLocationUrl: '', meetupInstructions: '', paymentStatus: 'AwaitingPayment' as 'AwaitingPayment' | 'Paid' | 'Rejected', adminRemarks: '', status: 'Requested' as 'Requested' | 'AwaitingPayment' | 'Confirmed' | 'Rejected' | 'Cancelled' | 'Completed' })
 
   const load = useCallback(async () => {
     setLoading(true); setError('')
@@ -65,13 +67,38 @@ export default function AdminPropertyManagementPage() {
     finally { setBusyId(null) }
   }
 
-  const updateVisit = async (item: AdminPropertyVisit, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
-    setBusyId(item.id); setError(''); setNotice('')
+  const openVisitEditor = (item: AdminPropertyVisit) => {
+    setEditingVisit(item)
+    setVisitDraft({
+      name: item.name, phone: item.phone,
+      preferredDate: item.preferredDate ? item.preferredDate.slice(0, 10) : '',
+      preferredTime: item.preferredTime || '',
+      adminAdjustedDate: item.adminAdjustedDate ? item.adminAdjustedDate.slice(0, 10) : '',
+      adminAdjustedTime: item.adminAdjustedTime || '',
+      confirmedDate: item.confirmedDate ? item.confirmedDate.slice(0, 10) : '',
+      confirmedTime: item.confirmedTime || '',
+      meetupLocationUrl: item.meetupLocationUrl || '',
+      meetupInstructions: item.meetupInstructions || '',
+      paymentStatus: (item.paymentStatus || 'AwaitingPayment') as 'AwaitingPayment' | 'Paid' | 'Rejected',
+      adminRemarks: item.adminRemarks || '',
+      status: item.status as 'Requested' | 'AwaitingPayment' | 'Confirmed' | 'Rejected' | 'Cancelled' | 'Completed'
+    })
+  }
+
+  const saveVisit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!editingVisit) return
+    setBusyId(editingVisit.id); setError(''); setNotice('')
     try {
-      await dashboardAPI.updateAdminPropertyVisitStatus(item.id, status)
-      setVisits(current => current.map(x => x.id === item.id ? { ...x, status } : x))
-      setNotice(`Visit for ${item.propertyReference} updated to ${status}.`)
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update visit.') }
+      await dashboardAPI.updateAdminPropertyVisit(editingVisit.id, {
+        ...visitDraft,
+        preferredDate: visitDraft.preferredDate,
+        confirmedDate: visitDraft.confirmedDate || null
+      })
+      setNotice(`Visit request #${editingVisit.id} updated.`)
+      setEditingVisit(null)
+      await load()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to save visit details.') }
     finally { setBusyId(null) }
   }
 
@@ -121,9 +148,37 @@ export default function AdminPropertyManagementPage() {
     </> : <>
       <div className="dashboard-panel-heading"><div><h3>Property visit requests</h3><p>Coordinate requested visits with property owners and customers.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading visit requests…</p> : visits.length ? <div className="dashboard-list">{visits.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
-        <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>Preferred: {new Date(item.preferredDate).toLocaleDateString('en-IN')} · {item.preferredTime}</small><small>Requested {new Date(item.createdAt).toLocaleString('en-IN')}</small></div>
-        <div className="admin-account-controls"><select aria-label={`Visit status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateVisit(item, e.target.value as 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled')}>{['Requested', 'Confirmed', 'Completed', 'Cancelled'].map(x => <option key={x}>{x}</option>)}</select></div>
+        <div className="admin-account-info">
+          <b>{item.propertyTitle}</b>
+          <small>{item.propertyType} · {item.propertyLocality}, {item.propertyCity} · {item.propertyReference}</small>
+          <small>Buyer: {item.name} · {item.phone}</small>
+          <small>Requested: {new Date(item.preferredDate).toLocaleDateString('en-IN')} · {item.preferredTime}</small>
+          <small>Confirmed: {item.confirmedDate ? new Date(item.confirmedDate).toLocaleDateString('en-IN') : 'Not set'} · {item.confirmedTime || 'Not set'}</small>
+          <small>Payment: {item.paymentStatus} · Visit fee ₹{item.visitFeeAmount}</small>
+          {item.meetupLocationUrl && <a href={item.meetupLocationUrl} target="_blank" rel="noreferrer">Open meetup location ↗</a>}
+        </div>
+        <div className="admin-account-controls"><span className={`dashboard-status ${item.status.toLowerCase()}`}>{item.status}</span><button className="new-btn new-btn-primary" disabled={busyId !== null} onClick={() => openVisitEditor(item)}>Edit visit</button></div>
       </article>)}</div> : <div className="dashboard-empty"><b>No property visits requested yet</b><p>Visit requests will appear here.</p></div>}
+      {editingVisit && <form className="dashboard-panel property-visit-admin-editor" onSubmit={saveVisit}>
+        <div className="dashboard-panel-heading"><div><h3>Edit property visit #{editingVisit.id}</h3><p>{editingVisit.propertyTitle} · {editingVisit.propertyReference}</p></div><button type="button" className="new-btn new-btn-secondary" onClick={() => setEditingVisit(null)}>Close</button></div>
+        <div className="request-fields-grid">
+          <label className="request-field"><span>Buyer name</span><input required value={visitDraft.name} onChange={e => setVisitDraft(x => ({...x,name:e.target.value}))}/></label>
+          <label className="request-field"><span>Buyer mobile</span><input required maxLength={20} value={visitDraft.phone} onChange={e => setVisitDraft(x => ({...x,phone:e.target.value}))}/></label>
+          <label className="request-field"><span>Buyer requested date (original)</span><input type="date" value={visitDraft.preferredDate} readOnly disabled /></label>
+          <label className="request-field"><span>Buyer requested time (original)</span><input value={visitDraft.preferredTime} readOnly disabled /></label>
+          <label className="request-field"><span>Admin-adjusted date</span><input type="date" value={visitDraft.adminAdjustedDate} onChange={e => setVisitDraft(x => ({...x,adminAdjustedDate:e.target.value}))}/></label>
+          <label className="request-field"><span>Admin-adjusted time</span><input value={visitDraft.adminAdjustedTime} onChange={e => setVisitDraft(x => ({...x,adminAdjustedTime:e.target.value}))} placeholder="Optional proposed time"/></label>
+          <label className="request-field"><span>Confirmed visit date</span><input type="date" value={visitDraft.confirmedDate} onChange={e => setVisitDraft(x => ({...x,confirmedDate:e.target.value}))}/></label>
+          <label className="request-field"><span>Confirmed visit time</span><input value={visitDraft.confirmedTime} onChange={e => setVisitDraft(x => ({...x,confirmedTime:e.target.value}))} placeholder="e.g. 10:30 AM"/></label>
+          <label className="request-field request-field-wide"><span>Google Maps meetup link</span><input type="url" value={visitDraft.meetupLocationUrl} onChange={e => setVisitDraft(x => ({...x,meetupLocationUrl:e.target.value}))} placeholder="https://maps.google.com/..."/></label>
+          <label className="request-field request-field-wide"><span>Meetup instructions</span><textarea rows={2} maxLength={1000} value={visitDraft.meetupInstructions} onChange={e => setVisitDraft(x => ({...x,meetupInstructions:e.target.value}))}/></label>
+          <label className="request-field"><span>Payment status</span><select value={visitDraft.paymentStatus} onChange={e => setVisitDraft(x => ({...x,paymentStatus:e.target.value as typeof x.paymentStatus}))}><option value="AwaitingPayment">Awaiting payment</option><option value="Paid">Paid (verified offline)</option><option value="Rejected">Payment rejected</option></select></label>
+          <label className="request-field"><span>Visit status</span><select value={visitDraft.status} onChange={e => setVisitDraft(x => ({...x,status:e.target.value as typeof x.status}))}>{['Requested','AwaitingPayment','Confirmed','Rejected','Cancelled','Completed'].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
+          <label className="request-field request-field-wide"><span>Admin remarks (visible to buyer)</span><textarea rows={2} maxLength={1000} value={visitDraft.adminRemarks} onChange={e => setVisitDraft(x => ({...x,adminRemarks:e.target.value}))}/></label>
+        </div>
+        <p className="dashboard-note">The buyer's original requested date/time is preserved. Admin-adjusted and final confirmed schedules are stored separately. Mark payment as Paid only after checking the UPI credit in your bank or UPI app.</p>
+        <button type="submit" className="new-btn new-btn-primary" disabled={busyId !== null}>{busyId === editingVisit.id ? 'Saving…' : 'Save all visit changes'}</button>
+      </form>}
     </>}
   </div>
 }
