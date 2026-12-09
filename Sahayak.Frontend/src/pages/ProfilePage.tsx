@@ -3,6 +3,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import { marketplaceAPI, type SavedAccountAddress } from '../services/api'
 import { getCurrentFirebaseUser, signOutCurrentUser } from '../services/firebaseAuth'
 import LoadingSkeleton from '../components/LoadingSkeleton'
+import { showToast } from '../services/uiFeedback'
 
 type AccountProfile = { displayName: string; phone: string; preferredLanguage: string; roles: string[] }
 type SavedAddress = SavedAccountAddress
@@ -90,8 +91,10 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
       setProfile(current => current ? { ...current, displayName: name.trim() } : current)
       setEditing(false)
       setMessage('Your profile name has been updated.')
+      showToast('Your profile name has been updated.', 'success')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to update your profile.')
+      const message = cause instanceof Error ? cause.message : 'Unable to update your profile.'
+      setError(message); showToast(message, 'error')
     } finally { setSaving(false) }
   }
 
@@ -108,8 +111,10 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
       setProfile(current => current ? { ...current, roles: [...current.roles, newRole] } : current)
       setNewRole('')
       setMessage('The additional role has been added to your account.')
+      showToast('The additional role has been added to your account.', 'success')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to add this role.')
+      const message = cause instanceof Error ? cause.message : 'Unable to add this role.'
+      setError(message); showToast(message, 'error')
     } finally { setSaving(false) }
   }
 
