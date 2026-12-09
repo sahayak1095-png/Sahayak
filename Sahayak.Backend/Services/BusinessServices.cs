@@ -135,8 +135,8 @@ public class ServiceRequestService : IServiceRequestService
         var request = await _context.ServiceRequests.FindAsync(id);
         if (request == null) return null;
         var payment = await _context.ServicePayments.SingleOrDefaultAsync(x => x.ServiceRequestId == id);
-        if (payment != null && payment.Status != "Paid")
-            throw new InvalidOperationException("The customer's ₹99 booking fee must be verified before assigning this booking.");
+        if (payment == null || payment.Status != "Paid" || payment.Amount != 99m)
+            throw new InvalidOperationException("The exact ₹99 booking fee must be verified before assigning this booking.");
         if (request.Status == "Payment Pending")
             throw new InvalidOperationException("The customer's ₹99 booking fee must be verified before assigning this booking.");
         if (request.Status == "Cancelled" || request.Status == "Completed" || request.Status == "Rejected")
