@@ -62,6 +62,7 @@ public class RequestsController : ControllerBase
 
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        await using var transaction = await _db.Database.BeginTransactionAsync();
         var result = await _requestService.CreateRequestAsync(dto, uid);
         var now = DateTime.UtcNow;
         _db.ServicePayments.Add(new ServicePayment
@@ -82,6 +83,7 @@ public class RequestsController : ControllerBase
             $"Your ₹99 booking fee for {result.ReferenceId} is awaiting admin verification. A provider will be assigned after payment is confirmed.",
             "Payment", "ServiceRequest", result.Id.ToString());
         await _db.SaveChangesAsync();
+        await transaction.CommitAsync();
         return CreatedAtAction(nameof(GetRequest), new { id = result.Id }, result);
     }
 
