@@ -46,6 +46,9 @@ public class SahayakContext : DbContext
             .HasForeignKey(x => x.PropertyListingId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<AdminActivityLog>().HasIndex(x => x.CreatedAt);
         modelBuilder.Entity<LandBuyerRequirement>().HasIndex(x => x.ReferenceId).IsUnique();
+        modelBuilder.Entity<LandBuyerRequirement>().Property(x => x.LandType).HasColumnName("PropertyType");
+        modelBuilder.Entity<LandBuyerRequirement>().Property(x => x.LandArea).HasColumnName("PropertySize");
+        modelBuilder.Entity<LandBuyerRequirement>().Property(x => x.Notes).HasColumnName("AdditionalRequirements");
         modelBuilder.Entity<LandBuyerRequirement>().HasIndex(x => new { x.Status, x.CreatedAt });
     }
 }
