@@ -378,7 +378,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
                 {job.landmark && <small>Landmark: {job.landmark}</small>}
                 <small>Preferred: {job.preferredDate || 'Flexible date'} · {job.preferredTime || 'Any time'}</small>
                 {job.notes && <small>Customer notes: {job.notes}</small>}
-                <small>Booking fee: {job.bookingFeeAmount > 0 ? '₹' + job.bookingFeeAmount : 'Not applicable'} · Payment: {job.paymentStatus || 'Not tracked'}</small>
+                <small>Booking fee: {(job.bookingFeeAmount ?? 0) > 0 ? '₹' + job.bookingFeeAmount : 'Not applicable'} · Payment: {job.paymentStatus || 'Not tracked'}</small>
               </div>
               <div className="admin-account-controls provider-job-actions">
                 <span className={`dashboard-status ${job.status.toLowerCase().replace(/ /g, '-')}`}>{job.status}</span>
