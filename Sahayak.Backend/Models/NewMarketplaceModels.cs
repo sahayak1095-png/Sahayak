@@ -93,7 +93,7 @@ public class PropertyVisit
     public PropertyListing? PropertyListing { get; set; }
 }
 
-
+ 
 public class LandBuyerRequirement
 {
     public int Id { get; set; }
@@ -103,11 +103,12 @@ public class LandBuyerRequirement
     [MaxLength(20)] public string WhatsApp { get; set; } = string.Empty;
     [Required, MaxLength(180)] public string PreferredLocation { get; set; } = string.Empty;
     [Required, MaxLength(40)] public string LandType { get; set; } = string.Empty;
-    [MaxLength(60)] public string LandArea { get; set; } = string.Empty;
+    [MaxLength(100)] public string LandArea { get; set; } = string.Empty;
     [MaxLength(20)] public string LandAreaUnit { get; set; } = "Acre";
     [MaxLength(100)] public string Budget { get; set; } = string.Empty;
     [MaxLength(60)] public string Purpose { get; set; } = string.Empty;
-    [MaxLength(1500)] public string Notes { get; set; } = string.Empty;
-    [MaxLength(20)] public string Status { get; set; } = "New";
+    [MaxLength(2000)] public string Notes { get; set; } = string.Empty;
+    [MaxLength(30)] public string Status { get; set; } = "New";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
