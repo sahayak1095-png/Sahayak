@@ -360,7 +360,12 @@ export interface AdminPropertyEnquiry {
 }
 export interface AdminPropertyVisit {
   id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
-  ownerFirebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; status: string; createdAt: string;
+  ownerFirebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string;
+  confirmedDate?: string | null; confirmedTime?: string | null; meetupLocationUrl?: string | null;
+  meetupInstructions?: string | null; paymentStatus: string; visitFeeAmount: number; adminRemarks?: string | null;
+  propertyType: string; propertyCity: string; propertyLocality: string; propertyPrice: number;
+  propertyArea?: number | null; propertyAreaUnit?: string | null; propertyImagesJson: string; propertyDescription: string;
+  status: string; createdAt: string;
 }
 
 export interface AdminServiceCategory {
@@ -580,6 +585,21 @@ export interface DashboardPropertyActivity {
   createdAt: string;
   preferredDate?: string;
   preferredTime?: string;
+  confirmedDate?: string | null;
+  confirmedTime?: string | null;
+  meetupLocationUrl?: string | null;
+  meetupInstructions?: string | null;
+  paymentStatus?: string;
+  visitFeeAmount?: number;
+  adminRemarks?: string | null;
+  propertyType?: string;
+  propertyCity?: string;
+  propertyLocality?: string;
+  propertyPrice?: number;
+  propertyArea?: number | null;
+  propertyAreaUnit?: string | null;
+  propertyImagesJson?: string;
+  propertyDescription?: string;
 }
 
 export interface AdminPropertyListing {
@@ -631,6 +651,11 @@ export const dashboardAPI = {
     const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-enquiries/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
     if (!response.ok) throw new Error('Unable to update property enquiry.');
     return response.json() as Promise<{ id: number; status: string }>;
+  },
+  updateAdminPropertyVisit: async (id: number, data: { confirmedDate?: string | null; confirmedTime?: string; meetupLocationUrl?: string; meetupInstructions?: string; paymentStatus: 'AwaitingPayment' | 'PaymentVerification' | 'Paid' | 'Rejected'; adminRemarks?: string; status: 'Requested' | 'AwaitingPayment' | 'PaymentVerification' | 'Confirmed' | 'Rejected' | 'Cancelled' | 'Completed' }) => {
+    const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update property visit.');
+    return response.json() as Promise<{ id: number; status: string; paymentStatus: string }>;
   },
   updateAdminPropertyVisitStatus: async (id: number, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
     const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
