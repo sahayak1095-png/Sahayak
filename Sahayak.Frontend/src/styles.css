@@ -3161,3 +3161,20 @@ footer {
 @media (max-width: 720px) {
   .land-buyer-modal-head { margin: -18px -15px 16px; padding: 18px 15px 15px; border-radius: 18px 18px 12px 12px; }
 }
+
+
+/* Keep the property enquiry dialog scroll isolated from the page behind it. */
+.land-buyer-modal-backdrop {
+  overscroll-behavior: contain;
+}
+.land-buyer-modal {
+  max-height: min(92dvh, 850px);
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+@media (max-width: 720px) {
+  .land-buyer-modal {
+    max-height: calc(100dvh - 20px);
+  }
+}
