@@ -120,7 +120,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
       </section>
       <section className="property-search-panel">
         <label><span>{kn ? 'ಆಸ್ತಿ ಪ್ರಕಾರ' : 'PROPERTY TYPE'}</span><select value={type} onChange={event => setType(event.target.value)}>{propertyTypes.map(value => <option key={value}>{value}</option>)}</select></label>
-        <label><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><select value={location} onChange={event => setLocation(event.target.value)}>{Array.from(new Set([...locations, selectedLocation])).map(value => <option key={value}>{value}</option>)}</select></label>
+        <label><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><select value={location} onChange={event => setLocation(event.target.value)}>{Array.from(new Set([...locations, selectedLocation, homepageSearch?.location || ''])).map(value => <option key={value}>{value}</option>)}</select></label>
         <button className="new-btn new-btn-primary" onClick={() => document.getElementById(intent === 'sell' ? 'property-listing' : 'property-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{intent === 'buy' ? (kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ' : 'Find properties') : (kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List my property')} <VisualIcon name="arrow" size={17} /></button>
       </section>
       {intent === 'sell' && <div id="property-listing"><PropertyListingForm onNavigate={onNavigate} defaultCity={selectedLocation} /></div>}
