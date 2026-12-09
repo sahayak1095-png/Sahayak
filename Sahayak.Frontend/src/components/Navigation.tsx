@@ -110,7 +110,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         if (!response.ok) throw new Error('reverse-geocode-failed')
         const data = await response.json()
         const a = data.address || {}
-        const city = a.city || a.town || a.village || a.municipality || ''
+        const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
         const details: AddressDetails = {
           formattedAddress: String(data.display_name || [a.house_number, a.road, a.neighbourhood || a.suburb, city, a.state_district, a.state, a.postcode, a.country].filter(Boolean).join(', ')),
           houseNumber: a.house_number || '',
