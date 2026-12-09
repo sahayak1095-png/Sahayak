@@ -182,7 +182,11 @@ public class DashboardController(SahayakContext db) : ControllerBase
             (!Uri.TryCreate(dto.MeetupLocationUrl, UriKind.Absolute, out var mapUri) ||
              (mapUri.Scheme != Uri.UriSchemeHttps && mapUri.Scheme != Uri.UriSchemeHttp)))
             return BadRequest("Enter a valid Google Maps URL.");
-        item.ConfirmedDate = dto.ConfirmedDate;
+        if (!string.IsNullOrWhiteSpace(dto.Name)) item.Name = dto.Name.Trim();
+        if (!string.IsNullOrWhiteSpace(dto.Phone)) item.Phone = dto.Phone.Trim();
+        item.PreferredDate = DateTime.SpecifyKind(dto.PreferredDate, DateTimeKind.Utc);
+        item.PreferredTime = dto.PreferredTime.Trim();
+        item.ConfirmedDate = dto.ConfirmedDate.HasValue ? DateTime.SpecifyKind(dto.ConfirmedDate.Value, DateTimeKind.Utc) : null;
         item.ConfirmedTime = dto.ConfirmedTime?.Trim();
         item.MeetupLocationUrl = dto.MeetupLocationUrl?.Trim();
         item.MeetupInstructions = dto.MeetupInstructions?.Trim();
@@ -216,6 +220,10 @@ public class AdminPropertyActivityStatusDto { public string Status { get; set; }
 
 public class AdminPropertyVisitUpdateDto
 {
+    [Required, MaxLength(120)] public string Name { get; set; } = string.Empty;
+    [Required, MaxLength(20)] public string Phone { get; set; } = string.Empty;
+    public DateTime PreferredDate { get; set; }
+    [Required, MaxLength(40)] public string PreferredTime { get; set; } = string.Empty;
     public DateTime? ConfirmedDate { get; set; }
     [MaxLength(40)] public string? ConfirmedTime { get; set; }
     [MaxLength(1000)] public string? MeetupLocationUrl { get; set; }
