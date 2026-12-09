@@ -45,5 +45,7 @@ public class SahayakContext : DbContext
         modelBuilder.Entity<PropertyVisit>().HasOne(x => x.PropertyListing).WithMany()
             .HasForeignKey(x => x.PropertyListingId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<AdminActivityLog>().HasIndex(x => x.CreatedAt);
+        modelBuilder.Entity<LandBuyerRequirement>().HasIndex(x => x.ReferenceId).IsUnique();
+        modelBuilder.Entity<LandBuyerRequirement>().HasIndex(x => new { x.Status, x.CreatedAt });
     }
 }
