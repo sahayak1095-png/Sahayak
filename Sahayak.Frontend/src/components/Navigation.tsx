@@ -273,16 +273,19 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     setGeoStatus('success')
     setGeoMessage(lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Review the pin on the map and confirm your location.')
     return
-    localStorage.setItem('sahayak-location-details', JSON.stringify(address))
-    setSavedAddress(address.formattedAddress); onLocationChange(address.neighbourhood || address.suburb || city)
-    setPendingAddress(null); setLocationOpen(false); setLocationSearch(''); setManualResults([])
-    const user = getCurrentFirebaseUser()
-    if (user) void marketplaceAPI.saveMyAddress(address).catch(() => undefined)
   }
 
   const confirmDetectedAddress = async () => {
     if (!pendingAddress) return
-    const address = pendingAddress as SavedAccountAddress
+    let address: SavedAccountAddress = pendingAddress as SavedAccountAddress
+    try {
+      const refreshed = await reverseGeocode(pendingAddress.latitude, pendingAddress.longitude)
+      const a = refreshed.address
+      const city = a.city || a.town || a.village || a.municipality || address.city
+      address = { ...address, formattedAddress: refreshed.formattedAddress, houseNumber: a.house_number || '', road: a.road || a.pedestrian || '', neighbourhood: a.neighbourhood || a.quarter || a.residential || '', suburb: a.suburb || a.city_district || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || address.country }
+    } catch {
+      // Keep the selected search/GPS address if reverse geocoding the adjusted pin is unavailable.
+    }
     localStorage.setItem('sahayak-location-details', JSON.stringify(address))
     setSavedAddress(address.formattedAddress)
     onLocationChange(getPreferredLocation(address))
