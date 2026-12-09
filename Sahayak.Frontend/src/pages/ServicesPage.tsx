@@ -1,22 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
-import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
+import VisualIcon from '../components/VisualIcon'
+import { serviceCategories } from '../config/serviceCategories'
 import EmptyState from '../components/EmptyState'
 
 interface ServicesPageProps { onNavigate: (page: string) => void }
 
-const categories: { icon: VisualIconName; name: string; kannada: string; items: string[] }[] = [
-  { icon: 'bolt', name: 'Electrical', kannada: 'ಎಲೆಕ್ಟ್ರಿಕಲ್', items: ['Electrical repairs', 'Wiring & installation', 'Lighting & fans'] },
-  { icon: 'droplet', name: 'Plumbing', kannada: 'ಪ್ಲಂಬಿಂಗ್', items: ['Leak repairs', 'Tap & fitting installation', 'Bathroom plumbing'] },
-  { icon: 'snow', name: 'AC & Appliance Repair', kannada: 'ಎಸಿ ಮತ್ತು ಉಪಕರಣ ರಿಪೇರಿ', items: ['AC service', 'Refrigerator repair', 'Washing machine repair'] },
-  { icon: 'clean', name: 'Home Cleaning', kannada: 'ಮನೆ ಸ್ವಚ್ಛತೆ', items: ['Deep cleaning', 'Kitchen cleaning', 'Bathroom cleaning'] },
-  { icon: 'tools', name: 'Carpentry', kannada: 'ಮರಗೆಲಸ', items: ['Furniture repair', 'Door & lock work', 'Custom woodwork'] },
-  { icon: 'paint', name: 'Painting & Home Maintenance', kannada: 'ಪೇಂಟಿಂಗ್ ಮತ್ತು ನಿರ್ವಹಣೆ', items: ['Interior painting', 'Exterior painting', 'General maintenance'] },
-  { icon: 'car', name: 'Vehicle Care', kannada: 'ವಾಹನ ಆರೈಕೆ', items: ['Car wash', 'Two-wheeler care', 'Basic vehicle maintenance'] },
-  { icon: 'leaf', name: 'Gardening', kannada: 'ತೋಟಗಾರಿಕೆ', items: ['Garden maintenance', 'Plant care', 'Lawn care'] },
-  { icon: 'book', name: 'Education & Personal Assistance', kannada: 'ಶಿಕ್ಷಣ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸಹಾಯ', items: ['Home tutoring', 'Personal assistance', 'Everyday errands'] },
-  { icon: 'box', name: 'Moving & Shifting', kannada: 'ಮನೆ ಬದಲಾವಣೆ', items: ['House shifting', 'Packing assistance', 'Loading & unloading'] }
-]
 
 export default function ServicesPage({ onNavigate }: ServicesPageProps) {
   const { lang } = useLanguage()
