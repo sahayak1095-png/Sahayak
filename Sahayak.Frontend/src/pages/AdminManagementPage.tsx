@@ -11,6 +11,11 @@ const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance 
 
 export default function AdminManagementPage() {
   const [section, setSection] = useState<Section>('overview')
+  const [darkMode, setDarkMode] = useState(() => window.localStorage.getItem('sahayak-admin-theme') === 'dark')
+
+  useEffect(() => {
+    window.localStorage.setItem('sahayak-admin-theme', darkMode ? 'dark' : 'light')
+  }, [darkMode])
   const [sellers, setSellers] = useState<AdminMarketplaceAccount[]>([])
   const [providers, setProviders] = useState<AdminMarketplaceAccount[]>([])
   const [propertyListings, setPropertyListings] = useState<AdminPropertyListing[]>([])
@@ -139,11 +144,29 @@ export default function AdminManagementPage() {
   }
 
   return <section className="new-inner-page">
-    <div className="dashboard-shell admin-management-shell">
+    <div className={`dashboard-shell admin-management-shell${darkMode ? " admin-theme-dark" : ""}`}>
       <div className="dashboard-heading">
         <div><span className="new-eyebrow"><i />SAHAYAK ADMINISTRATION</span><h1>Marketplace management</h1><p>Manage seller and service-provider accounts using live marketplace records.</p></div>
-        <button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button>
+        <div className="admin-heading-actions">
+          <button className="admin-theme-toggle" type="button" aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={darkMode} onClick={() => setDarkMode(value => !value)}><span>{darkMode ? '☀️' : '🌙'}</span><span>{darkMode ? 'Light mode' : 'Dark mode'}</span></button>
+          <button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button>
+        </div>
       </div>
+      <section className="admin-command-banner" aria-label="Admin workspace welcome">
+        <div className="admin-command-orbit admin-command-orbit-one" />
+        <div className="admin-command-orbit admin-command-orbit-two" />
+        <div className="admin-command-copy">
+          <span className="admin-command-kicker"><i /> YOUR CONTROL CENTRE</span>
+          <h2>Everything moving. <em>One clear view.</em></h2>
+          <p>Keep Saha-yak running smoothly — review people, properties, bookings and buyer leads from one workspace.</p>
+        </div>
+        <div className="admin-command-glance">
+          <div><span>👥</span><small>Users</small><b>{allUsers.length}</b></div>
+          <div><span>🏡</span><small>Properties</small><b>{propertyListings.length}</b></div>
+          <div><span>📩</span><small>New buyer leads</small><b>{buyerEnquiries.filter(item => item.status === 'New').length}</b></div>
+        </div>
+        <div className="admin-command-spark" aria-hidden="true">✦</div>
+      </section>
       <div className="admin-management-tabs" role="tablist" aria-label="Marketplace administration">
         <button role="tab" aria-selected={section === 'overview'} className={section === 'overview' ? 'active' : ''} onClick={() => setSection('overview')}>Overview</button>
         <button role="tab" aria-selected={section === 'users'} className={section === 'users' ? 'active' : ''} onClick={() => setSection('users')}>All users <span>{allUsers.length}</span></button>
