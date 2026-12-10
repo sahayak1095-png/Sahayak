@@ -420,7 +420,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             <small className="location-attribution">Search data © OpenStreetMap contributors</small>
           </div>}
         </div>
-        <NotificationCenter />
+        <NotificationCenter onNavigate={onPageChange} />
         <div className="language-picker">
           <select value={lang} onChange={event => setLang(event.target.value as 'en' | 'kn')} aria-label="Select language">
             <option value="en">English</option>
