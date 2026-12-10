@@ -3135,3 +3135,470 @@ html, body {
   .admin-management-shell .admin-command-spark { animation:none!important; }
   .admin-management-shell * { scroll-behavior:auto!important; transition:none!important; }
 }
+
+
+/* Complete admin workspace polish: extend the shared theme across every management tab. */
+.admin-management-shell {
+  --admin-surface: #ffffff;
+  --admin-surface-soft: #f7faf8;
+  --admin-line: #e3ebe5;
+  --admin-text: #203d34;
+  --admin-muted: #718078;
+  --admin-accent: #17634f;
+}
+.admin-management-shell .admin-accounts-panel {
+  overflow: hidden;
+  padding: clamp(15px, 2vw, 22px);
+  border-radius: 18px;
+}
+.admin-management-shell .admin-accounts-panel > .dashboard-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 15px;
+}
+.admin-management-shell .admin-accounts-panel .dashboard-panel-heading h3 {
+  margin: 0 0 5px;
+  font-size: 17px;
+  letter-spacing: -.02em;
+}
+.admin-management-shell .admin-accounts-panel .dashboard-panel-heading p {
+  margin: 0;
+  line-height: 1.55;
+}
+.admin-management-shell .admin-property-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+  padding: 7px;
+  margin: 0 0 17px;
+  overflow-x: auto;
+  border: 1px solid var(--admin-line);
+  border-radius: 13px;
+  background: #f0f5f1;
+  scrollbar-width: thin;
+}
+.admin-management-shell .admin-property-tabs button {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #586d62;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: .18s ease;
+}
+.admin-management-shell .admin-property-tabs button:hover,
+.admin-management-shell .admin-property-tabs button.active {
+  color: #155b49;
+  background: #fff;
+  border-color: #dce8df;
+  box-shadow: 0 3px 12px rgba(20, 65, 50, .07);
+}
+.admin-management-shell .admin-property-tabs button span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: 99px;
+  color: #17634f;
+  background: #e4f1e8;
+  font-size: 10px;
+}
+.admin-management-shell .admin-catalogue-forms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0 20px;
+}
+.admin-management-shell .admin-catalogue-form {
+  display: grid;
+  align-content: start;
+  gap: 11px;
+  padding: 17px;
+  border: 1px solid var(--admin-line);
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fff, #f8fbf8);
+  box-shadow: 0 5px 16px rgba(21, 63, 54, .045);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.admin-management-shell .admin-catalogue-form:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(21, 63, 54, .075);
+}
+.admin-management-shell .admin-catalogue-form > b {
+  color: #1c493b;
+  font-size: 13px;
+  letter-spacing: -.01em;
+}
+.admin-management-shell .admin-catalogue-form input,
+.admin-management-shell .admin-catalogue-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #dce7df;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #24443a;
+  font: inherit;
+  font-size: 12px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.admin-management-shell .admin-catalogue-form input:focus,
+.admin-management-shell .admin-catalogue-form select:focus {
+  border-color: #4c9c7d;
+  box-shadow: 0 0 0 3px rgba(49, 142, 108, .12);
+}
+.admin-management-shell .admin-catalogue-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+.admin-management-shell .admin-catalogue-category {
+  overflow: hidden;
+  border: 1px solid var(--admin-line);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(21, 63, 54, .04);
+  animation: admin-rise-in .35s both;
+}
+.admin-management-shell .admin-catalogue-category-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: linear-gradient(90deg, #f4f8f5, #fff);
+  border-bottom: 1px solid #eaf0eb;
+}
+.admin-management-shell .admin-catalogue-category-heading b {
+  color: #1d493b;
+  font-size: 13px;
+}
+.admin-management-shell .admin-catalogue-category-heading button,
+.admin-management-shell .admin-catalogue-items button {
+  border-radius: 9px;
+  transition: .18s ease;
+}
+.admin-management-shell .admin-catalogue-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 13px 15px;
+}
+.admin-management-shell .admin-catalogue-items > * {
+  border: 1px solid #e1eae3;
+  border-radius: 10px;
+  background: #f8fbf8;
+  color: #355448;
+}
+.admin-management-shell .admin-report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 15px;
+}
+.admin-management-shell .admin-report-grid .dashboard-panel {
+  padding: 17px;
+}
+.admin-management-shell .admin-report-lines {
+  display: grid;
+  gap: 0;
+  margin-top: 10px;
+}
+.admin-management-shell .admin-report-lines > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 2px;
+  border-bottom: 1px solid #edf1ed;
+  color: #53685d;
+  font-size: 12px;
+}
+.admin-management-shell .admin-report-lines > div:last-child { border-bottom: 0; }
+.admin-management-shell .admin-report-lines b {
+  color: #1c5c49;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-management-shell .admin-activity-list {
+  display: grid;
+  gap: 9px;
+  margin-top: 12px;
+}
+.admin-management-shell .admin-activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid #e8eee9;
+  border-radius: 13px;
+  background: #fbfdfb;
+  color: #365247;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.admin-management-shell .admin-activity-item:hover {
+  transform: translateX(2px);
+  border-color: #cbded1;
+  box-shadow: 0 6px 17px rgba(21, 63, 54, .055);
+}
+.admin-management-shell .admin-activity-dot {
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #d8a84e;
+  box-shadow: 0 0 0 4px rgba(216, 168, 78, .13);
+}
+.admin-management-shell .admin-account-controls select {
+  padding: 9px 30px 9px 11px;
+  min-width: 125px;
+  border: 1px solid #dce7df;
+  border-radius: 10px;
+  background-color: #fbfdfb;
+  color: #29473c;
+  font: inherit;
+  font-size: 11px;
+}
+.admin-management-shell .admin-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.admin-management-shell .admin-account-actions .new-btn,
+.admin-management-shell .admin-accounts-panel > .dashboard-panel-heading .new-btn {
+  min-height: 35px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 750;
+}
+.admin-management-shell .dashboard-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 25px;
+  padding: 5px 9px;
+  border: 1px solid #e5ebe6;
+  border-radius: 99px;
+  background: #f4f7f4;
+  color: #52675b;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.admin-management-shell .dashboard-status.pending,
+.admin-management-shell .dashboard-status.new,
+.admin-management-shell .dashboard-status.requested {
+  border-color: #f2dfb8;
+  background: #fff7e8;
+  color: #9a671a;
+}
+.admin-management-shell .dashboard-status.verified,
+.admin-management-shell .dashboard-status.published,
+.admin-management-shell .dashboard-status.completed,
+.admin-management-shell .dashboard-status.active {
+  border-color: #cce8d7;
+  background: #edf8f0;
+  color: #26744d;
+}
+.admin-management-shell .dashboard-status.rejected,
+.admin-management-shell .dashboard-status.suspended,
+.admin-management-shell .dashboard-status.cancelled {
+  border-color: #f0d0ce;
+  background: #fff1f0;
+  color: #a64d48;
+}
+.admin-management-shell .dashboard-status.contacted,
+.admin-management-shell .dashboard-status.interested,
+.admin-management-shell .dashboard-status.needschanges {
+  border-color: #d1e2f3;
+  background: #eff6fd;
+  color: #376d9c;
+}
+.admin-management-shell .admin-accounts-panel .dashboard-list {
+  display: grid;
+  gap: 9px;
+}
+.admin-management-shell .admin-accounts-panel .dashboard-list-item {
+  background: #fbfdfb;
+}
+.admin-management-shell .admin-accounts-panel .admin-account-row {
+  align-items: center;
+}
+.admin-management-shell .admin-accounts-panel .admin-account-info {
+  min-width: 0;
+}
+.admin-management-shell .admin-accounts-panel .admin-account-info b {
+  display: block;
+  margin-bottom: 4px;
+}
+.admin-management-shell .admin-accounts-panel .admin-account-info small {
+  overflow-wrap: anywhere;
+}
+.admin-management-shell .admin-accounts-panel .dashboard-empty {
+  margin-top: 12px;
+}
+.admin-management-shell .dashboard-alert,
+.admin-management-shell .dashboard-success {
+  margin: 12px 0;
+  border: 1px solid transparent;
+}
+.admin-management-shell .dashboard-alert {
+  background: #fff2f0;
+  border-color: #f2d0cb;
+  color: #9d4840;
+}
+.admin-management-shell .dashboard-success {
+  background: #eef8f1;
+  border-color: #cce8d4;
+  color: #286c48;
+}
+.admin-management-shell .admin-accounts-panel button:not(:disabled) { cursor: pointer; }
+.admin-management-shell .admin-accounts-panel button:disabled { cursor: wait; opacity: .58; }
+
+.admin-management-shell.admin-theme-dark {
+  --admin-surface: #1a2a24;
+  --admin-surface-soft: #192923;
+  --admin-line: #2c4137;
+  --admin-text: #e5f0e9;
+  --admin-muted: #a3b5aa;
+  --admin-accent: #9bd7b7;
+}
+.admin-management-shell.admin-theme-dark .admin-accounts-panel {
+  background: #192923;
+  border-color: #2c4137;
+}
+.admin-management-shell.admin-theme-dark .admin-property-tabs {
+  background: #192923;
+  border-color: #2c4137;
+}
+.admin-management-shell.admin-theme-dark .admin-property-tabs button { color: #b4c5bb; }
+.admin-management-shell.admin-theme-dark .admin-property-tabs button:hover,
+.admin-management-shell.admin-theme-dark .admin-property-tabs button.active {
+  color: #f0faf3;
+  background: #2a4639;
+  border-color: #456958;
+}
+.admin-management-shell.admin-theme-dark .admin-property-tabs button span {
+  background: #365748;
+  color: #e8f5ed;
+}
+.admin-management-shell.admin-theme-dark .admin-catalogue-form,
+.admin-management-shell.admin-theme-dark .admin-catalogue-category {
+  background: linear-gradient(145deg, #1c3028, #17251f);
+  border-color: #30483c;
+  box-shadow: 0 7px 20px rgba(0,0,0,.13);
+}
+.admin-management-shell.admin-theme-dark .admin-catalogue-form > b,
+.admin-management-shell.admin-theme-dark .admin-catalogue-category-heading b {
+  color: #e5f2e9;
+}
+.admin-management-shell.admin-theme-dark .admin-catalogue-form input,
+.admin-management-shell.admin-theme-dark .admin-catalogue-form select,
+.admin-management-shell.admin-theme-dark .admin-account-controls select {
+  background: #14231d;
+  border-color: #385044;
+  color: #e6f0e9;
+  color-scheme: dark;
+}
+.admin-management-shell.admin-theme-dark .admin-catalogue-form input::placeholder { color: #8fa398; }
+.admin-management-shell.admin-theme-dark .admin-catalogue-category-heading {
+  background: linear-gradient(90deg, #21392e, #1a2b24);
+  border-color: #30483c;
+}
+.admin-management-shell.admin-theme-dark .admin-catalogue-items > * {
+  background: #20362b;
+  border-color: #385346;
+  color: #d9e9df;
+}
+.admin-management-shell.admin-theme-dark .admin-report-grid .dashboard-panel {
+  background: #1a2a24;
+  border-color: #2c4137;
+}
+.admin-management-shell.admin-theme-dark .admin-report-lines > div {
+  color: #b9c9bf;
+  border-color: #2d4238;
+}
+.admin-management-shell.admin-theme-dark .admin-report-lines b { color: #a9e0c0; }
+.admin-management-shell.admin-theme-dark .admin-activity-item {
+  color: #dce9e1;
+  background: #1b2c25;
+  border-color: #2d4238;
+}
+.admin-management-shell.admin-theme-dark .admin-activity-item:hover {
+  background: #243a30;
+  border-color: #456958;
+}
+.admin-management-shell.admin-theme-dark .admin-accounts-panel .dashboard-list-item {
+  background: #1b2c25;
+  border-color: #2d4238;
+}
+.admin-management-shell.admin-theme-dark .dashboard-status {
+  background: #26382f;
+  border-color: #3a5145;
+  color: #c4d4ca;
+}
+.admin-management-shell.admin-theme-dark .dashboard-status.pending,
+.admin-management-shell.admin-theme-dark .dashboard-status.new,
+.admin-management-shell.admin-theme-dark .dashboard-status.requested {
+  background: #49391f; border-color: #71572c; color: #ffdda0;
+}
+.admin-management-shell.admin-theme-dark .dashboard-status.verified,
+.admin-management-shell.admin-theme-dark .dashboard-status.published,
+.admin-management-shell.admin-theme-dark .dashboard-status.completed,
+.admin-management-shell.admin-theme-dark .dashboard-status.active {
+  background: #1d402e; border-color: #35684e; color: #b8edca;
+}
+.admin-management-shell.admin-theme-dark .dashboard-status.rejected,
+.admin-management-shell.admin-theme-dark .dashboard-status.suspended,
+.admin-management-shell.admin-theme-dark .dashboard-status.cancelled {
+  background: #482b29; border-color: #70423d; color: #ffd0ca;
+}
+.admin-management-shell.admin-theme-dark .dashboard-status.contacted,
+.admin-management-shell.admin-theme-dark .dashboard-status.interested,
+.admin-management-shell.admin-theme-dark .dashboard-status.needschanges {
+  background: #20394d; border-color: #385e7a; color: #c4e2ff;
+}
+.admin-management-shell.admin-theme-dark .dashboard-alert {
+  background: #3b2422; border-color: #70423d; color: #ffd8d2;
+}
+.admin-management-shell.admin-theme-dark .dashboard-success {
+  background: #1d3b2d; border-color: #35684e; color: #d7f4e2;
+}
+.admin-management-shell.admin-theme-dark .admin-catalogue-form input:focus,
+.admin-management-shell.admin-theme-dark .admin-catalogue-form select:focus {
+  border-color: #65b38d;
+  box-shadow: 0 0 0 3px rgba(101,179,141,.14);
+}
+@media (max-width: 720px) {
+  .admin-management-shell .admin-catalogue-forms,
+  .admin-management-shell .admin-report-grid { grid-template-columns: 1fr; }
+  .admin-management-shell .admin-accounts-panel { padding: 13px; }
+  .admin-management-shell .admin-accounts-panel > .dashboard-panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .admin-management-shell .admin-accounts-panel .admin-account-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .admin-management-shell .admin-account-controls {
+    width: 100%;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .admin-management-shell .admin-account-controls select { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-management-shell .admin-catalogue-category { animation: none !important; }
+}
