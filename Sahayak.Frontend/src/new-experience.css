@@ -3695,10 +3695,10 @@ html, body {
 }
 
 
-/* PWA install prompt: keep it compact and prevent global button rules from stretching it. */
-#root .app .install-prompt {
+/* PWA install prompt is portaled to body so page transforms and homepage overflow cannot resize or clip it. */
+body > .install-prompt {
   position: fixed !important;
-  z-index: 150 !important;
+  z-index: 10000 !important;
   left: 16px !important;
   right: auto !important;
   bottom: 92px !important;
@@ -3711,28 +3711,28 @@ html, body {
   min-width: 0 !important;
   box-sizing: border-box !important;
   padding: 12px 14px !important;
-  border: 1px solid var(--sy-line, var(--line)) !important;
+  border: 1px solid var(--sy-line, #dce7df) !important;
   border-radius: 16px !important;
   background: var(--surface, #fff) !important;
   box-shadow: 0 12px 32px rgba(15, 61, 57, .18) !important;
 }
-#root .app .install-prompt > div {
+body > .install-prompt > div {
   display: grid !important;
   flex: 1 1 auto !important;
   min-width: 0 !important;
   gap: 4px !important;
 }
-#root .app .install-prompt b {
+body > .install-prompt b {
   color: var(--ink, #173d37) !important;
   font-size: 14px !important;
   line-height: 1.25 !important;
 }
-#root .app .install-prompt small {
+body > .install-prompt small {
   color: var(--ink-faint, #71817b) !important;
   font-size: 12px !important;
   line-height: 1.4 !important;
 }
-#root .app .install-prompt button {
+body > .install-prompt button {
   flex: 0 0 auto !important;
   width: auto !important;
   min-width: 0 !important;
@@ -3748,7 +3748,7 @@ html, body {
   font-weight: 700 !important;
   white-space: nowrap !important;
 }
-#root .app .install-prompt button:last-child {
+body > .install-prompt .install-prompt-dismiss {
   width: 30px !important;
   min-width: 30px !important;
   min-height: 30px !important;
@@ -3760,7 +3760,7 @@ html, body {
   line-height: 1 !important;
 }
 @media (max-width: 640px) {
-  #root .app .install-prompt {
+  body > .install-prompt {
     left: 12px !important;
     right: 12px !important;
     bottom: 78px !important;
@@ -3770,7 +3770,7 @@ html, body {
     padding: 10px 11px !important;
     border-radius: 14px !important;
   }
-  #root .app .install-prompt b { font-size: 13px !important; }
-  #root .app .install-prompt small { font-size: 11px !important; }
-  #root .app .install-prompt button { padding: 9px 12px !important; font-size: 12px !important; }
+  body > .install-prompt b { font-size: 13px !important; }
+  body > .install-prompt small { font-size: 11px !important; }
+  body > .install-prompt .install-prompt-action { padding: 9px 12px !important; font-size: 12px !important; }
 }
