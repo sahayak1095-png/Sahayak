@@ -13,21 +13,45 @@ import NotificationCenter from './components/NotificationCenter'
 import ToastHost from './components/ToastHost'
 import QuickActionBar from './components/QuickActionBar'
 import InstallPrompt from './components/InstallPrompt'
-import { getCurrentFirebaseUser } from './services/firebaseAuth'
+import { subscribeToAuthState } from './services/firebaseAuth'
+import type { User } from 'firebase/auth'
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
   const [selectedLocation, setSelectedLocation] = useState(() => localStorage.getItem('sahayak-location') || 'Bengaluru')
+  const [authReady, setAuthReady] = useState(false)
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null)
+
+  useEffect(() => {
+    return subscribeToAuthState(user => {
+      setFirebaseUser(user)
+      setAuthReady(true)
+    })
+  }, [])
 
   useEffect(() => {
     localStorage.setItem('sahayak-location', selectedLocation)
   }, [selectedLocation])
 
+  useEffect(() => {
+    if (!authReady) return
+    const intendedPage = localStorage.getItem('sahayak-intended-page')
+    if (!intendedPage) return
+    localStorage.removeItem('sahayak-intended-page')
+    setCurrentPage(firebaseUser ? intendedPage : 'onboarding')
+  }, [authReady, firebaseUser])
+
   const navigate = (page: string) => {
-    if (['request', 'dashboard'].includes(page) && !getCurrentFirebaseUser()) {
-      localStorage.setItem('sahayak-intended-page', page)
-      setCurrentPage('onboarding')
-      return
+    if (['request', 'dashboard'].includes(page)) {
+      if (!authReady) {
+        localStorage.setItem('sahayak-intended-page', page)
+        return
+      }
+      if (!firebaseUser) {
+        localStorage.setItem('sahayak-intended-page', page)
+        setCurrentPage('onboarding')
+        return
+      }
     }
     setCurrentPage(page)
   }
@@ -39,7 +63,7 @@ function App() {
   return (
     <LanguageProvider>
       <div className="app page-transition">
-        <NotificationCenter />
+        <NotificationCenter onNavigate={navigate} />
         <ToastHost />
         <InstallPrompt />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
