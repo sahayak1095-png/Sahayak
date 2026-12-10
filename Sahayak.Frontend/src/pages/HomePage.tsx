@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { useLanguage } from '../contexts/LanguageContext'
 import { landBuyerRequirementsAPI } from '../services/api'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
@@ -212,7 +213,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
         <button className="new-text-link" onClick={() => onNavigate('services')}>{kn ? 'ಎಲ್ಲಾ ಸೇವೆಗಳನ್ನು ನೋಡಿ' : 'View all services'} <span>→</span></button>
       </section>
 
-      {showLandBuyerForm && <div className="land-buyer-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowLandBuyerForm(false) }}><section className="land-buyer-modal" role="dialog" aria-modal="true" aria-labelledby="land-buyer-form-title"><div className="land-buyer-modal-head"><div><span className="new-eyebrow"><i />PROPERTY BUYER ENQUIRY</span><h2 id="land-buyer-form-title">{kn ? 'ನಿಮ್ಮ ಆಸ್ತಿ ಅಗತ್ಯ ತಿಳಿಸಿ' : 'Tell us what property you need'}</h2><p>{kn ? 'ಜಮೀನು ಮತ್ತು ಮನೆ ಖರೀದಿ ವಿಚಾರಣೆ. ಲಾಗಿನ್ ಅಥವಾ OTP ಬೇಡ.' : 'Land, house and apartment enquiries. No login or OTP required.'}</p></div><button type="button" className="land-buyer-close" aria-label="Close form" onClick={() => setShowLandBuyerForm(false)}>×</button></div>
+      {showLandBuyerForm && createPortal(<div className="land-buyer-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowLandBuyerForm(false) }}><section className="land-buyer-modal" role="dialog" aria-modal="true" aria-labelledby="land-buyer-form-title"><div className="land-buyer-modal-head"><div><span className="new-eyebrow"><i />PROPERTY BUYER ENQUIRY</span><h2 id="land-buyer-form-title">{kn ? 'ನಿಮ್ಮ ಆಸ್ತಿ ಅಗತ್ಯ ತಿಳಿಸಿ' : 'Tell us what property you need'}</h2><p>{kn ? 'ಜಮೀನು ಮತ್ತು ಮನೆ ಖರೀದಿ ವಿಚಾರಣೆ. ಲಾಗಿನ್ ಅಥವಾ OTP ಬೇಡ.' : 'Land, house and apartment enquiries. No login or OTP required.'}</p></div><button type="button" className="land-buyer-close" aria-label="Close form" onClick={() => setShowLandBuyerForm(false)}>×</button></div>
         {landRequirementMessage ? <div className="land-buyer-success" role="status"><b>✓ {kn ? 'ಧನ್ಯವಾದಗಳು!' : 'Thank you!'}</b><p>{landRequirementMessage}</p><button className="new-btn new-btn-primary" onClick={() => { setShowLandBuyerForm(false); setLandRequirementMessage('') }}>Done</button></div> : <form className="land-buyer-form" onSubmit={submitLandRequirement}>
           <label>Your name<input name="name" required maxLength={120} autoComplete="name" placeholder="Enter your full name" /></label>
           <div className="land-buyer-form-grid"><label>Mobile number<input name="phone" required inputMode="tel" autoComplete="tel" pattern="[+]?[0-9 ()-]{10,18}" maxLength={18} placeholder="10-digit mobile number" /></label><label>WhatsApp number <small>(optional)</small><input name="whatsapp" inputMode="tel" maxLength={18} placeholder="If different" /></label></div>
@@ -226,7 +227,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
           {landRequirementError && <p className="land-buyer-error" role="alert">{landRequirementError}</p>}
           <button className="new-btn new-btn-primary land-buyer-submit" type="submit" disabled={submittingLandRequirement}>{submittingLandRequirement ? 'Sending your enquiry…' : 'Submit property enquiry'} <VisualIcon name="arrow" size={17} /></button>
           <p className="land-buyer-privacy">{submittingLandRequirement ? 'Please keep this window open while we send your enquiry.' : 'Your contact details are shared only with the Saha-yak team to respond to this enquiry.'}</p>
-        </form>}</section></div>}
+        </form>}</section></div>, document.body)}
 
       <section className="new-bottom-cta">
         <div><span className="new-eyebrow"><i />{kn ? 'ಒಂದೇ ಖಾತೆ. ಹಲವು ಸಾಧ್ಯತೆಗಳು.' : 'ONE ACCOUNT, MULTIPLE ROLES'}</span><h2>{kn ? 'ಸಹಾಯಕದೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಲು ಸಿದ್ಧರಿದ್ದೀರಾ?' : 'Ready to make Sahayak yours?'}</h2><p>{kn ? 'ಗ್ರಾಹಕ, ಸೇವಾ ಪಾಲುದಾರ, ಖರೀದಿದಾರ, ಮಾಲೀಕ ಅಥವಾ ಏಜೆಂಟ್ — ನಿಮ್ಮ ಪಾತ್ರಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Choose your modules and roles. You can be a customer, service partner, buyer, owner or agent.'}</p></div>
