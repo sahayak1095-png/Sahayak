@@ -30,7 +30,7 @@ function getFirebaseAuth() {
   }
   const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig)
   const auth = getAuth(app)
-  persistenceReady ??= setPersistence(auth, browserLocalPersistence)
+  persistenceReady ??= setPersistence(auth, browserLocalPersistence).catch(() => undefined)
   return auth
 }
 
