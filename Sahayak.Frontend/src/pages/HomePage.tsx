@@ -46,6 +46,18 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
   }, [])
 
   const [showLandBuyerForm, setShowLandBuyerForm] = useState(false)
+
+  // Automatically show the property enquiry once per browser; the homepage CTA can still reopen it.
+  useEffect(() => {
+    const seenKey = 'sahayak-property-enquiry-seen'
+    try {
+      if (window.localStorage.getItem(seenKey) === '1') return
+      window.localStorage.setItem(seenKey, '1')
+      setShowLandBuyerForm(true)
+    } catch {
+      // If storage is unavailable, leave the enquiry available through its CTA only.
+    }
+  }, [])
   const [submittingLandRequirement, setSubmittingLandRequirement] = useState(false)
   const [landRequirementMessage, setLandRequirementMessage] = useState('')
   const [landRequirementError, setLandRequirementError] = useState('')
