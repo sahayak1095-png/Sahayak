@@ -126,7 +126,7 @@ export const landBuyerRequirementsAPI = {
       if (error instanceof TypeError) throw new Error('Could not reach Saha-yak. Check your internet connection and try again.')
       throw error
     } finally { window.clearTimeout(timeout) }
-  }
+  },
   getAdmin: async (): Promise<LandBuyerRequirement[]> => {
     const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin`, { headers: await authHeaders() });
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load buyer enquiries.');
