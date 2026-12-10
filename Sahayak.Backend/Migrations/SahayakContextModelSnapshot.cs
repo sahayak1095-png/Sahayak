@@ -287,6 +287,22 @@ namespace Sahayak.Backend.Migrations
                 {
                     b.Navigation("Items");
                 });
+            modelBuilder.Entity("Sahayak.Backend.Models.AdminNotification", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<bool>("IsRead").HasColumnType("boolean");
+                    b.Property<string>("Message").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<int?>("RelatedEntityId").HasColumnType("integer");
+                    b.Property<string>("ReferenceId").HasMaxLength(40).HasColumnType("character varying(40)");
+                    b.Property<string>("Title").IsRequired().HasMaxLength(120).HasColumnType("character varying(120)");
+                    b.Property<string>("Type").IsRequired().HasMaxLength(40).HasColumnType("character varying(40)");
+                    b.HasKey("Id");
+                    b.HasIndex("IsRead", "CreatedAt");
+                    b.ToTable("AdminNotifications");
+                });
+
 #pragma warning restore 612, 618
         }
     }
