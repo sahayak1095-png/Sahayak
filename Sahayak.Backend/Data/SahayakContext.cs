@@ -20,6 +20,7 @@ public class SahayakContext : DbContext
     public DbSet<PropertyVisit> PropertyVisits { get; set; }
     public DbSet<AdminActivityLog> AdminActivityLogs { get; set; }
     public DbSet<LandBuyerRequirement> LandBuyerRequirements { get; set; }
+    public DbSet<AdminNotification> AdminNotifications { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -50,5 +51,6 @@ public class SahayakContext : DbContext
         modelBuilder.Entity<LandBuyerRequirement>().Property(x => x.LandArea).HasColumnName("PropertySize");
         modelBuilder.Entity<LandBuyerRequirement>().Property(x => x.Notes).HasColumnName("AdditionalRequirements");
         modelBuilder.Entity<LandBuyerRequirement>().HasIndex(x => new { x.Status, x.CreatedAt });
+        modelBuilder.Entity<AdminNotification>().HasIndex(x => new { x.IsRead, x.CreatedAt });
     }
 }
