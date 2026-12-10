@@ -2692,3 +2692,40 @@ html, body {
     font-size: 11px;
   }
 }
+
+
+/* Keep onboarding form copy readable inside the white card nested in the dark hero. */
+.account-card .account-step h2 {
+  color: #173f36 !important;
+}
+.account-card .account-step > p {
+  color: #52635b !important;
+}
+.account-card .account-step .account-label {
+  color: #176b57 !important;
+}
+.account-card .account-step .account-phone-field input,
+.account-card .account-step .account-input {
+  color: #183b34;
+}
+.account-card .account-step .account-phone-field input::placeholder,
+.account-card .account-step .account-input::placeholder {
+  color: #77857e;
+  opacity: 1;
+}
+@media (max-width: 560px) {
+  .account-card .account-step {
+    min-height: 0;
+    height: auto;
+    display: block;
+  }
+  .account-card .account-step h2 {
+    font-size: 21px;
+    line-height: 1.25;
+    margin-top: 0;
+  }
+  .account-card .account-step > p {
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+}
