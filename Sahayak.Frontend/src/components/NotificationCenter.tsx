@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { adminNotificationsAPI, type AdminNotification } from '../services/api'
-import { getCurrentFirebaseUser } from '../services/firebaseAuth'
+import { getCurrentFirebaseUser, subscribeToAuthState } from '../services/firebaseAuth'
 
 type Props = { onNavigate: (page: string) => void }
 
@@ -27,18 +27,17 @@ export default function NotificationCenter({ onNavigate }: Props) {
 
   useEffect(() => {
     let active = true
-    const checkAdmin = async () => {
-      const user = getCurrentFirebaseUser()
+    const checkAdmin = async (user = getCurrentFirebaseUser()) => {
       if (!user) { if (active) setIsAdmin(false); return }
       try {
         const token = await user.getIdTokenResult()
         if (active) setIsAdmin(token.claims.admin === true)
       } catch { if (active) setIsAdmin(false) }
     }
-    void checkAdmin()
+    const unsubscribe = subscribeToAuthState(user => { void checkAdmin(user) })
     const handleAuth = () => { void checkAdmin() }
     window.addEventListener('focus', handleAuth)
-    return () => { active = false; window.removeEventListener('focus', handleAuth) }
+    return () => { active = false; unsubscribe(); window.removeEventListener('focus', handleAuth) }
   }, [])
 
   useEffect(() => {
