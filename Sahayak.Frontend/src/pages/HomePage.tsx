@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useLanguage } from '../contexts/LanguageContext'
 import { landBuyerRequirementsAPI } from '../services/api'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
+import HomepagePromoCarousel from '../components/HomepagePromoCarousel'
 
 interface HomePageProps {
   onNavigate: (page: string) => void
@@ -164,6 +165,8 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
         </div>
 
       </section>
+
+      <HomepagePromoCarousel lang={lang} onNavigate={onNavigate} onOpenRequirement={() => { setShowLandBuyerForm(true); setLandRequirementMessage(''); setLandRequirementError(''); setPropertyCategory('Agricultural land') }} />
 
       <section className="land-buyer-cta" aria-labelledby="land-buyer-title">
         <div className="land-buyer-cta-art"><VisualIcon name="home" size={42} /><span>LAND • INVEST • GROW</span></div>
