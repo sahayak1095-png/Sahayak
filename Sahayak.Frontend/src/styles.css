@@ -3178,3 +3178,19 @@ footer {
     max-height: calc(100dvh - 20px);
   }
 }
+
+
+/* Live admin notification list */
+.notification-count { display:inline-grid; place-items:center; min-width:19px; height:19px; padding:0 5px; border-radius:999px; background:#c83c32; color:#fff; font-size:10px; font-weight:800; line-height:1; }
+.notification-panel { max-height:min(70vh,520px); overflow:auto; }
+.notification-panel-heading > div { display:flex; align-items:center; gap:6px; }
+.notification-panel-heading > div button:first-child { width:auto; height:30px; padding:0 9px; font-size:11px; font-weight:700; white-space:nowrap; }
+.notification-list { display:grid; gap:7px; padding-top:10px; }
+.notification-item { display:flex; align-items:flex-start; gap:10px; width:100%; padding:11px 9px; border:0; border-radius:11px; background:#f3f8f4; color:#183b2b; text-align:left; cursor:pointer; }
+.notification-item:hover { background:#eaf4ed; }
+.notification-item.is-read { background:#fff; }
+.notification-item-dot { flex:0 0 8px; width:8px; height:8px; margin-top:5px; border-radius:50%; background:#25945d; }
+.notification-item.is-read .notification-item-dot { background:#c8d2cb; }
+.notification-item > span:last-child { display:grid; gap:4px; min-width:0; }
+.notification-item strong { font-size:12px; }
+.notification-item small { color:#617267; font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
