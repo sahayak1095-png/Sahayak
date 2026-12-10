@@ -132,7 +132,7 @@ export default function HomepagePromoCarousel({ lang, onNavigate, onOpenRequirem
           aria-label={paused ? 'Resume automatic promotions' : 'Pause automatic promotions'}
           onClick={() => setPaused(value => !value)}
         >
-          <VisualIcon name={paused ? 'play' : 'pause'} size={15} />
+          <span aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>
         </button>
       </div>
     </section>
