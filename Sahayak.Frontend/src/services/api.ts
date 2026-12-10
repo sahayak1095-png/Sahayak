@@ -14,6 +14,11 @@ async function authHeaders() {
 
 export interface LandBuyerRequirementInput { name:string; phone:string; whatsapp?:string; preferredLocation:string; landType:string; landArea?:string; landAreaUnit?:string; budget?:string; purpose?:string; notes?:string; website?:string }
 export interface LandBuyerRequirementResult { id:number; referenceId:string; status:string; createdAt:string }
+export interface LandBuyerRequirement {
+  id: number; referenceId: string; name: string; phone: string; whatsApp: string;
+  preferredLocation: string; landType: string; landArea: string; landAreaUnit: string;
+  budget: string; purpose: string; notes: string; status: string; createdAt: string; updatedAt: string;
+}
 
 export interface ServiceCategory {
   id: number;
@@ -121,7 +126,19 @@ export const landBuyerRequirementsAPI = {
       if (error instanceof TypeError) throw new Error('Could not reach Saha-yak. Check your internet connection and try again.')
       throw error
     } finally { window.clearTimeout(timeout) }
+  },
+  getAdmin: async (): Promise<LandBuyerRequirement[]> => {
+    const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load buyer enquiries.');
+    return response.json();
+  },
+  updateAdminStatus: async (id: number, status: 'New' | 'Contacted' | 'Interested' | 'Closed'): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin/${id}/status`, {
+      method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status })
+    });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to update enquiry status.');
   }
+
 };
 
 // Categories API
