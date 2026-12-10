@@ -3693,3 +3693,84 @@ html, body {
 @media(prefers-reduced-motion:reduce) {
  .customer-dashboard .dashboard-booking-card,.customer-dashboard .dashboard-card { animation:none!important; transition:none!important; }
 }
+
+
+/* PWA install prompt: keep it compact and prevent global button rules from stretching it. */
+#root .app .install-prompt {
+  position: fixed !important;
+  z-index: 150 !important;
+  left: 16px !important;
+  right: auto !important;
+  bottom: 92px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: min(420px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px) !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  padding: 12px 14px !important;
+  border: 1px solid var(--sy-line, var(--line)) !important;
+  border-radius: 16px !important;
+  background: var(--surface, #fff) !important;
+  box-shadow: 0 12px 32px rgba(15, 61, 57, .18) !important;
+}
+#root .app .install-prompt > div {
+  display: grid !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  gap: 4px !important;
+}
+#root .app .install-prompt b {
+  color: var(--ink, #173d37) !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+}
+#root .app .install-prompt small {
+  color: var(--ink-faint, #71817b) !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+#root .app .install-prompt button {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 9px 15px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: var(--teal, #123f3a) !important;
+  color: #fff !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+#root .app .install-prompt button:last-child {
+  width: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--ink-faint, #71817b) !important;
+  font-size: 21px !important;
+  line-height: 1 !important;
+}
+@media (max-width: 640px) {
+  #root .app .install-prompt {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 78px !important;
+    width: auto !important;
+    max-width: none !important;
+    gap: 9px !important;
+    padding: 10px 11px !important;
+    border-radius: 14px !important;
+  }
+  #root .app .install-prompt b { font-size: 13px !important; }
+  #root .app .install-prompt small { font-size: 11px !important; }
+  #root .app .install-prompt button { padding: 9px 12px !important; font-size: 12px !important; }
+}
