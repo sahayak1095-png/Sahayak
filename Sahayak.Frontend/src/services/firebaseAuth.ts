@@ -1,10 +1,14 @@
 import { getApp, getApps, initializeApp } from 'firebase/app'
 import {
+  browserLocalPersistence,
   getAuth,
+  onAuthStateChanged,
   RecaptchaVerifier,
+  setPersistence,
   signInWithPhoneNumber,
   signOut,
-  type ConfirmationResult
+  type ConfirmationResult,
+  type User
 } from 'firebase/auth'
 
 const firebaseConfig = {
@@ -18,22 +22,42 @@ const isConfigured = [firebaseConfig.apiKey, firebaseConfig.authDomain, firebase
 
 let confirmation: ConfirmationResult | null = null
 let verifier: RecaptchaVerifier | null = null
+let persistenceReady: Promise<void> | null = null
 
 function getFirebaseAuth() {
   if (!isConfigured) {
     throw new Error('Phone verification is not configured yet. Add the Firebase VITE_FIREBASE_* settings to the frontend environment and redeploy.')
   }
-
   const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig)
-  return getAuth(app)
+  const auth = getAuth(app)
+  persistenceReady ??= setPersistence(auth, browserLocalPersistence).catch(() => undefined)
+  return auth
+}
+
+export function subscribeToAuthState(callback: (user: User | null) => void) {
+  if (!isConfigured) {
+    callback(null)
+    return () => undefined
+  }
+  const auth = getFirebaseAuth()
+  let active = true
+  const unsubscribe = onAuthStateChanged(auth, user => {
+    if (active) callback(user)
+  }, () => {
+    if (active) callback(null)
+  })
+  return () => {
+    active = false
+    unsubscribe()
+  }
 }
 
 export async function sendPhoneVerification(phone: string) {
   const auth = getFirebaseAuth()
+  await persistenceReady
   if (!verifier) {
     verifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'invisible' })
   }
-
   try {
     confirmation = await signInWithPhoneNumber(auth, `+91${phone}`, verifier)
   } catch (error) {
@@ -44,10 +68,7 @@ export async function sendPhoneVerification(phone: string) {
 }
 
 export async function verifyPhoneCode(code: string) {
-  if (!confirmation) {
-    throw new Error('Please request a new verification code first.')
-  }
-
+  if (!confirmation) throw new Error('Please request a new verification code first.')
   const result = await confirmation.confirm(code)
   confirmation = null
   if (verifier) {

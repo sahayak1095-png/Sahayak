@@ -141,6 +141,28 @@ export const landBuyerRequirementsAPI = {
 
 };
 
+
+export interface AdminNotification {
+  id: number; title: string; message: string; type: string;
+  relatedEntityId?: number | null; referenceId?: string | null; isRead: boolean; createdAt: string;
+}
+
+export const adminNotificationsAPI = {
+  get: async (): Promise<{ items: AdminNotification[]; unreadCount: number }> => {
+    const response = await fetch(`${API_BASE_URL}/notifications/admin`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load notifications.');
+    return response.json();
+  },
+  markRead: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/notifications/admin/${id}/read`, { method: 'PUT', headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to update notification.');
+  },
+  markAllRead: async (): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/notifications/admin/read-all`, { method: 'PUT', headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to update notifications.');
+  }
+};
+
 // Categories API
 export const categoriesAPI = {
   getAll: async (): Promise<ServiceCategory[]> => {
