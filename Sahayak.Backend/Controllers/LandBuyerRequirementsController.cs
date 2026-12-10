@@ -42,6 +42,7 @@ public class LandBuyerRequirementsController(SahayakContext db) : ControllerBase
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
+        await using var transaction = await db.Database.BeginTransactionAsync();
         db.LandBuyerRequirements.Add(item);
         await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification
@@ -54,6 +55,7 @@ public class LandBuyerRequirementsController(SahayakContext db) : ControllerBase
             CreatedAt = DateTime.UtcNow
         });
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
         return Created("/api/land-buyer-requirements/" + item.Id, new { item.Id, item.ReferenceId, item.Status, item.CreatedAt });
     }
 
