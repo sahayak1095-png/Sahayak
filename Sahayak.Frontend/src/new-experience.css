@@ -4956,8 +4956,8 @@ html, body {
   opacity:0;
   background-position:center;
   background-size:cover;
-  animation:elite-hero-four-photo-cycle 28s ease-in-out infinite,
-           elite-hero-four-photo-drift 28s ease-in-out infinite;
+  animation:elite-hero-five-photo-cycle 35s ease-in-out infinite,
+           elite-hero-four-photo-drift 35s ease-in-out infinite;
 }
 .elite-property-photo-scene .elite-property-photo-primary {
   background-image:url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=85");
@@ -4975,7 +4975,11 @@ html, body {
   background-image:url("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1400&q=85");
   animation-delay:-21s,-21s;
 }
-@keyframes elite-hero-four-photo-cycle {
+.elite-property-photo-scene .elite-property-photo-quinary {
+  background-image:url("https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1400&q=85");
+  animation-delay:-28s,-28s;
+}
+@keyframes elite-hero-five-photo-cycle {
   0%,4% { opacity:0; }
   11%,32% { opacity:1; }
   40%,100% { opacity:0; }
@@ -4986,8 +4990,8 @@ html, body {
 }
 @media(max-width:560px) {
   .elite-property-photo-scene .elite-property-photo-layer {
-    animation:elite-hero-four-photo-cycle 28s ease-in-out infinite,
-              elite-hero-four-photo-drift 28s ease-in-out infinite !important;
+    animation:elite-hero-five-photo-cycle 35s ease-in-out infinite,
+              elite-hero-four-photo-drift 35s ease-in-out infinite !important;
   }
 }
 @media(prefers-reduced-motion:reduce) {
@@ -4997,5 +5001,20 @@ html, body {
   .elite-property-photo-scene .elite-property-photo-primary { opacity:1; }
   .elite-property-photo-scene .elite-property-photo-secondary,
   .elite-property-photo-scene .elite-property-photo-tertiary,
-  .elite-property-photo-scene .elite-property-photo-quaternary { opacity:0; }
+  .elite-property-photo-scene .elite-property-photo-quaternary,
+  .elite-property-photo-scene .elite-property-photo-quinary { opacity:0; }
+}
+
+
+/* Property category photos: remove the floating icon medallions so each
+   image reads as a clean, uninterrupted rectangular property photograph. */
+#property-results .property-category-grid > .property-type-card .property-type-icon {
+  display:none !important;
+}
+#property-results .property-category-grid > .property-type-card b {
+  margin-top:0;
+}
+#property-results .property-category-grid > .property-type-card::before {
+  clip-path:none;
+  border-radius:inherit;
 }
