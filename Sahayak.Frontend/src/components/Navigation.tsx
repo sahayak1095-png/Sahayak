@@ -358,6 +358,38 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
               {t(option.labelKey)}
             </button>
           ))}
+        <div className="account-menu-wrap nav-profile-wrap" ref={accountMenuRef}>
+          <button type="button" className={`account-menu-trigger ${accountMenuOpen ? 'is-open' : ''}`} aria-expanded={accountMenuOpen} aria-haspopup="menu" onClick={() => setAccountMenuOpen(open => !open)}>
+            <span className="account-menu-avatar">{(signedInUser?.displayName || signedInUser?.phoneNumber || 'S').replace(/[^a-z0-9]/gi, '').slice(0, 1).toUpperCase()}</span>
+            <span className="account-menu-trigger-copy"><strong>{lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}</strong></span>
+            <span className="account-menu-chevron" aria-hidden="true">⌄</span>
+          </button>
+          {accountMenuOpen && <div className="account-dropdown" role="menu" aria-label={lang === 'kn' ? 'ಖಾತೆ ಮೆನು' : 'Account menu'}>
+            <div className="account-dropdown-topbar"><strong>{lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}</strong><button type="button" aria-label={lang === 'kn' ? 'ಮುಚ್ಚಿ' : 'Close account menu'} onClick={() => setAccountMenuOpen(false)}>×</button></div>
+            {signedInUser ? <>
+              <div className="account-dropdown-identity"><span className="account-menu-avatar large">{(signedInUser.displayName || signedInUser.phoneNumber || 'S').replace(/[^a-z0-9]/gi, '').slice(-1).toUpperCase()}</span><span><strong>{signedInUser.displayName || (lang === 'kn' ? 'ಸಹಾಯಕ ಬಳಕೆದಾರ' : 'Saha-yak member')}</strong><small>{signedInUser.phoneNumber || signedInUser.email || ''}</small></span></div>
+              <button role="menuitem" className="account-dropdown-item" onClick={() => handleNavigate('profile')}><span>◉</span><span><strong>{lang === 'kn' ? 'ನನ್ನ ಪ್ರೊಫೈಲ್' : 'My profile'}</strong><small>{lang === 'kn' ? 'ವಿವರಗಳು ಮತ್ತು ಪಾತ್ರಗಳನ್ನು ನಿರ್ವಹಿಸಿ' : 'Personal details and account roles'}</small></span></button>
+              <div className="account-dropdown-section">{lang === 'kn' ? 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗಳು' : 'YOUR WORKSPACES'}</div>
+              {adminAccount ? <button role="menuitem" className="account-dropdown-item" onClick={() => openWorkspace()}><span>▦</span><span><strong>{lang === 'kn' ? 'ನಿರ್ವಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Admin dashboard'}</strong><small>{lang === 'kn' ? 'ನಿರ್ವಹಣೆ ಮತ್ತು ನಿಯಂತ್ರಣಗಳು' : 'Manage Saha-yak operations'}</small></span><b>→</b></button> : accountRoles.map(role => {
+                const details: Record<string, { label: string; icon: string; description: string }> = {
+                  Customer: { label: lang === 'kn' ? 'ಗ್ರಾಹಕ' : 'Customer', icon: '⌂', description: lang === 'kn' ? 'ಸೇವಾ ಬುಕ್ಕಿಂಗ್‌ಗಳು' : 'Service bookings and requests' },
+                  Provider: { label: lang === 'kn' ? 'ಸೇವಾ ಪಾಲುದಾರ' : 'Service provider', icon: '⚒', description: lang === 'kn' ? 'ಕೆಲಸ ಮತ್ತು ಸೇವಾ ಪ್ರೊಫೈಲ್' : 'Jobs and provider profile' },
+                  Buyer: { label: lang === 'kn' ? 'ಆಸ್ತಿ ಖರೀದಿದಾರ' : 'Property buyer', icon: '⌕', description: lang === 'kn' ? 'ಆಸ್ತಿ ವಿಚಾರಣೆಗಳು ಮತ್ತು ಭೇಟಿಗಳು' : 'Property enquiries and visits' },
+                  Seller: { label: lang === 'kn' ? 'ಆಸ್ತಿ ಮಾರಾಟಗಾರ' : 'Property seller', icon: '⌂', description: lang === 'kn' ? 'ಪಟ್ಟಿಗಳು ಮತ್ತು ವಿಚಾರಣೆಗಳು' : 'Listings and buyer enquiries' },
+                  Agent: { label: lang === 'kn' ? 'ಆಸ್ತಿ ಏಜೆಂಟ್' : 'Property agent', icon: '♧', description: lang === 'kn' ? 'ಗ್ರಾಹಕರ ಆಸ್ತಿ ಚಟುವಟಿಕೆ' : 'Client property activity' }
+                }
+                const item = details[role]
+                return item ? <button role="menuitem" key={role} className="account-dropdown-item" onClick={() => openWorkspace(role)}><span>{item.icon}</span><span><strong>{item.label}</strong><small>{item.description}</small></span><b>→</b></button> : null
+              })}
+              <div className="account-dropdown-divider" />
+              <button role="menuitem" className="account-dropdown-item" onClick={() => handleNavigate('profile')}><span>＋</span><span><strong>{lang === 'kn' ? 'ಖಾತೆ ಆಯ್ಕೆಗಳು' : 'Account settings'}</strong><small>{lang === 'kn' ? 'ಪಾತ್ರ ಸೇರಿಸಿ ಅಥವಾ ವಿವರ ಬದಲಿಸಿ' : 'Add roles or update your details'}</small></span></button>
+              <button role="menuitem" className="account-dropdown-item danger" onClick={handleAccountSignOut}><span>↪</span><span><strong>{lang === 'kn' ? 'ಲಾಗ್ ಔಟ್' : 'Sign out'}</strong><small>{lang === 'kn' ? 'ಈ ಸಾಧನದಿಂದ ನಿರ್ಗಮಿಸಿ' : 'Sign out of this device'}</small></span></button>
+            </> : <>
+              <div className="account-dropdown-welcome"><strong>{lang === 'kn' ? 'ಸಹಾಯಕಕ್ಕೆ ಸುಸ್ವಾಗತ' : 'Welcome to Saha-yak'}</strong><p>{lang === 'kn' ? 'ನಿಮ್ಮ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ ಮತ್ತು ನಿಮ್ಮ ಸೇವೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ.' : 'Sign in to manage bookings, properties and your account.'}</p></div>
+              <button role="menuitem" className="account-dropdown-login" onClick={() => handleNavigate('onboarding')}>{lang === 'kn' ? 'ಲಾಗಿನ್ / ಖಾತೆ ರಚಿಸಿ' : 'Login / Create account'} <span>→</span></button>
+            </>}
+          </div>}
+        </div>
         </nav>
 
         <div className="location-picker">
@@ -383,38 +415,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
               <button type="button" className="location-gps-button" onClick={confirmDetectedAddress}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ದೃಢೀಕರಿಸಿ' : 'Confirm this location'}</button>
             </div>}
             <small className="location-coverage">{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಎಲ್ಲಿಂದಲಾದರೂ ಆಯ್ಕೆಮಾಡಬಹುದು. ಸೇವೆ ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಪ್ರದೇಶವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'You can select a location anywhere. Service and property availability depends on the area.'}</small>
-          </div>}
-        </div>
-        <div className="account-menu-wrap" ref={accountMenuRef}>
-          <button type="button" className={`account-menu-trigger ${accountMenuOpen ? 'is-open' : ''}`} aria-expanded={accountMenuOpen} aria-haspopup="menu" onClick={() => setAccountMenuOpen(open => !open)}>
-            <span className="account-menu-avatar">{(signedInUser?.displayName || signedInUser?.phoneNumber || 'S').replace(/[^a-z0-9]/gi, '').slice(0, 1).toUpperCase()}</span>
-            <span className="account-menu-trigger-copy"><small>{signedInUser ? (lang === 'kn' ? 'ನನ್ನ ಖಾತೆ' : 'MY ACCOUNT') : (lang === 'kn' ? 'ಸ್ವಾಗತ' : 'WELCOME')}</small><strong>{signedInUser ? (signedInUser.displayName || (lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'My account')) : (lang === 'kn' ? 'ಲಾಗಿನ್' : 'Login')}</strong></span>
-            <span className="account-menu-chevron" aria-hidden="true">⌄</span>
-          </button>
-          {accountMenuOpen && <div className="account-dropdown" role="menu" aria-label={lang === 'kn' ? 'ಖಾತೆ ಮೆನು' : 'Account menu'}>
-            <div className="account-dropdown-topbar"><strong>{lang === 'kn' ? 'ಖಾತೆ' : 'Account'}</strong><button type="button" aria-label={lang === 'kn' ? 'ಮುಚ್ಚಿ' : 'Close account menu'} onClick={() => setAccountMenuOpen(false)}>×</button></div>
-            {signedInUser ? <>
-              <div className="account-dropdown-identity"><span className="account-menu-avatar large">{(signedInUser.displayName || signedInUser.phoneNumber || 'S').replace(/[^a-z0-9]/gi, '').slice(-1).toUpperCase()}</span><span><strong>{signedInUser.displayName || (lang === 'kn' ? 'ಸಹಾಯಕ ಬಳಕೆದಾರ' : 'Saha-yak member')}</strong><small>{signedInUser.phoneNumber || signedInUser.email || ''}</small></span></div>
-              <button role="menuitem" className="account-dropdown-item" onClick={() => handleNavigate('profile')}><span>◉</span><span><strong>{lang === 'kn' ? 'ನನ್ನ ಪ್ರೊಫೈಲ್' : 'My profile'}</strong><small>{lang === 'kn' ? 'ವಿವರಗಳು ಮತ್ತು ಪಾತ್ರಗಳನ್ನು ನಿರ್ವಹಿಸಿ' : 'Personal details and account roles'}</small></span></button>
-              <div className="account-dropdown-section">{lang === 'kn' ? 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗಳು' : 'YOUR WORKSPACES'}</div>
-              {adminAccount ? <button role="menuitem" className="account-dropdown-item" onClick={() => openWorkspace()}><span>▦</span><span><strong>{lang === 'kn' ? 'ನಿರ್ವಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Admin dashboard'}</strong><small>{lang === 'kn' ? 'ನಿರ್ವಹಣೆ ಮತ್ತು ನಿಯಂತ್ರಣಗಳು' : 'Manage Saha-yak operations'}</small></span><b>→</b></button> : accountRoles.map(role => {
-                const details: Record<string, { label: string; icon: string; description: string }> = {
-                  Customer: { label: lang === 'kn' ? 'ಗ್ರಾಹಕ' : 'Customer', icon: '⌂', description: lang === 'kn' ? 'ಸೇವಾ ಬುಕ್ಕಿಂಗ್‌ಗಳು' : 'Service bookings and requests' },
-                  Provider: { label: lang === 'kn' ? 'ಸೇವಾ ಪಾಲುದಾರ' : 'Service provider', icon: '⚒', description: lang === 'kn' ? 'ಕೆಲಸ ಮತ್ತು ಸೇವಾ ಪ್ರೊಫೈಲ್' : 'Jobs and provider profile' },
-                  Buyer: { label: lang === 'kn' ? 'ಆಸ್ತಿ ಖರೀದಿದಾರ' : 'Property buyer', icon: '⌕', description: lang === 'kn' ? 'ಆಸ್ತಿ ವಿಚಾರಣೆಗಳು ಮತ್ತು ಭೇಟಿಗಳು' : 'Property enquiries and visits' },
-                  Seller: { label: lang === 'kn' ? 'ಆಸ್ತಿ ಮಾರಾಟಗಾರ' : 'Property seller', icon: '⌂', description: lang === 'kn' ? 'ಪಟ್ಟಿಗಳು ಮತ್ತು ವಿಚಾರಣೆಗಳು' : 'Listings and buyer enquiries' },
-                  Agent: { label: lang === 'kn' ? 'ಆಸ್ತಿ ಏಜೆಂಟ್' : 'Property agent', icon: '♧', description: lang === 'kn' ? 'ಗ್ರಾಹಕರ ಆಸ್ತಿ ಚಟುವಟಿಕೆ' : 'Client property activity' }
-                }
-                const item = details[role]
-                return item ? <button role="menuitem" key={role} className="account-dropdown-item" onClick={() => openWorkspace(role)}><span>{item.icon}</span><span><strong>{item.label}</strong><small>{item.description}</small></span><b>→</b></button> : null
-              })}
-              <div className="account-dropdown-divider" />
-              <button role="menuitem" className="account-dropdown-item" onClick={() => handleNavigate('profile')}><span>＋</span><span><strong>{lang === 'kn' ? 'ಖಾತೆ ಆಯ್ಕೆಗಳು' : 'Account settings'}</strong><small>{lang === 'kn' ? 'ಪಾತ್ರ ಸೇರಿಸಿ ಅಥವಾ ವಿವರ ಬದಲಿಸಿ' : 'Add roles or update your details'}</small></span></button>
-              <button role="menuitem" className="account-dropdown-item danger" onClick={handleAccountSignOut}><span>↪</span><span><strong>{lang === 'kn' ? 'ಲಾಗ್ ಔಟ್' : 'Sign out'}</strong><small>{lang === 'kn' ? 'ಈ ಸಾಧನದಿಂದ ನಿರ್ಗಮಿಸಿ' : 'Sign out of this device'}</small></span></button>
-            </> : <>
-              <div className="account-dropdown-welcome"><strong>{lang === 'kn' ? 'ಸಹಾಯಕಕ್ಕೆ ಸುಸ್ವಾಗತ' : 'Welcome to Saha-yak'}</strong><p>{lang === 'kn' ? 'ನಿಮ್ಮ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ ಮತ್ತು ನಿಮ್ಮ ಸೇವೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ.' : 'Sign in to manage bookings, properties and your account.'}</p></div>
-              <button role="menuitem" className="account-dropdown-login" onClick={() => handleNavigate('onboarding')}>{lang === 'kn' ? 'ಲಾಗಿನ್ / ಖಾತೆ ರಚಿಸಿ' : 'Login / Create account'} <span>→</span></button>
-            </>}
           </div>}
         </div>
         <div className="language-picker">
