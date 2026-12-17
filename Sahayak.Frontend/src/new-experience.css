@@ -4415,10 +4415,10 @@ html, body {
   animation: module-photo-drift 22s ease-in-out infinite alternate;
 }
 .module-card.module-services::before {
-  background-image: url("https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1400&q=85");
+  background-image: url("https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=1400&q=85");
 }
 .module-card.module-property::before {
-  background-image: url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=85");
+  background-image: url("https://images.unsplash.com/photo-1790845461105-e8ef6f8b23a7?auto=format&fit=crop&w=1400&q=85");
 }
 .module-card.module-services::after,
 .module-card.module-property::after {
