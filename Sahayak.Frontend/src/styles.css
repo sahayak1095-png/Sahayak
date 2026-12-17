@@ -3365,8 +3365,8 @@ footer {
   .nav > .controls {
     grid-row: 2;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 38px minmax(68px, auto) 38px 48px;
-    grid-template-areas: "location menu account notification language";
+    grid-template-columns: minmax(0, 1fr) 38px minmax(68px, auto) 48px;
+    grid-template-areas: "location menu account language";
     align-items: center;
     justify-content: stretch;
     gap: 6px;
@@ -3436,17 +3436,6 @@ footer {
     font-size: 11px;
   }
   .controls > .account-menu-wrap .account-menu-chevron { display: none; }
-  .controls > .notification-center {
-    grid-area: notification;
-    width: 38px;
-    min-width: 38px;
-    justify-self: center;
-  }
-  .controls > .notification-center .notification-trigger {
-    width: 38px;
-    min-width: 38px;
-    height: 42px;
-  }
   .controls > .language-picker {
     grid-area: language;
     min-width: 0;
@@ -3465,15 +3454,10 @@ footer {
 @media (max-width: 380px) {
   .nav { padding-left: 8px; padding-right: 8px; }
   .nav > .controls {
-    grid-template-columns: minmax(0, 1fr) 34px minmax(58px, auto) 34px 44px;
+    grid-template-columns: minmax(0, 1fr) 34px minmax(58px, auto) 44px;
     gap: 4px;
   }
   .controls > .hamburger,
-  .controls > .notification-center,
-  .controls > .notification-center .notification-trigger {
-    width: 34px;
-    min-width: 34px;
-  }
   .controls > .language-picker,
   .controls > .language-picker select {
     width: 44px;
