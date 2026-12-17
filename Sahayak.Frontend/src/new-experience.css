@@ -4999,3 +4999,17 @@ html, body {
   .elite-property-photo-scene .elite-property-photo-tertiary,
   .elite-property-photo-scene .elite-property-photo-quaternary { opacity:0; }
 }
+
+
+/* Property category photos: remove the floating icon medallions so each
+   image reads as a clean, uninterrupted rectangular property photograph. */
+#property-results .property-category-grid > .property-type-card .property-type-icon {
+  display:none !important;
+}
+#property-results .property-category-grid > .property-type-card b {
+  margin-top:0;
+}
+#property-results .property-category-grid > .property-type-card::before {
+  clip-path:none;
+  border-radius:inherit;
+}
