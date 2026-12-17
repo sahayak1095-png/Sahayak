@@ -3297,28 +3297,52 @@ footer {
 .account-dropdown-topbar button:focus-visible{outline:2px solid #4b9b73;outline-offset:2px}
 
 
-/* Saha-yak: subtle animated colour treatment for the global header */
+/* Saha-yak: visibly colourful animated global header */
 .nav {
   position: sticky;
   isolation: isolate;
+  overflow: visible;
   background: linear-gradient(
-    110deg,
-    rgba(225, 247, 239, 0.97),
-    rgba(225, 239, 255, 0.97),
-    rgba(246, 233, 255, 0.97),
-    rgba(225, 247, 239, 0.97)
+    112deg,
+    #a8ead5 0%,
+    #a9d9f5 22%,
+    #d3bdf6 45%,
+    #f4c1d3 68%,
+    #f8d69b 86%,
+    #a8ead5 100%
   );
-  background-size: 260% 260%;
-  animation: sahayak-header-flow 18s ease-in-out infinite;
-  border-bottom: 1px solid rgba(31, 100, 83, 0.16);
-  box-shadow: 0 12px 34px rgba(31, 75, 88, 0.10);
+  background-size: 320% 320%;
+  animation: sahayak-header-flow 9s ease-in-out infinite;
+  border-bottom: 1px solid rgba(31, 78, 89, 0.22);
+  box-shadow: 0 12px 34px rgba(48, 70, 111, 0.16);
 }
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 15%, rgba(255,255,255,.62), transparent 27%),
+    radial-gradient(circle at 76% 85%, rgba(255,255,255,.48), transparent 30%),
+    linear-gradient(100deg, transparent 28%, rgba(255,255,255,.26) 48%, transparent 68%);
+  background-size: 100% 100%, 100% 100%, 220% 100%;
+  animation: sahayak-header-shimmer 7s ease-in-out infinite;
+}
+.nav > * { position: relative; z-index: 1; }
 
 @keyframes sahayak-header-flow {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
 }
+@keyframes sahayak-header-shimmer {
+  0%, 100% { background-position: 0 0, 0 0, 120% 0; }
+  50% { background-position: 0 0, 0 0, -20% 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .nav { animation: none; }
+  .nav, .nav::before { animation: none; }
 }
+
+/* Keep Buy Property navigation clear of the sticky site header. */
+#property-results, #property-listing, .property-search-panel { scroll-margin-top: 96px; }
