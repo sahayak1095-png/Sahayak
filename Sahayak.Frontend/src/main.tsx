@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import './styles.css'
 import './new-experience.css'
+import './motion-enhancements.css'
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
