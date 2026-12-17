@@ -29,7 +29,13 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
     const root = document.querySelector('.new-home')
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     root.classList.add('motion-ready')
-    const targets = root.querySelectorAll<HTMLElement>(':scope > .land-buyer-cta, :scope > .new-section, :scope > .new-bottom-cta')
+    const targets = root.querySelectorAll<HTMLElement>(
+      '.new-hero-copy, .new-hero-art, .new-section-heading, .module-card, .new-category-card, .land-buyer-cta, .land-buyer-cta-art, .land-buyer-cta-copy'
+    )
+    targets.forEach((target, index) => {
+      target.classList.add('motion-item')
+      target.style.setProperty('--motion-index', String(index % 4))
+    })
     if (!('IntersectionObserver' in window)) {
       targets.forEach(target => target.classList.add('motion-visible'))
       return
@@ -193,7 +199,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
 
       <section className="new-section new-category-section">
         <div className="new-section-heading compact-heading">
-          <span className="new-eyebrow"><i />{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'EVERYDAY SERVICES'}</span>
+          <span className="new-eyebrow"><i />{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'EVERYDAY SERVICES'} <span className="service-count-chip"><strong>10</strong> {kn ? 'ವಿಭಾಗಗಳು' : 'categories'}</span></span>
           <h2>{kn ? 'ನಿಮ್ಮ ಕೆಲಸಕ್ಕೆ ಸರಿಯಾದ ಸಹಾಯ' : 'Help for the jobs on your list.'}</h2>
         </div>
         <div className="new-category-grid">
