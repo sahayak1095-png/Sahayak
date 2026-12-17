@@ -73,6 +73,20 @@ function ConfirmLocationMap({ latitude, longitude, onMove, lang, initialZoom = 1
   </div>
 }
 
+
+const isUttaraKannada = (address: ReverseGeocodeAddress): boolean => {
+  const district = String(address.state_district || address.county || address.district || '').toLowerCase().replace(/[^a-z]/g, '')
+  const state = String(address.state || '').toLowerCase()
+  const country = String(address.country || '').toLowerCase()
+  return ['uttarakannada', 'uttarakanara', 'northkanara', 'northkanara'].includes(district)
+    && (!state || state.includes('karnataka'))
+    && (!country || country.includes('india'))
+}
+
+const locationOutsideDistrictMessage = (lang: string) => lang === 'kn'
+  ? 'ಸಹಾಯಕ ಸ್ಥಳ ಆಯ್ಕೆ ಉತ್ತರ ಕನ್ನಡ ಜಿಲ್ಲೆಯೊಳಗೆ ಮಾತ್ರ ಲಭ್ಯ. ದಯವಿಟ್ಟು ಉತ್ತರ ಕನ್ನಡದ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ.'
+  : 'Saha-yak location selection is currently limited to Uttara Kannada district. Please choose a place within the district.'
+
 const reverseGeocode = async (latitude: number, longitude: number): Promise<{ address: ReverseGeocodeAddress; formattedAddress: string }> => {
   try {
     const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`, { headers: { Accept: 'application/json' } })
@@ -267,6 +281,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           accuracyMeters: Math.round(accuracy)
         }
         if (!details.formattedAddress || !city) throw new Error('address-not-found')
+        if (!isUttaraKannada(a)) { setGeoStatus('error'); setGeoMessage(locationOutsideDistrictMessage(lang)); return }
         setPendingAddress(details)
         setGeoStatus('success')
         setGeoMessage(lang === 'kn' ? 'ಪತ್ತೆಯಾದ ವಿಳಾಸವನ್ನು ಪರಿಶೀಲಿಸಿ.' : 'Please review the detected address before confirming.')
@@ -293,7 +308,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     try {
       // Photon provides locality-aware search suggestions without requiring a client API key.
       // Nominatim remains a fallback for places Photon cannot resolve.
-      const photonUrl = 'https://photon.komoot.io/api/?lang=' + (lang === 'kn' ? 'en' : 'en') + '&limit=7&lat=15.3&lon=75.7&q=' + encodeURIComponent(query)
+      const photonUrl = 'https://photon.komoot.io/api/?lang=en&limit=20&lat=14.8&lon=74.7&q=' + encodeURIComponent(query + ', Uttara Kannada, Karnataka, India')
       const photonResponse = await fetch(photonUrl, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(9000) })
       if (!photonResponse.ok) throw new Error('photon-search-failed')
       const photon = await photonResponse.json() as { features?: Array<{ geometry?: { coordinates?: number[] }; properties?: Record<string, unknown> }> }
@@ -301,6 +316,10 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         const coordinates = feature.geometry?.coordinates
         const p = feature.properties || {}
         if (!coordinates || coordinates.length < 2 || !Number.isFinite(coordinates[0]) || !Number.isFinite(coordinates[1])) return []
+        const districtName = String(p.county || p.district || p.state_district || '').toLowerCase().replace(/[^a-z]/g, '')
+        const stateName = String(p.state || '').toLowerCase()
+        const countryName = String(p.country || '').toLowerCase()
+        if (!['uttarakannada', 'uttarakanara', 'northkanara'].includes(districtName) || !stateName.includes('karnataka') || !countryName.includes('india')) return []
         const address: ReverseGeocodeAddress = {
           name: String(p.name || ''),
           house_number: String(p.housenumber || ''),
@@ -320,21 +339,23 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         setManualResults(photonResults)
         setManualSearchMessage('')
       } else {
-        const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=7&q=' + encodeURIComponent(query)
+        const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=12&viewbox=74.0,15.7,75.5,13.7&bounded=1&q=' + encodeURIComponent(query + ', Uttara Kannada, Karnataka')
         const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(9000) })
         if (!response.ok) throw new Error('location-search-failed')
         const results = await response.json() as LocationSearchResult[]
-        setManualResults(results)
-        setManualSearchMessage(results.length ? '' : (lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹುಡುಕಿ.' : 'No matching places found. Try another area or spelling.'))
+        const districtResults = results.filter(item => isUttaraKannada(item.address || {}))
+        setManualResults(districtResults)
+        setManualSearchMessage(districtResults.length ? '' : (lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹುಡುಕಿ.' : 'No matching places found. Try another area or spelling.'))
       }
     } catch {
       try {
-        const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=7&q=' + encodeURIComponent(query)
+        const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=12&viewbox=74.0,15.7,75.5,13.7&bounded=1&q=' + encodeURIComponent(query + ', Uttara Kannada, Karnataka')
         const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(9000) })
         if (!response.ok) throw new Error('location-search-failed')
         const results = await response.json() as LocationSearchResult[]
-        setManualResults(results)
-        setManualSearchMessage(results.length ? '' : (lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹುಡುಕಿ.' : 'No matching places found. Try another area or spelling.'))
+        const districtResults = results.filter(item => isUttaraKannada(item.address || {}))
+        setManualResults(districtResults)
+        setManualSearchMessage(districtResults.length ? '' : (lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹುಡುಕಿ.' : 'No matching places found. Try another area or spelling.'))
       } catch {
         setManualResults([])
         setManualSearchMessage(lang === 'kn' ? 'ಸ್ಥಳ ಹುಡುಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Location search is temporarily unavailable. Try again or use the map pin.')
@@ -345,6 +366,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
 
   const persistManualLocation = (result: LocationSearchResult) => {
     const a = result.address || {}
+    if (!isUttaraKannada(a)) { setGeoStatus('error'); setGeoMessage(locationOutsideDistrictMessage(lang)); return }
     const city = a.city || a.town || a.village || a.municipality || a.suburb || a.county || result.display_name.split(',')[0]
     const address: SavedAccountAddress = { formattedAddress: result.display_name, houseNumber: a.house_number || '', road: a.road || '', neighbourhood: a.neighbourhood || a.quarter || '', suburb: a.suburb || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || 'India', latitude: Number(result.lat), longitude: Number(result.lon) }
     setPendingAddress({ formattedAddress: address.formattedAddress, houseNumber: address.houseNumber || '', road: address.road || '', neighbourhood: address.neighbourhood || '', suburb: address.suburb || '', city: address.city, district: address.district || '', state: address.state || '', postcode: address.postcode || '', country: address.country || 'India', latitude: address.latitude ?? Number(result.lat), longitude: address.longitude ?? Number(result.lon), accuracyMeters: 0 })
@@ -359,6 +381,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     try {
       const result = await reverseGeocode(manualMapPoint.latitude, manualMapPoint.longitude)
       const a = result.address
+      if (!isUttaraKannada(a)) { setGeoStatus('error'); setGeoMessage(locationOutsideDistrictMessage(lang)); return }
       const city = a.city || a.town || a.village || a.municipality || ''
       const details: AddressDetails = { formattedAddress: result.formattedAddress, houseNumber: a.house_number || '', road: a.road || a.pedestrian || '', neighbourhood: a.neighbourhood || a.quarter || a.residential || '', suburb: a.suburb || a.city_district || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || 'India', latitude: manualMapPoint.latitude, longitude: manualMapPoint.longitude, accuracyMeters: 0 }
       setPendingAddress(details); setManualMapOpen(false); setGeoStatus('success')
@@ -368,6 +391,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const confirmDetectedAddress = async () => {
     if (!pendingAddress) return
     let address: SavedAccountAddress = pendingAddress as SavedAccountAddress
+    if (!isUttaraKannada({ state_district: address.district || '', county: address.district || '', state: address.state || '', country: address.country || '' })) { setGeoStatus('error'); setGeoMessage(locationOutsideDistrictMessage(lang)); return }
     try {
       const refreshed = await reverseGeocode(pendingAddress.latitude, pendingAddress.longitude)
       const a = refreshed.address
@@ -438,7 +462,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           </button>
           {locationOpen && <div className="location-panel" id="location-panel">
             <div className="location-panel-heading"><strong>{lang === 'kn' ? 'ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose your location'}</strong><button type="button" aria-label="Close location selector" onClick={() => setLocationOpen(false)}>×</button></div>
-            <p>{lang === 'kn' ? 'ನಿಮ್ಮ ಹತ್ತಿರದ ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಪಟ್ಟಿಗಳನ್ನು ತೋರಿಸುತ್ತೇವೆ.' : 'We’ll show services and property listings around your selected area.'}</p>
+            <p>{lang === 'kn' ? 'ಉತ್ತರ ಕನ್ನಡ ಜಿಲ್ಲೆಯ ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಪಟ್ಟಿಗಳನ್ನು ತೋರಿಸುತ್ತೇವೆ.' : 'Choose a village, town or PIN code within Uttara Kannada district.'}</p>
             <button type="button" className="location-gps-button" onClick={detectCurrentLocation} disabled={geoStatus === 'locating'}>
               <span aria-hidden="true">{geoStatus === 'locating' ? '◌' : '◎'}</span>
               {geoStatus === 'locating'
@@ -463,7 +487,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             <div className="location-options">
               {manualResults.map(item => <button type="button" key={item.place_id} className="location-result" onClick={() => persistManualLocation(item)}><span aria-hidden="true">⌖</span><span className="location-result-copy">{item.display_name}</span><b>→</b></button>)}
             </div>
-            <small className="location-coverage">{lang === 'kn' ? 'ಹುಡುಕಾಟದ ಫಲಿತಾಂಶಗಳಲ್ಲಿ ನಿಮ್ಮ ಪ್ರದೇಶವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Choose the matching area from the search results.'}</small>
+            <small className="location-coverage">{lang === 'kn' ? 'ಸೇವೆ: ಕುಮಟಾ · ಹೊನ್ನಾವರ · ಭಟ್ಕಳ · ಗೋಕರ್ಣ · ಅಂಕೋಲಾ · ಶಿರಸಿ ಮತ್ತು ಸುತ್ತಮುತ್ತ.' : 'Coverage: Kumta · Honnavar · Bhatkal · Gokarna · Ankola · Sirsi and nearby villages.'}</small>
             <small className="location-attribution">Search data © OpenStreetMap contributors</small>
           </div>}
         </div>
