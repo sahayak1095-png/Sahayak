@@ -79,7 +79,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           <p className="elite-property-description">{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Discover homes, plots, villas, agricultural land and investment opportunities across Uttara Kannada.'}</p>
           <div className="elite-hero-actions">
             <button type="button" className="elite-gold-button" onClick={() => { setIntent('buy'); document.getElementById('property-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore properties'} <VisualIcon name="arrow" size={17} /></button>
-            <button type="button" className="elite-outline-button" onClick={() => { setIntent('sell'); document.getElementById('property-listing')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List your property'}</button>
+            <button type="button" className="elite-outline-button" onClick={() => { setIntent('sell'); document.getElementById('property-search-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }}>{kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List your property'}</button>
           </div>
           <div className="elite-property-categories"><span>HOMES</span><i /> <span>PLOTS</span><i /> <span>VILLAS</span><i /> <span>RENTALS</span><i /> <span>INVESTMENTS</span></div>
           <div className="elite-property-locations"><span className="elite-location-pin">⌖</span><span>KUMTA</span><i /> <span>HONNAVAR</span><i /> <span>BHATKAL</span></div>
@@ -97,7 +97,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           <span className="elite-art-caption">A PLACE TO BELONG. AN INVESTMENT TO VALUE.</span>
         </div>
       </section>
-      <section className="property-search-panel">
+      <section className="property-search-panel" id="property-search-panel">
         <label><span>{kn ? 'ಆಸ್ತಿ ಪ್ರಕಾರ' : 'PROPERTY TYPE'}</span><select value={type} onChange={event => setType(event.target.value)}>{propertyTypes.map(value => <option key={value}>{value}</option>)}</select></label>
         <label><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><select value={location} onChange={event => setLocation(event.target.value)}>{Array.from(new Set([...locations, selectedLocation])).map(value => <option key={value}>{value}</option>)}</select></label>
         <button className="new-btn new-btn-primary" onClick={() => document.getElementById(intent === 'sell' ? 'property-listing' : 'property-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{intent === 'buy' ? (kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ' : 'Find properties') : (kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List my property')} <VisualIcon name="arrow" size={17} /></button>
