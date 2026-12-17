@@ -3230,3 +3230,60 @@ footer {
 @keyframes accountDropdownIn{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:640px){.account-menu-trigger{min-height:40px;padding:4px 7px 4px 4px;gap:6px}.account-menu-avatar{width:30px;height:30px;flex-basis:30px}.account-menu-trigger-copy small{display:none}.account-menu-trigger-copy strong{max-width:70px;font-size:11px}.account-dropdown{position:fixed;top:72px;right:10px;width:min(330px,calc(100vw - 20px));max-height:calc(100dvh - 90px)}}
 @media(prefers-reduced-motion:reduce){.account-dropdown,.account-menu-chevron{animation:none;transition:none}}
+
+
+/* Header alignment: keep account actions balanced across desktop and mobile */
+.nav { gap: 18px; min-height: 76px; }
+.nav > .brand { flex: 0 0 auto; }
+.nav > .controls { flex: 1 1 auto; min-width: 0; gap: 10px; justify-content: flex-end; }
+.controls > .nav-links { flex: 0 1 auto; min-width: 0; gap: clamp(12px, 1.5vw, 24px); }
+.controls > .location-picker { flex: 0 1 190px; min-width: 0; }
+.controls > .account-menu-wrap,
+.controls > .notification-center,
+.controls > .language-picker { flex: 0 0 auto; margin-left: 0; }
+.controls > .account-menu-wrap { z-index: 90; }
+.account-menu-trigger { white-space: nowrap; max-width: 190px; }
+.account-menu-trigger-copy { min-width: 0; }
+.account-menu-trigger-copy strong { display: block; }
+@media (max-width: 980px) and (min-width: 721px) {
+  .nav { padding: 14px 18px; gap: 12px; }
+  .brand { gap: 9px; }
+  .brand-name { font-size: 21px; }
+  .controls > .nav-links { gap: 10px; }
+  .controls > .location-picker { flex-basis: 150px; }
+  .account-menu-trigger { gap: 6px; padding-right: 7px; }
+  .account-menu-trigger-copy strong { max-width: 82px; }
+  .language-picker select { min-width: 88px; padding: 9px 10px; }
+}
+@media (max-width: 720px) {
+  .nav { min-height: 64px; padding: 9px 12px; gap: 8px; }
+  .nav > .brand { gap: 8px; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 11px; }
+  .brand-name { font-size: 19px; }
+  .brand-sub { font-size: 10px; }
+  .nav > .controls { gap: 7px; flex: 1 1 auto; }
+  .controls > .hamburger { flex: 0 0 38px; width: 38px; height: 38px; margin: 0; }
+  .controls > .location-picker { display: none; }
+  .controls > .account-menu-wrap { order: 2; }
+  .controls > .notification-center { order: 3; }
+  .controls > .language-picker { order: 4; }
+  .account-menu-trigger { min-height: 38px; max-width: 112px; gap: 5px; padding: 3px 6px 3px 3px; border-radius: 12px; }
+  .account-menu-avatar { width: 28px; height: 28px; flex-basis: 28px; border-radius: 9px; }
+  .account-menu-trigger-copy strong { max-width: 54px; font-size: 10px; }
+  .account-menu-chevron { font-size: 14px; }
+  .account-dropdown { top: calc(100% + 8px); right: 0; position: absolute; width: min(320px, calc(100vw - 20px)); max-height: min(72dvh, 560px); }
+  .language-picker { margin: 0; }
+  .language-picker select { min-width: 0; width: 42px; height: 38px; padding: 0 4px; font-size: 0; border-radius: 11px; }
+  .language-picker select option { font-size: 13px; }
+  .notification-trigger { min-height: 38px; width: 38px; padding: 0; }
+  .notification-trigger span:not(:first-child) { display: none; }
+}
+@media (max-width: 380px) {
+  .nav { padding-left: 8px; padding-right: 8px; gap: 5px; }
+  .brand { gap: 6px; }
+  .brand-name { font-size: 17px; }
+  .brand-sub { font-size: 9px; }
+  .nav > .controls { gap: 5px; }
+  .account-menu-trigger { max-width: 94px; }
+  .account-menu-trigger-copy strong { max-width: 40px; }
+}
