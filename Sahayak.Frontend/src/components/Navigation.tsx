@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useLanguage } from '../contexts/LanguageContext'
-import NotificationCenter from './NotificationCenter'
 import { getCurrentFirebaseUser, signOutCurrentUser, subscribeToAuthState } from '../services/firebaseAuth'
 import type { User } from 'firebase/auth'
 import { marketplaceAPI, type SavedAccountAddress } from '../services/api'
@@ -71,19 +70,6 @@ function ConfirmLocationMap({ latitude, longitude, onMove, lang, initialZoom = 1
     <small>{lang === 'kn' ? 'ಸರಿಯಾದ ಸ್ಥಳಕ್ಕೆ ಪಿನ್ ಎಳೆಯಿರಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಒತ್ತಿರಿ.' : 'Drag the pin or tap the map to fine-tune your exact location.'}</small>
   </div>
 }
-
-const isUttaraKannada = (address: ReverseGeocodeAddress): boolean => {
-  const district = String(address.state_district || address.county || address.district || '').toLowerCase().replace(/[^a-z]/g, '')
-  const state = String(address.state || '').toLowerCase()
-  const country = String(address.country || '').toLowerCase()
-  return ['uttarakannada', 'uttarakanara', 'northkanara', 'northkanara'].includes(district)
-    && (!state || state.includes('karnataka'))
-    && (!country || country.includes('india'))
-}
-
-const locationOutsideDistrictMessage = (lang: string) => lang === 'kn'
-  ? 'ಸಹಾಯಕ ಸ್ಥಳ ಆಯ್ಕೆ ಉತ್ತರ ಕನ್ನಡ ಜಿಲ್ಲೆಯೊಳಗೆ ಮಾತ್ರ ಲಭ್ಯ. ದಯವಿಟ್ಟು ಉತ್ತರ ಕನ್ನಡದ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ.'
-  : 'Saha-yak location selection is currently limited to Uttara Kannada district. Please choose a place within the district.'
 
 const reverseGeocode = async (latitude: number, longitude: number): Promise<{ address: ReverseGeocodeAddress; formattedAddress: string }> => {
   try {
@@ -278,7 +264,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           accuracyMeters: Math.round(accuracy)
         }
         if (!details.formattedAddress || !city) throw new Error('address-not-found')
-        if (!isUttaraKannada(a)) { setGeoStatus('error'); setGeoMessage(locationOutsideDistrictMessage(lang)); return }
         // Open the map at the live GPS fix so the user can verify or adjust the pin before saving.
         setManualMapPoint({ latitude, longitude })
         setPendingAddress(null)
@@ -287,7 +272,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         setGeoMessage(lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪರಿಶೀಲಿಸಿ. ಪಿನ್ ಸರಿಸಿ ದೃಢೀಕರಿಸಬಹುದು.' : 'Check your current location on the map. Move the pin if needed, then confirm.')
       } catch {
         setGeoStatus('error')
-        setGeoMessage(lang === 'kn' ? 'ಪೂರ್ಣ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಸ್ಥಳವನ್ನು ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.' : 'Could not retrieve the full address. Please choose your area manually.')
+        setGeoMessage(lang === 'kn' ? 'ಪೂರ್ಣ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಸ್ಥಳವನ್ನು ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.' : 'Could not retrieve the full address. Please try GPS again or adjust the map pin.')
       }
     }, error => {
       setGeoStatus('error')
@@ -307,7 +292,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     try {
       const result = await reverseGeocode(manualMapPoint.latitude, manualMapPoint.longitude)
       const a = result.address
-      if (!isUttaraKannada(a)) { setGeoStatus('error'); setGeoMessage(locationOutsideDistrictMessage(lang)); return }
       const city = a.city || a.town || a.village || a.municipality || ''
       const details: AddressDetails = { formattedAddress: result.formattedAddress, houseNumber: a.house_number || '', road: a.road || a.pedestrian || '', neighbourhood: a.neighbourhood || a.quarter || a.residential || '', suburb: a.suburb || a.city_district || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || 'India', latitude: manualMapPoint.latitude, longitude: manualMapPoint.longitude, accuracyMeters: 0 }
       setPendingAddress(details); setManualMapOpen(false); setGeoStatus('success')
@@ -320,7 +304,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     try {
       const refreshed = await reverseGeocode(pendingAddress.latitude, pendingAddress.longitude)
       const a = refreshed.address
-      if (!isUttaraKannada(a)) { setGeoStatus('error'); setGeoMessage(locationOutsideDistrictMessage(lang)); return }
       const city = a.city || a.town || a.village || a.municipality || address.city
       address = { ...address, formattedAddress: refreshed.formattedAddress, houseNumber: a.house_number || '', road: a.road || a.pedestrian || '', neighbourhood: a.neighbourhood || a.quarter || a.residential || '', suburb: a.suburb || a.city_district || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || address.country }
     } catch {
@@ -387,7 +370,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           </button>
           {locationOpen && <div className="location-panel" id="location-panel">
             <div className="location-panel-heading"><strong>{lang === 'kn' ? 'ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose your location'}</strong><button type="button" aria-label="Close location selector" onClick={() => setLocationOpen(false)}>×</button></div>
-            <p>{lang === 'kn' ? 'ಉತ್ತರ ಕನ್ನಡ ಜಿಲ್ಲೆಯ ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಪಟ್ಟಿಗಳನ್ನು ತೋರಿಸುತ್ತೇವೆ.' : 'Choose a village, town or PIN code within Uttara Kannada district.'}</p>
+            <p>{lang === 'kn' ? 'GPS ಬಳಸಿ ಯಾವುದೇ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಸ್ಥಳವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'Use GPS to choose a location anywhere. Service and property availability may vary by area.'}</p>
             <button type="button" className="location-gps-button" onClick={detectCurrentLocation} disabled={geoStatus === 'locating'}>
               <span aria-hidden="true">{geoStatus === 'locating' ? '◌' : '◎'}</span>
               {geoStatus === 'locating'
@@ -403,7 +386,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
               <ConfirmLocationMap latitude={pendingAddress.latitude} longitude={pendingAddress.longitude} lang={lang} onMove={(latitude, longitude) => setPendingAddress(current => current ? { ...current, latitude, longitude, accuracyMeters: current.accuracyMeters } : current)} />
               <button type="button" className="location-gps-button" onClick={confirmDetectedAddress}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ದೃಢೀಕರಿಸಿ' : 'Confirm this location'}</button>
             </div>}
-            <small className="location-coverage">{lang === 'kn' ? 'ಸೇವೆ: ಕುಮಟಾ · ಹೊನ್ನಾವರ · ಭಟ್ಕಳ · ಗೋಕರ್ಣ · ಅಂಕೋಲಾ · ಶಿರಸಿ ಮತ್ತು ಸುತ್ತಮುತ್ತ.' : 'Coverage: Kumta · Honnavar · Bhatkal · Gokarna · Ankola · Sirsi and nearby villages.'}</small>
+            <small className="location-coverage">{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಎಲ್ಲಿಂದಲಾದರೂ ಆಯ್ಕೆಮಾಡಬಹುದು. ಸೇವೆ ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಪ್ರದೇಶವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'You can select a location anywhere. Service and property availability depends on the area.'}</small>
           </div>}
         </div>
         <div className="account-menu-wrap" ref={accountMenuRef}>
@@ -438,7 +421,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             </>}
           </div>}
         </div>
-        <NotificationCenter onNavigate={onPageChange} />
         <div className="language-picker">
           <select value={lang} onChange={event => setLang(event.target.value as 'en' | 'kn')} aria-label="Select language">
             <option value="en">English</option>

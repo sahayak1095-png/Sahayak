@@ -3297,28 +3297,229 @@ footer {
 .account-dropdown-topbar button:focus-visible{outline:2px solid #4b9b73;outline-offset:2px}
 
 
-/* Saha-yak: subtle animated colour treatment for the global header */
+/* Saha-yak: visibly colourful animated global header */
 .nav {
   position: sticky;
   isolation: isolate;
+  overflow: visible;
   background: linear-gradient(
-    110deg,
-    rgba(225, 247, 239, 0.97),
-    rgba(225, 239, 255, 0.97),
-    rgba(246, 233, 255, 0.97),
-    rgba(225, 247, 239, 0.97)
+    112deg,
+    #a8ead5 0%,
+    #a9d9f5 22%,
+    #d3bdf6 45%,
+    #f4c1d3 68%,
+    #f8d69b 86%,
+    #a8ead5 100%
   );
-  background-size: 260% 260%;
-  animation: sahayak-header-flow 18s ease-in-out infinite;
-  border-bottom: 1px solid rgba(31, 100, 83, 0.16);
-  box-shadow: 0 12px 34px rgba(31, 75, 88, 0.10);
+  background-size: 320% 320%;
+  animation: sahayak-header-flow 9s ease-in-out infinite;
+  border-bottom: 1px solid rgba(31, 78, 89, 0.22);
+  box-shadow: 0 12px 34px rgba(48, 70, 111, 0.16);
 }
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 15%, rgba(255,255,255,.62), transparent 27%),
+    radial-gradient(circle at 76% 85%, rgba(255,255,255,.48), transparent 30%),
+    linear-gradient(100deg, transparent 28%, rgba(255,255,255,.26) 48%, transparent 68%);
+  background-size: 100% 100%, 100% 100%, 220% 100%;
+  animation: sahayak-header-shimmer 7s ease-in-out infinite;
+}
+.nav > * { position: relative; z-index: 1; }
 
 @keyframes sahayak-header-flow {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
 }
+@keyframes sahayak-header-shimmer {
+  0%, 100% { background-position: 0 0, 0 0, 120% 0; }
+  50% { background-position: 0 0, 0 0, -20% 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .nav { animation: none; }
+  .nav, .nav::before { animation: none; }
+}
+
+/* Keep Buy Property navigation clear of the sticky site header. */
+#property-results, #property-listing, .property-search-panel { scroll-margin-top: 96px; }
+
+
+/* Mobile header: keep all header controls on one aligned row. */
+@media (max-width: 720px) {
+  .nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px 12px;
+  }
+  .nav > .brand {
+    grid-row: 1;
+    min-width: 0;
+    justify-self: start;
+  }
+  .nav > .controls {
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 38px minmax(68px, auto) 48px;
+    grid-template-areas: "location menu account language";
+    align-items: center;
+    justify-content: stretch;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+  .controls > .location-picker {
+    grid-area: location;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .controls > .location-picker .location-trigger {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .controls > .location-picker .location-trigger-copy { min-width: 0; }
+  .controls > .location-picker .location-trigger-copy strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .controls > .hamburger {
+    grid-area: menu;
+    width: 38px;
+    min-width: 38px;
+    justify-self: center;
+  }
+  .controls > .account-menu-wrap {
+    grid-area: account;
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
+  }
+  .controls > .account-menu-wrap .account-menu-trigger {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    min-height: 48px;
+    padding: 5px;
+    gap: 5px;
+    justify-content: center;
+  }
+  .controls > .account-menu-wrap .account-menu-avatar {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+  }
+  .controls > .account-menu-wrap .account-menu-trigger-copy {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .controls > .account-menu-wrap .account-menu-trigger-copy small { display: none; }
+  .controls > .account-menu-wrap .account-menu-trigger-copy strong {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+  .controls > .account-menu-wrap .account-menu-chevron { display: none; }
+  .controls > .language-picker {
+    grid-area: language;
+    min-width: 0;
+    width: 48px;
+    justify-self: end;
+  }
+  .controls > .language-picker select {
+    width: 48px;
+    min-width: 48px;
+    padding-left: 4px;
+    padding-right: 4px;
+    font-size: 11px;
+  }
+  .controls > .nav-links { display: none; }
+}
+@media (max-width: 380px) {
+  .nav { padding-left: 8px; padding-right: 8px; }
+  .nav > .controls {
+    grid-template-columns: minmax(0, 1fr) 34px minmax(58px, auto) 44px;
+    gap: 4px;
+  }
+  .controls > .hamburger,
+  .controls > .language-picker,
+  .controls > .language-picker select {
+    width: 44px;
+    min-width: 44px;
+  }
+  .controls > .account-menu-wrap .account-menu-avatar {
+    flex-basis: 26px;
+    width: 26px;
+    height: 26px;
+  }
+}
+
+
+/* Elite Properties: continuous cinematic property video in the hero. */
+.elite-property-video {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 390px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #153c35, #b08b4d 55%, #203d35);
+  box-shadow: 0 24px 60px rgba(15, 35, 30, .24);
+}
+.elite-property-video-media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.elite-property-video-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(5, 20, 17, .08), rgba(5, 20, 17, .42));
+  pointer-events: none;
+}
+.elite-video-label {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .22em;
+  text-shadow: 0 2px 12px rgba(0,0,0,.45);
+}
+.elite-property-video .elite-art-caption {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 22px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-shadow: 0 2px 12px rgba(0,0,0,.6);
+}
+@media (max-width: 720px) {
+  .elite-property-video { min-height: 260px; border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elite-property-video-media { display: none; }
 }
