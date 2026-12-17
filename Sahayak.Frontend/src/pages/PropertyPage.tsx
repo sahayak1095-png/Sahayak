@@ -84,16 +84,12 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           <div className="elite-property-categories"><span>HOMES</span><i /> <span>PLOTS</span><i /> <span>VILLAS</span><i /> <span>RENTALS</span><i /> <span>INVESTMENTS</span></div>
           <div className="elite-property-locations"><span className="elite-location-pin">⌖</span><span>KUMTA</span><i /> <span>HONNAVAR</span><i /> <span>BHATKAL</span></div>
         </div>
-        <div className="elite-property-hero-art" aria-hidden="true">
-          <div className="elite-art-glow" />
-          <div className="elite-art-frame">
-            <span className="elite-art-label">ELITE PROPERTIES</span>
-            <div className="elite-art-building elite-building-one" />
-            <div className="elite-art-building elite-building-two" />
-            <div className="elite-art-building elite-building-three" />
-            <div className="elite-art-house"><span /></div>
-            <span className="elite-art-ground" />
-          </div>
+        <div className="elite-property-hero-art elite-property-video" aria-label="Continuous property showcase video">
+          <video className="elite-property-video-media" autoPlay muted loop playsInline preload="metadata" poster="https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1400">
+            <source src="https://videos.pexels.com/video-files/30670703/30670703-hd_1920_1080_30fps.mp4" type="video/mp4" />
+          </video>
+          <div className="elite-property-video-shade" />
+          <span className="elite-video-label">ELITE PROPERTIES</span>
           <span className="elite-art-caption">A PLACE TO BELONG. AN INVESTMENT TO VALUE.</span>
         </div>
       </section>
