@@ -60,14 +60,42 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
 
   return (
     <div className="new-inner-page property-page">
-      <section className="property-hero">
-        <div className="property-hero-copy">
-          <span className="new-eyebrow"><i />{kn ? 'ಆಸ್ತಿ ಖರೀದಿ ಮತ್ತು ಮಾರಾಟ' : 'SAHAYAK PROPERTY'}</span>
-          <h1>{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಆಸ್ತಿ ಅವಕಾಶ ಇಲ್ಲಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ.' : 'Find a place. Make your next move.'}</h1>
-          <p>{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Explore residential plots, agricultural land, homes and commercial properties across Bengaluru and Uttara Kannada.'}</p>
-          <div className="property-intent-tabs"><button className={intent === 'buy' ? 'active' : ''} onClick={() => setIntent('buy')}>{kn ? 'ಖರೀದಿಸಲು' : 'I want to buy'}</button><button className={intent === 'sell' ? 'active' : ''} onClick={() => setIntent('sell')}>{kn ? 'ಮಾರಾಟ ಮಾಡಲು' : 'I want to sell'}</button></div>
+      <section className="property-hero elite-property-hero">
+        <div className="elite-property-hero-copy">
+          <div className="elite-brand-lockup" aria-label="Elite Properties">
+            <svg className="elite-brand-mark" viewBox="0 0 112 112" role="img" aria-label="Elite Properties skyline and home mark">
+              <defs><linearGradient id="eliteGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff0b5"/><stop offset=".48" stopColor="#e7b84f"/><stop offset="1" stopColor="#a96c19"/></linearGradient></defs>
+              <g fill="none" stroke="url(#eliteGold)" strokeWidth="5" strokeLinejoin="miter">
+                <path d="M14 66V43l15-10v34M37 67V18L56 6v61M62 67V27l16 10v30M84 67V45l13 8v14"/>
+                <path d="M8 80L56 48l48 32M8 80h27l21-17 21 17h27"/>
+              </g>
+              <g fill="url(#eliteGold)"><path d="M48 76h7v8h-7zM58 76h7v8h-7zM48 87h7v8h-7zM58 87h7v8h-7z"/></g>
+            </svg>
+            <span className="elite-brand-wordmark"><strong>ELITE</strong><span>PROPERTIES</span></span>
+          </div>
+          <p className="elite-tagline">YOUR PROPERTY. OUR PRIORITY.</p>
+          <span className="elite-property-kicker">{kn ? 'ಆಸ್ತಿ ಖರೀದಿ ಮತ್ತು ಮಾರಾಟ' : 'A BETTER WAY TO FIND YOUR PROPERTY'}</span>
+          <h1>{kn ? 'ನಿಮ್ಮ ಕನಸಿನ ಆಸ್ತಿಯನ್ನು ಕಂಡುಕೊಳ್ಳಿ.' : 'Find your perfect property.'}</h1>
+          <p className="elite-property-description">{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Discover homes, plots, villas, agricultural land and investment opportunities across Uttara Kannada.'}</p>
+          <div className="elite-hero-actions">
+            <button type="button" className="elite-gold-button" onClick={() => { setIntent('buy'); document.getElementById('property-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore properties'} <VisualIcon name="arrow" size={17} /></button>
+            <button type="button" className="elite-outline-button" onClick={() => { setIntent('sell'); document.getElementById('property-listing')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List your property'}</button>
+          </div>
+          <div className="elite-property-categories"><span>HOMES</span><i /> <span>PLOTS</span><i /> <span>VILLAS</span><i /> <span>RENTALS</span><i /> <span>INVESTMENTS</span></div>
+          <div className="elite-property-locations"><span className="elite-location-pin">⌖</span><span>KUMTA</span><i /> <span>HONNAVAR</span><i /> <span>BHATKAL</span></div>
         </div>
-        <div className="property-hero-visual" aria-hidden="true"><span className="property-visual-label">{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಹೆಜ್ಜೆ ಇಲ್ಲಿಂದ' : 'FIND YOUR NEXT CHAPTER'}</span></div>
+        <div className="elite-property-hero-art" aria-hidden="true">
+          <div className="elite-art-glow" />
+          <div className="elite-art-frame">
+            <span className="elite-art-label">ELITE PROPERTIES</span>
+            <div className="elite-art-building elite-building-one" />
+            <div className="elite-art-building elite-building-two" />
+            <div className="elite-art-building elite-building-three" />
+            <div className="elite-art-house"><span /></div>
+            <span className="elite-art-ground" />
+          </div>
+          <span className="elite-art-caption">A PLACE TO BELONG. AN INVESTMENT TO VALUE.</span>
+        </div>
       </section>
       <section className="property-search-panel">
         <label><span>{kn ? 'ಆಸ್ತಿ ಪ್ರಕಾರ' : 'PROPERTY TYPE'}</span><select value={type} onChange={event => setType(event.target.value)}>{propertyTypes.map(value => <option key={value}>{value}</option>)}</select></label>
