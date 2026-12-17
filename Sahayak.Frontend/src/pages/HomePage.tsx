@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom'
 import { useLanguage } from '../contexts/LanguageContext'
 import { landBuyerRequirementsAPI } from '../services/api'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
-import HomepagePromoCarousel from '../components/HomepagePromoCarousel'
 
 interface HomePageProps {
   onNavigate: (page: string) => void
@@ -166,13 +165,6 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
 
       </section>
 
-      <HomepagePromoCarousel lang={lang} onNavigate={onNavigate} onOpenRequirement={() => { setShowLandBuyerForm(true); setLandRequirementMessage(''); setLandRequirementError(''); setPropertyCategory('Agricultural land') }} />
-
-      <section className="land-buyer-cta" aria-labelledby="land-buyer-title">
-        <div className="land-buyer-cta-art"><VisualIcon name="home" size={42} /><span>LAND • INVEST • GROW</span></div>
-        <div className="land-buyer-cta-copy"><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಜಮೀನನ್ನು ಹುಡುಕುತ್ತಿದ್ದೀರಾ?' : 'YOUR LAND SEARCH STARTS HERE'}</span><h2 id="land-buyer-title">{kn ? 'ಜಮೀನು ಅಥವಾ ಮನೆ ಖರೀದಿಸಲು ಬಯಸುತ್ತೀರಾ?' : 'Looking for Land or a Home?'}</h2><p>{kn ? 'ಜಮೀನು, ಮನೆ ಅಥವಾ ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ಅಗತ್ಯ ತಿಳಿಸಿ. ನಮ್ಮ ತಂಡ ಸಂಪರ್ಕಿಸುತ್ತದೆ.' : 'Tell us whether you need land, a house or an apartment. Our team will help you find a match.'}</p><button className="new-btn new-btn-primary" onClick={() => { setShowLandBuyerForm(true); setLandRequirementMessage(''); setLandRequirementError(''); setPropertyCategory('Agricultural land') }}>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ಸಲ್ಲಿಸಿ' : 'Submit Your Requirement'} <VisualIcon name="arrow" size={17} /></button></div>
-      </section>
-
       <section className="new-section">
         <div className="new-section-heading">
           <span className="new-eyebrow"><i />{kn ? 'ಸಹಾಯಕದಲ್ಲಿ ಏನು ಮಾಡಬಹುದು?' : 'WHAT WOULD YOU LIKE TO DO?'}</span>
@@ -216,6 +208,11 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
         <button className="new-text-link" onClick={() => onNavigate('services')}>{kn ? 'ಎಲ್ಲಾ ಸೇವೆಗಳನ್ನು ನೋಡಿ' : 'View all services'} <span>→</span></button>
       </section>
 
+      <section className="land-buyer-cta" aria-labelledby="land-buyer-title">
+        <div className="land-buyer-cta-art"><VisualIcon name="home" size={42} /><span>LAND • INVEST • GROW</span></div>
+        <div className="land-buyer-cta-copy"><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಜಮೀನನ್ನು ಹುಡುಕುತ್ತಿದ್ದೀರಾ?' : 'YOUR LAND SEARCH STARTS HERE'}</span><h2 id="land-buyer-title">{kn ? 'ಜಮೀನು ಅಥವಾ ಮನೆ ಖರೀದಿಸಲು ಬಯಸುತ್ತೀರಾ?' : 'Looking for Land or a Home?'}</h2><p>{kn ? 'ಜಮೀನು, ಮನೆ ಅಥವಾ ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ಅಗತ್ಯ ತಿಳಿಸಿ. ನಮ್ಮ ತಂಡ ಸಂಪರ್ಕಿಸುತ್ತದೆ.' : 'Tell us whether you need land, a house or an apartment. Our team will help you find a match.'}</p><button className="new-btn new-btn-primary" onClick={() => { setShowLandBuyerForm(true); setLandRequirementMessage(''); setLandRequirementError(''); setPropertyCategory('Agricultural land') }}>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ಸಲ್ಲಿಸಿ' : 'Submit Your Requirement'} <VisualIcon name="arrow" size={17} /></button></div>
+      </section>
+
       {showLandBuyerForm && createPortal(<div className="land-buyer-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowLandBuyerForm(false) }}><section className="land-buyer-modal" role="dialog" aria-modal="true" aria-labelledby="land-buyer-form-title"><div className="land-buyer-modal-head"><div><span className="new-eyebrow"><i />PROPERTY BUYER ENQUIRY</span><h2 id="land-buyer-form-title">{kn ? 'ನಿಮ್ಮ ಆಸ್ತಿ ಅಗತ್ಯ ತಿಳಿಸಿ' : 'Tell us what property you need'}</h2><p>{kn ? 'ಜಮೀನು ಮತ್ತು ಮನೆ ಖರೀದಿ ವಿಚಾರಣೆ. ಲಾಗಿನ್ ಅಥವಾ OTP ಬೇಡ.' : 'Land, house and apartment enquiries. No login or OTP required.'}</p></div><button type="button" className="land-buyer-close" aria-label="Close form" onClick={() => setShowLandBuyerForm(false)}>×</button></div>
         {landRequirementMessage ? <div className="land-buyer-success" role="status"><b>✓ {kn ? 'ಧನ್ಯವಾದಗಳು!' : 'Thank you!'}</b><p>{landRequirementMessage}</p><button className="new-btn new-btn-primary" onClick={() => { setShowLandBuyerForm(false); setLandRequirementMessage('') }}>Done</button></div> : <form className="land-buyer-form" onSubmit={submitLandRequirement}>
           <label>Your name<input name="name" required maxLength={120} autoComplete="name" placeholder="Enter your full name" /></label>
@@ -232,10 +229,6 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
           <p className="land-buyer-privacy">{submittingLandRequirement ? 'Please keep this window open while we send your enquiry.' : 'Your contact details are shared only with the Saha-yak team to respond to this enquiry.'}</p>
         </form>}</section></div>, document.body)}
 
-      <section className="new-bottom-cta">
-        <div><span className="new-eyebrow"><i />{kn ? 'ಒಂದೇ ಖಾತೆ. ಹಲವು ಸಾಧ್ಯತೆಗಳು.' : 'ONE ACCOUNT, MULTIPLE ROLES'}</span><h2>{kn ? 'ಸಹಾಯಕದೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಲು ಸಿದ್ಧರಿದ್ದೀರಾ?' : 'Ready to make Sahayak yours?'}</h2><p>{kn ? 'ಗ್ರಾಹಕ, ಸೇವಾ ಪಾಲುದಾರ, ಖರೀದಿದಾರ, ಮಾಲೀಕ ಅಥವಾ ಏಜೆಂಟ್ — ನಿಮ್ಮ ಪಾತ್ರಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Choose your modules and roles. You can be a customer, service partner, buyer, owner or agent.'}</p></div>
-        <button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>{kn ? 'ಖಾತೆ ರಚಿಸಿ' : 'Create your account'} <VisualIcon name="arrow" size={17} /></button>
-      </section>
     </div>
   )
 }
