@@ -239,11 +239,41 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     }
 
     setGeoStatus('locating')
-    navigator.geolocation.getCurrentPosition(async position => {
+    // Collect fresh readings instead of trusting one potentially stale or coarse fix.
+    // Keep the best reported accuracy for up to 12 seconds; stop early after repeated
+    // high-quality readings. Browser location is still device/OS-provided, not guaranteed GPS.
+    const getBestFreshPosition = () => new Promise<GeolocationPosition>((resolve, reject) => {
+      let best: GeolocationPosition | null = null
+      let readings = 0
+      let watchId: number | null = null
+      let settled = false
+      let timer = 0
+      const finish = (position?: GeolocationPosition, error?: GeolocationPositionError | Error) => {
+        if (settled) return
+        settled = true
+        window.clearTimeout(timer)
+        if (watchId !== null) navigator.geolocation.clearWatch(watchId)
+        if (position) resolve(position)
+        else reject(error || new Error('location-unavailable'))
+      }
+      timer = window.setTimeout(() => {
+        if (best && best.coords.accuracy <= 100) finish(best)
+        else finish(undefined, new Error('location-accuracy-too-low'))
+      }, 12000)
+      watchId = navigator.geolocation.watchPosition(position => {
+        readings += 1
+        if (!best || position.coords.accuracy < best.coords.accuracy) best = position
+        if (position.coords.accuracy <= 25 && readings >= 2) finish(position)
+      }, error => {
+        if (best && best.coords.accuracy <= 100) finish(best)
+        else finish(undefined, error)
+      }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 })
+    })
+
+    void (async () => {
       try {
+        const position = await getBestFreshPosition()
         const { latitude, longitude, accuracy } = position.coords
-        // Resolve the live GPS fix into a complete street-level address before showing it.
-        // The shared reverse geocoder includes a fallback provider if Nominatim is unavailable.
         const result = await reverseGeocode(latitude, longitude)
         const a = result.address
         const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
@@ -263,26 +293,26 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           accuracyMeters: Math.round(accuracy)
         }
         if (!details.formattedAddress || !city) throw new Error('address-not-found')
-        // Show the full address immediately; keep the map available for pin adjustment.
         setManualMapPoint({ latitude, longitude })
         setPendingAddress(details)
         setManualMapOpen(false)
         setGeoStatus('success')
-        setGeoMessage(lang === 'kn' ? 'ನಿಮ್ಮ ಪೂರ್ಣ ವಿಳಾಸ ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Your full address is shown below. Review the pin and confirm your location.')
-      } catch {
+        setGeoMessage(accuracy > 50
+          ? (lang === 'kn' ? `ಸ್ಥಳದ ಅಂದಾಜು ನಿಖರತೆ ±${Math.round(accuracy)} ಮೀ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಸರಿಪಡಿಸಿ.` : `Location accuracy is approximately ±${Math.round(accuracy)} m. Check the pin and adjust it on the map if needed.`)
+          : (lang === 'kn' ? 'ನಿಮ್ಮ ಪೂರ್ಣ ವಿಳಾಸ ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Your full address is shown below. Review the pin and confirm your location.'))
+      } catch (error) {
         setGeoStatus('error')
-        setGeoMessage(lang === 'kn' ? 'ಪೂರ್ಣ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಸ್ಥಳವನ್ನು ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.' : 'Could not retrieve the full address. Please try GPS again or adjust the map pin.')
+        if (error instanceof Error && error.message === 'location-accuracy-too-low') {
+          setGeoMessage(lang === 'kn' ? 'ನಿಖರ ಸ್ಥಳ ಲಭ್ಯವಾಗಲಿಲ್ಲ. GPS/ಸ್ಥಳ ಸೇವೆಗಳನ್ನು ಆನ್ ಮಾಡಿ, ಹೊರಾಂಗಣದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಆಯ್ಕೆಮಾಡಿ.' : 'Could not get an accurate location. Turn on device location, try outdoors, or choose the pin manually on the map.')
+        } else if (error && typeof error === 'object' && 'code' in error && error.code === 1) {
+          setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿಸಿ.' : 'Location permission was denied. Allow it in your browser settings and try again.')
+        } else if (error && typeof error === 'object' && 'code' in error && error.code === 3) {
+          setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳ ಪತ್ತೆ ಸಮಯ ಮೀರಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Location request timed out. Please try again.')
+        } else {
+          setGeoMessage(lang === 'kn' ? 'ನಿಮ್ಮ ನಿಖರ ಸ್ಥಳವನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ. GPS ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಆಯ್ಕೆಮಾಡಿ.' : 'Could not get your accurate location. Turn on device location and try again, or choose the pin manually.')
+        }
       }
-    }, error => {
-      setGeoStatus('error')
-      if (error.code === error.PERMISSION_DENIED) {
-        setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿಸಿ.' : 'Location permission was denied. Allow it in your browser settings and try again.')
-      } else if (error.code === error.TIMEOUT) {
-        setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳ ಪತ್ತೆ ಸಮಯ ಮೀರಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Location request timed out. Please try again.')
-      } else {
-        setGeoMessage(lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ. GPS ಆನ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Could not get your location. Turn on device location and try again.')
-      }
-    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 })
+    })()
   }
 
   const confirmManualMapPoint = async () => {
