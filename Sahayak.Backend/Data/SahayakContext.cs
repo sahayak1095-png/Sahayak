@@ -53,5 +53,6 @@ public class SahayakContext : DbContext
         modelBuilder.Entity<LandBuyerRequirement>().Property(x => x.Notes).HasColumnName("AdditionalRequirements");
         modelBuilder.Entity<LandBuyerRequirement>().HasIndex(x => new { x.Status, x.CreatedAt });
         modelBuilder.Entity<AdminNotification>().HasIndex(x => new { x.IsRead, x.CreatedAt });
+        modelBuilder.Entity<LiveUpdate>().HasIndex(x => new { x.IsPublished, x.PublishedAt });
     }
 }
