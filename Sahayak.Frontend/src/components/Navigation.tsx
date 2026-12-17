@@ -400,6 +400,9 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
               {t(option.labelKey)}
             </button>
           ))}
+
+        </nav>
+
         <div className="account-menu-wrap nav-profile-wrap" ref={accountMenuRef}>
           <button type="button" className={`account-menu-trigger ${accountMenuOpen ? 'is-open' : ''}`} aria-expanded={accountMenuOpen} aria-haspopup="menu" onClick={() => setAccountMenuOpen(open => !open)}>
             <span className="account-menu-avatar">{(signedInUser?.displayName || signedInUser?.phoneNumber || 'S').replace(/[^a-z0-9]/gi, '').slice(0, 1).toUpperCase()}</span>
@@ -432,7 +435,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             </>}
           </div>}
         </div>
-        </nav>
 
         <div className="location-picker">
           <button type="button" className="location-trigger" title={savedAddress || selectedLocation} aria-label={`${lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'Your location'}: ${selectedLocation}${savedAddress ? `. ${savedAddress}` : ''}`} aria-expanded={locationOpen} aria-controls="location-panel" onClick={() => { setLocationOpen(open => !open); setGeoMessage(''); setGeoStatus('idle') }}>
