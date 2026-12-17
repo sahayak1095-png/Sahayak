@@ -3549,3 +3549,51 @@ footer {
   .controls > .account-menu-wrap .account-menu-trigger-copy strong { max-width: 100%; }
   .controls > .account-menu-wrap .account-dropdown { position: fixed; top: 72px; right: 10px; width: min(330px, calc(100vw - 20px)); max-height: calc(100dvh - 90px); }
 }
+
+
+/* Final header correction: hard-left brand alignment and a plain, static background. */
+.nav {
+  background: #145747 !important;
+  background-image: none !important;
+  background-size: auto !important;
+  animation: none !important;
+}
+.nav::before {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+.nav > .brand {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  justify-self: start !important;
+  align-self: center !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  padding-left: 0 !important;
+  text-align: left !important;
+}
+.nav > .brand .brand-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  width: max-content !important;
+  text-align: left !important;
+}
+.nav > .brand .brand-name,
+.nav > .brand .brand-sub {
+  display: block !important;
+  align-self: flex-start !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  text-align: left !important;
+}
