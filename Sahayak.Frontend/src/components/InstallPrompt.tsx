@@ -28,35 +28,56 @@ export default function InstallPrompt() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!installEvent) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setInstallEvent(null)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [installEvent])
+
   if (!installEvent || installed) return null
 
+  const close = () => setInstallEvent(null)
+
   return createPortal(
-    <aside className="install-prompt" role="dialog" aria-label="Install Saha-yak">
-      <div>
-        <b>Install Saha-yak</b>
-        <small>Get quicker access from your home screen.</small>
-      </div>
-      <button
-        className="install-prompt-action"
-        type="button"
-        onClick={async () => {
-          await installEvent.prompt()
-          const choice = await installEvent.userChoice
-          if (choice.outcome === 'accepted') setInstalled(true)
-          setInstallEvent(null)
-        }}
+    <div className="install-prompt-backdrop" onClick={close}>
+      <section
+        className="install-prompt"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="install-prompt-title"
+        aria-describedby="install-prompt-description"
+        onClick={event => event.stopPropagation()}
       >
-        Install
-      </button>
-      <button
-        className="install-prompt-dismiss"
-        type="button"
-        aria-label="Dismiss install prompt"
-        onClick={() => setInstallEvent(null)}
-      >
-        ×
-      </button>
-    </aside>,
+        <button
+          className="install-prompt-dismiss"
+          type="button"
+          aria-label="Close install dialog"
+          onClick={close}
+        >
+          ×
+        </button>
+        <div className="install-prompt-icon" aria-hidden="true">S</div>
+        <span className="install-prompt-eyebrow">SAHA-YAK APP</span>
+        <h2 id="install-prompt-title">Install Saha-yak</h2>
+        <p id="install-prompt-description">Add Saha-yak to your home screen for quicker access to services and properties.</p>
+        <button
+          className="install-prompt-action"
+          type="button"
+          onClick={async () => {
+            await installEvent.prompt()
+            const choice = await installEvent.userChoice
+            if (choice.outcome === 'accepted') setInstalled(true)
+            setInstallEvent(null)
+          }}
+        >
+          Install Saha-yak
+        </button>
+        <button className="install-prompt-later" type="button" onClick={close}>Maybe later</button>
+      </section>
+    </div>,
     document.body,
   )
 }
