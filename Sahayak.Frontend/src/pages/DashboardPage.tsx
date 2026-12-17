@@ -31,7 +31,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [propertyVisits, setPropertyVisits] = useState<DashboardPropertyActivity[]>([])
   const [providerVerification, setProviderVerification] = useState('Pending')
   const [providerStatus, setProviderStatus] = useState('Active')
-  const [activeRole, setActiveRole] = useState<Role | ''>('')
+  const [activeRole, setActiveRole] = useState<Role | ''>(() => localStorage.getItem('sahayak-active-role') as Role | '' || '')
   const [pendingRole, setPendingRole] = useState<Role | ''>('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -62,7 +62,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         setProfile({ displayName: account.displayName, phone: account.phone, roles: account.roles })
         setProperties(ownProperties)
         const allowed = account.roles.filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller', 'Agent'].includes(role))
-        setActiveRole(current => current && allowed.includes(current) ? current : allowed[0] || '')
+        setActiveRole(current => { const saved = localStorage.getItem('sahayak-active-role') as Role | null; const next = current && allowed.includes(current) ? current : saved && allowed.includes(saved) ? saved : allowed[0] || ''; if (next) localStorage.setItem('sahayak-active-role', next); return next })
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load your account.')
       } finally {
@@ -232,7 +232,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
 
       <div className="dashboard-role-bar">
         <label htmlFor="dashboard-role">{kn ? 'ನಿಮ್ಮ ಕಾರ್ಯಸ್ಥಳ' : 'Choose your workspace'}</label>
-        <select id="dashboard-role" value={activeRole} onChange={event => setActiveRole(event.target.value as Role)}>
+        <select id="dashboard-role" value={activeRole} onChange={event => { const role = event.target.value as Role; setActiveRole(role); localStorage.setItem('sahayak-active-role', role) }}>
           {roles.map(role => <option key={role} value={role}>{role}</option>)}
         </select>
         <small>{roles.length > 1 ? 'Your account supports multiple roles. Switch workspace any time.' : 'Your workspace is based on the role saved to your account.'}</small>
