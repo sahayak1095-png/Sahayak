@@ -476,6 +476,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           </div> : null
 
   return (
+    <>
     <div className="nav">
       <button className="brand" onClick={() => handleNavigate('home')} aria-label="Sahayak home">
         <div className="brand-mark">ಸ</div>
@@ -594,5 +595,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       </div>
     </div>
     {isMobileViewport && locationPanel && createPortal(locationPanel, document.body)}
+    </>
   )
 }
