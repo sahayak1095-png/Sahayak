@@ -66,10 +66,18 @@ function App() {
         <ToastHost />
         <InstallPrompt />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
-        <div className="development-status" role="status" aria-label="Application development is in progress">
+        <div className="development-status" role="region" aria-label="Saha-yak platform highlights">
           <div className="development-status-track">
-            <span className="development-status-message"><span className="development-status-dot" aria-hidden="true" /> Saha-yak application development is in progress — We are continuously improving your experience.</span>
-            <span className="development-status-message" aria-hidden="true"><span className="development-status-dot" /> Saha-yak application development is in progress — We are continuously improving your experience.</span>
+            <div className="development-status-group">
+              <span className="development-status-message"><span className="development-status-tag">SAHA-YAK</span><span className="development-status-spark" aria-hidden="true">✦</span> Discover useful local services around you.</span>
+              <span className="development-status-message"><span className="development-status-spark" aria-hidden="true">⌂</span> Explore properties and investment opportunities.</span>
+              <span className="development-status-message"><span className="development-status-spark" aria-hidden="true">↗</span> Connect with professionals and local communities.</span>
+            </div>
+            <div className="development-status-group" aria-hidden="true">
+              <span className="development-status-message"><span className="development-status-tag">SAHA-YAK</span><span className="development-status-spark">✦</span> Discover useful local services around you.</span>
+              <span className="development-status-message"><span className="development-status-spark">⌂</span> Explore properties and investment opportunities.</span>
+              <span className="development-status-message"><span className="development-status-spark">↗</span> Connect with professionals and local communities.</span>
+            </div>
           </div>
         </div>
         <main key={currentPage} className="app-page-transition">
