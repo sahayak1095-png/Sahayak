@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useLanguage } from '../contexts/LanguageContext'
-import NotificationCenter from './NotificationCenter'
 import { getCurrentFirebaseUser, signOutCurrentUser, subscribeToAuthState } from '../services/firebaseAuth'
 import type { User } from 'firebase/auth'
 import { marketplaceAPI, type SavedAccountAddress } from '../services/api'
@@ -422,7 +421,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             </>}
           </div>}
         </div>
-        <NotificationCenter onNavigate={onPageChange} />
         <div className="language-picker">
           <select value={lang} onChange={event => setLang(event.target.value as 'en' | 'kn')} aria-label="Select language">
             <option value="en">English</option>
