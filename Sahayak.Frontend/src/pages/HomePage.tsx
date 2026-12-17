@@ -264,7 +264,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
         </div>
         <div className="new-category-grid">
           {serviceCategories.map(category => (
-            <button className="new-category-card" key={category.title} onClick={() => onNavigate('services')}>
+            <button className="new-category-card" key={category.title} onClick={() => { localStorage.setItem('sahayak-selected-service', JSON.stringify({ category: category.title, selectedServices: [] })); onNavigate('request') }}>
               <span className="new-category-icon"><VisualIcon name={category.icon} size={21} /></span>
               <span><b>{kn ? category.kannada : category.title}</b><small>{category.subtitle}</small></span>
               <span className="category-chevron"><VisualIcon name="arrow" size={17} /></span>
