@@ -4949,3 +4949,53 @@ html, body {
   .property-page .property-empty-actions { width:100%;flex-direction:column; }
   .property-page .property-empty-actions .new-btn { width:100%;justify-content:center; }
 }
+
+
+/* Elite Properties hero: rotate through the four property categories. */
+.elite-property-photo-scene .elite-property-photo-layer {
+  opacity:0;
+  background-position:center;
+  background-size:cover;
+  animation:elite-hero-four-photo-cycle 28s ease-in-out infinite,
+           elite-hero-four-photo-drift 28s ease-in-out infinite;
+}
+.elite-property-photo-scene .elite-property-photo-primary {
+  background-image:url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=85");
+  animation-delay:0s,0s;
+}
+.elite-property-photo-scene .elite-property-photo-secondary {
+  background-image:url("https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1400&q=85");
+  animation-delay:-7s,-7s;
+}
+.elite-property-photo-scene .elite-property-photo-tertiary {
+  background-image:url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85");
+  animation-delay:-14s,-14s;
+}
+.elite-property-photo-scene .elite-property-photo-quaternary {
+  background-image:url("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1400&q=85");
+  animation-delay:-21s,-21s;
+}
+@keyframes elite-hero-four-photo-cycle {
+  0%,4% { opacity:0; }
+  11%,32% { opacity:1; }
+  40%,100% { opacity:0; }
+}
+@keyframes elite-hero-four-photo-drift {
+  0% { transform:scale(1.04) translate3d(-.7%,.2%,0); }
+  100% { transform:scale(1.13) translate3d(.8%,-.7%,0); }
+}
+@media(max-width:560px) {
+  .elite-property-photo-scene .elite-property-photo-layer {
+    animation:elite-hero-four-photo-cycle 28s ease-in-out infinite,
+              elite-hero-four-photo-drift 28s ease-in-out infinite !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .elite-property-photo-scene .elite-property-photo-layer {
+    animation:none !important;
+  }
+  .elite-property-photo-scene .elite-property-photo-primary { opacity:1; }
+  .elite-property-photo-scene .elite-property-photo-secondary,
+  .elite-property-photo-scene .elite-property-photo-tertiary,
+  .elite-property-photo-scene .elite-property-photo-quaternary { opacity:0; }
+}
