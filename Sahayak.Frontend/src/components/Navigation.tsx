@@ -239,20 +239,16 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     navigator.geolocation.getCurrentPosition(async position => {
       try {
         const { latitude, longitude, accuracy } = position.coords
-        // Match PR #12: reverse-geocode the fresh high-accuracy GPS fix at street-level zoom.
-        const response = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
-          { headers: { Accept: 'application/json' } }
-        )
-        if (!response.ok) throw new Error('reverse-geocode-failed')
-        const data = await response.json()
-        const a = data.address || {}
+        // Resolve the live GPS fix into a complete street-level address before showing it.
+        // The shared reverse geocoder includes a fallback provider if Nominatim is unavailable.
+        const result = await reverseGeocode(latitude, longitude)
+        const a = result.address
         const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
         const details: AddressDetails = {
-          formattedAddress: String(data.display_name || [a.house_number, a.road, a.neighbourhood || a.suburb, city, a.state_district, a.state, a.postcode, a.country].filter(Boolean).join(', ')),
+          formattedAddress: result.formattedAddress,
           houseNumber: a.house_number || '',
           road: a.road || a.pedestrian || a.residential || '',
-          neighbourhood: a.neighbourhood || a.quarter || '',
+          neighbourhood: a.neighbourhood || a.quarter || a.residential || '',
           suburb: a.suburb || a.city_district || '',
           city,
           district: a.state_district || a.county || '',
@@ -264,12 +260,12 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           accuracyMeters: Math.round(accuracy)
         }
         if (!details.formattedAddress || !city) throw new Error('address-not-found')
-        // Open the map at the live GPS fix so the user can verify or adjust the pin before saving.
+        // Show the full address immediately; keep the map available for pin adjustment.
         setManualMapPoint({ latitude, longitude })
-        setPendingAddress(null)
-        setManualMapOpen(true)
+        setPendingAddress(details)
+        setManualMapOpen(false)
         setGeoStatus('success')
-        setGeoMessage(lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಪರಿಶೀಲಿಸಿ. ಪಿನ್ ಸರಿಸಿ ದೃಢೀಕರಿಸಬಹುದು.' : 'Check your current location on the map. Move the pin if needed, then confirm.')
+        setGeoMessage(lang === 'kn' ? 'ನಿಮ್ಮ ಪೂರ್ಣ ವಿಳಾಸ ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Your full address is shown below. Review the pin and confirm your location.')
       } catch {
         setGeoStatus('error')
         setGeoMessage(lang === 'kn' ? 'ಪೂರ್ಣ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಸ್ಥಳವನ್ನು ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.' : 'Could not retrieve the full address. Please try GPS again or adjust the map pin.')
