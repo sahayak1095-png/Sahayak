@@ -73,7 +73,7 @@ function App() {
             <span className="development-status-message" aria-hidden="true"><span className="development-status-dot" /> Saha-yak application development is in progress — We are continuously improving your experience.</span>
           </div>
         </div>
-        <main>
+        <main key={currentPage} className="app-page-transition">
           {currentPage === 'home' && <HomePage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'services' && <ServicesPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'request' && <ServiceRequestPage onNavigate={navigate} selectedLocation={selectedLocation} />}
