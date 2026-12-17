@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useLanguage } from '../contexts/LanguageContext'
@@ -114,6 +115,15 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [accountRoles, setAccountRoles] = useState<string[]>([])
   const [adminAccount, setAdminAccount] = useState(false)
   const [locationOpen, setLocationOpen] = useState(false)
+  const [isMobileViewport, setIsMobileViewport] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches)
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 640px)')
+    const updateViewport = () => setIsMobileViewport(media.matches)
+    updateViewport()
+    media.addEventListener('change', updateViewport)
+    return () => media.removeEventListener('change', updateViewport)
+  }, [])
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle')
   const [geoMessage, setGeoMessage] = useState('')
   const [pendingAddress, setPendingAddress] = useState<AddressDetails | null>(null)
@@ -410,6 +420,43 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     setLocationOpen(false)
   }
 
+  const locationPanel = locationOpen ? <div className="location-panel location-panel-portal" id="location-panel">
+            <div className="location-panel-heading"><strong>{lang === 'kn' ? 'ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose your location'}</strong><button type="button" aria-label="Close location selector" onClick={() => setLocationOpen(false)}>×</button></div>
+            <p>{lang === 'kn' ? 'GPS ಬಳಸಿ ಯಾವುದೇ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಸ್ಥಳವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'Use GPS to choose a location anywhere. Service and property availability may vary by area.'}</p>
+            {savedAddress && !pendingAddress && !manualMapOpen && <div className="location-address-review location-saved-address" aria-live="polite">
+              <strong>{lang === 'kn' ? 'ಪ್ರಸ್ತುತ ಆಯ್ಕೆ ಮಾಡಿದ ಪೂರ್ಣ ವಿಳಾಸ' : 'Currently selected full address'}</strong>
+              <p>{savedAddress}</p>
+              <small>{lang === 'kn' ? 'ಈ ಸ್ಥಳವನ್ನು ಈಗಾಗಲೇ ಉಳಿಸಲಾಗಿದೆ.' : 'This location is already saved and selected.'}</small>
+            </div>}
+            <button type="button" className="location-gps-button" onClick={detectCurrentLocation} disabled={geoStatus === 'locating'}>
+              <span aria-hidden="true">{geoStatus === 'locating' ? '◌' : '◎'}</span>
+              {geoStatus === 'locating'
+                ? (lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Detecting your location…')
+                : (lang === 'kn' ? 'ನನ್ನ ಪ್ರಸ್ತುತ ಸ್ಥಳ ಬಳಸಿ' : 'Use my current location')}
+            </button>
+            <button type="button" className="location-gps-button location-map-choice-button" onClick={() => {
+              setPendingAddress(null)
+              setGeoMessage('')
+              setGeoStatus('idle')
+              setManualMapOpen(open => !open)
+            }}>
+              <span aria-hidden="true">⌖</span>
+              {manualMapOpen
+                ? (lang === 'kn' ? 'ನಕ್ಷೆ ಮುಚ್ಚಿ' : 'Close map')
+                : (lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose location on map')}
+            </button>
+            {geoMessage && <p className={`location-gps-message ${geoStatus}`} role="status">{geoMessage}</p>}
+            {manualMapOpen && <div className="location-address-review"><strong>{lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ದೃಢೀಕರಿಸಿ' : 'Confirm your location on the map'}</strong><ConfirmLocationMap latitude={manualMapPoint.latitude} longitude={manualMapPoint.longitude} initialZoom={manualMapPoint.latitude === 20.5937 && manualMapPoint.longitude === 78.9629 ? 5 : 16} lang={lang} onMove={(latitude, longitude) => setManualMapPoint({ latitude, longitude })} /><button type="button" className="location-gps-button" onClick={confirmManualMapPoint} disabled={geoStatus === 'locating'}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ದೃಢೀಕರಿಸಿ' : 'Confirm this location'}</button></div>}
+            {pendingAddress && <div className="location-address-review" aria-live="polite">
+              <strong>{lang === 'kn' ? 'ಪತ್ತೆಯಾದ ಪೂರ್ಣ ವಿಳಾಸ' : 'Detected full address'}</strong>
+              <p>{pendingAddress.formattedAddress}</p>
+              <small>{pendingAddress.latitude.toFixed(6)}, {pendingAddress.longitude.toFixed(6)} · {lang === 'kn' ? `ನಿಖರತೆ ±${pendingAddress.accuracyMeters} ಮೀ` : `±${pendingAddress.accuracyMeters} m accuracy`}</small>
+              <ConfirmLocationMap latitude={pendingAddress.latitude} longitude={pendingAddress.longitude} lang={lang} onMove={updatePendingAddressFromMap} />
+              <button type="button" className="location-gps-button" onClick={confirmDetectedAddress}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ದೃಢೀಕರಿಸಿ' : 'Confirm this location'}</button>
+            </div>}
+            <small className="location-coverage">{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಎಲ್ಲಿಂದಲಾದರೂ ಆಯ್ಕೆಮಾಡಬಹುದು. ಸೇವೆ ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಪ್ರದೇಶವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'You can select a location anywhere. Service and property availability depends on the area.'}</small>
+          </div> : null
+
   return (
     <div className="nav">
       <button className="brand" onClick={() => handleNavigate('home')} aria-label="Sahayak home">
@@ -483,7 +530,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           <button type="button" className="location-trigger" title={savedAddress || selectedLocation} aria-label={`${lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'Your location'}: ${selectedLocation}${savedAddress ? `. ${savedAddress}` : ''}`} aria-expanded={locationOpen} aria-controls="location-panel" onClick={() => { setLocationOpen(open => !open); setGeoMessage(''); setGeoStatus('idle') }}>
             <span className="location-pin">⌖</span><span className="location-trigger-copy"><small>{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'YOUR LOCATION'}</small><strong>{selectedLocation}</strong></span><span className="location-chevron" aria-hidden="true">⌄</span>
           </button>
-          {locationOpen && <div className="location-panel" id="location-panel">
+          {!isMobileViewport && locationOpen && <div className="location-panel" id="location-panel">
             <div className="location-panel-heading"><strong>{lang === 'kn' ? 'ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose your location'}</strong><button type="button" aria-label="Close location selector" onClick={() => setLocationOpen(false)}>×</button></div>
             <p>{lang === 'kn' ? 'GPS ಬಳಸಿ ಯಾವುದೇ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಸ್ಥಳವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'Use GPS to choose a location anywhere. Service and property availability may vary by area.'}</p>
             {savedAddress && !pendingAddress && !manualMapOpen && <div className="location-address-review location-saved-address" aria-live="polite">
@@ -528,5 +575,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         </div>
       </div>
     </div>
+    {isMobileViewport && locationPanel && createPortal(locationPanel, document.body)}
   )
 }
