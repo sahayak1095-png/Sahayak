@@ -25,6 +25,7 @@ const serviceCategories: { icon: VisualIconName; title: string; kannada: string;
 export default function HomePage({ onNavigate, selectedLocation }: HomePageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
+  const [animatedCategoryCount, setAnimatedCategoryCount] = useState(0)
   useEffect(() => {
     const root = document.querySelector('.new-home')
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -50,6 +51,33 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
     }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' })
     targets.forEach(target => observer.observe(target))
     return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const counter = document.querySelector('.service-count-chip strong')
+    if (!counter) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      setAnimatedCategoryCount(serviceCategories.length)
+      return
+    }
+    let frame = 0
+    let startedAt = 0
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      const animate = (now: number) => {
+        if (!startedAt) startedAt = now
+        const progress = Math.min((now - startedAt) / 800, 1)
+        setAnimatedCategoryCount(Math.round(serviceCategories.length * progress))
+        if (progress < 1) frame = window.requestAnimationFrame(animate)
+      }
+      frame = window.requestAnimationFrame(animate)
+      observer.disconnect()
+    }, { threshold: 0.8 })
+    observer.observe(counter)
+    return () => {
+      observer.disconnect()
+      window.cancelAnimationFrame(frame)
+    }
   }, [])
 
   const [showLandBuyerForm, setShowLandBuyerForm] = useState(false)
@@ -199,7 +227,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
 
       <section className="new-section new-category-section">
         <div className="new-section-heading compact-heading">
-          <span className="new-eyebrow"><i />{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'EVERYDAY SERVICES'} <span className="service-count-chip"><strong>10</strong> {kn ? 'ವಿಭಾಗಗಳು' : 'categories'}</span></span>
+          <span className="new-eyebrow"><i />{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'EVERYDAY SERVICES'} <span className="service-count-chip"><strong>{animatedCategoryCount}</strong> {kn ? 'ವಿಭಾಗಗಳು' : 'categories'}</span></span>
           <h2>{kn ? 'ನಿಮ್ಮ ಕೆಲಸಕ್ಕೆ ಸರಿಯಾದ ಸಹಾಯ' : 'Help for the jobs on your list.'}</h2>
         </div>
         <div className="new-category-grid">
