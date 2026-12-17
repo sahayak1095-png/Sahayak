@@ -94,6 +94,8 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
         <div className="elite-property-hero-art elite-property-photo-scene" aria-label="Animated property photography background">
           <div className="elite-property-photo-layer elite-property-photo-primary" />
           <div className="elite-property-photo-layer elite-property-photo-secondary" />
+          <div className="elite-property-photo-layer elite-property-photo-tertiary" />
+          <div className="elite-property-photo-layer elite-property-photo-quaternary" />
           <div className="elite-property-photo-overlay" />
           <span className="elite-photo-label">ELITE PROPERTIES</span>
           <span className="elite-art-caption">A PLACE TO BELONG. AN INVESTMENT TO VALUE.</span>
