@@ -3532,11 +3532,17 @@ footer {
 .nav .brand-sub { color: rgba(235,249,240,.78); text-align: left; }
 .nav > .controls { flex: 0 1 auto; margin-left: 0; }
 .controls > .nav-links { flex: 0 1 auto; justify-content: center; }
-.nav-links .account-menu-wrap { margin: 0; }
-.nav-links .account-menu-trigger { min-height: 38px; padding: 4px 10px; border-color: rgba(231,249,237,.32); border-radius: 999px; background: rgba(255,255,255,.10); color: #fff; box-shadow: none; }
-.nav-links .account-menu-trigger:hover, .nav-links .account-menu-trigger.is-open { border-color: rgba(255,255,255,.7); background: rgba(255,255,255,.18); }
-.nav-links .account-menu-avatar { background: rgba(255,255,255,.18); color: #fff; }
-.nav-links .account-menu-trigger-copy strong, .nav-links .account-menu-chevron { color: #fff; }
+.controls > .account-menu-wrap { margin: 0; }
+.controls > .account-menu-wrap .account-menu-trigger { min-height: 38px; padding: 4px 10px; border-color: rgba(231,249,237,.32); border-radius: 999px; background: rgba(255,255,255,.10); color: #fff; box-shadow: none; }
+.controls > .account-menu-wrap .account-menu-trigger:hover, .controls > .account-menu-wrap .account-menu-trigger.is-open { border-color: rgba(255,255,255,.7); background: rgba(255,255,255,.18); }
+.controls > .account-menu-wrap .account-menu-avatar { background: rgba(255,255,255,.18); color: #fff; }
+.controls > .account-menu-wrap .account-menu-trigger-copy strong, .controls > .account-menu-wrap .account-menu-chevron { color: #fff; }
 .nav-links button.navlink { color: rgba(255,255,255,.84); }
 .nav-links button.navlink.on, .nav-links button.navlink:hover { color: #fff; }
-@media (max-width: 720px) { .nav > .brand { margin-right: auto; } .controls > .nav-links.open .account-menu-wrap { width: 100%; padding: 8px 0 0; } .controls > .nav-links.open .account-menu-trigger { min-height: 44px; width: 100%; justify-content: flex-start; border-radius: 12px; } .controls > .nav-links.open .account-dropdown { position: fixed; top: 72px; right: 10px; width: min(330px, calc(100vw - 20px)); max-height: calc(100dvh - 90px); } }
+@media (max-width: 720px) {
+  .nav > .brand { margin-right: auto; }
+  .controls > .account-menu-wrap { grid-area: account; width: 100%; min-width: 0; justify-self: stretch; }
+  .controls > .account-menu-wrap .account-menu-trigger { min-height: 48px; width: 100%; max-width: none; justify-content: center; }
+  .controls > .account-menu-wrap .account-menu-trigger-copy strong { max-width: 100%; }
+  .controls > .account-menu-wrap .account-dropdown { position: fixed; top: 72px; right: 10px; width: min(330px, calc(100vw - 20px)); max-height: calc(100dvh - 90px); }
+}
