@@ -4002,3 +4002,53 @@ html, body {
     max-width: 72px !important;
   }
 }
+
+
+/* Full-width Saha-yak header: restore the mixed-colour animated surface.
+   This final override intentionally follows the shared-shell white nav rules. */
+.nav {
+  background-color: #bfe9df !important;
+  background-image:
+    radial-gradient(ellipse at 8% 18%, rgba(255,255,255,.72) 0%, transparent 32%),
+    radial-gradient(ellipse at 88% 82%, rgba(255,255,255,.52) 0%, transparent 30%),
+    linear-gradient(112deg,
+      #9de2d2 0%,
+      #a9d8f2 20%,
+      #c7c0f0 39%,
+      #edc5dc 58%,
+      #f5d39d 78%,
+      #a5dfcf 100%) !important;
+  background-size: 100% 100%, 100% 100%, 320% 320% !important;
+  background-position: 0 0, 0 0, 0% 50% !important;
+  animation: sahayak-header-colour-flow 14s ease-in-out infinite !important;
+  border-bottom: 1px solid rgba(44, 91, 91, .2) !important;
+  box-shadow: 0 10px 30px rgba(48, 70, 111, .12) !important;
+  backdrop-filter: saturate(125%) blur(16px);
+  -webkit-backdrop-filter: saturate(125%) blur(16px);
+}
+.nav::before {
+  background:
+    linear-gradient(105deg, transparent 18%, rgba(255,255,255,.34) 48%, transparent 72%),
+    radial-gradient(circle at 50% 0%, rgba(255,255,255,.22), transparent 55%) !important;
+  background-size: 220% 100%, 100% 100% !important;
+  animation: sahayak-header-colour-shimmer 9s ease-in-out infinite !important;
+}
+.nav > .brand,
+.nav > .controls {
+  position: relative;
+  z-index: 2;
+}
+@keyframes sahayak-header-colour-flow {
+  0%, 100% { background-position: 0 0, 0 0, 0% 50%; }
+  50% { background-position: 0 0, 0 0, 100% 50%; }
+}
+@keyframes sahayak-header-colour-shimmer {
+  0%, 100% { background-position: 120% 0, 0 0; }
+  50% { background-position: -20% 0, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav,
+  .nav::before {
+    animation: none !important;
+  }
+}
