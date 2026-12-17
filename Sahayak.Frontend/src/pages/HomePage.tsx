@@ -22,6 +22,13 @@ const serviceCategories: { icon: VisualIconName; title: string; kannada: string;
   { icon: 'box', title: 'Moving & Shifting', kannada: 'ಮನೆ ಬದಲಾವಣೆ', subtitle: 'Help with moving and relocation' }
 ]
 
+function LiveUpdateImage({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false)
+  useEffect(() => setFailed(false), [src])
+  if (failed) return <div className="live-update-image-fallback" role="img" aria-label="Image unavailable"><span>SAHA-YAK</span><small>Image unavailable</small></div>
+  return <img className="live-update-image" src={src} alt="" loading="lazy" onError={() => setFailed(true)} />
+}
+
 export default function HomePage({ onNavigate, selectedLocation }: HomePageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
@@ -214,7 +221,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
         </div>
         <div className="live-updates-grid">
           {liveUpdates.map(item => <article className="live-update-card" key={item.id}>
-            {item.imageUrl && <img src={item.imageUrl} alt="" loading="lazy" />}
+            {item.imageUrl && <LiveUpdateImage src={item.imageUrl} />}
             <div className="live-update-card-content">
               <div className="live-update-meta"><span>{item.category}</span><time>{new Date(item.publishedAt || item.createdAt).toLocaleDateString(kn ? 'kn-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</time></div>
               <h3>{item.title}</h3><p>{item.description}</p>
