@@ -3230,3 +3230,11 @@ footer {
 @keyframes accountDropdownIn{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:640px){.account-menu-trigger{min-height:40px;padding:4px 7px 4px 4px;gap:6px}.account-menu-avatar{width:30px;height:30px;flex-basis:30px}.account-menu-trigger-copy small{display:none}.account-menu-trigger-copy strong{max-width:70px;font-size:11px}.account-dropdown{position:fixed;top:72px;right:10px;width:min(330px,calc(100vw - 20px));max-height:calc(100dvh - 90px)}}
 @media(prefers-reduced-motion:reduce){.account-dropdown,.account-menu-chevron{animation:none;transition:none}}
+
+
+/* Consistent close control for account dropdown */
+.account-dropdown-topbar{display:flex;align-items:center;justify-content:space-between;padding:3px 5px 8px 9px;border-bottom:1px solid #edf2ee;margin-bottom:4px}
+.account-dropdown-topbar strong{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#839187}
+.account-dropdown-topbar button{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:9px;background:#f1f5f2;color:#456354;font-size:22px;line-height:1;cursor:pointer}
+.account-dropdown-topbar button:hover{background:#e5efe8;color:#173f35}
+.account-dropdown-topbar button:focus-visible{outline:2px solid #4b9b73;outline-offset:2px}
