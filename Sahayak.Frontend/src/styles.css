@@ -3597,3 +3597,32 @@ footer {
   padding-left: 0 !important;
   text-align: left !important;
 }
+
+
+/* Compact location review so the confirm action is visible without excessive scrolling. */
+.location-panel {
+  max-height: min(76vh, 620px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+}
+.location-panel > p { margin: 3px 0 8px; line-height: 1.35; }
+.location-panel .location-gps-button { min-height: 38px; margin: 5px 0 7px; padding: 8px 10px; }
+.location-panel .location-address-review { gap: 5px; margin: 7px 0; padding: 9px; }
+.location-panel .location-address-review p { line-height: 1.35; }
+.location-panel .location-map-wrap { margin: 6px 0 7px; }
+.location-panel .location-map { height: 145px; }
+.location-panel .location-map-wrap > small { padding: 5px 8px; font-size: 10px; }
+.location-panel .location-coverage { padding-top: 7px; }
+@media (max-width: 640px) {
+  .location-panel {
+    position: fixed;
+    top: auto;
+    right: 10px;
+    bottom: 10px;
+    width: min(360px, calc(100vw - 20px));
+    max-height: min(72dvh, 560px);
+    border-radius: 15px;
+  }
+  .location-panel .location-map { height: 135px; }
+}
