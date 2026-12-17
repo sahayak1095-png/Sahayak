@@ -3194,3 +3194,39 @@ footer {
 .notification-item > span:last-child { display:grid; gap:4px; min-width:0; }
 .notification-item strong { font-size:12px; }
 .notification-item small { color:#617267; font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
+
+
+/* Role-aware profile dropdown */
+.account-menu-wrap{position:relative;display:flex;align-items:center;z-index:80}
+.account-menu-trigger{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 10px 5px 6px;border:1px solid rgba(24,75,57,.13);border-radius:14px;background:#fff;color:#173f35;cursor:pointer;transition:border-color .18s,box-shadow .18s,background .18s}
+.account-menu-trigger:hover,.account-menu-trigger.is-open{border-color:#77ad91;background:#f6fbf7;box-shadow:0 5px 16px rgba(21,72,53,.08)}
+.account-menu-avatar{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:11px;background:linear-gradient(145deg,#17685c,#123f3a);color:#fff;font-size:14px;font-weight:800}
+.account-menu-avatar.large{width:40px;height:40px;flex-basis:40px;border-radius:13px}
+.account-menu-trigger-copy{display:grid;gap:2px;text-align:left}
+.account-menu-trigger-copy small{font-size:8px;letter-spacing:.12em;font-weight:800;color:#819188}
+.account-menu-trigger-copy strong{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.account-menu-chevron{font-size:17px;color:#668075;transition:transform .18s}
+.account-menu-trigger.is-open .account-menu-chevron{transform:rotate(180deg)}
+.account-dropdown{position:absolute;top:calc(100% + 11px);right:0;width:min(330px,calc(100vw - 24px));max-height:min(72vh,590px);overflow:auto;padding:10px;border:1px solid #e1eae3;border-radius:19px;background:#fff;box-shadow:0 20px 55px rgba(15,49,36,.2);color:#183e32;animation:accountDropdownIn .18s ease-out}
+.account-dropdown-identity{display:flex;align-items:center;gap:11px;padding:10px 9px 13px;border-bottom:1px solid #edf2ee}
+.account-dropdown-identity>span:last-child{display:grid;gap:3px;min-width:0}
+.account-dropdown-identity strong{font-size:13px;overflow-wrap:anywhere}
+.account-dropdown-identity small{font-size:11px;color:#77877e}
+.account-dropdown-section{padding:14px 9px 6px;font-size:9px;letter-spacing:.13em;font-weight:850;color:#8b9a91}
+.account-dropdown-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 9px;border:0;border-radius:12px;background:transparent;color:#23483b;text-align:left;cursor:pointer}
+.account-dropdown-item:hover{background:#f1f7f2}
+.account-dropdown-item>span:first-child{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:#edf6ef;color:#247052;font-size:17px;font-weight:800}
+.account-dropdown-item>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
+.account-dropdown-item strong{font-size:12px}
+.account-dropdown-item small{font-size:10px;line-height:1.35;color:#78877e}
+.account-dropdown-item>b{color:#739181}
+.account-dropdown-divider{height:1px;margin:7px 3px;background:#edf1ed}
+.account-dropdown-item.danger{color:#a33b34}
+.account-dropdown-item.danger>span:first-child{background:#fff0ee;color:#b23b32}
+.account-dropdown-welcome{padding:13px 11px 15px}
+.account-dropdown-welcome strong{font-size:15px}
+.account-dropdown-welcome p{margin:6px 0 0;color:#718078;font-size:12px;line-height:1.5}
+.account-dropdown-login{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;border:0;border-radius:12px;background:linear-gradient(110deg,#123f3a,#247763);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+@keyframes accountDropdownIn{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:640px){.account-menu-trigger{min-height:40px;padding:4px 7px 4px 4px;gap:6px}.account-menu-avatar{width:30px;height:30px;flex-basis:30px}.account-menu-trigger-copy small{display:none}.account-menu-trigger-copy strong{max-width:70px;font-size:11px}.account-dropdown{position:fixed;top:72px;right:10px;width:min(330px,calc(100vw - 20px));max-height:calc(100dvh - 90px)}}
+@media(prefers-reduced-motion:reduce){.account-dropdown,.account-menu-chevron{animation:none;transition:none}}
