@@ -135,25 +135,36 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     try { return JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')?.formattedAddress || '' } catch { return '' }
   })
 
-  useEffect(() => subscribeToAuthState(user => {
-    setSignedInUser(user)
-    setAccountRoles([])
-    setAdminAccount(false)
-    if (!user) return
+  useEffect(() => {
     let active = true
-    void (async () => {
-      try {
-        const token = await user.getIdTokenResult(true)
-        if (!active) return
-        if (token.claims.admin === true) { setAdminAccount(true); return }
-        const profile = await marketplaceAPI.getMyProfile()
-        if (active) setAccountRoles(profile.roles || [])
-      } catch {
-        if (active) setAccountRoles([])
-      }
-    })()
-    return () => { active = false }
-  }), [])
+    const unsubscribe = subscribeToAuthState(user => {
+      setSignedInUser(user)
+      setAccountRoles([])
+      setAdminAccount(false)
+      if (!user) return
+      void (async () => {
+        try {
+          const token = await user.getIdTokenResult(true)
+          if (!active) return
+          if (token.claims.admin === true) { setAdminAccount(true); return }
+          const profile = await marketplaceAPI.getMyProfile()
+          if (active) setAccountRoles(profile.roles || [])
+        } catch {
+          if (active) setAccountRoles([])
+        }
+      })()
+    })
+    return () => { active = false; unsubscribe() }
+  }, [])
+
+  useEffect(() => {
+    if (!accountMenuOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAccountMenuOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [accountMenuOpen])
 
   const openWorkspace = (role?: string) => {
     if (role) localStorage.setItem('sahayak-active-role', role)
@@ -458,7 +469,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         </div>
         <div className="account-menu-wrap">
           <button type="button" className={`account-menu-trigger ${accountMenuOpen ? 'is-open' : ''}`} aria-expanded={accountMenuOpen} aria-haspopup="menu" onClick={() => setAccountMenuOpen(open => !open)}>
-            <span className="account-menu-avatar">{(signedInUser?.displayName || signedInUser?.phoneNumber || 'S').replace(/[^a-z0-9]/gi, '').slice(-1).toUpperCase()}</span>
+            <span className="account-menu-avatar">{(signedInUser?.displayName || signedInUser?.phoneNumber || 'S').replace(/[^a-z0-9]/gi, '').slice(0, 1).toUpperCase()}</span>
             <span className="account-menu-trigger-copy"><small>{signedInUser ? (lang === 'kn' ? 'ನನ್ನ ಖಾತೆ' : 'MY ACCOUNT') : (lang === 'kn' ? 'ಸ್ವಾಗತ' : 'WELCOME')}</small><strong>{signedInUser ? (signedInUser.displayName || (lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'My account')) : (lang === 'kn' ? 'ಲಾಗಿನ್' : 'Login')}</strong></span>
             <span className="account-menu-chevron" aria-hidden="true">⌄</span>
           </button>
