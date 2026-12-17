@@ -4371,3 +4371,22 @@ html, body {
 .live-update-image-fallback span { font-size: 14px; font-weight: 800; letter-spacing: .16em; }
 .live-update-image-fallback small { font-size: 11px; color: #61766d; }
 @media (max-width: 600px) { .live-update-image, .live-update-image-fallback { width: 112px; height: 100%; min-height: 150px; } }
+
+
+/* Reduce the vertical gap between Live Updates and the next homepage section. */
+.new-home > .new-section.live-updates-section {
+  padding-top: 24px;
+  padding-bottom: 12px;
+}
+.new-home > .new-section.live-updates-section + .new-section {
+  padding-top: 24px;
+}
+@media (max-width: 640px) {
+  .new-home > .new-section.live-updates-section {
+    padding-top: 18px;
+    padding-bottom: 8px;
+  }
+  .new-home > .new-section.live-updates-section + .new-section {
+    padding-top: 18px;
+  }
+}
