@@ -320,6 +320,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     try {
       const refreshed = await reverseGeocode(pendingAddress.latitude, pendingAddress.longitude)
       const a = refreshed.address
+      if (!isUttaraKannada(a)) { setGeoStatus('error'); setGeoMessage(locationOutsideDistrictMessage(lang)); return }
       const city = a.city || a.town || a.village || a.municipality || address.city
       address = { ...address, formattedAddress: refreshed.formattedAddress, houseNumber: a.house_number || '', road: a.road || a.pedestrian || '', neighbourhood: a.neighbourhood || a.quarter || a.residential || '', suburb: a.suburb || a.city_district || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || address.country }
     } catch {
@@ -328,7 +329,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     localStorage.setItem('sahayak-location-details', JSON.stringify(address))
     setSavedAddress(address.formattedAddress)
     onLocationChange(getPreferredLocation(address))
-    setLocationSearch('')
     const user = getCurrentFirebaseUser()
     if (user) {
       try {
@@ -382,7 +382,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         </nav>
 
         <div className="location-picker">
-          <button type="button" className="location-trigger" title={savedAddress || selectedLocation} aria-label={`${lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'Your location'}: ${selectedLocation}${savedAddress ? `. ${savedAddress}` : ''}`} aria-expanded={locationOpen} aria-controls="location-panel" onClick={() => { setLocationOpen(open => !open); setLocationSearch(''); setGeoMessage(''); setGeoStatus('idle') }}>
+          <button type="button" className="location-trigger" title={savedAddress || selectedLocation} aria-label={`${lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'Your location'}: ${selectedLocation}${savedAddress ? `. ${savedAddress}` : ''}`} aria-expanded={locationOpen} aria-controls="location-panel" onClick={() => { setLocationOpen(open => !open); setGeoMessage(''); setGeoStatus('idle') }}>
             <span className="location-pin">⌖</span><span className="location-trigger-copy"><small>{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'YOUR LOCATION'}</small><strong>{selectedLocation}</strong></span><span className="location-chevron" aria-hidden="true">⌄</span>
           </button>
           {locationOpen && <div className="location-panel" id="location-panel">
