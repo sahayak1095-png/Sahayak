@@ -111,6 +111,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const { lang, setLang, t } = useLanguage()
   const [navOpen, setNavOpen] = useState(false)
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+  const accountMenuRef = useRef<HTMLDivElement>(null)
   const [signedInUser, setSignedInUser] = useState<User | null>(() => getCurrentFirebaseUser())
   const [accountRoles, setAccountRoles] = useState<string[]>([])
   const [adminAccount, setAdminAccount] = useState(false)
@@ -159,11 +160,13 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
 
   useEffect(() => {
     if (!accountMenuOpen) return
+    const closeOnOutside = (event: MouseEvent) => { if (accountMenuRef.current && !accountMenuRef.current.contains(event.target as Node)) setAccountMenuOpen(false) }
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setAccountMenuOpen(false)
     }
+    document.addEventListener('mousedown', closeOnOutside)
     window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
+    return () => { document.removeEventListener('mousedown', closeOnOutside); window.removeEventListener('keydown', closeOnEscape) }
   }, [accountMenuOpen])
 
   const openWorkspace = (role?: string) => {
@@ -467,13 +470,14 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             <small className="location-attribution">Search data © OpenStreetMap contributors</small>
           </div>}
         </div>
-        <div className="account-menu-wrap">
+        <div className="account-menu-wrap" ref={accountMenuRef}>
           <button type="button" className={`account-menu-trigger ${accountMenuOpen ? 'is-open' : ''}`} aria-expanded={accountMenuOpen} aria-haspopup="menu" onClick={() => setAccountMenuOpen(open => !open)}>
             <span className="account-menu-avatar">{(signedInUser?.displayName || signedInUser?.phoneNumber || 'S').replace(/[^a-z0-9]/gi, '').slice(0, 1).toUpperCase()}</span>
             <span className="account-menu-trigger-copy"><small>{signedInUser ? (lang === 'kn' ? 'ನನ್ನ ಖಾತೆ' : 'MY ACCOUNT') : (lang === 'kn' ? 'ಸ್ವಾಗತ' : 'WELCOME')}</small><strong>{signedInUser ? (signedInUser.displayName || (lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'My account')) : (lang === 'kn' ? 'ಲಾಗಿನ್' : 'Login')}</strong></span>
             <span className="account-menu-chevron" aria-hidden="true">⌄</span>
           </button>
           {accountMenuOpen && <div className="account-dropdown" role="menu" aria-label={lang === 'kn' ? 'ಖಾತೆ ಮೆನು' : 'Account menu'}>
+            <div className="account-dropdown-topbar"><strong>{lang === 'kn' ? 'ಖಾತೆ' : 'Account'}</strong><button type="button" aria-label={lang === 'kn' ? 'ಮುಚ್ಚಿ' : 'Close account menu'} onClick={() => setAccountMenuOpen(false)}>×</button></div>
             {signedInUser ? <>
               <div className="account-dropdown-identity"><span className="account-menu-avatar large">{(signedInUser.displayName || signedInUser.phoneNumber || 'S').replace(/[^a-z0-9]/gi, '').slice(-1).toUpperCase()}</span><span><strong>{signedInUser.displayName || (lang === 'kn' ? 'ಸಹಾಯಕ ಬಳಕೆದಾರ' : 'Saha-yak member')}</strong><small>{signedInUser.phoneNumber || signedInUser.email || ''}</small></span></div>
               <button role="menuitem" className="account-dropdown-item" onClick={() => handleNavigate('profile')}><span>◉</span><span><strong>{lang === 'kn' ? 'ನನ್ನ ಪ್ರೊಫೈಲ್' : 'My profile'}</strong><small>{lang === 'kn' ? 'ವಿವರಗಳು ಮತ್ತು ಪಾತ್ರಗಳನ್ನು ನಿರ್ವಹಿಸಿ' : 'Personal details and account roles'}</small></span></button>
