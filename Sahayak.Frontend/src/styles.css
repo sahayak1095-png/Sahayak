@@ -3469,3 +3469,57 @@ footer {
     height: 26px;
   }
 }
+
+
+/* Elite Properties: continuous cinematic property video in the hero. */
+.elite-property-video {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 390px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #153c35, #b08b4d 55%, #203d35);
+  box-shadow: 0 24px 60px rgba(15, 35, 30, .24);
+}
+.elite-property-video-media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.elite-property-video-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(5, 20, 17, .08), rgba(5, 20, 17, .42));
+  pointer-events: none;
+}
+.elite-video-label {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .22em;
+  text-shadow: 0 2px 12px rgba(0,0,0,.45);
+}
+.elite-property-video .elite-art-caption {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 22px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-shadow: 0 2px 12px rgba(0,0,0,.6);
+}
+@media (max-width: 720px) {
+  .elite-property-video { min-height: 260px; border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elite-property-video-media { display: none; }
+}
