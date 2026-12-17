@@ -28,8 +28,12 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
   const kn = lang === 'kn'
   const currentUser = getCurrentFirebaseUser()
   const [form, setForm] = useState({ ...emptyForm, city: selectedLocation, name: currentUser?.displayName || '', phone: currentUser?.phoneNumber?.replace(/\D/g, '').slice(-10) || '' })
-  const [category, setCategory] = useState('')
-  const [selectedServices, setSelectedServices] = useState<string[]>([])
+  const [category, setCategory] = useState(() => {
+    try { const pending = JSON.parse(localStorage.getItem('sahayak-selected-service') || 'null'); return typeof pending?.category === 'string' ? pending.category : '' } catch { return '' }
+  })
+  const [selectedServices, setSelectedServices] = useState<string[]>(() => {
+    try { const pending = JSON.parse(localStorage.getItem('sahayak-selected-service') || 'null'); return Array.isArray(pending?.selectedServices) ? pending.selectedServices.filter((item: unknown): item is string => typeof item === 'string') : [] } catch { return [] }
+  })
   const [step, setStep] = useState(0)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -42,6 +46,12 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
   useEffect(() => {
     setForm(current => ({ ...current, city: selectedLocation }))
   }, [selectedLocation])
+
+  // Keep the selected homepage/services-page choice in the booking flow,
+  // including while authentication redirects the user to onboarding.
+  useEffect(() => {
+    try { localStorage.removeItem('sahayak-selected-service') } catch { /* Ignore unavailable storage. */ }
+  }, [])
 
   useEffect(() => {
     let active = true
