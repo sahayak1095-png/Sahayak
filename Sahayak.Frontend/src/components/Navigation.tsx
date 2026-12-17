@@ -126,6 +126,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     return { latitude: 20.5937, longitude: 78.9629 }
   })
   const accountAddressLoaded = useRef(false)
+  const pendingMapGeocodeSequence = useRef(0)
   const [savedAddress, setSavedAddress] = useState(() => {
     try { return JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')?.formattedAddress || '' } catch { return '' }
   })
@@ -191,6 +192,8 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         // A location selected on this device is authoritative; never replace it during navigation.
         if (cached?.city && cached?.formattedAddress) {
           setSavedAddress(cached.formattedAddress)
+          // Restore the visible selected locality from the same saved coordinates/address as the map pin.
+          onLocationChange(getPreferredLocation(cached))
           await marketplaceAPI.saveMyAddress(cached).catch(() => undefined)
           return
         }
@@ -294,6 +297,45 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       setGeoMessage(lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿನ ಸ್ಥಳ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Review the selected map location and confirm it.')
     } catch { setGeoStatus('error'); setGeoMessage(lang === 'kn' ? 'ಈ ಸ್ಥಳದ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ಪಿನ್ ಬೇರೆ ಸ್ಥಳಕ್ಕೆ ಸರಿಸಿ.' : 'Could not find an address for this point. Move the pin to another nearby spot and try again.') }
   }
+  const updatePendingAddressFromMap = async (latitude: number, longitude: number) => {
+    const requestId = ++pendingMapGeocodeSequence.current
+    setPendingAddress(current => current ? {
+      ...current,
+      latitude,
+      longitude,
+      formattedAddress: lang === 'kn' ? 'ಆಯ್ಕೆ ಮಾಡಿದ ಪಿನ್ ವಿಳಾಸಕ್ಕೆ ಹೊಂದಿಸಲಾಗುತ್ತಿದೆ…' : 'Updating address for selected pin…'
+    } : current)
+    try {
+      const result = await reverseGeocode(latitude, longitude)
+      if (requestId !== pendingMapGeocodeSequence.current) return
+      const a = result.address
+      const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
+      setPendingAddress(current => current ? {
+        ...current,
+        formattedAddress: result.formattedAddress,
+        houseNumber: a.house_number || '',
+        road: a.road || a.pedestrian || a.residential || '',
+        neighbourhood: a.neighbourhood || a.quarter || a.residential || '',
+        suburb: a.suburb || a.city_district || '',
+        city: city || current.city,
+        district: a.state_district || a.county || '',
+        state: a.state || '',
+        postcode: a.postcode || '',
+        country: a.country || current.country,
+        latitude,
+        longitude
+      } : current)
+    } catch {
+      if (requestId !== pendingMapGeocodeSequence.current) return
+      setPendingAddress(current => current ? {
+        ...current,
+        formattedAddress: lang === 'kn'
+          ? `ಆಯ್ಕೆ ಮಾಡಿದ ಪಿನ್: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`
+          : `Selected map pin: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`
+      } : current)
+    }
+  }
+
   const confirmDetectedAddress = async () => {
     if (!pendingAddress) return
     let address: SavedAccountAddress = pendingAddress as SavedAccountAddress
@@ -411,7 +453,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
               <strong>{lang === 'kn' ? 'ಪತ್ತೆಯಾದ ಪೂರ್ಣ ವಿಳಾಸ' : 'Detected full address'}</strong>
               <p>{pendingAddress.formattedAddress}</p>
               <small>{pendingAddress.latitude.toFixed(6)}, {pendingAddress.longitude.toFixed(6)} · {lang === 'kn' ? `ನಿಖರತೆ ±${pendingAddress.accuracyMeters} ಮೀ` : `±${pendingAddress.accuracyMeters} m accuracy`}</small>
-              <ConfirmLocationMap latitude={pendingAddress.latitude} longitude={pendingAddress.longitude} lang={lang} onMove={(latitude, longitude) => setPendingAddress(current => current ? { ...current, latitude, longitude, accuracyMeters: current.accuracyMeters } : current)} />
+              <ConfirmLocationMap latitude={pendingAddress.latitude} longitude={pendingAddress.longitude} lang={lang} onMove={updatePendingAddressFromMap} />
               <button type="button" className="location-gps-button" onClick={confirmDetectedAddress}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ದೃಢೀಕರಿಸಿ' : 'Confirm this location'}</button>
             </div>}
             <small className="location-coverage">{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಎಲ್ಲಿಂದಲಾದರೂ ಆಯ್ಕೆಮಾಡಬಹುದು. ಸೇವೆ ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಪ್ರದೇಶವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'You can select a location anywhere. Service and property availability depends on the area.'}</small>
