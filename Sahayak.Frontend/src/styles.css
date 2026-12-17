@@ -3662,39 +3662,30 @@ footer {
   }
 }
 
-/* Mobile location detection popup: center it in the viewport instead of anchoring
-   it to the header controls, whose width changes across phone sizes. */
+
+/* Mobile location chooser is rendered in document.body, outside header stacking contexts. */
 @media (max-width: 640px) {
-  .location-picker > .location-panel,
-  .nav > .controls .location-picker > .location-panel {
+  .location-panel-portal {
     position: fixed !important;
-    z-index: 10000 !important;
-    top: auto !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: max(12px, env(safe-area-inset-bottom)) !important;
-    transform: translateX(-50%) !important;
-    width: calc(100vw - 24px) !important;
+    z-index: 20000 !important;
+    top: var(--sahayak-header-bottom, 76px) !important;
+    bottom: auto !important;
+    left: 12px !important;
+    right: 12px !important;
+    transform: none !important;
+    width: auto !important;
     max-width: 480px !important;
-    max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom))) !important;
-    min-width: 0 !important;
-    margin: 0 !important;
+    max-height: calc(100dvh - var(--sahayak-header-bottom, 76px) - 12px - env(safe-area-inset-bottom)) !important;
+    margin-inline: auto !important;
     box-sizing: border-box !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
     overscroll-behavior: contain;
     border-radius: 16px !important;
   }
-
-  .location-picker > .location-panel *,
-  .nav > .controls .location-picker > .location-panel * {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .location-picker > .location-panel .location-map,
-  .nav > .controls .location-picker > .location-panel .location-map {
+  .location-panel-portal .location-map {
     width: 100% !important;
     max-width: 100% !important;
+    height: 130px !important;
   }
 }
