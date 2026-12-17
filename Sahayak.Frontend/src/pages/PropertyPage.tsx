@@ -94,6 +94,8 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
         <div className="elite-property-hero-art elite-property-photo-scene" aria-label="Animated property photography background">
           <div className="elite-property-photo-layer elite-property-photo-primary" />
           <div className="elite-property-photo-layer elite-property-photo-secondary" />
+          <div className="elite-property-photo-layer elite-property-photo-tertiary" />
+          <div className="elite-property-photo-layer elite-property-photo-quaternary" />
           <div className="elite-property-photo-overlay" />
           <span className="elite-photo-label">ELITE PROPERTIES</span>
           <span className="elite-art-caption">A PLACE TO BELONG. AN INVESTMENT TO VALUE.</span>
@@ -107,7 +109,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
       {intent === 'sell' && <div id="property-listing" className="property-listing-target"><PropertyListingForm onNavigate={onNavigate} defaultCity={selectedLocation} /></div>}
       <section className="new-inner-section" id="property-results">
         <div className="new-results-heading"><div><span className="new-eyebrow"><i />{kn ? 'ಆಸ್ತಿ ವಿಭಾಗಗಳು' : 'EXPLORE PROPERTY'}</span><h2>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕ ಆಸ್ತಿ' : 'Explore by property type.'}</h2></div></div>
-        <div className="property-type-grid">
+        <div className="property-type-grid property-category-grid">
           {propertyCards.map(item => <button className="property-type-card" key={item.title} onClick={() => { setType(item.filter); window.scrollTo({ top: 300, behavior: 'smooth' }) }}><span className="property-type-icon"><VisualIcon name={item.icon} size={25} /></span><b>{kn ? (item.title === 'Agricultural land' ? 'ಕೃಷಿ ಭೂಮಿ' : item.title === 'Residential plots' ? 'ವಸತಿ ನಿವೇಶನ' : item.title === 'Houses & villas' ? 'ಮನೆಗಳು ಮತ್ತು ವಿಲ್ಲಾಗಳು' : 'ವಾಣಿಜ್ಯ ಆಸ್ತಿ') : item.title}</b><small>{item.sub}</small><em>{kn ? 'ಅನ್ವೇಷಿಸಿ' : 'Explore'} →</em></button>)}
         </div>
         {loading && <div className="property-empty"><h3>{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…' : 'Loading property listings…'}</h3></div>}
@@ -174,7 +176,16 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           {interestNotice && <div className="dashboard-alert" role="alert">{interestNotice}</div>}
           <button type="submit" className="new-btn new-btn-primary" disabled={interestBusy}>{interestBusy ? 'Submitting…' : interestMode === 'enquiry' ? 'Send enquiry' : 'Request visit'}</button>
         </form>}
-        {!loading && !loadError && listings.length === 0 && <div className="property-empty"><span><VisualIcon name="home" size={32} /></span><h3>{kn ? 'ಹೊಸ ಆಸ್ತಿ ಪಟ್ಟಿಗಳು ಶೀಘ್ರದಲ್ಲೇ' : 'No verified listings found yet'}</h3><p>{kn ? 'ನಿಮ್ಮ ಆಯ್ಕೆಗೆ ಹೊಂದುವ ಆಸ್ತಿ ಲಭ್ಯವಿಲ್ಲ. ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡಲು ಅಥವಾ ಖರೀದಿದಾರರಾಗಿ ನೋಂದಾಯಿಸಲು ಪ್ರಾರಂಭಿಸಿ.' : 'There are no published listings matching these filters yet. Register your interest as a buyer, owner or agent.'}</p><button className="new-text-link" onClick={() => onNavigate('onboarding')}>{kn ? 'ಆರಂಭಿಸಿ' : 'Register your interest'} <span>→</span></button></div>}
+        {!loading && !loadError && listings.length === 0 && <div className="property-empty property-no-category-results">
+          <span className="property-empty-icon"><VisualIcon name="home" size={32} /></span>
+          <span className="new-eyebrow">{kn ? 'ELITE PROPERTIES' : 'ELITE PROPERTIES'}</span>
+          <h3>{kn ? (type === 'All properties' ? 'ಹೊಸ ಆಸ್ತಿ ಪಟ್ಟಿಗಳು ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿವೆ' : `${type} ಇನ್ನೂ ಪಟ್ಟಿ ಮಾಡಲಾಗಿಲ್ಲ`) : (type === 'All properties' ? 'New properties are coming soon' : `No ${type.toLowerCase()} listed just yet`)}</h3>
+          <p>{kn ? 'ಈ ವಿಭಾಗದಲ್ಲಿ ಪ್ರಸ್ತುತ ಪರಿಶೀಲಿಸಿದ ಆಸ್ತಿಗಳು ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಇಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಿ.' : (type === 'All properties' ? 'We’re adding verified properties. Please check back soon, or be the first to list a property with Elite Properties.' : `We don’t have any verified ${type.toLowerCase()} available right now. New listings are added as they’re verified, so check back soon or tell us about a property you’d like to list.`)}</p>
+          <div className="property-empty-actions">
+            {type !== 'All properties' && <button type="button" className="new-btn new-btn-secondary" onClick={() => setType('All properties')}>{kn ? 'ಎಲ್ಲಾ ಆಸ್ತಿಗಳನ್ನು ನೋಡಿ' : 'Explore all properties'}</button>}
+            <button type="button" className="new-btn new-btn-primary" onClick={() => setIntent('sell')}>{kn ? 'ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡಿ' : 'List your property'} <VisualIcon name="arrow" size={16} /></button>
+          </div>
+        </div>}
       </section>
     </div>
   )
