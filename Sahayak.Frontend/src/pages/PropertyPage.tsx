@@ -78,8 +78,8 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           <h1>{kn ? 'ನಿಮ್ಮ ಕನಸಿನ ಆಸ್ತಿಯನ್ನು ಕಂಡುಕೊಳ್ಳಿ.' : 'Find your perfect property.'}</h1>
           <p className="elite-property-description">{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Discover homes, plots, villas, agricultural land and investment opportunities across Uttara Kannada.'}</p>
           <div className="elite-hero-actions">
-            <button type="button" className="elite-gold-button" onClick={() => { setIntent('buy'); document.getElementById('property-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore properties'} <VisualIcon name="arrow" size={17} /></button>
-            <button type="button" className="elite-outline-button" onClick={() => { setIntent('sell'); document.getElementById('property-search-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }}>{kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List your property'}</button>
+            <button type="button" className="elite-gold-button" onClick={() => { setIntent('buy'); document.getElementById('property-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{kn ? 'ಖರೀದಿಸಿ' : 'Buy Property'} <VisualIcon name="arrow" size={17} /></button>
+            <button type="button" className="elite-outline-button" onClick={() => { setIntent('sell'); document.getElementById('property-search-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }}>{kn ? 'ಮಾರಾಟ ಮಾಡಿ' : 'Sell Property'}</button>
           </div>
           <div className="elite-property-categories"><span>HOMES</span><i /> <span>PLOTS</span><i /> <span>VILLAS</span><i /> <span>RENTALS</span><i /> <span>INVESTMENTS</span></div>
           <div className="elite-property-locations"><span className="elite-location-pin">⌖</span><span>KUMTA</span><i /> <span>HONNAVAR</span><i /> <span>BHATKAL</span></div>
