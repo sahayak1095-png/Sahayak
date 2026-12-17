@@ -3365,7 +3365,7 @@ footer {
   .nav > .controls {
     grid-row: 2;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 38px minmax(68px, auto) 48px;
+    grid-template-columns: minmax(0, 1fr) 38px minmax(68px, auto) 54px;
     grid-template-areas: "location menu account language";
     align-items: center;
     justify-content: stretch;
@@ -3439,12 +3439,12 @@ footer {
   .controls > .language-picker {
     grid-area: language;
     min-width: 0;
-    width: 48px;
+    width: 54px;
     justify-self: end;
   }
   .controls > .language-picker select {
-    width: 48px;
-    min-width: 48px;
+    width: 54px;
+    min-width: 54px;
     padding-left: 4px;
     padding-right: 4px;
     font-size: 11px;
@@ -3454,7 +3454,7 @@ footer {
 @media (max-width: 380px) {
   .nav { padding-left: 8px; padding-right: 8px; }
   .nav > .controls {
-    grid-template-columns: minmax(0, 1fr) 34px minmax(58px, auto) 44px;
+    grid-template-columns: minmax(0, 1fr) 44px minmax(76px, auto) 54px;
     gap: 4px;
   }
   .controls > .hamburger,
