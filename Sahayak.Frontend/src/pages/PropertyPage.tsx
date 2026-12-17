@@ -174,7 +174,16 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           {interestNotice && <div className="dashboard-alert" role="alert">{interestNotice}</div>}
           <button type="submit" className="new-btn new-btn-primary" disabled={interestBusy}>{interestBusy ? 'Submitting…' : interestMode === 'enquiry' ? 'Send enquiry' : 'Request visit'}</button>
         </form>}
-        {!loading && !loadError && listings.length === 0 && <div className="property-empty"><span><VisualIcon name="home" size={32} /></span><h3>{kn ? 'ಹೊಸ ಆಸ್ತಿ ಪಟ್ಟಿಗಳು ಶೀಘ್ರದಲ್ಲೇ' : 'No verified listings found yet'}</h3><p>{kn ? 'ನಿಮ್ಮ ಆಯ್ಕೆಗೆ ಹೊಂದುವ ಆಸ್ತಿ ಲಭ್ಯವಿಲ್ಲ. ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡಲು ಅಥವಾ ಖರೀದಿದಾರರಾಗಿ ನೋಂದಾಯಿಸಲು ಪ್ರಾರಂಭಿಸಿ.' : 'There are no published listings matching these filters yet. Register your interest as a buyer, owner or agent.'}</p><button className="new-text-link" onClick={() => onNavigate('onboarding')}>{kn ? 'ಆರಂಭಿಸಿ' : 'Register your interest'} <span>→</span></button></div>}
+        {!loading && !loadError && listings.length === 0 && <div className="property-empty property-no-category-results">
+          <span className="property-empty-icon"><VisualIcon name="home" size={32} /></span>
+          <span className="new-eyebrow">{kn ? 'ELITE PROPERTIES' : 'ELITE PROPERTIES'}</span>
+          <h3>{kn ? (type === 'All properties' ? 'ಹೊಸ ಆಸ್ತಿ ಪಟ್ಟಿಗಳು ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿವೆ' : `${type} ಇನ್ನೂ ಪಟ್ಟಿ ಮಾಡಲಾಗಿಲ್ಲ`) : (type === 'All properties' ? 'New properties are coming soon' : `No ${type.toLowerCase()} listed just yet`)}</h3>
+          <p>{kn ? 'ಈ ವಿಭಾಗದಲ್ಲಿ ಪ್ರಸ್ತುತ ಪರಿಶೀಲಿಸಿದ ಆಸ್ತಿಗಳು ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಇಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಿ.' : (type === 'All properties' ? 'We’re adding verified properties. Please check back soon, or be the first to list a property with Elite Properties.' : `We don’t have any verified ${type.toLowerCase()} available right now. New listings are added as they’re verified, so check back soon or tell us about a property you’d like to list.`)}</p>
+          <div className="property-empty-actions">
+            {type !== 'All properties' && <button type="button" className="new-btn new-btn-secondary" onClick={() => setType('All properties')}>{kn ? 'ಎಲ್ಲಾ ಆಸ್ತಿಗಳನ್ನು ನೋಡಿ' : 'Explore all properties'}</button>}
+            <button type="button" className="new-btn new-btn-primary" onClick={() => setIntent('sell')}>{kn ? 'ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡಿ' : 'List your property'} <VisualIcon name="arrow" size={16} /></button>
+          </div>
+        </div>}
       </section>
     </div>
   )
