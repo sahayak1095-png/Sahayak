@@ -4329,3 +4329,26 @@ html, body {
   }
   .nav > .brand .brand-name { font-size: 21px !important; }
 }
+
+
+/* Mobile header: make the Profile control visually match Location and Language. */
+@media (max-width: 720px) {
+  .nav > .controls > .account-menu-wrap .account-menu-trigger {
+    min-height: 46px !important;
+    border: 1px solid var(--sy-line, #dfe8df) !important;
+    border-radius: 13px !important;
+    background: #f9fbf8 !important;
+    color: var(--sy-forest, #174d42) !important;
+    box-shadow: none !important;
+  }
+  .nav > .controls > .account-menu-wrap .account-menu-trigger:hover,
+  .nav > .controls > .account-menu-wrap .account-menu-trigger.is-open {
+    border-color: #a8c9b5 !important;
+    background: #f3f8f3 !important;
+  }
+}
+@media (max-width: 380px) {
+  .nav > .controls > .account-menu-wrap .account-menu-trigger {
+    min-height: 44px !important;
+  }
+}
