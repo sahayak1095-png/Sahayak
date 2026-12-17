@@ -3346,3 +3346,100 @@ footer {
 
 /* Keep Buy Property navigation clear of the sticky site header. */
 #property-results, #property-listing, .property-search-panel { scroll-margin-top: 96px; }
+
+
+/* Mobile header: give location and account controls dedicated, aligned rows.
+   This prevents the My Account control wrapping onto an orphan third row. */
+@media (max-width: 720px) {
+  .nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px 12px;
+  }
+  .nav > .brand {
+    grid-row: 1;
+    min-width: 0;
+    justify-self: start;
+  }
+  .nav > .controls {
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: 40px minmax(76px, 1fr) 40px 44px;
+    grid-template-areas:
+      "location location location location"
+      "menu account notification language";
+    align-items: center;
+    justify-content: stretch;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+  .controls > .location-picker {
+    display: block;
+    grid-area: location;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .controls > .location-picker .location-trigger {
+    width: 100%;
+    min-width: 0;
+  }
+  .controls > .hamburger {
+    grid-area: menu;
+    justify-self: start;
+    width: 40px;
+    min-width: 40px;
+  }
+  .controls > .account-menu-wrap {
+    grid-area: account;
+    justify-self: stretch;
+    min-width: 0;
+    width: 100%;
+  }
+  .controls > .account-menu-wrap .account-menu-trigger {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    justify-content: flex-start;
+  }
+  .controls > .account-menu-wrap .account-menu-trigger-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .controls > .account-menu-wrap .account-menu-trigger-copy strong {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .controls > .notification-center {
+    grid-area: notification;
+    justify-self: center;
+  }
+  .controls > .language-picker {
+    grid-area: language;
+    justify-self: end;
+    min-width: 0;
+  }
+  .controls > .language-picker select {
+    width: 44px;
+    min-width: 44px;
+  }
+  .controls > .nav-links {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .nav { padding-left: 10px; padding-right: 10px; }
+  .nav > .controls {
+    grid-template-columns: 36px minmax(64px, 1fr) 36px 42px;
+    gap: 6px;
+  }
+  .controls > .hamburger { width: 36px; min-width: 36px; }
+  .controls > .notification-center .notification-trigger { width: 36px; min-width: 36px; }
+  .controls > .language-picker select { width: 42px; min-width: 42px; }
+  .account-menu-trigger-copy strong { max-width: 100%; }
+}
