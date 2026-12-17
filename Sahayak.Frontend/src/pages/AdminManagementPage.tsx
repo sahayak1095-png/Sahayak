@@ -3,8 +3,9 @@ import { adminConsoleAPI, dashboardAPI, landBuyerRequirementsAPI, marketplaceAPI
 import AdminPropertyManagementPage from './AdminPropertyManagementPage'
 import AdminServiceRequestsPage from './AdminServiceRequestsPage'
 import AdminServiceCataloguePage from './AdminServiceCataloguePage'
+import AdminLiveUpdatesPage from './AdminLiveUpdatesPage'
 
-type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries'
+type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
@@ -178,6 +179,7 @@ export default function AdminManagementPage() {
         <button role="tab" aria-selected={section === 'properties'} className={section === 'properties' ? 'active' : ''} onClick={() => { setSection('properties'); setFilter('All'); setSearch('') }}>Property approvals</button>
         <button role="tab" aria-selected={section === 'requests'} className={section === 'requests' ? 'active' : ''} onClick={() => { setSection('requests'); setFilter('All'); setSearch('') }}>Service requests</button>
         <button role="tab" aria-selected={section === 'buyer-enquiries'} className={section === 'buyer-enquiries' ? 'active' : ''} onClick={() => setSection('buyer-enquiries')}>Buyer enquiries <span>{buyerEnquiries.filter(item => item.status === 'New').length}</span></button>
+        <button role="tab" aria-selected={section === 'live-updates'} className={section === 'live-updates' ? 'active' : ''} onClick={() => setSection('live-updates')}>Live updates</button>
       </div>
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       
@@ -276,7 +278,7 @@ export default function AdminManagementPage() {
             </div>
           </article>)}</div> : <div className="dashboard-empty"><b>No buyer enquiries yet</b><p>New submissions from the homepage form will appear here.</p></div>}
         </div>
-      </> : section === 'catalogue' ? <AdminServiceCataloguePage /> : section === 'properties' ? <AdminPropertyManagementPage /> : section === 'requests' ? <AdminServiceRequestsPage /> : <>
+      </> : section === 'live-updates' ? <AdminLiveUpdatesPage /> : section === 'catalogue' ? <AdminServiceCataloguePage /> : section === 'properties' ? <AdminPropertyManagementPage /> : section === 'requests' ? <AdminServiceRequestsPage /> : <>
       <div className="dashboard-card-grid admin-count-grid">
         {(section === 'sellers' ? sellerCounts : providerCounts) && <>
           <article className="dashboard-card"><small>All accounts</small><strong>{section === 'sellers' ? sellerCounts.all : providerCounts.all}</strong></article>
