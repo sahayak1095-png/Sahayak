@@ -259,15 +259,17 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       const refineWithWatch = () => {
         if (settled || watchId !== null) return
         timer = window.setTimeout(() => {
-          if (best && best.coords.accuracy <= 100) finish(best)
-          else finish(undefined, new Error('location-accuracy-too-low'))
+          // A coarse fix is still useful as a starting point: let the user
+          // review and correct the pin instead of rejecting a working GPS fix.
+          if (best && Number.isFinite(best.coords.latitude) && Number.isFinite(best.coords.longitude)) finish(best)
+          else finish(undefined, new Error('location-no-fix'))
         }, 12000)
         watchId = navigator.geolocation.watchPosition(position => {
           readings += 1
           if (!best || position.coords.accuracy < best.coords.accuracy) best = position
           if (position.coords.accuracy <= 25 && readings >= 2) finish(position)
         }, error => {
-          if (best && best.coords.accuracy <= 100) finish(best)
+          if (best && Number.isFinite(best.coords.latitude) && Number.isFinite(best.coords.longitude)) finish(best)
           else finish(undefined, error)
         }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 })
       }
@@ -313,8 +315,8 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           : (lang === 'kn' ? 'ನಿಮ್ಮ ಪೂರ್ಣ ವಿಳಾಸ ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Your full address is shown below. Review the pin and confirm your location.'))
       } catch (error) {
         setGeoStatus('error')
-        if (error instanceof Error && error.message === 'location-accuracy-too-low') {
-          setGeoMessage(lang === 'kn' ? 'ನಿಖರ ಸ್ಥಳ ಲಭ್ಯವಾಗಲಿಲ್ಲ. GPS/ಸ್ಥಳ ಸೇವೆಗಳನ್ನು ಆನ್ ಮಾಡಿ, ಹೊರಾಂಗಣದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಆಯ್ಕೆಮಾಡಿ.' : 'Could not get an accurate location. Turn on device location, try outdoors, or choose the pin manually on the map.')
+        if (error instanceof Error && error.message === 'location-no-fix') {
+          setGeoMessage(lang === 'kn' ? 'GPS ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ಸ್ಥಳ ಅನುಮತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಆಯ್ಕೆಮಾಡಿ.' : 'Your device did not return a GPS position. Check browser location permission or choose a pin on the map.')
         } else if (error && typeof error === 'object' && 'code' in error && error.code === 1) {
           setGeoMessage(lang === 'kn' ? 'ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿಸಿ.' : 'Location permission was denied. Allow it in your browser settings and try again.')
         } else if (error && typeof error === 'object' && 'code' in error && error.code === 3) {
@@ -332,7 +334,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     try {
       const result = await reverseGeocode(manualMapPoint.latitude, manualMapPoint.longitude)
       const a = result.address
-      const city = a.city || a.town || a.village || a.municipality || ''
+      const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
       const details: AddressDetails = { formattedAddress: result.formattedAddress, houseNumber: a.house_number || '', road: a.road || a.pedestrian || '', neighbourhood: a.neighbourhood || a.quarter || a.residential || '', suburb: a.suburb || a.city_district || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || 'India', latitude: manualMapPoint.latitude, longitude: manualMapPoint.longitude, accuracyMeters: 0 }
       setPendingAddress(details); setManualMapOpen(false); setGeoStatus('success')
       setGeoMessage(lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿನ ಸ್ಥಳ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Review the selected map location and confirm it.')
@@ -494,6 +496,17 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
               {geoStatus === 'locating'
                 ? (lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Detecting your location…')
                 : (lang === 'kn' ? 'ನನ್ನ ಪ್ರಸ್ತುತ ಸ್ಥಳ ಬಳಸಿ' : 'Use my current location')}
+            </button>
+            <button type="button" className="location-gps-button location-map-choice-button" onClick={() => {
+              setPendingAddress(null)
+              setGeoMessage('')
+              setGeoStatus('idle')
+              setManualMapOpen(open => !open)
+            }}>
+              <span aria-hidden="true">⌖</span>
+              {manualMapOpen
+                ? (lang === 'kn' ? 'ನಕ್ಷೆ ಮುಚ್ಚಿ' : 'Close map')
+                : (lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose location on map')}
             </button>
             {geoMessage && <p className={`location-gps-message ${geoStatus}`} role="status">{geoMessage}</p>}
             {manualMapOpen && <div className="location-address-review"><strong>{lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ದೃಢೀಕರಿಸಿ' : 'Confirm your location on the map'}</strong><ConfirmLocationMap latitude={manualMapPoint.latitude} longitude={manualMapPoint.longitude} initialZoom={manualMapPoint.latitude === 20.5937 && manualMapPoint.longitude === 78.9629 ? 5 : 16} lang={lang} onMove={(latitude, longitude) => setManualMapPoint({ latitude, longitude })} /><button type="button" className="location-gps-button" onClick={confirmManualMapPoint} disabled={geoStatus === 'locating'}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ದೃಢೀಕರಿಸಿ' : 'Confirm this location'}</button></div>}
