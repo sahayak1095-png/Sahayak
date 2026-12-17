@@ -25,11 +25,18 @@ const serviceCategories: { icon: VisualIconName; title: string; kannada: string;
 export default function HomePage({ onNavigate, selectedLocation }: HomePageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
+  const [animatedCategoryCount, setAnimatedCategoryCount] = useState(0)
   useEffect(() => {
     const root = document.querySelector('.new-home')
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     root.classList.add('motion-ready')
-    const targets = root.querySelectorAll<HTMLElement>(':scope > .land-buyer-cta, :scope > .new-section, :scope > .new-bottom-cta')
+    const targets = root.querySelectorAll<HTMLElement>(
+      '.new-hero-copy, .new-hero-art, .new-section-heading, .module-card, .new-category-card, .land-buyer-cta, .land-buyer-cta-art, .land-buyer-cta-copy'
+    )
+    targets.forEach((target, index) => {
+      target.classList.add('motion-item')
+      target.style.setProperty('--motion-index', String(index % 4))
+    })
     if (!('IntersectionObserver' in window)) {
       targets.forEach(target => target.classList.add('motion-visible'))
       return
@@ -44,6 +51,33 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
     }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' })
     targets.forEach(target => observer.observe(target))
     return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const counter = document.querySelector('.service-count-chip strong')
+    if (!counter) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      setAnimatedCategoryCount(serviceCategories.length)
+      return
+    }
+    let frame = 0
+    let startedAt = 0
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      const animate = (now: number) => {
+        if (!startedAt) startedAt = now
+        const progress = Math.min((now - startedAt) / 800, 1)
+        setAnimatedCategoryCount(Math.round(serviceCategories.length * progress))
+        if (progress < 1) frame = window.requestAnimationFrame(animate)
+      }
+      frame = window.requestAnimationFrame(animate)
+      observer.disconnect()
+    }, { threshold: 0.8 })
+    observer.observe(counter)
+    return () => {
+      observer.disconnect()
+      window.cancelAnimationFrame(frame)
+    }
   }, [])
 
   const [showLandBuyerForm, setShowLandBuyerForm] = useState(false)
@@ -165,6 +199,11 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
 
       </section>
 
+
+      <section className="land-buyer-cta" aria-labelledby="land-buyer-title">
+        <div className="land-buyer-cta-art"><VisualIcon name="home" size={42} /><span>LAND • INVEST • GROW</span></div>
+        <div className="land-buyer-cta-copy"><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಜಮೀನನ್ನು ಹುಡುಕುತ್ತಿದ್ದೀರಾ?' : 'YOUR LAND SEARCH STARTS HERE'}</span><h2 id="land-buyer-title">{kn ? 'ಜಮೀನು ಅಥವಾ ಮನೆ ಖರೀದಿಸಲು ಬಯಸುತ್ತೀರಾ?' : 'Looking for Land or a Home?'}</h2><p>{kn ? 'ಜಮೀನು, ಮನೆ ಅಥವಾ ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ಅಗತ್ಯ ತಿಳಿಸಿ. ನಮ್ಮ ತಂಡ ಸಂಪರ್ಕಿಸುತ್ತದೆ.' : 'Tell us whether you need land, a house or an apartment. Our team will help you find a match.'}</p><button className="new-btn new-btn-primary" onClick={() => { setShowLandBuyerForm(true); setLandRequirementMessage(''); setLandRequirementError(''); setPropertyCategory('Agricultural land') }}>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ಸಲ್ಲಿಸಿ' : 'Submit Your Requirement'} <VisualIcon name="arrow" size={17} /></button></div>
+      </section>
       <section className="new-section">
         <div className="new-section-heading">
           <span className="new-eyebrow"><i />{kn ? 'ಸಹಾಯಕದಲ್ಲಿ ಏನು ಮಾಡಬಹುದು?' : 'WHAT WOULD YOU LIKE TO DO?'}</span>
@@ -193,7 +232,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
 
       <section className="new-section new-category-section">
         <div className="new-section-heading compact-heading">
-          <span className="new-eyebrow"><i />{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'EVERYDAY SERVICES'}</span>
+          <span className="new-eyebrow"><i />{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'EVERYDAY SERVICES'} <span className="service-count-chip"><strong>{animatedCategoryCount}</strong> {kn ? 'ವಿಭಾಗಗಳು' : 'categories'}</span></span>
           <h2>{kn ? 'ನಿಮ್ಮ ಕೆಲಸಕ್ಕೆ ಸರಿಯಾದ ಸಹಾಯ' : 'Help for the jobs on your list.'}</h2>
         </div>
         <div className="new-category-grid">
@@ -208,10 +247,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
         <button className="new-text-link" onClick={() => onNavigate('services')}>{kn ? 'ಎಲ್ಲಾ ಸೇವೆಗಳನ್ನು ನೋಡಿ' : 'View all services'} <span>→</span></button>
       </section>
 
-      <section className="land-buyer-cta" aria-labelledby="land-buyer-title">
-        <div className="land-buyer-cta-art"><VisualIcon name="home" size={42} /><span>LAND • INVEST • GROW</span></div>
-        <div className="land-buyer-cta-copy"><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಜಮೀನನ್ನು ಹುಡುಕುತ್ತಿದ್ದೀರಾ?' : 'YOUR LAND SEARCH STARTS HERE'}</span><h2 id="land-buyer-title">{kn ? 'ಜಮೀನು ಅಥವಾ ಮನೆ ಖರೀದಿಸಲು ಬಯಸುತ್ತೀರಾ?' : 'Looking for Land or a Home?'}</h2><p>{kn ? 'ಜಮೀನು, ಮನೆ ಅಥವಾ ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ಅಗತ್ಯ ತಿಳಿಸಿ. ನಮ್ಮ ತಂಡ ಸಂಪರ್ಕಿಸುತ್ತದೆ.' : 'Tell us whether you need land, a house or an apartment. Our team will help you find a match.'}</p><button className="new-btn new-btn-primary" onClick={() => { setShowLandBuyerForm(true); setLandRequirementMessage(''); setLandRequirementError(''); setPropertyCategory('Agricultural land') }}>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ಸಲ್ಲಿಸಿ' : 'Submit Your Requirement'} <VisualIcon name="arrow" size={17} /></button></div>
-      </section>
+
 
       {showLandBuyerForm && createPortal(<div className="land-buyer-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowLandBuyerForm(false) }}><section className="land-buyer-modal" role="dialog" aria-modal="true" aria-labelledby="land-buyer-form-title"><div className="land-buyer-modal-head"><div><span className="new-eyebrow"><i />PROPERTY BUYER ENQUIRY</span><h2 id="land-buyer-form-title">{kn ? 'ನಿಮ್ಮ ಆಸ್ತಿ ಅಗತ್ಯ ತಿಳಿಸಿ' : 'Tell us what property you need'}</h2><p>{kn ? 'ಜಮೀನು ಮತ್ತು ಮನೆ ಖರೀದಿ ವಿಚಾರಣೆ. ಲಾಗಿನ್ ಅಥವಾ OTP ಬೇಡ.' : 'Land, house and apartment enquiries. No login or OTP required.'}</p></div><button type="button" className="land-buyer-close" aria-label="Close form" onClick={() => setShowLandBuyerForm(false)}>×</button></div>
         {landRequirementMessage ? <div className="land-buyer-success" role="status"><b>✓ {kn ? 'ಧನ್ಯವಾದಗಳು!' : 'Thank you!'}</b><p>{landRequirementMessage}</p><button className="new-btn new-btn-primary" onClick={() => { setShowLandBuyerForm(false); setLandRequirementMessage('') }}>Done</button></div> : <form className="land-buyer-form" onSubmit={submitLandRequirement}>
