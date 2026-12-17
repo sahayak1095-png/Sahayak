@@ -3287,3 +3287,38 @@ footer {
   .account-menu-trigger { max-width: 94px; }
   .account-menu-trigger-copy strong { max-width: 40px; }
 }
+
+
+/* Consistent close control for account dropdown */
+.account-dropdown-topbar{display:flex;align-items:center;justify-content:space-between;padding:3px 5px 8px 9px;border-bottom:1px solid #edf2ee;margin-bottom:4px}
+.account-dropdown-topbar strong{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#839187}
+.account-dropdown-topbar button{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:9px;background:#f1f5f2;color:#456354;font-size:22px;line-height:1;cursor:pointer}
+.account-dropdown-topbar button:hover{background:#e5efe8;color:#173f35}
+.account-dropdown-topbar button:focus-visible{outline:2px solid #4b9b73;outline-offset:2px}
+
+
+/* Saha-yak: subtle animated colour treatment for the global header */
+.nav {
+  position: sticky;
+  isolation: isolate;
+  background: linear-gradient(
+    110deg,
+    rgba(225, 247, 239, 0.97),
+    rgba(225, 239, 255, 0.97),
+    rgba(246, 233, 255, 0.97),
+    rgba(225, 247, 239, 0.97)
+  );
+  background-size: 260% 260%;
+  animation: sahayak-header-flow 18s ease-in-out infinite;
+  border-bottom: 1px solid rgba(31, 100, 83, 0.16);
+  box-shadow: 0 12px 34px rgba(31, 75, 88, 0.10);
+}
+
+@keyframes sahayak-header-flow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav { animation: none; }
+}
