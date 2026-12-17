@@ -4060,3 +4060,83 @@ html, body {
 .property-listing-target .property-create-section { border: 2px solid rgba(212,154,53,.65); border-radius: 20px; padding: 18px; background: linear-gradient(135deg, rgba(255,247,225,.55), rgba(255,255,255,.96)); }
 @keyframes property-listing-arrive { 0% { transform: translateY(10px); } 100% { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .property-listing-target { animation: none; } }
+
+
+/* Elite Properties hero: replace the heavy video with a softly animated photo scene. */
+.elite-property-photo-scene {
+  min-height: 390px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(232,189,97,.42);
+  border-radius: 18px;
+  background: #171812;
+  box-shadow: 0 24px 65px rgba(0,0,0,.34), 0 0 42px rgba(232,189,97,.09);
+}
+.elite-property-photo-layer,
+.elite-property-photo-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.elite-property-photo-layer {
+  background-position: center;
+  background-size: cover;
+  will-change: transform, opacity;
+}
+.elite-property-photo-primary {
+  background-image: url("https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1400");
+  animation: elite-property-photo-drift 24s ease-in-out infinite alternate;
+}
+.elite-property-photo-secondary {
+  background-image: url("https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg?auto=compress&cs=tinysrgb&w=1400");
+  opacity: 0;
+  animation: elite-property-photo-crossfade 18s ease-in-out infinite;
+}
+.elite-property-photo-overlay {
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(7,10,8,.04) 15%, rgba(7,10,8,.18) 48%, rgba(7,10,8,.82) 100%),
+    linear-gradient(110deg, rgba(9,12,9,.24), transparent 58%, rgba(232,189,97,.12));
+}
+.elite-photo-label {
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  left: 18px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255,231,161,.55);
+  border-radius: 5px;
+  background: rgba(9,10,9,.48);
+  color: #ffe7a1;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .2em;
+  backdrop-filter: blur(8px);
+}
+.elite-property-photo-scene .elite-art-caption {
+  z-index: 2;
+  right: 12px;
+  bottom: 20px;
+  left: 12px;
+  color: #fff2d0;
+  text-shadow: 0 2px 12px rgba(0,0,0,.65);
+}
+@keyframes elite-property-photo-drift {
+  from { transform: scale(1.02) translate3d(-1%, 0, 0); }
+  to { transform: scale(1.13) translate3d(1.5%, -1%, 0); }
+}
+@keyframes elite-property-photo-crossfade {
+  0%, 42%, 100% { opacity: 0; transform: scale(1.04); }
+  52%, 88% { opacity: 1; transform: scale(1.12); }
+}
+@media(max-width:900px) {
+  .elite-property-photo-scene { min-height: 300px; }
+}
+@media(max-width:560px) {
+  .elite-property-photo-scene { min-height: 230px; border-radius: 14px; }
+  .elite-photo-label { top: 12px; left: 12px; padding: 7px 9px; font-size: 8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .elite-property-photo-layer { animation: none !important; }
+  .elite-property-photo-secondary { display: none; }
+}
