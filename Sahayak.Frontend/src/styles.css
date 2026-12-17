@@ -3348,15 +3348,14 @@ footer {
 #property-results, #property-listing, .property-search-panel { scroll-margin-top: 96px; }
 
 
-/* Mobile header: give location and account controls dedicated, aligned rows.
-   This prevents the My Account control wrapping onto an orphan third row. */
+/* Mobile header: keep all header controls on one aligned row. */
 @media (max-width: 720px) {
   .nav {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: 9px;
-    padding: 10px 14px 12px;
+    padding: 10px 12px 12px;
   }
   .nav > .brand {
     grid-row: 1;
@@ -3366,19 +3365,17 @@ footer {
   .nav > .controls {
     grid-row: 2;
     display: grid;
-    grid-template-columns: 40px minmax(76px, 1fr) 40px 44px;
-    grid-template-areas:
-      "location location location location"
-      "menu account notification language";
+    grid-template-columns: minmax(0, 1fr) 38px minmax(68px, auto) 38px 48px;
+    grid-template-areas: "location menu account notification language";
     align-items: center;
     justify-content: stretch;
-    gap: 8px;
+    gap: 6px;
     width: 100%;
     min-width: 0;
   }
   .controls > .location-picker {
-    display: block;
     grid-area: location;
+    display: block;
     width: 100%;
     min-width: 0;
     max-width: none;
@@ -3386,60 +3383,105 @@ footer {
   .controls > .location-picker .location-trigger {
     width: 100%;
     min-width: 0;
+    min-height: 48px;
+    padding-left: 8px;
+    padding-right: 8px;
   }
-  .controls > .hamburger {
-    grid-area: menu;
-    justify-self: start;
-    width: 40px;
-    min-width: 40px;
-  }
-  .controls > .account-menu-wrap {
-    grid-area: account;
-    justify-self: stretch;
-    min-width: 0;
-    width: 100%;
-  }
-  .controls > .account-menu-wrap .account-menu-trigger {
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-    justify-content: flex-start;
-  }
-  .controls > .account-menu-wrap .account-menu-trigger-copy {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  .controls > .account-menu-wrap .account-menu-trigger-copy strong {
-    max-width: 100%;
+  .controls > .location-picker .location-trigger-copy { min-width: 0; }
+  .controls > .location-picker .location-trigger-copy strong {
+    display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .controls > .hamburger {
+    grid-area: menu;
+    width: 38px;
+    min-width: 38px;
+    justify-self: center;
+  }
+  .controls > .account-menu-wrap {
+    grid-area: account;
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
+  }
+  .controls > .account-menu-wrap .account-menu-trigger {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    min-height: 48px;
+    padding: 5px;
+    gap: 5px;
+    justify-content: center;
+  }
+  .controls > .account-menu-wrap .account-menu-avatar {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+  }
+  .controls > .account-menu-wrap .account-menu-trigger-copy {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .controls > .account-menu-wrap .account-menu-trigger-copy small { display: none; }
+  .controls > .account-menu-wrap .account-menu-trigger-copy strong {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+  .controls > .account-menu-wrap .account-menu-chevron { display: none; }
   .controls > .notification-center {
     grid-area: notification;
+    width: 38px;
+    min-width: 38px;
     justify-self: center;
+  }
+  .controls > .notification-center .notification-trigger {
+    width: 38px;
+    min-width: 38px;
+    height: 42px;
   }
   .controls > .language-picker {
     grid-area: language;
-    justify-self: end;
     min-width: 0;
+    width: 48px;
+    justify-self: end;
   }
+  .controls > .language-picker select {
+    width: 48px;
+    min-width: 48px;
+    padding-left: 4px;
+    padding-right: 4px;
+    font-size: 11px;
+  }
+  .controls > .nav-links { display: none; }
+}
+@media (max-width: 380px) {
+  .nav { padding-left: 8px; padding-right: 8px; }
+  .nav > .controls {
+    grid-template-columns: minmax(0, 1fr) 34px minmax(58px, auto) 34px 44px;
+    gap: 4px;
+  }
+  .controls > .hamburger,
+  .controls > .notification-center,
+  .controls > .notification-center .notification-trigger {
+    width: 34px;
+    min-width: 34px;
+  }
+  .controls > .language-picker,
   .controls > .language-picker select {
     width: 44px;
     min-width: 44px;
   }
-  .controls > .nav-links {
-    display: none;
+  .controls > .account-menu-wrap .account-menu-avatar {
+    flex-basis: 26px;
+    width: 26px;
+    height: 26px;
   }
-}
-@media (max-width: 380px) {
-  .nav { padding-left: 10px; padding-right: 10px; }
-  .nav > .controls {
-    grid-template-columns: 36px minmax(64px, 1fr) 36px 42px;
-    gap: 6px;
-  }
-  .controls > .hamburger { width: 36px; min-width: 36px; }
-  .controls > .notification-center .notification-trigger { width: 36px; min-width: 36px; }
-  .controls > .language-picker select { width: 42px; min-width: 42px; }
-  .account-menu-trigger-copy strong { max-width: 100%; }
 }
