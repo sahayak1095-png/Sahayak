@@ -21,6 +21,7 @@ public class SahayakContext : DbContext
     public DbSet<AdminActivityLog> AdminActivityLogs { get; set; }
     public DbSet<LandBuyerRequirement> LandBuyerRequirements { get; set; }
     public DbSet<AdminNotification> AdminNotifications { get; set; }
+    public DbSet<LiveUpdate> LiveUpdates { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
