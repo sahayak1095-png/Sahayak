@@ -3661,3 +3661,40 @@ footer {
     height: 130px;
   }
 }
+
+/* Mobile location detection popup: center it in the viewport instead of anchoring
+   it to the header controls, whose width changes across phone sizes. */
+@media (max-width: 640px) {
+  .location-picker > .location-panel,
+  .nav > .controls .location-picker > .location-panel {
+    position: fixed !important;
+    z-index: 10000 !important;
+    top: auto !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    transform: translateX(-50%) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: 480px !important;
+    max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom))) !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    border-radius: 16px !important;
+  }
+
+  .location-picker > .location-panel *,
+  .nav > .controls .location-picker > .location-panel * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .location-picker > .location-panel .location-map,
+  .nav > .controls .location-picker > .location-panel .location-map {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
