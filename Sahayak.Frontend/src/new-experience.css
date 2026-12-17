@@ -4052,3 +4052,11 @@ html, body {
     animation: none !important;
   }
 }
+
+/* Make the Sell Property destination obvious and bring it into view after React renders it. */
+.elite-outline-button.active { background: linear-gradient(120deg, #fff0c5, #f4c76f); border-color: #d49a35; color: #173f39; box-shadow: 0 0 0 3px rgba(212,154,53,.2), 0 10px 24px rgba(23,63,57,.12); }
+.property-search-panel.sell-mode-active { border-color: #d49a35; box-shadow: 0 0 0 3px rgba(212,154,53,.16), var(--shadow-soft); }
+.property-listing-target { scroll-margin-top: 28px; animation: property-listing-arrive .9s ease-out; }
+.property-listing-target .property-create-section { border: 2px solid rgba(212,154,53,.65); border-radius: 20px; padding: 18px; background: linear-gradient(135deg, rgba(255,247,225,.55), rgba(255,255,255,.96)); }
+@keyframes property-listing-arrive { 0% { transform: translateY(10px); } 100% { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .property-listing-target { animation: none; } }
