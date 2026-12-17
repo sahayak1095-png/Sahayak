@@ -120,9 +120,27 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   useEffect(() => {
     const media = window.matchMedia('(max-width: 640px)')
     const updateViewport = () => setIsMobileViewport(media.matches)
+    const updateHeaderOffset = () => {
+      const navElement = document.querySelector('.nav')
+      if (navElement) {
+        const bottom = Math.ceil(navElement.getBoundingClientRect().bottom)
+        document.documentElement.style.setProperty('--sahayak-header-bottom', `${bottom}px`)
+      }
+    }
     updateViewport()
+    updateHeaderOffset()
     media.addEventListener('change', updateViewport)
-    return () => media.removeEventListener('change', updateViewport)
+    window.addEventListener('resize', updateHeaderOffset)
+    window.addEventListener('scroll', updateHeaderOffset, true)
+    const navElement = document.querySelector('.nav')
+    const observer = navElement && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateHeaderOffset) : null
+    if (navElement && observer) observer.observe(navElement)
+    return () => {
+      media.removeEventListener('change', updateViewport)
+      window.removeEventListener('resize', updateHeaderOffset)
+      window.removeEventListener('scroll', updateHeaderOffset, true)
+      observer?.disconnect()
+    }
   }, [])
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle')
   const [geoMessage, setGeoMessage] = useState('')
