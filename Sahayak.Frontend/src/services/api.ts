@@ -722,3 +722,40 @@ export const dashboardAPI = {
     return response.json() as Promise<{ id: number; referenceId: string; status: string; updatedAt: string }>;
   }
 };
+
+
+export interface LiveUpdate {
+  id: number; title: string; description: string; imageUrl?: string | null;
+  linkUrl?: string | null; category: string; isPublished: boolean;
+  publishedAt?: string | null; createdAt: string; updatedAt?: string;
+}
+export interface ManageLiveUpdateInput {
+  title: string; description: string; imageUrl?: string; linkUrl?: string;
+  category: string; isPublished: boolean;
+}
+export const liveUpdatesAPI = {
+  getPublished: async (): Promise<LiveUpdate[]> => {
+    const response = await fetch(`${API_BASE_URL}/live-updates`);
+    if (!response.ok) throw new Error('Unable to load live updates.');
+    return response.json();
+  },
+  getAdmin: async (): Promise<LiveUpdate[]> => {
+    const response = await fetch(`${API_BASE_URL}/live-updates/admin`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load live updates.');
+    return response.json();
+  },
+  save: async (data: ManageLiveUpdateInput, id?: number): Promise<LiveUpdate> => {
+    const response = await fetch(`${API_BASE_URL}/live-updates${id ? `/${id}` : ''}`, {
+      method: id ? 'PUT' : 'POST', headers: await authHeaders(), body: JSON.stringify(data)
+    });
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(message || (response.status === 403 ? 'Administrator access is required.' : 'Unable to save live update.'));
+    }
+    return response.json();
+  },
+  remove: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/live-updates/${id}`, { method: 'DELETE', headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to delete live update.');
+  }
+};

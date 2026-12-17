@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from '../contexts/LanguageContext'
-import { landBuyerRequirementsAPI } from '../services/api'
+import { landBuyerRequirementsAPI, liveUpdatesAPI, type LiveUpdate } from '../services/api'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
 
 interface HomePageProps {
@@ -26,6 +26,8 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const [animatedCategoryCount, setAnimatedCategoryCount] = useState(0)
+  const [liveUpdates, setLiveUpdates] = useState<LiveUpdate[]>([])
+  useEffect(() => { let active = true; liveUpdatesAPI.getPublished().then(rows => { if (active) setLiveUpdates(rows) }).catch(() => { if (active) setLiveUpdates([]) }); return () => { active = false } }, [])
   useEffect(() => {
     const root = document.querySelector('.new-home')
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -204,6 +206,24 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
         <div className="land-buyer-cta-art"><VisualIcon name="home" size={42} /><span>LAND • INVEST • GROW</span></div>
         <div className="land-buyer-cta-copy"><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಜಮೀನನ್ನು ಹುಡುಕುತ್ತಿದ್ದೀರಾ?' : 'YOUR LAND SEARCH STARTS HERE'}</span><h2 id="land-buyer-title">{kn ? 'ಜಮೀನು ಅಥವಾ ಮನೆ ಖರೀದಿಸಲು ಬಯಸುತ್ತೀರಾ?' : 'Looking for Land or a Home?'}</h2><p>{kn ? 'ಜಮೀನು, ಮನೆ ಅಥವಾ ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ಅಗತ್ಯ ತಿಳಿಸಿ. ನಮ್ಮ ತಂಡ ಸಂಪರ್ಕಿಸುತ್ತದೆ.' : 'Tell us whether you need land, a house or an apartment. Our team will help you find a match.'}</p><button className="new-btn new-btn-primary" onClick={() => { setShowLandBuyerForm(true); setLandRequirementMessage(''); setLandRequirementError(''); setPropertyCategory('Agricultural land') }}>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ಸಲ್ಲಿಸಿ' : 'Submit Your Requirement'} <VisualIcon name="arrow" size={17} /></button></div>
       </section>
+      {liveUpdates.length > 0 && <section className="new-section live-updates-section" aria-labelledby="live-updates-title">
+        <div className="new-section-heading">
+          <span className="new-eyebrow"><i />{kn ? 'ಸಹಾಯಕದ ಇತ್ತೀಚಿನ ಸುದ್ದಿ' : 'WHAT’S HAPPENING ON SAHA-YAK'}</span>
+          <h2 id="live-updates-title">{kn ? 'ಲೈವ್ ಅಪ್‌ಡೇಟ್ಸ್' : 'Live Updates'}</h2>
+          <p>{kn ? 'ಹೊಸ ಪ್ರಕಟಣೆಗಳು, ಆಸ್ತಿ ಮಾಹಿತಿ ಮತ್ತು ವಿಶೇಷ ಆಫರ್‌ಗಳು.' : 'The latest announcements, property highlights and platform news.'}</p>
+        </div>
+        <div className="live-updates-grid">
+          {liveUpdates.map(item => <article className="live-update-card" key={item.id}>
+            {item.imageUrl && <img src={item.imageUrl} alt="" loading="lazy" />}
+            <div className="live-update-card-content">
+              <div className="live-update-meta"><span>{item.category}</span><time>{new Date(item.publishedAt || item.createdAt).toLocaleDateString(kn ? 'kn-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</time></div>
+              <h3>{item.title}</h3><p>{item.description}</p>
+              {item.linkUrl && <a className="live-update-link" href={item.linkUrl} target="_blank" rel="noopener noreferrer">{kn ? 'ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ' : 'Learn more'} <span>→</span></a>}
+            </div>
+          </article>)}
+        </div>
+      </section>}
+
       <section className="new-section">
         <div className="new-section-heading">
           <span className="new-eyebrow"><i />{kn ? 'ಸಹಾಯಕದಲ್ಲಿ ಏನು ಮಾಡಬಹುದು?' : 'WHAT WOULD YOU LIKE TO DO?'}</span>

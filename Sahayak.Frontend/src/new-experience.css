@@ -4336,3 +4336,30 @@ html, body {
     min-height: 44px !important;
   }
 }
+
+
+/* Homepage live updates */
+.live-updates-section { padding-top: 12px; }
+.live-updates-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.live-update-card { min-width: 0; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 18px; background: var(--surface, #fff); box-shadow: 0 10px 28px rgba(22, 55, 43, .055); transition: transform .2s ease, box-shadow .2s ease; }
+.live-update-card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(22, 55, 43, .1); }
+.live-update-card > img { display: block; width: 100%; height: 170px; object-fit: cover; background: #edf3ee; }
+.live-update-card-content { padding: 17px 18px 19px; }
+.live-update-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ink-faint); font-size: 11px; }
+.live-update-meta > span { border-radius: 999px; padding: 5px 9px; background: rgba(22, 103, 83, .09); color: var(--teal); font-weight: 750; }
+.live-update-card h3 { margin: 13px 0 7px; color: var(--ink); font-size: 17px; line-height: 1.3; }
+.live-update-card p { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.65; white-space: pre-line; }
+.live-update-link { display: inline-flex; gap: 7px; align-items: center; margin-top: 13px; color: var(--teal); font-size: 13px; font-weight: 750; text-decoration: none; }
+.live-update-link:hover { text-decoration: underline; }
+@media (max-width: 900px) { .live-updates-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .live-updates-grid { grid-template-columns: 1fr; gap: 13px; }
+  .live-update-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); border-radius: 15px; }
+  .live-update-card > img { width: 112px; height: 100%; min-height: 150px; }
+  .live-update-card-content { padding: 12px; }
+  .live-update-card h3 { margin-top: 9px; font-size: 15px; }
+  .live-update-card p { font-size: 12px; line-height: 1.5; }
+  .live-update-meta { align-items: flex-start; flex-direction: column; gap: 5px; font-size: 10px; }
+  .live-update-link { margin-top: 9px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .live-update-card { transition: none; } .live-update-card:hover { transform: none; } }

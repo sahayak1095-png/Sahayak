@@ -303,6 +303,24 @@ namespace Sahayak.Backend.Migrations
                     b.ToTable("AdminNotifications");
                 });
 
+            modelBuilder.Entity("Sahayak.Backend.Models.LiveUpdate", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<string>("Category").IsRequired().HasMaxLength(40).HasColumnType("character varying(40)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Description").IsRequired().HasMaxLength(1200).HasColumnType("character varying(1200)");
+                    b.Property<string>("ImageUrl").HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<bool>("IsPublished").HasColumnType("boolean");
+                    b.Property<string>("LinkUrl").HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<DateTime?>("PublishedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Title").IsRequired().HasMaxLength(140).HasColumnType("character varying(140)");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("IsPublished", "PublishedAt");
+                    b.ToTable("LiveUpdates");
+                });
+
 #pragma warning restore 612, 618
         }
     }
