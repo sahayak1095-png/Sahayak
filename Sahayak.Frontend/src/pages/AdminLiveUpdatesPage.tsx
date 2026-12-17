@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { liveUpdatesAPI, type LiveUpdate, type ManageLiveUpdateInput } from '../services/api'
 
+function AdminUpdateImage({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false)
+  useEffect(() => setFailed(false), [src])
+  if (failed) return <div role="img" aria-label="Image unavailable" style={{ width: 88, height: 76, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 10, background: 'var(--surface-soft, #eef3ef)', color: 'var(--ink-faint)', fontSize: 10, textAlign: 'center' }}>Image unavailable</div>
+  return <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} style={{ width: 88, height: 76, flexShrink: 0, objectFit: 'cover', borderRadius: 10 }} />
+}
+
 const emptyForm: ManageLiveUpdateInput = { title: '', description: '', category: 'Announcement', imageUrl: '', linkUrl: '', isPublished: false }
 
 export default function AdminLiveUpdatesPage() {
@@ -68,7 +75,7 @@ export default function AdminLiveUpdatesPage() {
     </form>
     <div className="dashboard-panel-heading"><div><h3>All updates</h3><p>{rows.length} update(s) · {rows.filter(x => x.isPublished).length} published</p></div></div>
     {loading ? <p className="dashboard-empty">Loading updates…</p> : rows.length ? <div className="dashboard-list">{rows.map(row => <article className="dashboard-list-item admin-account-row" key={row.id}>
-      {row.imageUrl && <img src={row.imageUrl} alt="" loading="lazy" style={{ width: 88, height: 76, objectFit: 'cover', borderRadius: 10 }} />}
+      {row.imageUrl && <AdminUpdateImage src={row.imageUrl} />}
       <div className="admin-account-info" style={{ flex: 1, minWidth: 0 }}><b>{row.title}</b><small>{row.category} · {new Date(row.createdAt).toLocaleDateString('en-IN')}</small><small>{row.description}</small><span className={`dashboard-status ${row.isPublished ? 'active' : 'pending'}`}>{row.isPublished ? 'Published' : 'Draft'}</span></div>
       <div className="admin-account-actions"><button className="new-btn new-btn-secondary" onClick={() => edit(row)}>Edit</button><button className="new-btn new-btn-primary" onClick={() => void togglePublish(row)}>{row.isPublished ? 'Unpublish' : 'Publish'}</button><button className="new-btn new-btn-secondary" onClick={() => void remove(row)}>Delete</button></div>
     </article>)}</div> : <div className="dashboard-empty"><b>No live updates yet</b><p>Create the first update above. Visitors will see it after you publish it.</p></div>}
