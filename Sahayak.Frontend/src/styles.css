@@ -3533,10 +3533,10 @@ footer {
 .nav > .controls { flex: 0 1 auto; margin-left: 0; }
 .controls > .nav-links { flex: 0 1 auto; justify-content: center; }
 .controls > .account-menu-wrap { margin: 0; }
-.controls > .account-menu-wrap .account-menu-trigger { min-height: 38px; padding: 4px 10px; border-color: rgba(231,249,237,.32); border-radius: 999px; background: rgba(255,255,255,.10); color: #fff; box-shadow: none; }
-.controls > .account-menu-wrap .account-menu-trigger:hover, .controls > .account-menu-wrap .account-menu-trigger.is-open { border-color: rgba(255,255,255,.7); background: rgba(255,255,255,.18); }
-.controls > .account-menu-wrap .account-menu-avatar { background: rgba(255,255,255,.18); color: #fff; }
-.controls > .account-menu-wrap .account-menu-trigger-copy strong, .controls > .account-menu-wrap .account-menu-chevron { color: #fff; }
+.controls > .account-menu-wrap .account-menu-trigger { min-height: 38px; padding: 4px 10px; border-color: transparent; border-radius: 999px; background: transparent; color: rgba(255,255,255,.84); box-shadow: none; }
+.controls > .account-menu-wrap .account-menu-trigger:hover, .controls > .account-menu-wrap .account-menu-trigger.is-open { border-color: transparent; background: rgba(255,255,255,.10); color: #fff; }
+.controls > .account-menu-wrap .account-menu-avatar { background: rgba(255,255,255,.12); color: #fff; }
+.controls > .account-menu-wrap .account-menu-trigger-copy strong, .controls > .account-menu-wrap .account-menu-chevron { color: inherit; }
 .nav-links button.navlink { color: rgba(255,255,255,.84); }
 .nav-links button.navlink.on, .nav-links button.navlink:hover { color: #fff; }
 @media (max-width: 720px) {
