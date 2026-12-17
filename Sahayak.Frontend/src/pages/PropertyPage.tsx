@@ -28,6 +28,13 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [location, setLocation] = useState(selectedLocation)
   useEffect(() => { setLocation(selectedLocation) }, [selectedLocation])
   const [intent, setIntent] = useState<'buy' | 'sell'>('buy')
+  useEffect(() => {
+    if (intent !== 'sell') return
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById('property-listing')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [intent])
   const [listings, setListings] = useState<PropertyListing[]>([])
   const [loading, setLoading] = useState(true)
   const [reloadKey, setReloadKey] = useState(0)
@@ -79,7 +86,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           <p className="elite-property-description">{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Discover homes, plots, villas, agricultural land and investment opportunities across Uttara Kannada.'}</p>
           <div className="elite-hero-actions">
             <button type="button" className="elite-gold-button" onClick={() => { setIntent('buy'); window.requestAnimationFrame(() => document.getElementById('property-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }}>{kn ? 'ಖರೀದಿಸಿ' : 'Buy Property'} <VisualIcon name="arrow" size={17} /></button>
-            <button type="button" className="elite-outline-button" onClick={() => { setIntent('sell'); document.getElementById('property-search-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }}>{kn ? 'ಮಾರಾಟ ಮಾಡಿ' : 'Sell Property'}</button>
+            <button type="button" className={`elite-outline-button ${intent === 'sell' ? 'active' : ''}`} aria-pressed={intent === 'sell'} onClick={() => setIntent('sell')}>{kn ? 'ಮಾರಾಟ ಮಾಡಿ' : 'Sell Property'}</button>
           </div>
           <div className="elite-property-categories"><span>HOMES</span><i /> <span>PLOTS</span><i /> <span>VILLAS</span><i /> <span>RENTALS</span><i /> <span>INVESTMENTS</span></div>
           <div className="elite-property-locations"><span className="elite-location-pin">⌖</span><span>KUMTA</span><i /> <span>HONNAVAR</span><i /> <span>BHATKAL</span></div>
@@ -93,12 +100,12 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           <span className="elite-art-caption">A PLACE TO BELONG. AN INVESTMENT TO VALUE.</span>
         </div>
       </section>
-      <section className="property-search-panel">
+      <section className={`property-search-panel ${intent === 'sell' ? 'sell-mode-active' : ''}`} id="property-search-panel">
         <label><span>{kn ? 'ಆಸ್ತಿ ಪ್ರಕಾರ' : 'PROPERTY TYPE'}</span><select value={type} onChange={event => setType(event.target.value)}>{propertyTypes.map(value => <option key={value}>{value}</option>)}</select></label>
         <label><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><select value={location} onChange={event => setLocation(event.target.value)}>{Array.from(new Set([...locations, selectedLocation])).map(value => <option key={value}>{value}</option>)}</select></label>
         <button className="new-btn new-btn-primary" onClick={() => document.getElementById(intent === 'sell' ? 'property-listing' : 'property-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{intent === 'buy' ? (kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ' : 'Find properties') : (kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List my property')} <VisualIcon name="arrow" size={17} /></button>
       </section>
-      {intent === 'sell' && <div id="property-listing"><PropertyListingForm onNavigate={onNavigate} defaultCity={selectedLocation} /></div>}
+      {intent === 'sell' && <div id="property-listing" className="property-listing-target"><PropertyListingForm onNavigate={onNavigate} defaultCity={selectedLocation} /></div>}
       <section className="new-inner-section" id="property-results">
         <div className="new-results-heading"><div><span className="new-eyebrow"><i />{kn ? 'ಆಸ್ತಿ ವಿಭಾಗಗಳು' : 'EXPLORE PROPERTY'}</span><h2>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕ ಆಸ್ತಿ' : 'Explore by property type.'}</h2></div></div>
         <div className="property-type-grid">
