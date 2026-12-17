@@ -4140,3 +4140,68 @@ html, body {
   .elite-property-photo-layer { animation: none !important; }
   .elite-property-photo-secondary { display: none; }
 }
+
+
+/* Definitive brand placement: this file loads after styles.css, so keep the
+   complete logo + wordmark group anchored at the header's left edge. */
+.nav {
+  justify-content: flex-start !important;
+}
+.nav > .brand {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  align-self: center !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 auto 0 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+.nav > .brand .brand-mark,
+.nav > .brand .brand-logo {
+  flex: 0 0 auto !important;
+}
+.nav > .brand .brand-copy {
+  display: flex !important;
+  flex: 0 1 auto !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  width: max-content !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+.nav > .brand .brand-name,
+.nav > .brand .brand-sub {
+  display: block !important;
+  align-self: flex-start !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+.nav > .controls {
+  margin-left: auto !important;
+}
+@media (max-width: 640px) {
+  .nav {
+    align-items: stretch !important;
+  }
+  .nav > .brand {
+    align-self: flex-start !important;
+    justify-self: start !important;
+    margin: 0 !important;
+    width: max-content !important;
+    max-width: 100% !important;
+  }
+  .nav > .controls {
+    margin-left: 0 !important;
+  }
+}
