@@ -27,7 +27,6 @@ type GeoStatus = 'idle' | 'locating' | 'success' | 'error'
 type AddressDetails = { formattedAddress: string; houseNumber: string; road: string; neighbourhood: string; suburb: string; city: string; district: string; state: string; postcode: string; country: string; latitude: number; longitude: number; accuracyMeters: number }
 
 type ReverseGeocodeAddress = Record<string, string>
-type LocationSearchResult = { place_id: string | number; display_name: string; lat: string; lon: string; address?: ReverseGeocodeAddress }
 
 type ConfirmMapProps = { latitude: number; longitude: number; onMove: (latitude: number, longitude: number) => void; lang: string; initialZoom?: number }
 
@@ -129,10 +128,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [accountRoles, setAccountRoles] = useState<string[]>([])
   const [adminAccount, setAdminAccount] = useState(false)
   const [locationOpen, setLocationOpen] = useState(false)
-  const [locationSearch, setLocationSearch] = useState('')
-  const [manualResults, setManualResults] = useState<LocationSearchResult[]>([])
-  const [manualSearchLoading, setManualSearchLoading] = useState(false)
-  const [manualSearchMessage, setManualSearchMessage] = useState('')
   const [geoStatus, setGeoStatus] = useState<GeoStatus>('idle')
   const [geoMessage, setGeoMessage] = useState('')
   const [pendingAddress, setPendingAddress] = useState<AddressDetails | null>(null)
@@ -304,80 +299,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 })
   }
 
-  const searchManualLocation = async () => {
-    const query = locationSearch.trim()
-    if (query.length < 2) { setManualSearchMessage(lang === 'kn' ? 'ಕನಿಷ್ಠ 2 ಅಕ್ಷರಗಳನ್ನು ನಮೂದಿಸಿ.' : 'Enter at least 2 characters to search.'); return }
-    setManualSearchLoading(true); setManualSearchMessage('')
-    try {
-      // Photon provides locality-aware search suggestions without requiring a client API key.
-      // Nominatim remains a fallback for places Photon cannot resolve.
-      const photonUrl = 'https://photon.komoot.io/api/?lang=en&limit=20&lat=14.8&lon=74.7&q=' + encodeURIComponent(query + ', Uttara Kannada, Karnataka, India')
-      const photonResponse = await fetch(photonUrl, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(9000) })
-      if (!photonResponse.ok) throw new Error('photon-search-failed')
-      const photon = await photonResponse.json() as { features?: Array<{ geometry?: { coordinates?: number[] }; properties?: Record<string, unknown> }> }
-      const photonResults: LocationSearchResult[] = (photon.features || []).flatMap((feature, index) => {
-        const coordinates = feature.geometry?.coordinates
-        const p = feature.properties || {}
-        if (!coordinates || coordinates.length < 2 || !Number.isFinite(coordinates[0]) || !Number.isFinite(coordinates[1])) return []
-        const districtName = String(p.county || p.district || p.state_district || '').toLowerCase().replace(/[^a-z]/g, '')
-        const stateName = String(p.state || '').toLowerCase()
-        const countryName = String(p.country || '').toLowerCase()
-        if (!['uttarakannada', 'uttarakanara', 'northkanara'].includes(districtName) || !stateName.includes('karnataka') || !countryName.includes('india')) return []
-        const address: ReverseGeocodeAddress = {
-          name: String(p.name || ''),
-          house_number: String(p.housenumber || ''),
-          road: String(p.street || ''),
-          neighbourhood: String(p.neighbourhood || p.district || ''),
-          suburb: String(p.suburb || ''),
-          city: String(p.city || p.town || p.village || ''),
-          state_district: String(p.county || ''),
-          state: String(p.state || ''),
-          postcode: String(p.postcode || ''),
-          country: String(p.country || 'India')
-        }
-        const display = [p.name, p.street, p.suburb, p.city || p.town || p.village, p.state, p.country].filter((value): value is string => typeof value === 'string' && Boolean(value)).filter((value, i, all) => all.indexOf(value) === i).join(', ')
-        return [{ place_id: String(p.osm_type || 'photon') + '-' + String(p.osm_id || index), display_name: display || query, lat: String(coordinates[1]), lon: String(coordinates[0]), address }]
-      })
-      if (photonResults.length) {
-        setManualResults(photonResults)
-        setManualSearchMessage('')
-      } else {
-        const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=12&viewbox=74.0,15.7,75.5,13.7&bounded=1&q=' + encodeURIComponent(query + ', Uttara Kannada, Karnataka')
-        const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(9000) })
-        if (!response.ok) throw new Error('location-search-failed')
-        const results = await response.json() as LocationSearchResult[]
-        const districtResults = results.filter(item => isUttaraKannada(item.address || {}))
-        setManualResults(districtResults)
-        setManualSearchMessage(districtResults.length ? '' : (lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹುಡುಕಿ.' : 'No matching places found. Try another area or spelling.'))
-      }
-    } catch {
-      try {
-        const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=in&limit=12&viewbox=74.0,15.7,75.5,13.7&bounded=1&q=' + encodeURIComponent(query + ', Uttara Kannada, Karnataka')
-        const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(9000) })
-        if (!response.ok) throw new Error('location-search-failed')
-        const results = await response.json() as LocationSearchResult[]
-        const districtResults = results.filter(item => isUttaraKannada(item.address || {}))
-        setManualResults(districtResults)
-        setManualSearchMessage(districtResults.length ? '' : (lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹುಡುಕಿ.' : 'No matching places found. Try another area or spelling.'))
-      } catch {
-        setManualResults([])
-        setManualSearchMessage(lang === 'kn' ? 'ಸ್ಥಳ ಹುಡುಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Location search is temporarily unavailable. Try again or use the map pin.')
-      }
-    }
-    finally { setManualSearchLoading(false) }
-  }
-
-  const persistManualLocation = (result: LocationSearchResult) => {
-    const a = result.address || {}
-    if (!isUttaraKannada(a)) { setGeoStatus('error'); setGeoMessage(locationOutsideDistrictMessage(lang)); return }
-    const city = a.city || a.town || a.village || a.municipality || a.suburb || a.county || result.display_name.split(',')[0]
-    const address: SavedAccountAddress = { formattedAddress: result.display_name, houseNumber: a.house_number || '', road: a.road || '', neighbourhood: a.neighbourhood || a.quarter || '', suburb: a.suburb || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || 'India', latitude: Number(result.lat), longitude: Number(result.lon) }
-    setPendingAddress({ formattedAddress: address.formattedAddress, houseNumber: address.houseNumber || '', road: address.road || '', neighbourhood: address.neighbourhood || '', suburb: address.suburb || '', city: address.city, district: address.district || '', state: address.state || '', postcode: address.postcode || '', country: address.country || 'India', latitude: address.latitude ?? Number(result.lat), longitude: address.longitude ?? Number(result.lon), accuracyMeters: 0 })
-    setGeoStatus('success')
-    setGeoMessage(lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Review the pin on the map and confirm your location.')
-    return
-  }
-
   const confirmManualMapPoint = async () => {
     setGeoStatus('locating')
     setGeoMessage(lang === 'kn' ? 'ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳದ ವಿಳಾಸ ಪಡೆಯಲಾಗುತ್ತಿದೆ…' : 'Getting the address for your selected map point…')
@@ -481,16 +402,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
               <ConfirmLocationMap latitude={pendingAddress.latitude} longitude={pendingAddress.longitude} lang={lang} onMove={(latitude, longitude) => setPendingAddress(current => current ? { ...current, latitude, longitude, accuracyMeters: current.accuracyMeters } : current)} />
               <button type="button" className="location-gps-button" onClick={confirmDetectedAddress}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ದೃಢೀಕರಿಸಿ' : 'Confirm this location'}</button>
             </div>}
-            <div className="location-search-row">
-              <input className="location-search" value={locationSearch} onChange={event => { setLocationSearch(event.target.value); setManualResults([]); setManualSearchMessage('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void searchManualLocation() } }} placeholder={lang === 'kn' ? 'ಪ್ರದೇಶ, ಗ್ರಾಮ, ಲ್ಯಾಂಡ್‌ಮಾರ್ಕ್ ಅಥವಾ PIN ಕೋಡ್' : 'Search locality, village, landmark or PIN code'} autoFocus />
-              <button type="button" className="location-search-button" onClick={searchManualLocation} disabled={manualSearchLoading || locationSearch.trim().length < 2}>{manualSearchLoading ? '…' : (lang === 'kn' ? 'ಹುಡುಕಿ' : 'Search')}</button>
-            </div>
-            {manualSearchMessage && <p className="location-search-message" role="status">{manualSearchMessage}</p>}
-            <div className="location-options">
-              {manualResults.map(item => <button type="button" key={item.place_id} className="location-result" onClick={() => persistManualLocation(item)}><span aria-hidden="true">⌖</span><span className="location-result-copy">{item.display_name}</span><b>→</b></button>)}
-            </div>
             <small className="location-coverage">{lang === 'kn' ? 'ಸೇವೆ: ಕುಮಟಾ · ಹೊನ್ನಾವರ · ಭಟ್ಕಳ · ಗೋಕರ್ಣ · ಅಂಕೋಲಾ · ಶಿರಸಿ ಮತ್ತು ಸುತ್ತಮುತ್ತ.' : 'Coverage: Kumta · Honnavar · Bhatkal · Gokarna · Ankola · Sirsi and nearby villages.'}</small>
-            <small className="location-attribution">Search data © OpenStreetMap contributors</small>
           </div>}
         </div>
         <div className="account-menu-wrap">
