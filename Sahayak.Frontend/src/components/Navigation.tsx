@@ -239,9 +239,9 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     }
 
     setGeoStatus('locating')
-    // Collect fresh readings instead of trusting one potentially stale or coarse fix.
-    // Keep the best reported accuracy for up to 12 seconds; stop early after repeated
-    // high-quality readings. Browser location is still device/OS-provided, not guaranteed GPS.
+    // Use getCurrentPosition first because several mobile browsers do not reliably
+    // deliver an initial watchPosition update. If its fix is coarse or times out,
+    // continue with a short high-accuracy watch and keep the best fresh reading.
     const getBestFreshPosition = () => new Promise<GeolocationPosition>((resolve, reject) => {
       let best: GeolocationPosition | null = null
       let readings = 0
@@ -256,18 +256,29 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         if (position) resolve(position)
         else reject(error || new Error('location-unavailable'))
       }
-      timer = window.setTimeout(() => {
-        if (best && best.coords.accuracy <= 100) finish(best)
-        else finish(undefined, new Error('location-accuracy-too-low'))
-      }, 12000)
-      watchId = navigator.geolocation.watchPosition(position => {
-        readings += 1
-        if (!best || position.coords.accuracy < best.coords.accuracy) best = position
-        if (position.coords.accuracy <= 25 && readings >= 2) finish(position)
+      const refineWithWatch = () => {
+        if (settled || watchId !== null) return
+        timer = window.setTimeout(() => {
+          if (best && best.coords.accuracy <= 100) finish(best)
+          else finish(undefined, new Error('location-accuracy-too-low'))
+        }, 12000)
+        watchId = navigator.geolocation.watchPosition(position => {
+          readings += 1
+          if (!best || position.coords.accuracy < best.coords.accuracy) best = position
+          if (position.coords.accuracy <= 25 && readings >= 2) finish(position)
+        }, error => {
+          if (best && best.coords.accuracy <= 100) finish(best)
+          else finish(undefined, error)
+        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 })
+      }
+      navigator.geolocation.getCurrentPosition(position => {
+        best = position
+        if (position.coords.accuracy <= 50) finish(position)
+        else refineWithWatch()
       }, error => {
-        if (best && best.coords.accuracy <= 100) finish(best)
-        else finish(undefined, error)
-      }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 })
+        if (error.code === 1) finish(undefined, error)
+        else refineWithWatch()
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 })
     })
 
     void (async () => {
