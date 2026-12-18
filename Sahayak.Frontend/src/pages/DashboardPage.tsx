@@ -33,7 +33,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [providerStatus, setProviderStatus] = useState('Active')
   const [activeRole, setActiveRole] = useState<Role | ''>(() => localStorage.getItem('sahayak-active-role') as Role | '' || '')
   const [customerFilter, setCustomerFilter] = useState<'All' | 'Active' | 'Completed' | 'Cancelled'>('All')
-  const [pendingRole, setPendingRole] = useState<Role | ''>('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -143,30 +142,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     }
   }
 
-  const addRole = async () => {
-    if (!pendingRole || !profile) return
-    setError('')
-    setMessage('')
-    setSaving(true)
-    const backendRole: Record<Role, string> = { Customer: 'Customer', Provider: 'Provider', Buyer: 'Buyer', Seller: 'Seller', Agent: 'Agent' }
-    try {
-      await marketplaceAPI.saveUser({
-        phone: profile.phone,
-        displayName: profile.displayName,
-        preferredLanguage: lang,
-        roles: [backendRole[pendingRole]]
-      })
-      setProfile(current => current ? { ...current, roles: [...current.roles, backendRole[pendingRole]] } : current)
-      setActiveRole(pendingRole)
-      setPendingRole('')
-      setMessage('The additional role has been added to your account.')
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to add this role.')
-    } finally {
-      setSaving(false)
-    }
-  }
-
   const refreshProviderJobs = async () => {
     setRefreshingProviderJobs(true)
     setError('')
@@ -245,15 +220,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         </select>
         <small>{roles.length > 1 ? 'Your account supports multiple roles. Switch workspace any time.' : 'Your workspace is based on the role saved to your account.'}</small>
       </div>
-      <div className="dashboard-add-role">
-        <div><b>Add another role</b><small>Use the same verified phone account for more than one Saha-yak service.</small></div>
-        <select aria-label="Additional role" value={pendingRole} onChange={event => setPendingRole(event.target.value as Role | '')}>
-          <option value="">Choose a role</option>
-          {(['Customer','Provider','Buyer','Seller','Agent'] as Role[]).filter(role => !roles.includes(role)).map(role => <option key={role} value={role}>{role}</option>)}
-        </select>
-        <button className="new-btn new-btn-secondary" disabled={!pendingRole || saving} onClick={() => void addRole()}>{saving ? 'Saving…' : 'Add role'}</button>
-      </div>
-
       {activeRole === 'Customer' ? <section className="customer-hero">
         <div className="customer-hero-copy">
           <span className="customer-hero-kicker"><i /> YOUR HOME, IN GOOD HANDS</span>
