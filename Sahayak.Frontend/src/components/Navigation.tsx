@@ -483,11 +483,28 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         // Fall back below when Google Geocoding is denied by key/API restrictions.
       }
       if (!results.length) {
-        const url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(query) + '&lat=20.5937&lon=78.9629&limit=6&lang=en'
+        // Bias the fallback search to India and explicitly reject results outside India.
+        // Adding the country to the query improves matching for common building/locality names.
+        const savedPoint = (() => {
+          try {
+            const saved = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')
+            if (Number.isFinite(saved?.latitude) && Number.isFinite(saved?.longitude)) {
+              return { latitude: saved.latitude, longitude: saved.longitude }
+            }
+          } catch { /* Use the India-wide search centre. */ }
+          return { latitude: 20.5937, longitude: 78.9629 }
+        })()
+        const searchText = /\b(india|भारत)\b/i.test(query) ? query : query + ', India'
+        const url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(searchText) + '&lat=' + encodeURIComponent(savedPoint.latitude) + '&lon=' + encodeURIComponent(savedPoint.longitude) + '&limit=20&lang=en'
         const response = await fetch(url)
         if (!response.ok) throw new Error('Location search is temporarily unavailable. Please try again.')
         const data = await response.json()
-        results = (data.features || []).slice(0, 6).map((feature: any, index: number) => {
+        results = (data.features || []).filter((feature: any) => {
+          const properties = feature.properties || {}
+          const country = String(properties.country || '').trim().toLowerCase()
+          const countryCode = String(properties.countrycode || '').trim().toLowerCase()
+          return country === 'india' || country === 'भारत' || countryCode === 'in'
+        }).slice(0, 6).map((feature: any, index: number) => {
           const coordinates = feature.geometry?.coordinates || []
           const properties = feature.properties || {}
           return {
