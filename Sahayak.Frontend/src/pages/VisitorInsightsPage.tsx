@@ -1,0 +1,49 @@
+import { useCallback, useEffect, useState } from 'react'
+import { visitorCheckInsAPI, type VisitorCheckIn } from '../services/api'
+
+export default function VisitorInsightsPage() {
+  const [rows, setRows] = useState<VisitorCheckIn[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try { setRows(await visitorCheckInsAPI.getAdmin()) }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load visitor check-ins.') }
+    finally { setLoading(false) }
+  }, [])
+
+  useEffect(() => { void load() }, [load])
+
+  const withLocation = rows.filter(row => row.latitude != null && row.longitude != null).length
+  return <div className="visitor-insights">
+    <div className="admin-overview-intro">
+      <div><h2>Visitor Insights</h2><p>People who checked in while visiting the Saha-yak website.</p></div>
+      <button className="new-btn new-btn-secondary" type="button" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button>
+    </div>
+    <div className="dashboard-card-grid admin-overview-grid visitor-insights-stats">
+      <article className="dashboard-card"><small>Total check-ins</small><strong>{rows.length}</strong><p>Recorded website visits</p></article>
+      <article className="dashboard-card"><small>Location shared</small><strong>{withLocation}</strong><p>Visitors who shared coordinates</p></article>
+      <article className="dashboard-card"><small>Without location</small><strong>{rows.length - withLocation}</strong><p>Visitors who skipped or denied</p></article>
+    </div>
+    {error && <div className="dashboard-alert" role="alert">{error}</div>}
+    <div className="dashboard-panel admin-accounts-panel">
+      <div className="dashboard-panel-heading"><div><h3>Recent visitors</h3><p>{rows.length} latest check-in(s), newest first.</p></div></div>
+      {loading ? <p className="dashboard-empty">Loading visitor insights…</p> : rows.length ? <div className="dashboard-list">{rows.map(row => {
+        const hasLocation = row.latitude != null && row.longitude != null
+        const mapUrl = hasLocation ? `https://www.google.com/maps?q=${row.latitude},${row.longitude}` : ''
+        return <article className="dashboard-list-item admin-account-row visitor-insight-row" key={row.id}>
+          <div className="admin-account-main"><span className="admin-account-avatar">♙</span><div className="admin-account-info">
+            <b>{row.name}</b>
+            <small>Visited {new Date(row.createdAt).toLocaleString('en-IN')}</small>
+            <small>Location: {hasLocation ? `${row.latitude?.toFixed(5)}, ${row.longitude?.toFixed(5)}` : row.locationPermissionStatus === 'Denied' ? 'Permission denied' : 'Not shared'}</small>
+            {hasLocation && <small><a href={mapUrl} target="_blank" rel="noreferrer">Open location in Google Maps ↗</a>{row.accuracyMeters != null ? ` · Accuracy ±${Math.round(row.accuracyMeters)} m` : ''}</small>}
+          </div></div>
+          <div className="admin-account-controls"><span className={`dashboard-status ${hasLocation ? 'active' : 'pending'}`}>{hasLocation ? 'Location shared' : row.locationPermissionStatus === 'Denied' ? 'Denied' : 'Skipped'}</span></div>
+        </article>
+      })}</div> : <div className="dashboard-empty"><b>No visitor check-ins yet</b><p>New visitor entries will appear here when people submit the welcome popup.</p></div>}
+    </div>
+    <p className="dashboard-note">Visitor coordinates are collected only after the visitor chooses to share their location. Visitors can continue without sharing it.</p>
+  </div>
+}
