@@ -3105,25 +3105,8 @@ footer {
 
 
 /* Header notification centre */
-.notification-center { position: relative; display: flex; align-items: center; flex: 0 0 auto; z-index: 80; }
-.notification-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 11px; border: 1px solid rgba(27, 73, 52, .16); border-radius: 12px; background: rgba(255,255,255,.88); color: var(--text-primary, #173d2c); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
-.notification-trigger:hover, .notification-trigger[aria-expanded="true"] { background: #edf6ef; border-color: rgba(27, 105, 68, .35); }
-.notification-trigger:focus-visible, .notification-panel button:focus-visible { outline: 3px solid rgba(36, 125, 82, .28); outline-offset: 2px; }
-.notification-trigger span:first-child { font-size: 17px; line-height: 1; }
-.notification-panel { position: absolute; top: calc(100% + 10px); right: 0; width: min(340px, calc(100vw - 28px)); padding: 15px; border: 1px solid rgba(30, 73, 52, .14); border-radius: 17px; background: #fff; box-shadow: 0 18px 48px rgba(20, 44, 31, .18); color: #183b2b; animation: notification-panel-in .18s ease-out; }
-.notification-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #edf1ed; font-size: 15px; }
-.notification-panel-heading button { width: 30px; height: 30px; border: 0; border-radius: 9px; background: #f2f5f2; color: #385343; font-size: 20px; cursor: pointer; }
-.notification-empty { display: grid; justify-items: center; gap: 7px; padding: 25px 12px 19px; text-align: center; }
-.notification-empty > span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #eaf5ed; color: #24734a; font-size: 21px; }
-.notification-empty b { font-size: 14px; }
-.notification-empty p { max-width: 250px; margin: 0; color: #718078; font-size: 12px; line-height: 1.5; }
-@keyframes notification-panel-in { from { opacity: 0; transform: translateY(-5px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 640px) {
-  .notification-trigger { width: 40px; min-width: 40px; padding: 0; border-radius: 12px; }
-  .notification-trigger span:last-child { display: none; }
-  .notification-panel { position: fixed; top: 76px; right: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .notification-panel { animation: none; } }
 
 
 /* Public land-buyer enquiry */
@@ -3181,19 +3164,6 @@ footer {
 
 
 /* Live admin notification list */
-.notification-count { display:inline-grid; place-items:center; min-width:19px; height:19px; padding:0 5px; border-radius:999px; background:#c83c32; color:#fff; font-size:10px; font-weight:800; line-height:1; }
-.notification-panel { max-height:min(70vh,520px); overflow:auto; }
-.notification-panel-heading > div { display:flex; align-items:center; gap:6px; }
-.notification-panel-heading > div button:first-child { width:auto; height:30px; padding:0 9px; font-size:11px; font-weight:700; white-space:nowrap; }
-.notification-list { display:grid; gap:7px; padding-top:10px; }
-.notification-item { display:flex; align-items:flex-start; gap:10px; width:100%; padding:11px 9px; border:0; border-radius:11px; background:#f3f8f4; color:#183b2b; text-align:left; cursor:pointer; }
-.notification-item:hover { background:#eaf4ed; }
-.notification-item.is-read { background:#fff; }
-.notification-item-dot { flex:0 0 8px; width:8px; height:8px; margin-top:5px; border-radius:50%; background:#25945d; }
-.notification-item.is-read .notification-item-dot { background:#c8d2cb; }
-.notification-item > span:last-child { display:grid; gap:4px; min-width:0; }
-.notification-item strong { font-size:12px; }
-.notification-item small { color:#617267; font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
 
 
 /* Role-aware profile dropdown */
@@ -3239,7 +3209,6 @@ footer {
 .controls > .nav-links { flex: 0 1 auto; min-width: 0; gap: clamp(12px, 1.5vw, 24px); }
 .controls > .location-picker { flex: 0 1 190px; min-width: 0; }
 .controls > .account-menu-wrap,
-.controls > .notification-center,
 .controls > .language-picker { flex: 0 0 auto; margin-left: 0; }
 .controls > .account-menu-wrap { z-index: 90; }
 .account-menu-trigger { white-space: nowrap; max-width: 190px; }
@@ -3265,7 +3234,6 @@ footer {
   .controls > .hamburger { flex: 0 0 38px; width: 38px; height: 38px; margin: 0; }
   .controls > .location-picker { display: none; }
   .controls > .account-menu-wrap { order: 2; }
-  .controls > .notification-center { order: 3; }
   .controls > .language-picker { order: 4; }
   .account-menu-trigger { min-height: 38px; max-width: 112px; gap: 5px; padding: 3px 6px 3px 3px; border-radius: 12px; }
   .account-menu-avatar { width: 28px; height: 28px; flex-basis: 28px; border-radius: 9px; }
@@ -3275,8 +3243,6 @@ footer {
   .language-picker { margin: 0; }
   .language-picker select { min-width: 0; width: 42px; height: 38px; padding: 0 4px; font-size: 0; border-radius: 11px; }
   .language-picker select option { font-size: 13px; }
-  .notification-trigger { min-height: 38px; width: 38px; padding: 0; }
-  .notification-trigger span:not(:first-child) { display: none; }
 }
 @media (max-width: 380px) {
   .nav { padding-left: 8px; padding-right: 8px; gap: 5px; }
