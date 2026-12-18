@@ -59,6 +59,11 @@ function App() {
     setCurrentPage(page)
   }
 
+  const goHome = () => {
+    setPageHistory([])
+    setCurrentPage('home')
+  }
+
   const goBack = () => {
     setPageHistory(history => {
       const previousPage = history[history.length - 1] || 'home'
@@ -93,7 +98,7 @@ function App() {
           </div>
         </div>
         <main key={currentPage} className="app-page-transition">
-          {currentPage !== 'home' && <div className="page-back-row"><button type="button" className="page-back-button" onClick={goBack} aria-label="Go back to previous page"><span aria-hidden="true">←</span><span>Back</span></button></div>}
+          {currentPage !== 'home' && <div className="page-back-row"><button type="button" className="page-back-button" onClick={goBack} aria-label="Go back to previous page"><span aria-hidden="true">←</span><span>Back</span></button><button type="button" className="page-home-button" onClick={goHome} aria-label="Go directly to home page"><span aria-hidden="true">⌂</span><span>Home</span></button></div>}
           {currentPage === 'home' && <HomePage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'services' && <ServicesPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'request' && <ServiceRequestPage onNavigate={navigate} selectedLocation={selectedLocation} />}
