@@ -16,8 +16,6 @@ public class VisitorCheckInsController(SahayakContext db) : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreateVisitorCheckInRequest request)
     {
         var name = request.Name?.Trim();
-        if (string.IsNullOrWhiteSpace(name))
-            return BadRequest(new { message = "Please enter your name." });
         if (name.Length > 80)
             return BadRequest(new { message = "Name must be 80 characters or fewer." });
 
@@ -39,7 +37,7 @@ public class VisitorCheckInsController(SahayakContext db) : ControllerBase
 
         var row = new VisitorCheckIn
         {
-            Name = name,
+            Name = name ?? string.Empty,
             LocationPermissionStatus = permission,
             Latitude = request.Latitude,
             Longitude = request.Longitude,
@@ -70,7 +68,7 @@ public class VisitorCheckInsController(SahayakContext db) : ControllerBase
 
 public class CreateVisitorCheckInRequest
 {
-    [Required, MaxLength(80)] public string Name { get; set; } = string.Empty;
+    [MaxLength(80)] public string Name { get; set; } = string.Empty;
     [Required, MaxLength(20)] public string LocationPermissionStatus { get; set; } = "Skipped";
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
