@@ -494,7 +494,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           } catch { /* Use the India-wide search centre. */ }
           return { latitude: 20.5937, longitude: 78.9629 }
         })()
-        const searchText = /\\b(india|भारत)\\b/i.test(query) ? query : query + ', India'
+        const searchText = /\b(india|भारत)\b/i.test(query) ? query : query + ', India'
         const url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(searchText) + '&lat=' + encodeURIComponent(savedPoint.latitude) + '&lon=' + encodeURIComponent(savedPoint.longitude) + '&limit=20&lang=en'
         const response = await fetch(url)
         if (!response.ok) throw new Error('Location search is temporarily unavailable. Please try again.')
