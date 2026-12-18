@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import L from 'leaflet'
-import 'leaflet/dist/leaflet.css'
 import { useLanguage } from '../contexts/LanguageContext'
 import { getCurrentFirebaseUser, signOutCurrentUser, subscribeToAuthState } from '../services/firebaseAuth'
 import type { User } from 'firebase/auth'
@@ -31,6 +29,48 @@ type LocationSearchResult = { place_id: number; display_name: string; lat: strin
 
 type ConfirmMapProps = { latitude: number; longitude: number; onMove: (latitude: number, longitude: number) => void; lang: string; initialZoom?: number }
 
+const loadGoogleMaps = async (): Promise<any> => {
+  const existing = (window as any).google?.maps
+  if (existing) return existing
+  const pending = (window as any).__sahayakGoogleMapsPromise as Promise<any> | undefined
+  if (pending) return pending
+  const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+  if (!key) throw new Error('Google Maps is not configured. Add VITE_GOOGLE_MAPS_API_KEY to the Vercel environment.')
+  const promise = new Promise<any>((resolve, reject) => {
+    const script = document.createElement('script')
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=places`
+    script.async = true
+    script.defer = true
+    script.onload = () => (window as any).google?.maps ? resolve((window as any).google.maps) : reject(new Error('Google Maps failed to initialize.'))
+    script.onerror = () => reject(new Error('Google Maps could not be loaded. Check the API key and enabled APIs.'))
+    document.head.appendChild(script)
+  })
+  ;(window as any).__sahayakGoogleMapsPromise = promise
+  return promise
+}
+
+const googleAddressFromComponents = (components: any[] = []): ReverseGeocodeAddress => {
+  const values: ReverseGeocodeAddress = {}
+  const put = (key: string, types: string[]) => {
+    const match = components.find(component => types.some(type => component.types?.includes(type)))
+    if (match) values[key] = match.long_name || ''
+  }
+  put('house_number', ['street_number'])
+  put('road', ['route'])
+  put('neighbourhood', ['neighborhood', 'sublocality_level_1'])
+  put('quarter', ['sublocality_level_2'])
+  put('suburb', ['sublocality', 'sublocality_level_3', 'sublocality_level_2'])
+  put('city_district', ['administrative_area_level_3'])
+  put('city', ['locality', 'postal_town'])
+  put('town', ['postal_town'])
+  put('village', ['administrative_area_level_4'])
+  put('state_district', ['administrative_area_level_2'])
+  put('state', ['administrative_area_level_1'])
+  put('postcode', ['postal_code'])
+  put('country', ['country'])
+  return values
+}
+
 function ConfirmLocationMap({ latitude, longitude, onMove, lang, initialZoom = 17 }: ConfirmMapProps) {
   const mapElement = useRef<HTMLDivElement>(null)
   const mapInstance = useRef<any>(null)
@@ -39,72 +79,69 @@ function ConfirmLocationMap({ latitude, longitude, onMove, lang, initialZoom = 1
   onMoveRef.current = onMove
 
   useEffect(() => {
-    if (!mapElement.current || mapInstance.current) return
-    const map = L.map(mapElement.current, { zoomControl: true, scrollWheelZoom: false }).setView([latitude, longitude], initialZoom)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map)
-    const pin = L.divIcon({ className: 'sahayak-map-pin', html: '<span></span>', iconSize: [28, 36], iconAnchor: [14, 34] })
-    const marker = L.marker([latitude, longitude], { icon: pin, draggable: true }).addTo(map)
-    marker.on('dragend', () => {
-      const point = marker.getLatLng()
-      onMoveRef.current(point.lat, point.lng)
+    let active = true
+    let mapClickListener: any
+    let markerDragListener: any
+    void loadGoogleMaps().then(maps => {
+      if (!active || !mapElement.current) return
+      const center = { lat: latitude, lng: longitude }
+      const map = new maps.Map(mapElement.current, {
+        center,
+        zoom: initialZoom,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false,
+        clickableIcons: false,
+        gestureHandling: 'greedy'
+      })
+      const marker = new maps.Marker({ map, position: center, draggable: true, title: lang === 'kn' ? 'ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳ' : 'Selected location' })
+      markerDragListener = marker.addListener('dragend', (event: any) => {
+        if (event.latLng) onMoveRef.current(event.latLng.lat(), event.latLng.lng())
+      })
+      mapClickListener = map.addListener('click', (event: any) => {
+        if (!event.latLng) return
+        marker.setPosition(event.latLng)
+        onMoveRef.current(event.latLng.lat(), event.latLng.lng())
+      })
+      mapInstance.current = map
+      markerInstance.current = marker
+    }).catch(error => {
+      if (active && mapElement.current) {
+        mapElement.current.textContent = error instanceof Error ? error.message : 'Google Maps could not be loaded.'
+        mapElement.current.classList.add('location-map-error')
+      }
     })
-    map.on('click', (event: { latlng: { lat: number; lng: number } }) => {
-      marker.setLatLng(event.latlng)
-      onMoveRef.current(event.latlng.lat, event.latlng.lng)
-    })
-    mapInstance.current = map
-    markerInstance.current = marker
-    window.setTimeout(() => map.invalidateSize(), 80)
-    return () => { map.remove(); mapInstance.current = null; markerInstance.current = null }
+    return () => {
+      active = false
+      mapClickListener?.remove?.()
+      markerDragListener?.remove?.()
+      mapInstance.current = null
+      markerInstance.current = null
+    }
   }, [])
 
   useEffect(() => {
     if (!mapInstance.current || !markerInstance.current) return
-    markerInstance.current.setLatLng([latitude, longitude])
-    mapInstance.current.setView([latitude, longitude], Math.max(mapInstance.current.getZoom(), 16))
+    const point = { lat: latitude, lng: longitude }
+    markerInstance.current.setPosition(point)
+    mapInstance.current.panTo(point)
   }, [latitude, longitude])
 
   return <div className="location-map-wrap">
-    <div className="location-map" ref={mapElement} role="application" aria-label={lang === 'kn' ? 'ಸ್ಥಳದ ನಕ್ಷೆ. ಪಿನ್ ಸರಿಸಲು ಎಳೆಯಿರಿ ಅಥವಾ ನಕ್ಷೆಯನ್ನು ಒತ್ತಿರಿ.' : 'Location map. Drag the pin or tap the map to adjust your location.'} />
-    <small>{lang === 'kn' ? 'ಸರಿಯಾದ ಸ್ಥಳಕ್ಕೆ ಪಿನ್ ಎಳೆಯಿರಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಒತ್ತಿರಿ.' : 'Drag the pin or tap the map to fine-tune your exact location.'}</small>
+    <div className="location-map" ref={mapElement} role="application" aria-label={lang === 'kn' ? 'ಗೂಗಲ್ ನಕ್ಷೆ. ಪಿನ್ ಸರಿಸಲು ಎಳೆಯಿರಿ ಅಥವಾ ನಕ್ಷೆಯನ್ನು ಒತ್ತಿರಿ.' : 'Google Map. Drag the pin or tap the map to adjust your location.'} />
+    <small>{lang === 'kn' ? 'ಗೂಗಲ್ ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಎಳೆಯಿರಿ ಅಥವಾ ಒತ್ತಿ ಸ್ಥಳ ಸರಿಪಡಿಸಿ.' : 'Drag the Google Maps pin or tap the map to fine-tune your exact location.'}</small>
   </div>
 }
 
 const reverseGeocode = async (latitude: number, longitude: number): Promise<{ address: ReverseGeocodeAddress; formattedAddress: string }> => {
-  try {
-    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`, { headers: { Accept: 'application/json' } })
-    if (response.ok) {
-      const data = await response.json()
-      const address = (data.address || {}) as ReverseGeocodeAddress
-      const city = address.city || address.town || address.village || address.municipality || ''
-      if (data.display_name && (address.neighbourhood || address.suburb || address.quarter || city)) return { address, formattedAddress: String(data.display_name) }
-    }
-  } catch {
-    // Try the independent fallback geocoder below.
-  }
-
-  const fallbackResponse = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`, { headers: { Accept: 'application/json' } })
-  if (!fallbackResponse.ok) throw new Error('reverse-geocode-failed')
-  const fallback = await fallbackResponse.json()
-  const city = String(fallback.city || '')
-  const locality = String(fallback.locality || '')
-  const administrative = Array.isArray(fallback.localityInfo?.administrative) ? fallback.localityInfo.administrative as Array<{ name?: string; adminLevel?: number }> : []
-  const district = administrative.find(item => item.adminLevel === 6)?.name || administrative.find(item => item.adminLevel === 5)?.name || ''
-  const address: ReverseGeocodeAddress = {
-    neighbourhood: '',
-    suburb: locality && locality !== city ? locality : '',
-    city,
-    state_district: String(district),
-    state: String(fallback.principalSubdivision || ''),
-    postcode: String(fallback.postcode || ''),
-    country: String(fallback.countryName || '')
-  }
-  const formattedAddress = [locality, city, district, fallback.principalSubdivision, fallback.countryName].filter((value): value is string => Boolean(value)).filter((value, index, values) => values.indexOf(value) === index).join(', ')
-  if (!formattedAddress || !(locality || city)) throw new Error('address-not-found')
-  return { address, formattedAddress }
+  const maps = await loadGoogleMaps()
+  const geocoder = new maps.Geocoder()
+  const response = await geocoder.geocode({ location: { lat: latitude, lng: longitude } })
+  const result = response.results?.find((item: any) =>
+    item.address_components?.some((component: any) => component.types?.includes('locality') || component.types?.includes('administrative_area_level_3'))
+  ) || response.results?.[0]
+  if (!result?.formatted_address) throw new Error('address-not-found')
+  return { address: googleAddressFromComponents(result.address_components || []), formattedAddress: result.formatted_address }
 }
 
 export default function Navigation({ currentPage, onPageChange, selectedLocation, onLocationChange }: NavigationProps) {
@@ -389,11 +426,19 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     setLocationSearchError('')
     setLocationSearchResults([])
     try {
-      const response = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=${encodeURIComponent(query)}`, {
-        headers: { Accept: 'application/json' }
+      const maps = await loadGoogleMaps()
+      const geocoder = new maps.Geocoder()
+      const response = await geocoder.geocode({ address: query, componentRestrictions: { country: 'IN' }, region: 'in' })
+      const results = (response.results || []).slice(0, 6).map((item: any, index: number) => {
+        const point = item.geometry.location
+        return {
+          place_id: item.place_id || `${point.lat()}-${point.lng()}-${index}`,
+          display_name: item.formatted_address,
+          lat: String(point.lat()),
+          lon: String(point.lng()),
+          address: googleAddressFromComponents(item.address_components || [])
+        } as LocationSearchResult
       })
-      if (!response.ok) throw new Error('Location search is temporarily unavailable.')
-      const results = await response.json() as LocationSearchResult[]
       setLocationSearchResults(results)
       if (!results.length) setLocationSearchError(lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳ ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ಹೆಸರು ಪ್ರಯತ್ನಿಸಿ.' : 'No matching places found. Try another area or place name.')
     } catch (error) {
