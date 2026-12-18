@@ -32,6 +32,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [providerVerification, setProviderVerification] = useState('Pending')
   const [providerStatus, setProviderStatus] = useState('Active')
   const [activeRole, setActiveRole] = useState<Role | ''>(() => localStorage.getItem('sahayak-active-role') as Role | '' || '')
+  const [customerFilter, setCustomerFilter] = useState<'All' | 'Active' | 'Completed' | 'Cancelled'>('All')
   const [pendingRole, setPendingRole] = useState<Role | ''>('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -121,6 +122,13 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   }, [profile, activeRole])
 
   const roles = useMemo(() => (profile?.roles || []).filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller', 'Agent'].includes(role)), [profile])
+  const customerBookings = useMemo(() => serviceRequests.filter(item => {
+    if (customerFilter === 'All') return true
+    if (customerFilter === 'Active') return !['Completed', 'Cancelled'].includes(item.status)
+    return item.status === customerFilter
+  }), [serviceRequests, customerFilter])
+  const customerActiveCount = serviceRequests.filter(item => !['Completed', 'Cancelled'].includes(item.status)).length
+  const customerCompletedCount = serviceRequests.filter(item => item.status === 'Completed').length
   useEffect(() => { if (message) showToast(message, 'success') }, [message])
   const refreshServiceRequests = async () => {
     setRefreshingRequests(true)
@@ -223,7 +231,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   return <section className="new-inner-page">
     <div className={`dashboard-shell ${activeRole === 'Customer' ? 'customer-dashboard' : ''}`} onTouchStart={event => { touchStartY.current = event.touches[0]?.clientY ?? null }} onTouchEnd={event => handlePullRefreshEnd(event.changedTouches[0]?.clientY ?? 0)}>
       <div className="dashboard-heading">
-        <div><span className="new-eyebrow"><i />{kn ? 'ನನ್ನ ಸಹಾಯಕ ಖಾತೆ' : 'MY SAHAYAK ACCOUNT'}</span><h1>{kn ? 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Your dashboard'}</h1><p>{kn ? 'ನಿಮ್ಮ ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಚಟುವಟಿಕೆ ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ.' : 'Your services and property activity, all in one place.'}</p></div>
+        <div><span className="new-eyebrow"><i />{kn ? 'ನನ್ನ ಸಹಾಯಕ ಖಾತೆ' : 'MY SAHAYAK ACCOUNT'}</span><h1>{activeRole === 'Customer' ? (kn ? 'ನಿಮ್ಮ ಸಹಾಯಕ' : 'Your Saha-yak') : (kn ? 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Your dashboard')}</h1><p>{activeRole === 'Customer' ? (kn ? 'ನಿಮ್ಮ ಮನೆಯ ಕೆಲಸಗಳು ಮತ್ತು ಬುಕ್ಕಿಂಗ್‌ಗಳು ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ.' : 'Your home services, bookings and updates in one place.') : (kn ? 'ನಿಮ್ಮ ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಚಟುವಟಿಕೆ ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ.' : 'Your services and property activity, all in one place.')}</p></div>
         <div className="dashboard-profile-chip"><span>{(profile?.displayName || 'S').slice(0,1).toUpperCase()}</span><div><b>{profile?.displayName}</b><small>{profile?.phone}</small></div></div>
       </div>
 
@@ -246,20 +254,52 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <button className="new-btn new-btn-secondary" disabled={!pendingRole || saving} onClick={() => void addRole()}>{saving ? 'Saving…' : 'Add role'}</button>
       </div>
 
-      {current && <div className="dashboard-welcome"><span className="dashboard-welcome-icon">{activeRole === 'Provider' ? '🧰' : activeRole === 'Customer' ? '🛎️' : activeRole === 'Buyer' ? '🔎' : activeRole === 'Seller' ? '🏡' : '🤝'}</span><div><h2>{current.title}</h2><p>{current.intro}</p></div></div>}
+      {activeRole === 'Customer' ? <section className="customer-hero">
+        <div className="customer-hero-copy">
+          <span className="customer-hero-kicker"><i /> YOUR HOME, IN GOOD HANDS</span>
+          <h2>Welcome back, {(profile?.displayName || 'there').trim().split(/\s+/)[0]}<span>.</span></h2>
+          <p>From quick fixes to everyday help, keep every service request moving with Saha-yak.</p>
+          <div className="customer-hero-actions">
+            <button className="customer-primary-action" onClick={() => onNavigate('request')}><span>＋</span> Book a service</button>
+            <button className="customer-secondary-action" onClick={() => onNavigate('services')}>Explore services <span>↗</span></button>
+          </div>
+        </div>
+        <div className="customer-hero-visual" aria-hidden="true">
+          <div className="customer-orbit customer-orbit-one" />
+          <div className="customer-orbit customer-orbit-two" />
+          <div className="customer-home-mark">⌂</div>
+          <div className="customer-hero-note"><span>✦</span><div><b>Local help, made simple</b><small>One place for every little task</small></div></div>
+        </div>
+      </section> : current && <div className="dashboard-welcome"><span className="dashboard-welcome-icon">{activeRole === 'Provider' ? '🧰' : activeRole === 'Buyer' ? '🔎' : activeRole === 'Seller' ? '🏡' : '🤝'}</span><div><h2>{current.title}</h2><p>{current.intro}</p></div></div>}
 
       {activeRole === 'Customer' && <>
-        <div className="dashboard-card-grid">
-          <article className="dashboard-card"><span>🛠️</span><h3>Book a service</h3><p>Choose a service category, share the work details and submit a request.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('request')}>Create service request →</button></article>
-          <article className="dashboard-card"><span>📍</span><h3>Service area</h3><p>Your selected area is <b>{selectedLocation}</b>. Change it from the location selector above.</p><button className="new-btn new-btn-secondary" onClick={() => onNavigate('services')}>Browse services →</button></article>
-        </div>
-        <div className="dashboard-panel">
-          <div className="dashboard-panel-heading">
-            <div><h3>My service bookings</h3><p>Follow each booking from submission to completion.</p></div>
-            <button className="new-btn new-btn-secondary" onClick={() => void refreshServiceRequests()} disabled={refreshingRequests}>{refreshingRequests ? 'Refreshing…' : '↻ Refresh bookings'}</button>
+        <section className="customer-stat-grid" aria-label="Booking summary">
+          <article className="customer-stat-card"><span className="customer-stat-icon customer-stat-icon-total">▤</span><div><small>Total bookings</small><strong>{serviceRequests.length}</strong><span>All your requests</span></div></article>
+          <article className="customer-stat-card"><span className="customer-stat-icon customer-stat-icon-active">◷</span><div><small>In progress</small><strong>{customerActiveCount}</strong><span>Requests being handled</span></div></article>
+          <article className="customer-stat-card"><span className="customer-stat-icon customer-stat-icon-done">✓</span><div><small>Completed</small><strong>{customerCompletedCount}</strong><span>Successfully finished</span></div></article>
+        </section>
+        <section className="customer-shortcuts" aria-label="Quick actions">
+          <button className="customer-shortcut-card customer-shortcut-service" onClick={() => onNavigate('request')}>
+            <span className="customer-shortcut-symbol">✳</span><span className="customer-shortcut-copy"><b>Need a hand at home?</b><small>Tell us what needs fixing. We’ll help you take it from there.</small><strong>Start a service request <i>↗</i></strong></span>
+          </button>
+          <button className="customer-shortcut-card customer-shortcut-area" onClick={() => onNavigate('services')}>
+            <span className="customer-shortcut-symbol">⌖</span><span className="customer-shortcut-copy"><b>Services around you</b><small>Discover available help near <strong>{selectedLocation || 'your selected location'}</strong>.</small><strong>Explore local services <i>↗</i></strong></span>
+          </button>
+        </section>
+        <section className="customer-bookings-panel">
+          <div className="customer-bookings-heading">
+            <div><span className="customer-section-kicker">YOUR ACTIVITY</span><h3>Service bookings</h3><p>Stay in the loop from request to completion.</p></div>
+            <button className="customer-refresh-button" onClick={() => void refreshServiceRequests()} disabled={refreshingRequests}><span className={refreshingRequests ? 'is-spinning' : ''}>↻</span> {refreshingRequests ? 'Updating…' : 'Refresh'}</button>
           </div>
-          {serviceRequests.length === 0 ? <div className="dashboard-empty"><span>🧾</span><b>No service bookings yet</b><p>Your new bookings will appear here with their latest status.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('request')}>Book your first service</button></div> :
-            <div className="dashboard-booking-list">{serviceRequests.map(item => {
+          <div className="customer-booking-toolbar">
+            <div className="customer-filter-tabs" role="group" aria-label="Filter bookings">
+              {(['All', 'Active', 'Completed', 'Cancelled'] as const).map(filter => <button key={filter} className={customerFilter === filter ? 'active' : ''} aria-pressed={customerFilter === filter} onClick={() => setCustomerFilter(filter)}>{filter}<span>{filter === 'All' ? serviceRequests.length : filter === 'Active' ? customerActiveCount : serviceRequests.filter(item => item.status === filter).length}</span></button>)}
+            </div>
+            <span className="customer-booking-count">{customerBookings.length} {customerBookings.length === 1 ? 'booking' : 'bookings'}</span>
+          </div>
+          {serviceRequests.length === 0 ? <div className="customer-empty-state"><span>✳</span><b>Your next task starts here</b><p>You haven’t booked a service yet. Find the help you need and we’ll keep every update here.</p><button className="customer-primary-action" onClick={() => onNavigate('request')}>Book your first service <span>↗</span></button></div> :
+          customerBookings.length === 0 ? <div className="customer-filter-empty"><b>No {customerFilter.toLowerCase()} bookings</b><span>Try another filter to see your service activity.</span></div> :
+            <div className="dashboard-booking-list">{customerBookings.map(item => {
               const stages = ['New', 'Contacted', 'Assigned', 'In Progress', 'Completed']
               const currentStage = stages.indexOf(item.status)
               const cancelled = item.status === 'Cancelled'
@@ -281,7 +321,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
                 </div>
               </article>
             })}</div>}
-        </div>
+        </section>
       </>}
 
       {activeRole === 'Provider' && <>
