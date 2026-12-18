@@ -498,7 +498,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           })()
           const places = await new Promise<any[]>((resolve, reject) => {
             placesService.textSearch({
-              query: /\\b(india|भारत)\\b/i.test(query) ? query : query + ', India',
+              query: /\b(india|भारत)\b/i.test(query) ? query : query + ', India',
               region: 'in',
               ...(savedPoint ? { location: savedPoint, radius: 50000 } : {})
             }, (items: any[], status: string) => {
@@ -508,7 +508,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           })
           results = places.filter((item: any) => {
             const address = String(item.formatted_address || item.vicinity || '')
-            return /\\bIndia\\b/i.test(address) || /\\bKarnataka\\b/i.test(address)
+            return /\bIndia\b/i.test(address) || /\bKarnataka\b/i.test(address)
           }).slice(0, 6).map((item: any, index: number) => {
             const point = item.geometry?.location
             return {
