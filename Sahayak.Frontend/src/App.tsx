@@ -12,6 +12,7 @@ import Footer from './components/Footer'
 import NotificationCenter from './components/NotificationCenter'
 import ToastHost from './components/ToastHost'
 import InstallPrompt from './components/InstallPrompt'
+import VisitorCheckInPopup from './components/VisitorCheckInPopup'
 import { subscribeToAuthState } from './services/firebaseAuth'
 import type { User } from 'firebase/auth'
 
@@ -65,6 +66,7 @@ function App() {
         <NotificationCenter onNavigate={navigate} />
         <ToastHost />
         <InstallPrompt />
+        <VisitorCheckInPopup />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <div className="development-status" role="region" aria-label="Saha-yak platform highlights">
           <div className="development-status-track">

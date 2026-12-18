@@ -4,6 +4,7 @@ import App from './App'
 import './styles.css'
 import './new-experience.css'
 import './motion-enhancements.css'
+import './styles/visitor-checkin.css'
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

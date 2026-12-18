@@ -4,8 +4,9 @@ import AdminPropertyManagementPage from './AdminPropertyManagementPage'
 import AdminServiceRequestsPage from './AdminServiceRequestsPage'
 import AdminServiceCataloguePage from './AdminServiceCataloguePage'
 import AdminLiveUpdatesPage from './AdminLiveUpdatesPage'
+import VisitorInsightsPage from './VisitorInsightsPage'
 
-type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates'
+type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates' | 'visitors'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
@@ -26,7 +27,8 @@ const adminNavigation: { title: string; items: { section: Section; label: string
     { section: 'catalogue', label: 'Service catalogue', icon: '▦' },
     { section: 'live-updates', label: 'Live updates', icon: '◉' },
     { section: 'reports', label: 'Reports', icon: '▥' },
-    { section: 'activity', label: 'Activity history', icon: '↻' }
+    { section: 'activity', label: 'Activity history', icon: '↻' },
+    { section: 'visitors', label: 'Visitor Insights', icon: '⌖' }
   ] }
 ]
 
@@ -299,7 +301,7 @@ export default function AdminManagementPage() {
             </div>
           </article>)}</div> : <div className="dashboard-empty"><b>No buyer enquiries yet</b><p>New submissions from the homepage form will appear here.</p></div>}
         </div>
-      </> : section === 'live-updates' ? <AdminLiveUpdatesPage /> : section === 'catalogue' ? <AdminServiceCataloguePage /> : section === 'properties' ? <AdminPropertyManagementPage /> : section === 'requests' ? <AdminServiceRequestsPage /> : <>
+      </> : section === 'visitors' ? <VisitorInsightsPage /> : section === 'live-updates' ? <AdminLiveUpdatesPage /> : section === 'catalogue' ? <AdminServiceCataloguePage /> : section === 'properties' ? <AdminPropertyManagementPage /> : section === 'requests' ? <AdminServiceRequestsPage /> : <>
       <div className="dashboard-card-grid admin-count-grid">
         {(section === 'sellers' ? sellerCounts : providerCounts) && <>
           <article className="dashboard-card"><small>All accounts</small><strong>{section === 'sellers' ? sellerCounts.all : providerCounts.all}</strong></article>

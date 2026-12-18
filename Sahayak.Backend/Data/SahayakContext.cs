@@ -22,6 +22,7 @@ public class SahayakContext : DbContext
     public DbSet<LandBuyerRequirement> LandBuyerRequirements { get; set; }
     public DbSet<AdminNotification> AdminNotifications { get; set; }
     public DbSet<LiveUpdate> LiveUpdates { get; set; }
+    public DbSet<VisitorCheckIn> VisitorCheckIns { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -54,5 +55,6 @@ public class SahayakContext : DbContext
         modelBuilder.Entity<LandBuyerRequirement>().HasIndex(x => new { x.Status, x.CreatedAt });
         modelBuilder.Entity<AdminNotification>().HasIndex(x => new { x.IsRead, x.CreatedAt });
         modelBuilder.Entity<LiveUpdate>().HasIndex(x => new { x.IsPublished, x.PublishedAt });
+        modelBuilder.Entity<VisitorCheckIn>().HasIndex(x => x.CreatedAt);
     }
 }
