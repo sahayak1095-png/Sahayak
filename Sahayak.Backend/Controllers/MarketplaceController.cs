@@ -201,7 +201,7 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         if (minPrice.HasValue) q = q.Where(x => x.Price >= minPrice.Value);
         if (maxPrice.HasValue) q = q.Where(x => x.Price <= maxPrice.Value);
         return Ok(await q.OrderByDescending(x => x.CreatedAt).Take(100)
-            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.ImagesJson, x.CreatedAt })
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.ImagesJson, Status = x.Status, x.CreatedAt })
             .ToListAsync());
     }
 
