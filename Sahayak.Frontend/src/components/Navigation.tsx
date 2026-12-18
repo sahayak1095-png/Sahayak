@@ -482,20 +482,62 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       let results: LocationSearchResult[] = []
       try {
         const maps = await loadGoogleMaps()
-        const geocoder = new maps.Geocoder()
-        const response = await geocoder.geocode({ address: query, componentRestrictions: { country: 'IN' }, region: 'in' })
-        results = (response.results || []).slice(0, 6).map((item: any, index: number) => {
-          const point = item.geometry.location
-          return {
-            place_id: index + 1,
-            display_name: item.formatted_address,
-            lat: String(point.lat()),
-            lon: String(point.lng()),
-            address: googleAddressFromComponents(item.address_components || [])
-          } as LocationSearchResult
-        })
+        // Search Google Places first so named POIs (individual houses, buildings,
+        // shops and businesses) resolve to the actual place pin, not just a
+        // similarly named street/locality returned by address geocoding.
+        try {
+          const placesService = new maps.places.PlacesService(document.createElement('div'))
+          const savedPoint = (() => {
+            try {
+              const saved = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')
+              if (Number.isFinite(saved?.latitude) && Number.isFinite(saved?.longitude)) {
+                return new maps.LatLng(saved.latitude, saved.longitude)
+              }
+            } catch { /* Use country-wide Places search. */ }
+            return null
+          })()
+          const places = await new Promise<any[]>((resolve, reject) => {
+            placesService.textSearch({
+              query: /\\b(india|भारत)\\b/i.test(query) ? query : query + ', India',
+              region: 'in',
+              ...(savedPoint ? { location: savedPoint, radius: 50000 } : {})
+            }, (items: any[], status: string) => {
+              if (status === maps.places.PlacesServiceStatus.OK || status === maps.places.PlacesServiceStatus.ZERO_RESULTS) resolve(items || [])
+              else reject(new Error('Places search unavailable'))
+            })
+          })
+          results = places.filter((item: any) => {
+            const address = String(item.formatted_address || item.vicinity || '')
+            return /\\bIndia\\b/i.test(address) || /\\bKarnataka\\b/i.test(address)
+          }).slice(0, 6).map((item: any, index: number) => {
+            const point = item.geometry?.location
+            return {
+              place_id: index + 1,
+              display_name: [item.name, item.formatted_address || item.vicinity].filter(Boolean).join(', '),
+              lat: String(point?.lat?.() ?? ''),
+              lon: String(point?.lng?.() ?? ''),
+              address: googleAddressFromComponents(item.address_components || [])
+            } as LocationSearchResult
+          }).filter((item: LocationSearchResult) => Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lon)))
+        } catch {
+          // Continue with geocoding if Places search is unavailable or restricted.
+        }
+        if (!results.length) {
+          const geocoder = new maps.Geocoder()
+          const response = await geocoder.geocode({ address: query, componentRestrictions: { country: 'IN' }, region: 'in' })
+          results = (response.results || []).slice(0, 6).map((item: any, index: number) => {
+            const point = item.geometry.location
+            return {
+              place_id: index + 1,
+              display_name: item.formatted_address,
+              lat: String(point.lat()),
+              lon: String(point.lng()),
+              address: googleAddressFromComponents(item.address_components || [])
+            } as LocationSearchResult
+          })
+        }
       } catch {
-        // Fall back below when Google Geocoding is denied by key/API restrictions.
+        // Fall back below when Google Places/Geocoding is denied by key/API restrictions.
       }
       if (!results.length) {
         // Bias the fallback search to India and explicitly reject results outside India.
