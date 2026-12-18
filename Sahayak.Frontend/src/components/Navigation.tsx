@@ -363,29 +363,55 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     }
 
     setGeoStatus('locating')
-    // Try a fresh high-accuracy fix first. Android browsers sometimes time out
-    // when GPS is cold-starting, so fall back to a recent network/Wi-Fi fix rather
-    // than treating every high-accuracy timeout as total location failure.
-    const getBestFreshPosition = async (): Promise<GeolocationPosition> => {
+    // Keep listening for a better high-accuracy GPS fix instead of accepting
+    // a single coarse Wi-Fi/cell estimate (which can be kilometres away).
+    // Android may need several seconds to warm up GPS, especially indoors.
+    const getBestFreshPosition = (): Promise<GeolocationPosition> => new Promise((resolve, reject) => {
       let best: GeolocationPosition | null = null
-      const getPosition = (options: PositionOptions) => new Promise<GeolocationPosition>((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, options)
-      })
-      try {
-        best = await getPosition({ enableHighAccuracy: true, timeout: 12000, maximumAge: 0 })
-        if (best.coords.accuracy <= 75) return best
-      } catch (error) {
-        if (error && typeof error === 'object' && 'code' in error && error.code === 1) throw error
+      let watchId: number | null = null
+      let settled = false
+      let timer = 0
+      const finish = (position?: GeolocationPosition, error?: GeolocationPositionError | Error) => {
+        if (settled) return
+        settled = true
+        window.clearTimeout(timer)
+        if (watchId !== null) navigator.geolocation.clearWatch(watchId)
+        if (position) resolve(position)
+        else reject(error || new Error('location-no-fix'))
       }
-      try {
-        const networkPosition = await getPosition({ enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 })
-        if (!best || networkPosition.coords.accuracy < best.coords.accuracy) best = networkPosition
-      } catch (error) {
-        if (error && typeof error === 'object' && 'code' in error && error.code === 1) throw error
+      const onPosition = (position: GeolocationPosition) => {
+        const { latitude, longitude, accuracy } = position.coords
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy)) return
+        if (!best || accuracy < best.coords.accuracy) best = position
+        // A genuinely useful GPS fix can return immediately; otherwise keep
+        // collecting readings for up to 30 seconds and return the best one.
+        if (accuracy <= 50) finish(position)
       }
-      if (best && Number.isFinite(best.coords.latitude) && Number.isFinite(best.coords.longitude)) return best
-      throw new Error('location-no-fix')
-    }
+      const onError = (error: GeolocationPositionError) => {
+        if (error.code === 1) finish(undefined, error)
+        // A temporary timeout/unavailable reading should not stop watchPosition.
+      }
+      timer = window.setTimeout(() => {
+        if (best) finish(best)
+        else finish(undefined, new Error('location-no-fix'))
+      }, 30000)
+      try {
+        watchId = navigator.geolocation.watchPosition(onPosition, onError, {
+          enableHighAccuracy: true,
+          timeout: 25000,
+          maximumAge: 0
+        })
+        // Request an immediate fresh reading as well; watchPosition can take a
+        // moment to deliver its first callback on some Android WebViews.
+        navigator.geolocation.getCurrentPosition(onPosition, onError, {
+          enableHighAccuracy: true,
+          timeout: 25000,
+          maximumAge: 0
+        })
+      } catch (error) {
+        finish(undefined, error instanceof Error ? error : new Error('location-no-fix'))
+      }
+    })
 
     void (async () => {
       try {
@@ -423,8 +449,8 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         setGeoStatus('success')
         setGeoMessage(!result
           ? (lang === 'kn' ? 'GPS ಸ್ಥಳ ಸಿಕ್ಕಿದೆ, ಆದರೆ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ನಕ್ಷೆಯ ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'GPS coordinates were detected, but the address lookup is unavailable. Review the map pin and confirm it.')
-          : accuracy > 75
-            ? (lang === 'kn' ? `ಸ್ಥಳದ ಅಂದಾಜು ನಿಖರತೆ ±${Math.round(accuracy)} ಮೀ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಸರಿಪಡಿಸಿ.` : `Location accuracy is approximately ±${Math.round(accuracy)} m. Check the pin and adjust it on the map if needed.`)
+          : accuracy > 50
+            ? (lang === 'kn' ? `GPS ನಿಖರತೆ ಇನ್ನೂ ಕಡಿಮೆ (±${Math.round(accuracy)} ಮೀ). ಉತ್ತಮ ಸ್ಥಳಕ್ಕಾಗಿ ಹೊರಗೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಸರಿಪಡಿಸಿ.` : `GPS accuracy is still low (±${Math.round(accuracy)} m). Try outdoors for a better fix or adjust the pin on the map.`)
             : (lang === 'kn' ? 'ನಿಮ್ಮ ಪೂರ್ಣ ವಿಳಾಸ ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Your full address is shown below. Review the pin and confirm your location.'))
       } catch (error) {
         setGeoStatus('error')
