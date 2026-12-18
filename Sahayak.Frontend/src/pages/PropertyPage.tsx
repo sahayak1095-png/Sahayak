@@ -25,8 +25,10 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const [type, setType] = useState(propertyTypes[0])
-  const [location, setLocation] = useState(selectedLocation)
-  useEffect(() => { setLocation(selectedLocation) }, [selectedLocation])
+  // Show published listings across all locations by default; visitors can narrow results with the location filter.
+  const [location, setLocation] = useState('All locations')
+  const [minPrice, setMinPrice] = useState('')
+  const [maxPrice, setMaxPrice] = useState('')
   const [intent, setIntent] = useState<'buy' | 'sell'>('buy')
   useEffect(() => {
     if (intent !== 'sell') return
@@ -42,7 +44,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [selectedListing, setSelectedListing] = useState<PropertyListing | null>(null)
   const [interestMode, setInterestMode] = useState<'enquiry' | 'visit'>('enquiry')
   const [interestName, setInterestName] = useState(getCurrentFirebaseUser()?.displayName || '')
-  const [interestPhone, setInterestPhone] = useState(getCurrentFirebaseUser()?.phoneNumber?.replace(/\\D/g, '').slice(-10) || '')
+  const [interestPhone, setInterestPhone] = useState(getCurrentFirebaseUser()?.phoneNumber?.replace(/\D/g, '').slice(-10) || '')
   const [interestMessage, setInterestMessage] = useState('')
   const [visitDate, setVisitDate] = useState('')
   const [visitTime, setVisitTime] = useState('')
@@ -58,12 +60,12 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
     let active = true
     setLoading(true)
     setLoadError('')
-    marketplaceAPI.getProperties({ city: location, type, listingType: intent === 'buy' ? 'Sale' : undefined })
+    marketplaceAPI.getProperties({ city: location, type, minPrice: minPrice ? Number(minPrice) : undefined, maxPrice: maxPrice ? Number(maxPrice) : undefined })
       .then(items => { if (active) setListings(items) })
       .catch(() => { if (active) setLoadError(kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.' : 'Unable to load property listings right now.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [location, type, intent, kn, reloadKey])
+  }, [location, type, minPrice, maxPrice, kn, reloadKey])
 
   return (
     <div className="new-inner-page property-page">
@@ -105,6 +107,8 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
       <section className={`property-search-panel ${intent === 'sell' ? 'sell-mode-active' : ''}`} id="property-search-panel">
         <label><span>{kn ? 'ಆಸ್ತಿ ಪ್ರಕಾರ' : 'PROPERTY TYPE'}</span><select value={type} onChange={event => setType(event.target.value)}>{propertyTypes.map(value => <option key={value}>{value}</option>)}</select></label>
         <label><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><select value={location} onChange={event => setLocation(event.target.value)}>{Array.from(new Set([...locations, selectedLocation])).map(value => <option key={value}>{value}</option>)}</select></label>
+        <label><span>{kn ? 'ಕನಿಷ್ಠ ಬೆಲೆ (₹)' : 'MIN PRICE (₹)'}</span><input type="number" min="0" inputMode="numeric" value={minPrice} onChange={event => setMinPrice(event.target.value)} placeholder="Any" /></label>
+        <label><span>{kn ? 'ಗರಿಷ್ಠ ಬೆಲೆ (₹)' : 'MAX PRICE (₹)'}</span><input type="number" min="0" inputMode="numeric" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} placeholder="Any" /></label>
         <button className="new-btn new-btn-primary" onClick={() => document.getElementById(intent === 'sell' ? 'property-listing' : 'property-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{intent === 'buy' ? (kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ' : 'Find properties') : (kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List my property')} <VisualIcon name="arrow" size={17} /></button>
       </section>
       {intent === 'sell' && <div id="property-listing" className="property-listing-target"><PropertyListingForm onNavigate={onNavigate} defaultCity={selectedLocation} /></div>}
@@ -130,6 +134,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               <strong>₹{Number(item.price).toLocaleString('en-IN')}</strong>
               {item.landArea ? <small>{item.landArea} {item.landAreaUnit || ''}</small> : null}
               <small>{item.referenceId}</small>
+              <details className="property-card-details"><summary>View full details</summary><p>{item.description?.trim() || 'The seller has not added a detailed description yet.'}</p><small>Listing: {item.listingType === 'Rent' ? 'For rent / lease' : 'For sale'} · Reference: {item.referenceId}</small></details>
               <div className="property-card-actions">
                 <button type="button" className="new-btn new-btn-primary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('enquiry'); setInterestNotice('') }}>Send enquiry</button>
                 <button type="button" className="new-btn new-btn-secondary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('visit'); setInterestNotice('') }}>Request visit</button>
@@ -146,7 +151,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           if (!account.roles.includes('Buyer')) {
             await marketplaceAPI.saveUser({ phone: account.phone, displayName: account.displayName, preferredLanguage: account.preferredLanguage, roles: ['Buyer'] })
           }
-          if (!interestName.trim() || !/^\\d{10}$/.test(interestPhone) || (interestMode === 'visit' && (!visitDate || !visitTime))) {
+          if (!interestName.trim() || !/^\d{10}$/.test(interestPhone) || (interestMode === 'visit' && (!visitDate || !visitTime))) {
             setInterestNotice('Please enter your name, valid mobile number and the visit date/time if requesting a visit.')
             return
           }
@@ -168,7 +173,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           <div className="dashboard-panel-heading"><div><h3>{interestMode === 'enquiry' ? 'Enquire about this property' : 'Request a property visit'}</h3><p>{selectedListing.title} · {selectedListing.referenceId}</p></div><button type="button" className="new-btn new-btn-secondary" onClick={() => setSelectedListing(null)}>Close</button></div>
           <div className="request-fields-grid">
             <label className="request-field"><span>Your name</span><input value={interestName} onChange={e => setInterestName(e.target.value)} required /></label>
-            <label className="request-field"><span>Mobile number</span><input inputMode="numeric" maxLength={10} value={interestPhone} onChange={e => setInterestPhone(e.target.value.replace(/\\D/g, '').slice(0, 10))} required /></label>
+            <label className="request-field"><span>Mobile number</span><input inputMode="numeric" maxLength={10} value={interestPhone} onChange={e => setInterestPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} required /></label>
             {interestMode === 'enquiry' ? <label className="request-field request-field-wide"><span>Message (optional)</span><textarea rows={3} value={interestMessage} onChange={e => setInterestMessage(e.target.value)} placeholder="I would like to know more about this property." /></label> : <>
               <label className="request-field"><span>Preferred date</span><input type="date" min={new Date().toISOString().slice(0, 10)} value={visitDate} onChange={e => setVisitDate(e.target.value)} required /></label>
               <label className="request-field"><span>Preferred time</span><select value={visitTime} onChange={e => setVisitTime(e.target.value)} required><option value="">Select a time</option>{['Morning','Afternoon','Evening'].map(x => <option key={x}>{x}</option>)}</select></label>
