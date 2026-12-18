@@ -3701,3 +3701,28 @@ footer {
   .page-back-row { width: calc(100% - 24px); margin-top: 10px; }
   .page-back-button { min-height: 36px; padding: 7px 13px; }
 }
+
+.page-back-row { gap: 9px; }
+.page-home-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 15px;
+  border: 1px solid #c8e3d3;
+  border-radius: 999px;
+  background: #eaf6ef;
+  color: #145747;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.page-home-button > span:first-child { font-size: 18px; line-height: 1; }
+.page-home-button:hover { background: #d9efe2; border-color: #8fbea4; transform: translateY(-1px); }
+.page-home-button:focus-visible { outline: 3px solid rgba(22, 137, 95, .25); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .page-home-button { min-height: 36px; padding: 7px 13px; }
+}
