@@ -143,7 +143,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
         </div>}
         {!loading && !loadError && listings.length > 0 && <>
           <div className="property-favourites-toolbar"><button type="button" className={favoritesOnly ? 'active' : ''} onClick={() => setFavoritesOnly(value => !value)}>♥ {favoritesOnly ? 'Show all properties' : `Saved properties (${favorites.length})`}</button></div>
-          {visibleListings.length === 0 ? <div className="property-empty"><h3>No saved properties yet</h3><p>Tap the heart on a listing to save it here.</p></div> : <div className="property-type-grid">
+          {visibleListings.length === 0 ? <div className="property-empty"><h3>No saved properties yet</h3><p>Tap the heart on a listing to save it here.</p></div> : <div className="property-type-grid property-listings-grid">
           {visibleListings.map(item => {
             const photos = listingImages(item.imagesJson).filter(url => !failedImageUrls.includes(url))
             const activePhoto = photos.length ? (galleryIndex[item.id] || 0) % photos.length : 0
