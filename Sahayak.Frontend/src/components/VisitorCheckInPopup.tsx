@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { visitorCheckInsAPI } from '../services/api'
-
-const completedKey = 'sahayak-visitor-checkin-v1'
 
 export default function VisitorCheckInPopup() {
   const [visible, setVisible] = useState(false)
@@ -10,13 +9,11 @@ export default function VisitorCheckInPopup() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (localStorage.getItem(completedKey)) return
     const timer = window.setTimeout(() => setVisible(true), 900)
     return () => window.clearTimeout(timer)
   }, [])
 
   const finish = () => {
-    localStorage.setItem(completedKey, '1')
     setVisible(false)
   }
 
@@ -64,7 +61,7 @@ export default function VisitorCheckInPopup() {
 
   if (!visible) return null
 
-  return <div className="visitor-checkin-backdrop" role="presentation" onMouseDown={event => {
+  return createPortal(<div className="visitor-checkin-backdrop" role="presentation" onMouseDown={event => {
     if (event.target === event.currentTarget && !busy) finish()
   }}>
     <section className="visitor-checkin-dialog" role="dialog" aria-modal="true" aria-labelledby="visitor-checkin-title">
@@ -81,5 +78,5 @@ export default function VisitorCheckInPopup() {
       <button className="visitor-checkin-secondary" type="button" onClick={() => void saveCheckIn('Skipped')} disabled={busy}>Continue without location</button>
       <small className="visitor-checkin-privacy">Your check-in is visible only to Saha-yak administrators.</small>
     </section>
-  </div>
+  </div>, document.body)
 }
