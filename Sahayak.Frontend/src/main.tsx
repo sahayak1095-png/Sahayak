@@ -11,7 +11,6 @@ for (const origin of ['https://images.unsplash.com', 'https://images.pexels.com'
     const link = document.createElement('link')
     link.rel = 'preconnect'
     link.href = origin
-    link.crossOrigin = 'anonymous'
     document.head.appendChild(link)
   }
 }
@@ -21,7 +20,11 @@ const addImageLoadingHints = (node: Node) => {
   if (!(node instanceof Element)) return
   const images = node.matches('img') ? [node as HTMLImageElement] : Array.from(node.querySelectorAll('img'))
   images.forEach(image => {
-    if (!image.hasAttribute('data-image-priority') && !image.hasAttribute('loading')) image.loading = 'lazy'
+    if (!image.hasAttribute('data-image-priority') && !image.hasAttribute('loading')) {
+      const bounds = image.getBoundingClientRect()
+      const nearViewport = bounds.top < window.innerHeight + 300 && bounds.bottom > -300
+      image.loading = nearViewport ? 'eager' : 'lazy'
+    }
     if (!image.hasAttribute('decoding')) image.decoding = 'async'
   })
 }
