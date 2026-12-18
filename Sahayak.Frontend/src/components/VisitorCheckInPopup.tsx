@@ -5,7 +5,7 @@ import 'leaflet/dist/leaflet.css'
 import { visitorCheckInsAPI } from '../services/api'
 
 type Coordinates = { latitude: number; longitude: number }
-const DEFAULT_MAP_CENTER: L.LatLngExpression = [20.5937, 78.9629]
+const DEFAULT_MAP_CENTER = [20.5937, 78.9629] as [number, number]
 
 export default function VisitorCheckInPopup() {
   const [visible, setVisible] = useState(false)
@@ -15,8 +15,8 @@ export default function VisitorCheckInPopup() {
   const [selectedLocation, setSelectedLocation] = useState<Coordinates | null>(null)
   const [mapMessage, setMapMessage] = useState('')
   const mapElementRef = useRef<HTMLDivElement | null>(null)
-  const mapRef = useRef<L.Map | null>(null)
-  const markerRef = useRef<L.CircleMarker | null>(null)
+  const mapRef = useRef<any>(null)
+  const markerRef = useRef<any>(null)
 
   useEffect(() => {
     const timer = window.setTimeout(() => setVisible(true), 900)
@@ -29,7 +29,7 @@ export default function VisitorCheckInPopup() {
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
     }).addTo(map)
-    map.on('click', event => {
+    map.on('click', (event: { latlng: { lat: number; lng: number } }) => {
       const coordinates = { latitude: event.latlng.lat, longitude: event.latlng.lng }
       setSelectedLocation(coordinates)
       setMapMessage('Location selected. Confirm to share this pin.')
