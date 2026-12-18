@@ -200,7 +200,9 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         if (!string.IsNullOrWhiteSpace(listingType)) q = q.Where(x => x.ListingType == listingType);
         if (minPrice.HasValue) q = q.Where(x => x.Price >= minPrice.Value);
         if (maxPrice.HasValue) q = q.Where(x => x.Price <= maxPrice.Value);
-        return Ok(await q.OrderByDescending(x => x.CreatedAt).Take(100).ToListAsync());
+        return Ok(await q.OrderByDescending(x => x.CreatedAt).Take(100)
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.ImagesJson, x.CreatedAt })
+            .ToListAsync());
     }
 
     [Authorize]
@@ -218,7 +220,9 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
     [HttpGet("properties/{id:int}")]
     public async Task<IActionResult> Property(int id)
     {
-        var p = await db.PropertyListings.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id && x.Status == "Published");
+        var p = await db.PropertyListings.AsNoTracking().Where(x => x.Id == id && x.Status == "Published")
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.ImagesJson, x.CreatedAt })
+            .SingleOrDefaultAsync();
         return p == null ? NotFound() : Ok(p);
     }
 
@@ -232,7 +236,8 @@ public class MarketplaceController(SahayakContext db) : ControllerBase
         var canListProperty = await db.MarketplaceUserRoles.AnyAsync(x =>
             x.User.FirebaseUid == uid && (x.Role == "Seller" || x.Role == "Agent"));
         if (!canListProperty) return Forbid();
-        if (owner?.SellerStatus == "Suspended") return Forbid();
+        if (owner == null || owner.SellerVerificationStatus != "Verified" || owner.SellerStatus != "Active")
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Your Seller or Agent account must be verified and active before you can submit a property listing." });
         var p = new PropertyListing
         {
             ReferenceId = "SH-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
