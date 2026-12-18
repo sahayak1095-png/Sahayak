@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import * as L from 'leaflet'
+// @ts-ignore Leaflet runtime is installed; its declarations are not included in this project.\nimport * as L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { visitorCheckInsAPI } from '../services/api'
 
