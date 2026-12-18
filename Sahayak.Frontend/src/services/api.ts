@@ -403,7 +403,7 @@ export interface PropertyListing {
   pinCode?: string;
   contactPhone?: string;
   imagesJson: string;
-  status?: string;
+  status: string;
   createdAt: string;
 }
 
