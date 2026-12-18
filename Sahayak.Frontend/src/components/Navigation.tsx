@@ -242,6 +242,18 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [locationSearchResults, setLocationSearchResults] = useState<LocationSearchResult[]>([])
   const [locationSearchBusy, setLocationSearchBusy] = useState(false)
   const [locationSearchError, setLocationSearchError] = useState('')
+  const locationSearchRequestId = useRef(0)
+
+  // Treat each open of the location picker as a fresh search session.
+  // Clear both the text and previous results when it opens or closes so stale
+  // building/shop searches never reappear in a later session.
+  useEffect(() => {
+    locationSearchRequestId.current += 1
+    setLocationSearchQuery('')
+    setLocationSearchResults([])
+    setLocationSearchBusy(false)
+    setLocationSearchError('')
+  }, [locationOpen])
 
   useEffect(() => {
     let active = true
