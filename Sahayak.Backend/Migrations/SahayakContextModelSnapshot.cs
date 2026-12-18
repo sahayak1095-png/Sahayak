@@ -313,7 +313,6 @@ namespace Sahayak.Backend.Migrations
                     b.Property<double?>("Longitude").HasColumnType("double precision");
                     b.Property<string>("LocationPermissionStatus").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
                     b.Property<string>("Name").IsRequired().HasMaxLength(80).HasColumnType("character varying(80)");
-                    b.Property<string>("UserAgent").HasMaxLength(500).HasColumnType("character varying(500)");
                     b.HasKey("Id");
                     b.HasIndex("CreatedAt");
                     b.ToTable("VisitorCheckIns");
