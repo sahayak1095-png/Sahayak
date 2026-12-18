@@ -26,7 +26,7 @@ function LiveUpdateImage({ src }: { src: string }) {
   const [failed, setFailed] = useState(false)
   useEffect(() => setFailed(false), [src])
   if (failed) return <div className="live-update-image-fallback" role="img" aria-label="Image unavailable"><span>SAHA-YAK</span><small>Image unavailable</small></div>
-  return <img className="live-update-image" src={src} alt="" loading="lazy" onError={() => setFailed(true)} />
+  return <img className="live-update-image" src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
 }
 
 export default function HomePage({ onNavigate, selectedLocation }: HomePageProps) {
