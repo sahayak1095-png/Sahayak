@@ -40,7 +40,7 @@ export default function VisitorInsightsPage() {
             <small>Location: {hasLocation ? `${row.latitude?.toFixed(5)}, ${row.longitude?.toFixed(5)}` : row.locationPermissionStatus === 'Denied' ? 'Permission denied' : 'Not shared'}</small>
             {hasLocation && <small><a href={mapUrl} target="_blank" rel="noreferrer">Open location in Google Maps ↗</a>{row.accuracyMeters != null ? ` · Accuracy ±${Math.round(row.accuracyMeters)} m` : ''}</small>}
           </div></div>
-          <div className="admin-account-controls"><span className={`dashboard-status ${hasLocation ? 'active' : 'pending'}`}>{hasLocation ? 'Location shared' : row.locationPermissionStatus === 'Denied' ? 'Denied' : 'Skipped'}</span></div>
+          <div className="admin-account-controls"><span className={`dashboard-status ${hasLocation ? 'active' : 'pending'}`}>{hasLocation ? 'Location shared' : row.locationPermissionStatus === 'Denied' ? 'Denied' : row.locationPermissionStatus === 'GrantedUnavailable' ? 'Unavailable' : 'Skipped'}</span></div>
         </article>
       })}</div> : <div className="dashboard-empty"><b>No visitor check-ins yet</b><p>New visitor entries will appear here when people submit the welcome popup.</p></div>}
     </div>
