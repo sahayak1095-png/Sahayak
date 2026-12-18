@@ -1,23 +1,35 @@
-/* Visitor welcome and check-in popup */
-.visitor-checkin-backdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:rgba(10,24,22,.58);backdrop-filter:blur(7px);animation:visitorFadeIn .2s ease-out}
-.visitor-checkin-dialog{position:relative;width:min(100%,460px);max-height:min(92vh,720px);overflow:auto;padding:34px 30px 26px;border:1px solid rgba(255,255,255,.8);border-radius:26px;background:linear-gradient(145deg,#fff 0%,#f3fbf7 100%);box-shadow:0 28px 90px rgba(0,0,0,.24);color:#18342b;animation:visitorPopIn .24s ease-out}
-.visitor-checkin-close{position:absolute;right:16px;top:13px;width:34px;height:34px;border:0;border-radius:50%;background:#e9f3ed;color:#34584a;font-size:25px;line-height:1;cursor:pointer}
-.visitor-checkin-mark{display:grid;place-items:center;width:48px;height:48px;margin-bottom:17px;border-radius:16px;background:linear-gradient(135deg,#0d9b69,#67c99a);color:white;font-size:25px;box-shadow:0 8px 20px rgba(13,155,105,.22)}
-.visitor-checkin-eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;color:#16845f}
-.visitor-checkin-dialog h2{margin:9px 0 10px;font-size:clamp(23px,5vw,29px);line-height:1.18;letter-spacing:-.035em;color:#173b2d}
-.visitor-checkin-copy{margin:0 0 22px;color:#63766d;font-size:14px;line-height:1.6}
-.visitor-checkin-label{display:block;margin-bottom:7px;font-size:13px;font-weight:750;color:#294b3d}
-.visitor-checkin-input{width:100%;min-height:48px;padding:0 14px;border:1px solid #d5e5dc;border-radius:12px;background:#fff;color:#18342b;font:inherit;outline:none;box-sizing:border-box}
+/* Visitor welcome popup — compact, friendly and mobile-first */
+.visitor-checkin-backdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:rgba(8,25,22,.66);backdrop-filter:blur(9px);animation:visitorFadeIn .22s ease-out}
+.visitor-checkin-dialog{position:relative;isolation:isolate;width:min(100%,440px);max-height:min(92vh,740px);overflow:auto;padding:26px 30px 24px;border:1px solid rgba(255,255,255,.72);border-radius:28px;background:linear-gradient(155deg,#fff 0%,#f2fbf6 62%,#eaf7f2 100%);box-shadow:0 30px 100px rgba(0,0,0,.3);color:#173c30;animation:visitorPopIn .28s cubic-bezier(.2,.8,.2,1)}
+.visitor-checkin-close{position:absolute;right:15px;top:14px;z-index:2;display:grid;place-items:center;width:34px;height:34px;border:1px solid #e2eee7;border-radius:50%;background:rgba(255,255,255,.9);color:#49695a;font-size:23px;line-height:1;cursor:pointer}
+.visitor-checkin-art{position:relative;display:grid;place-items:center;width:100%;height:112px;margin-bottom:17px;overflow:hidden;border-radius:20px;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.38),transparent 26%),linear-gradient(120deg,#0d7356,#1a9b70 52%,#79cda0)}
+.visitor-checkin-art-orbit{position:absolute;width:155px;height:155px;border:1px solid rgba(255,255,255,.26);border-radius:50%}
+.visitor-checkin-art-orbit.orbit-one{transform:translate(-55px,20px)}
+.visitor-checkin-art-orbit.orbit-two{transform:translate(85px,-45px);width:205px;height:205px}
+.visitor-checkin-art-symbol{display:grid;place-items:center;width:58px;height:58px;border:1px solid rgba(255,255,255,.55);border-radius:19px;background:rgba(255,255,255,.18);color:#fff;font-size:32px;font-weight:800;box-shadow:0 12px 28px rgba(0,0,0,.13);backdrop-filter:blur(8px)}
+.visitor-checkin-art-spark{position:absolute;color:#fff;font-size:22px}
+.visitor-checkin-art-spark.spark-one{top:19px;left:24%}
+.visitor-checkin-art-spark.spark-two{right:22%;bottom:16px;font-size:17px}
+.visitor-checkin-eyebrow{font-size:10px;font-weight:850;letter-spacing:.17em;color:#16845f}
+.visitor-checkin-dialog h2{margin:8px 0 9px;font-size:clamp(23px,5vw,28px);line-height:1.16;letter-spacing:-.04em;color:#173b2d}
+.visitor-checkin-copy{margin:0 0 19px;color:#64786d;font-size:13px;line-height:1.6}
+.visitor-checkin-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;color:#294b3d;font-size:12px;font-weight:800}
+.visitor-checkin-label span{color:#87978e;font-size:10px;font-weight:650}
+.visitor-checkin-input{box-sizing:border-box;width:100%;min-height:48px;padding:0 14px;border:1px solid #d8e8de;border-radius:13px;background:#fff;color:#18342b;font:inherit;font-size:14px;outline:none;transition:border-color .18s,box-shadow .18s}
 .visitor-checkin-input:focus{border-color:#15996b;box-shadow:0 0 0 3px rgba(21,153,107,.13)}
-.visitor-checkin-location-note{display:flex;gap:10px;align-items:flex-start;margin:14px 0 16px;padding:12px;border-radius:12px;background:#eaf6ef;color:#526b5e;font-size:12px;line-height:1.5}
-.visitor-checkin-location-note span:first-child{font-size:19px;color:#13875e;line-height:1}
-.visitor-checkin-error{margin:0 0 12px;color:#b42318;font-size:12px}
-.visitor-checkin-primary,.visitor-checkin-secondary{width:100%;min-height:48px;border-radius:12px;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
-.visitor-checkin-primary{border:0;background:linear-gradient(100deg,#087c55,#18a873);color:#fff;box-shadow:0 8px 18px rgba(13,139,94,.2)}
-.visitor-checkin-secondary{margin-top:9px;border:1px solid #d5e5dc;background:#fff;color:#315b48}
+.visitor-checkin-location-card{display:flex;align-items:center;gap:12px;margin:13px 0 16px;padding:12px;border:1px solid #dcefe3;border-radius:14px;background:linear-gradient(110deg,#edf9f1,#f7fcf8)}
+.visitor-checkin-location-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#d9f1e2;color:#13875e;font-size:22px}
+.visitor-checkin-location-card>span:last-child{display:grid;gap:3px}
+.visitor-checkin-location-card strong{font-size:12px;color:#28513e}
+.visitor-checkin-location-card small{font-size:11px;line-height:1.4;color:#708278}
+.visitor-checkin-primary,.visitor-checkin-secondary{width:100%;min-height:47px;border-radius:13px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s}
+.visitor-checkin-primary{border:0;background:linear-gradient(105deg,#087c55,#18a873);color:#fff;box-shadow:0 9px 20px rgba(13,139,94,.2)}
+.visitor-checkin-primary:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(13,139,94,.27)}
+.visitor-checkin-secondary{margin-top:9px;border:1px solid #d6e6dc;background:#fff;color:#315b48}
+.visitor-checkin-secondary:hover{background:#f2f8f4}
 .visitor-checkin-primary:disabled,.visitor-checkin-secondary:disabled{opacity:.6;cursor:wait}
-.visitor-checkin-privacy{display:block;margin-top:15px;text-align:center;color:#83938a;font-size:10px}
+.visitor-checkin-privacy{display:block;margin-top:14px;text-align:center;color:#84948b;font-size:10px;line-height:1.45}
 @keyframes visitorFadeIn{from{opacity:0}to{opacity:1}}
-@keyframes visitorPopIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:520px){.visitor-checkin-backdrop{padding:12px;align-items:center}.visitor-checkin-dialog{padding:30px 21px 22px;border-radius:22px}.visitor-checkin-copy{font-size:13px}}
-@media(prefers-reduced-motion:reduce){.visitor-checkin-backdrop,.visitor-checkin-dialog{animation:none}}
+@keyframes visitorPopIn{from{opacity:0;transform:translateY(14px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.visitor-checkin-backdrop{padding:12px;align-items:center}.visitor-checkin-dialog{padding:20px 19px 19px;border-radius:23px}.visitor-checkin-art{height:88px;margin-bottom:14px}.visitor-checkin-copy{font-size:12px;margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){.visitor-checkin-backdrop,.visitor-checkin-dialog{animation:none}.visitor-checkin-primary,.visitor-checkin-secondary{transition:none}}
