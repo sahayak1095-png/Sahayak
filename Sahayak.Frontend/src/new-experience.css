@@ -4528,7 +4528,7 @@ html, body {
 .property-search-panel label span { color:#8a6a2e; }
 .property-search-panel select { border-color:#e7dfca;background:#fffdf7;transition:border-color .2s ease,box-shadow .2s ease; }
 .property-search-panel select:focus { outline:none;border-color:#b58a3c;box-shadow:0 0 0 3px rgba(181,138,60,.12); }
-.property-search-panel .new-btn-primary { background:linear-gradient(110deg,#173e32,#23634a);box-shadow:0 8px 20px rgba(23,62,50,.16); }
+.property-search-panel .new-btn-primary { background:linear-gradient(110deg,#173e32,#23634a);color:#fff;box-shadow:0 8px 20px rgba(23,62,50,.16); }
 .property-page .new-inner-section { position:relative; }
 .property-page .new-eyebrow { color:#9a742e; }
 .property-page .new-eyebrow i { background:#c89a43; }
@@ -4571,7 +4571,7 @@ html, body {
 .property-listing-card > small { color:#778278; }
 .property-card-actions { display:flex;flex-wrap:wrap;gap:8px;margin-top:12px; }
 .property-card-actions .new-btn { flex:1;justify-content:center;min-height:42px; }
-.property-card-actions .new-btn-primary { background:linear-gradient(110deg,#173e32,#23634a); }
+.property-card-actions .new-btn-primary { background:linear-gradient(110deg,#173e32,#23634a);color:#fff; }
 .property-card-actions .new-btn-secondary { border-color:#d9c79d;background:#fffaf0;color:#795c29; }
 .property-favourite-button { backdrop-filter:blur(10px);transition:transform .2s ease,color .2s ease; }
 .property-favourite-button:hover { transform:scale(1.1); }
@@ -5399,3 +5399,9 @@ img[loading="lazy"] {
 .property-card-details { width:100%; margin:8px 0; padding:9px 11px; border:1px solid var(--line-soft); border-radius:10px; background:var(--surface-muted); text-align:left; }
 .property-card-details summary { color:var(--teal); font-size:12px; font-weight:700; cursor:pointer; }
 .property-card-details p { margin:8px 0 4px; color:var(--ink-soft); font-size:12px; line-height:1.55; white-space:pre-wrap; }
+
+/* Accessibility contrast guard: dark-green primary actions must use a light foreground. */
+.property-search-panel .new-btn-primary,
+.property-card-actions .new-btn-primary {
+  color: #fff;
+}
