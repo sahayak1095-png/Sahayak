@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -377,7 +377,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     })()
   }
 
-  const searchLocations = async (event: React.FormEvent<HTMLFormElement>) => {
+  const searchLocations = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const query = locationSearchQuery.trim()
     if (query.length < 3) {
