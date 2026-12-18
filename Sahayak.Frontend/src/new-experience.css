@@ -5305,3 +5305,93 @@ html, body {
 @media(prefers-reduced-motion:reduce) {
   .customer-dashboard *, .customer-dashboard *:before, .customer-dashboard *:after { animation:none!important;transition:none!important;scroll-behavior:auto!important; }
 }
+
+
+/* Admin workspace refresh — clearer grouping, calmer surfaces and compact responsive controls. */
+.admin-management-shell {
+  --admin-ink:#173c30;--admin-muted:#718278;--admin-line:#e2ebe4;
+  --admin-surface:#fff;--admin-canvas:#f4f8f5;
+  width:min(1480px,calc(100% - 36px));margin:18px auto 42px;padding:clamp(18px,2.2vw,30px);
+  border:1px solid #e4ece5;border-radius:22px;background:var(--admin-canvas);
+  box-shadow:0 14px 42px rgba(26,67,48,.06);
+}
+.admin-management-shell .admin-topbar { align-items:center;margin-bottom:16px;padding-bottom:15px;border-bottom:1px solid var(--admin-line); }
+.admin-management-shell .dashboard-heading h1 { font-size:clamp(24px,2.4vw,31px);letter-spacing:-.04em; }
+.admin-management-shell .dashboard-heading p { margin-top:4px; }
+.admin-management-shell .admin-heading-actions { gap:8px; }
+.admin-refresh-meta { color:var(--admin-muted);font-size:10px;white-space:nowrap; }
+.admin-management-shell .admin-theme-toggle { min-height:37px;padding:0 12px;border:1px solid var(--admin-line);border-radius:10px;background:#fff;color:#315846;font-size:11px; }
+.admin-management-shell .admin-command-banner-compact {
+  display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:0;margin:0 0 15px;padding:20px 24px;
+  border-radius:17px;background:linear-gradient(112deg,#143e32 0%,#205c43 68%,#2b7652 100%);box-shadow:0 12px 25px rgba(25,78,53,.13);
+}
+.admin-management-shell .admin-command-banner-compact .admin-command-copy h2 { max-width:650px;font-size:clamp(19px,2vw,25px); }
+.admin-management-shell .admin-command-banner-compact .admin-command-copy h2 em { display:inline;color:#e5d8a8; }
+.admin-management-shell .admin-command-banner-compact .admin-command-glance { flex:0 0 auto;gap:8px; }
+.admin-management-shell .admin-command-banner-compact .admin-command-glance>div { min-width:85px;padding:10px 12px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:rgba(255,255,255,.09); }
+.admin-management-shell .admin-navigation { display:grid;grid-template-columns:.72fr 1.1fr 1.2fr 1.35fr;gap:9px;margin:0 0 20px; }
+.admin-management-shell .admin-navigation-group { min-width:0;padding:10px;border:1px solid var(--admin-line);border-radius:13px;background:#fff; }
+.admin-management-shell .admin-navigation-group h2 { margin:1px 5px 8px;color:#849188;font-size:9px;font-weight:800;letter-spacing:.11em;text-transform:uppercase; }
+.admin-management-shell .admin-navigation-group>div { display:grid;gap:3px; }
+.admin-management-shell .admin-navigation-group button {
+  display:flex;align-items:center;gap:8px;width:100%;min-width:0;min-height:34px;padding:6px 8px;border:0;border-radius:8px;
+  background:transparent;color:#50665a;text-align:left;font:inherit;font-size:11px;font-weight:650;cursor:pointer;transition:background .18s ease,color .18s ease;
+}
+.admin-management-shell .admin-navigation-group button:hover { background:#f1f7f2;color:#24583f; }
+.admin-management-shell .admin-navigation-group button.active { background:#e9f4eb;color:#17543a;box-shadow:inset 2px 0 #33835b; }
+.admin-navigation-icon { display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:7px;background:#f1f6f2;color:#427358;font-size:13px; }
+.admin-management-shell .admin-navigation-group button.active .admin-navigation-icon { background:#d7eadb;color:#1c6542; }
+.admin-management-shell .admin-navigation-group button>span:nth-child(2) { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.admin-management-shell .admin-navigation-group button small { display:grid;place-items:center;min-width:19px;height:19px;margin-left:auto;padding:0 5px;border-radius:20px;background:#f0f4f1;color:#687b70;font-size:9px;font-weight:800; }
+.admin-management-shell .admin-navigation-group button.active small { background:#d4e9d9;color:#205b3d; }
+.admin-management-shell .admin-overview-intro { margin-top:2px; }
+.admin-management-shell .dashboard-card-grid { gap:11px; }
+.admin-management-shell .dashboard-card,.admin-management-shell .dashboard-panel { box-shadow:0 3px 12px rgba(25,65,47,.025); }
+.admin-management-shell .dashboard-card { border-radius:13px; }
+.admin-management-shell .dashboard-panel { border-radius:14px; }
+.admin-management-shell .admin-management-filters input:focus,.admin-management-shell .admin-management-filters select:focus,
+.admin-management-shell .admin-account-controls select:focus { outline:3px solid rgba(62,139,91,.15);border-color:#78ae88; }
+.admin-management-shell .admin-account-row { transition:border-color .18s ease,background .18s ease,transform .18s ease; }
+.admin-management-shell .admin-account-row:hover { transform:translateY(-1px); }
+.admin-management-shell .admin-overview-action-list button { border-radius:10px; }
+.admin-management-shell .admin-overview-action-list button strong { min-width:32px;height:32px; }
+.admin-management-shell.admin-theme-dark .admin-navigation-group { border-color:var(--admin-line);background:var(--admin-surface); }
+.admin-management-shell.admin-theme-dark .admin-navigation-group h2 { color:#9db1a4; }
+.admin-management-shell.admin-theme-dark .admin-navigation-group button { color:#c1d0c6; }
+.admin-management-shell.admin-theme-dark .admin-navigation-group button:hover { background:#20382b;color:#e7f2e9; }
+.admin-management-shell.admin-theme-dark .admin-navigation-group button.active { background:#244b39;color:#e5f2e8; }
+.admin-management-shell.admin-theme-dark .admin-navigation-icon { background:#20382b;color:#b1d7bd; }
+.admin-management-shell.admin-theme-dark .admin-navigation-group button.active .admin-navigation-icon { background:#315a42;color:#eff9f1; }
+.admin-management-shell.admin-theme-dark .admin-navigation-group button small { background:#263e31;color:#c2d1c6; }
+.admin-management-shell.admin-theme-dark .admin-theme-toggle { border-color:var(--admin-line);background:#1a3025;color:#d7e8dc; }
+.admin-management-shell.admin-theme-dark .admin-refresh-meta { color:#a7b8ad; }
+@media(max-width:1050px) {
+  .admin-management-shell .admin-navigation { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .admin-management-shell .admin-command-banner-compact { align-items:flex-start;flex-direction:column; }
+}
+@media(max-width:700px) {
+  .admin-management-shell { width:calc(100% - 16px);margin:8px auto 24px;padding:12px;border-radius:16px; }
+  .admin-management-shell .admin-topbar { align-items:flex-start;flex-direction:column;gap:11px; }
+  .admin-management-shell .dashboard-heading h1 { font-size:23px; }
+  .admin-management-shell .admin-heading-actions { width:100%;flex-direction:row;align-items:center; }
+  .admin-refresh-meta { margin-right:auto; }
+  .admin-management-shell .admin-heading-actions .new-btn { min-height:35px;padding:0 9px;font-size:10px; }
+  .admin-management-shell .admin-command-banner-compact { gap:13px;padding:16px;border-radius:14px; }
+  .admin-management-shell .admin-command-banner-compact .admin-command-copy h2 { font-size:20px;line-height:1.2; }
+  .admin-management-shell .admin-command-banner-compact .admin-command-copy h2 em { display:block;margin-top:2px; }
+  .admin-management-shell .admin-command-banner-compact .admin-command-glance { display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .admin-management-shell .admin-command-banner-compact .admin-command-glance>div { min-width:0;padding:8px; }
+  .admin-management-shell .admin-command-banner-compact .admin-command-glance b { font-size:17px; }
+  .admin-management-shell .admin-navigation { grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:15px; }
+  .admin-management-shell .admin-navigation-group { padding:8px;border-radius:11px; }
+  .admin-management-shell .admin-navigation-group h2 { margin:1px 4px 6px;font-size:8px; }
+  .admin-management-shell .admin-navigation-group button { min-height:33px;gap:6px;padding:5px 6px;font-size:10px; }
+  .admin-management-shell .admin-navigation-icon { flex-basis:20px;width:20px;height:20px;font-size:12px; }
+}
+@media(max-width:390px) {
+  .admin-management-shell .admin-navigation { grid-template-columns:1fr; }
+  .admin-management-shell .admin-navigation-group>div { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .admin-management-shell .admin-navigation-group button,.admin-management-shell .admin-account-row { transition:none!important; }
+}
