@@ -5399,3 +5399,66 @@ img[loading="lazy"] {
 .property-card-details { width:100%; margin:8px 0; padding:9px 11px; border:1px solid var(--line-soft); border-radius:10px; background:var(--surface-muted); text-align:left; }
 .property-card-details summary { color:var(--teal); font-size:12px; font-weight:700; cursor:pointer; }
 .property-card-details p { margin:8px 0 4px; color:var(--ink-soft); font-size:12px; line-height:1.55; white-space:pre-wrap; }
+
+
+/* Property card media fallback and consistent card alignment. */
+.property-page .property-type-grid { align-items: stretch; }
+.property-page .property-listing-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+.property-page .property-listing-card .property-gallery {
+  flex: 0 0 210px;
+  height: 210px;
+  min-height: 210px;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 78% 22%, rgba(225,190,112,.22), transparent 34%),
+    linear-gradient(135deg, #e8f0e8 0%, #f7f0df 52%, #e9eee9 100%);
+}
+.property-page .property-listing-card .property-gallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 210px;
+  object-fit: cover;
+}
+.property-page .property-listing-card .property-gallery-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #527b68;
+  opacity: 1;
+}
+.property-page .property-listing-card .property-gallery-placeholder span {
+  color: #718278;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+.property-page .property-listing-card > b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 2.7em;
+  line-height: 1.35;
+}
+.property-page .property-listing-card .property-card-actions { margin-top: auto; padding-top: 14px; }
+@media (max-width: 640px) {
+  .property-page .property-listing-card .property-gallery {
+    flex-basis: 165px;
+    height: 165px;
+    min-height: 165px;
+  }
+  .property-page .property-listing-card .property-gallery img { min-height: 165px; }
+}
