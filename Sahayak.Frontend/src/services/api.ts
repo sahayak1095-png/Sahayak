@@ -759,3 +759,40 @@ export const liveUpdatesAPI = {
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to delete live update.');
   }
 };
+
+
+export interface VisitorCheckIn {
+  id: number
+  name: string
+  locationPermissionStatus: string
+  latitude?: number | null
+  longitude?: number | null
+  accuracyMeters?: number | null
+  createdAt: string
+}
+export interface CreateVisitorCheckInInput {
+  name: string
+  locationPermissionStatus: 'Granted' | 'Denied' | 'Skipped'
+  latitude?: number
+  longitude?: number
+  accuracyMeters?: number
+}
+export const visitorCheckInsAPI = {
+  create: async (data: CreateVisitorCheckInInput): Promise<{ id: number; createdAt: string }> => {
+    const response = await fetch(`${API_BASE_URL}/visitor-checkins`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(data)
+    })
+    if (!response.ok) {
+      const body = await response.text()
+      throw new Error(body || 'Unable to save visitor check-in.')
+    }
+    return response.json()
+  },
+  getAdmin: async (): Promise<VisitorCheckIn[]> => {
+    const response = await fetch(`${API_BASE_URL}/visitor-checkins/admin?limit=500`, { headers: await authHeaders() })
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load visitor check-ins.')
+    return response.json()
+  }
+}
