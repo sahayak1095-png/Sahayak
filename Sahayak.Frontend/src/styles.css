@@ -3573,6 +3573,18 @@ footer {
   padding: 12px;
 }
 .location-panel > p { margin: 3px 0 8px; line-height: 1.35; }
+.location-search-form { margin: 10px 0 8px; }
+.location-search-form label { display: block; margin: 0 0 6px; color: #315b48; font-size: 12px; font-weight: 700; }
+.location-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+.location-search-row input { min-width: 0; width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #d8e5dd; border-radius: 10px; background: #fff; color: #203d30; font: inherit; font-size: 13px; }
+.location-search-row input:focus { outline: 2px solid rgba(19, 139, 94, .2); border-color: #16895f; }
+.location-search-row button { min-width: 68px; padding: 8px 12px; border: 0; border-radius: 10px; background: #087c55; color: #fff; font-size: 12px; font-weight: 700; }
+.location-search-row button:disabled { opacity: .6; cursor: wait; }
+.location-search-message { margin: 5px 0 8px !important; color: #9b5b26; font-size: 11px; }
+.location-search-results { display: grid; gap: 4px; max-height: 190px; margin: 5px 0 9px; overflow-y: auto; }
+.location-search-results button { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 7px; align-items: start; width: 100%; padding: 9px; border: 1px solid #e5eee8; border-radius: 9px; background: #fff; color: #355b49; text-align: left; font-size: 11px; line-height: 1.4; cursor: pointer; }
+.location-search-results button:hover, .location-search-results button:focus-visible { border-color: #82b99d; background: #f3faf6; outline: none; }
+.location-search-results button > span:first-child { color: #16895f; font-size: 15px; }
 .location-panel .location-gps-button { min-height: 38px; margin: 5px 0 7px; padding: 8px 10px; }
 .location-panel .location-address-review { gap: 5px; margin: 7px 0; padding: 9px; }
 .location-panel .location-address-review p { line-height: 1.35; }
