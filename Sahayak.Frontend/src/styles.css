@@ -3667,3 +3667,37 @@ footer {
     height: 130px !important;
   }
 }
+
+
+/* Consistent in-page back navigation across all non-home screens. */
+.page-back-row {
+  width: min(1180px, calc(100% - 32px));
+  margin: 14px auto 0;
+  display: flex;
+  align-items: center;
+}
+.page-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 15px;
+  border: 1px solid #d8e6de;
+  border-radius: 999px;
+  background: #fff;
+  color: #145747;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 3px 12px rgba(20, 87, 71, .07);
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.page-back-button > span:first-child { font-size: 18px; line-height: 1; }
+.page-back-button:hover { background: #eff8f2; border-color: #9fc8b2; transform: translateX(-2px); }
+.page-back-button:focus-visible { outline: 3px solid rgba(22, 137, 95, .25); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .page-back-row { width: calc(100% - 24px); margin-top: 10px; }
+  .page-back-button { min-height: 36px; padding: 7px 13px; }
+}
