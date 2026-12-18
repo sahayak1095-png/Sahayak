@@ -10,6 +10,26 @@ type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
 
+const adminNavigation: { title: string; items: { section: Section; label: string; icon: string }[] }[] = [
+  { title: 'Home', items: [{ section: 'overview', label: 'Overview', icon: '⌂' }] },
+  { title: 'Marketplace', items: [
+    { section: 'users', label: 'All users', icon: '♙' },
+    { section: 'sellers', label: 'Property sellers', icon: '⌂' },
+    { section: 'providers', label: 'Service providers', icon: '⚒' }
+  ] },
+  { title: 'Operations', items: [
+    { section: 'properties', label: 'Property approvals', icon: '▧' },
+    { section: 'requests', label: 'Service requests', icon: '☷' },
+    { section: 'buyer-enquiries', label: 'Buyer enquiries', icon: '⌕' }
+  ] },
+  { title: 'Content & insights', items: [
+    { section: 'catalogue', label: 'Service catalogue', icon: '▦' },
+    { section: 'live-updates', label: 'Live updates', icon: '◉' },
+    { section: 'reports', label: 'Reports', icon: '▥' },
+    { section: 'activity', label: 'Activity history', icon: '↻' }
+  ] }
+]
+
 export default function AdminManagementPage() {
   const [section, setSection] = useState<Section>('overview')
   const [darkMode, setDarkMode] = useState(() => window.localStorage.getItem('sahayak-admin-theme') === 'dark')
@@ -32,6 +52,7 @@ export default function AdminManagementPage() {
   const [category, setCategory] = useState('All categories')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
+  const [lastRefreshed, setLastRefreshed] = useState<Date | null>(null)
   const [busyUid, setBusyUid] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -58,6 +79,7 @@ export default function AdminManagementPage() {
       setReportData(reports)
       setActivityRows(activity)
       setBuyerEnquiries(buyerRows)
+      setLastRefreshed(new Date())
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load admin dashboard data.')
     } finally {
@@ -146,41 +168,40 @@ export default function AdminManagementPage() {
 
   return <section className="new-inner-page">
     <div className={`dashboard-shell admin-management-shell${darkMode ? " admin-theme-dark" : ""}`}>
-      <div className="dashboard-heading">
-        <div><span className="new-eyebrow"><i />SAHAYAK ADMINISTRATION</span><h1>Marketplace management</h1><p>Manage seller and service-provider accounts using live marketplace records.</p></div>
+      <div className="dashboard-heading admin-topbar">
+        <div><span className="new-eyebrow"><i />SAHAYAK ADMINISTRATION</span><h1>Admin workspace</h1><p>One place to oversee marketplace activity and daily operations.</p></div>
         <div className="admin-heading-actions">
-          <button className="admin-theme-toggle" type="button" aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={darkMode} onClick={() => setDarkMode(value => !value)}><span>{darkMode ? '☀️' : '🌙'}</span><span>{darkMode ? 'Light mode' : 'Dark mode'}</span></button>
-          <button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button>
+          <span className="admin-refresh-meta">{lastRefreshed ? `Updated ${lastRefreshed.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : 'Live workspace'}</span>
+          <button className="admin-theme-toggle" type="button" aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={darkMode} onClick={() => setDarkMode(value => !value)}><span>{darkMode ? '☀️' : '◐'}</span><span>{darkMode ? 'Light' : 'Dark'}</span></button>
+          <button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh data'}</button>
         </div>
       </div>
-      <section className="admin-command-banner" aria-label="Admin workspace welcome">
-        <div className="admin-command-orbit admin-command-orbit-one" />
-        <div className="admin-command-orbit admin-command-orbit-two" />
+      <section className="admin-command-banner admin-command-banner-compact" aria-label="Admin workspace summary">
         <div className="admin-command-copy">
-          <span className="admin-command-kicker"><i /> YOUR CONTROL CENTRE</span>
-          <h2>Everything moving. <em>One clear view.</em></h2>
-          <p>Keep Saha-yak running smoothly — review people, properties, bookings and buyer leads from one workspace.</p>
+          <span className="admin-command-kicker"><i /> CONTROL CENTRE</span>
+          <h2>Good to see you. <em>Here’s your marketplace at a glance.</em></h2>
+          <p>Review accounts, property listings, bookings and buyer enquiries from one streamlined workspace.</p>
         </div>
         <div className="admin-command-glance">
-          <div><span>👥</span><small>Users</small><b>{allUsers.length}</b></div>
-          <div><span>🏡</span><small>Properties</small><b>{propertyListings.length}</b></div>
-          <div><span>📩</span><small>New buyer leads</small><b>{buyerEnquiries.filter(item => item.status === 'New').length}</b></div>
+          <div><span>♙</span><small>Users</small><b>{allUsers.length}</b></div>
+          <div><span>⌂</span><small>Properties</small><b>{propertyListings.length}</b></div>
+          <div><span>⌕</span><small>New leads</small><b>{buyerEnquiries.filter(item => item.status === 'New').length}</b></div>
         </div>
-        <div className="admin-command-spark" aria-hidden="true">✦</div>
       </section>
-      <div className="admin-management-tabs" role="tablist" aria-label="Marketplace administration">
-        <button role="tab" aria-selected={section === 'overview'} className={section === 'overview' ? 'active' : ''} onClick={() => setSection('overview')}>Overview</button>
-        <button role="tab" aria-selected={section === 'users'} className={section === 'users' ? 'active' : ''} onClick={() => setSection('users')}>All users <span>{allUsers.length}</span></button>
-        <button role="tab" aria-selected={section === 'reports'} className={section === 'reports' ? 'active' : ''} onClick={() => setSection('reports')}>Reports</button>
-        <button role="tab" aria-selected={section === 'catalogue'} className={section === 'catalogue' ? 'active' : ''} onClick={() => setSection('catalogue')}>Service catalogue</button>
-        <button role="tab" aria-selected={section === 'activity'} className={section === 'activity' ? 'active' : ''} onClick={() => setSection('activity')}>Activity history</button>
-        <button role="tab" aria-selected={section === 'sellers'} className={section === 'sellers' ? 'active' : ''} onClick={() => { setSection('sellers'); setFilter('All'); setSearch('') }}>Property sellers <span>{sellerCounts.all}</span></button>
-        <button role="tab" aria-selected={section === 'providers'} className={section === 'providers' ? 'active' : ''} onClick={() => { setSection('providers'); setFilter('All'); setSearch('') }}>Service providers <span>{providerCounts.all}</span></button>
-        <button role="tab" aria-selected={section === 'properties'} className={section === 'properties' ? 'active' : ''} onClick={() => { setSection('properties'); setFilter('All'); setSearch('') }}>Property approvals</button>
-        <button role="tab" aria-selected={section === 'requests'} className={section === 'requests' ? 'active' : ''} onClick={() => { setSection('requests'); setFilter('All'); setSearch('') }}>Service requests</button>
-        <button role="tab" aria-selected={section === 'buyer-enquiries'} className={section === 'buyer-enquiries' ? 'active' : ''} onClick={() => setSection('buyer-enquiries')}>Buyer enquiries <span>{buyerEnquiries.filter(item => item.status === 'New').length}</span></button>
-        <button role="tab" aria-selected={section === 'live-updates'} className={section === 'live-updates' ? 'active' : ''} onClick={() => setSection('live-updates')}>Live updates</button>
-      </div>
+      <nav className="admin-navigation" aria-label="Admin tools">
+        {adminNavigation.map(group => <section className="admin-navigation-group" key={group.title}>
+          <h2>{group.title}</h2>
+          <div>{group.items.map(item => {
+            const count = item.section === 'users' ? allUsers.length : item.section === 'sellers' ? sellerCounts.all : item.section === 'providers' ? providerCounts.all : item.section === 'buyer-enquiries' ? buyerEnquiries.filter(row => row.status === 'New').length : null
+            return <button key={item.section} type="button" className={section === item.section ? 'active' : ''} aria-current={section === item.section ? 'page' : undefined} onClick={() => {
+              setSection(item.section)
+              if (item.section === 'sellers' || item.section === 'providers' || item.section === 'properties' || item.section === 'requests') { setFilter('All'); setSearch('') }
+            }}>
+              <span className="admin-navigation-icon" aria-hidden="true">{item.icon}</span><span>{item.label}</span>{count !== null && <small>{count}</small>}
+            </button>
+          })}</div>
+        </section>)}
+      </nav>
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       
 {section === 'overview' ? <>
