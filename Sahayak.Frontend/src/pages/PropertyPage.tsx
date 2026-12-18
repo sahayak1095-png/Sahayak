@@ -27,8 +27,6 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [type, setType] = useState(propertyTypes[0])
   // Show published listings across all locations by default; visitors can narrow results with the location filter.
   const [location, setLocation] = useState('All locations')
-  const [minPrice, setMinPrice] = useState('')
-  const [maxPrice, setMaxPrice] = useState('')
   const [intent, setIntent] = useState<'buy' | 'sell'>('buy')
   useEffect(() => {
     if (intent !== 'sell') return
@@ -66,14 +64,12 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
     const filters = {
       city: location,
       type,
-      minPrice: minPrice ? Number(minPrice) : undefined,
-      maxPrice: maxPrice ? Number(maxPrice) : undefined
     }
     marketplaceAPI.getProperties(filters)
       .then(async items => {
         if (!active) return
         if (items.length === 0 && location !== 'All locations') {
-          // Preserve type/price filters, but don't hide verified listings solely
+          // Preserve the property type, but don't hide verified listings solely
           // because the selected city currently has no matching properties.
           const availableElsewhere = await marketplaceAPI.getProperties({ ...filters, city: 'All locations' })
           if (!active) return
@@ -88,7 +84,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
       .catch(() => { if (active) setLoadError(kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.' : 'Unable to load property listings right now.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [location, type, minPrice, maxPrice, kn, reloadKey])
+  }, [location, type, kn, reloadKey])
 
   return (
     <div className="new-inner-page property-page">
@@ -130,8 +126,6 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
       <section className={`property-search-panel ${intent === 'sell' ? 'sell-mode-active' : ''}`} id="property-search-panel">
         <label><span>{kn ? 'ಆಸ್ತಿ ಪ್ರಕಾರ' : 'PROPERTY TYPE'}</span><select value={type} onChange={event => setType(event.target.value)}>{propertyTypes.map(value => <option key={value}>{value}</option>)}</select></label>
         <label><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><select value={location} onChange={event => setLocation(event.target.value)}>{Array.from(new Set([...locations, selectedLocation])).map(value => <option key={value}>{value}</option>)}</select></label>
-        <label><span>{kn ? 'ಕನಿಷ್ಠ ಬೆಲೆ (₹)' : 'MIN PRICE (₹)'}</span><input type="number" min="0" inputMode="numeric" value={minPrice} onChange={event => setMinPrice(event.target.value)} placeholder="Any" /></label>
-        <label><span>{kn ? 'ಗರಿಷ್ಠ ಬೆಲೆ (₹)' : 'MAX PRICE (₹)'}</span><input type="number" min="0" inputMode="numeric" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} placeholder="Any" /></label>
         <button className="new-btn new-btn-primary" onClick={() => document.getElementById(intent === 'sell' ? 'property-listing' : 'property-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{intent === 'buy' ? (kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ' : 'Find properties') : (kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿ ಮಾಡಿ' : 'List my property')} <VisualIcon name="arrow" size={17} /></button>
       </section>
       {intent === 'sell' && <div id="property-listing" className="property-listing-target"><PropertyListingForm onNavigate={onNavigate} defaultCity={selectedLocation} /></div>}
@@ -149,7 +143,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
         </div>}
         {!loading && !loadError && listings.length > 0 && <>
           <div className="property-favourites-toolbar"><button type="button" className={favoritesOnly ? 'active' : ''} onClick={() => setFavoritesOnly(value => !value)}>♥ {favoritesOnly ? 'Show all properties' : `Saved properties (${favorites.length})`}</button></div>
-          {visibleListings.length === 0 ? <div className="property-empty"><h3>No saved properties yet</h3><p>Tap the heart on a listing to save it here.</p></div> : <div className="property-type-grid">
+          {visibleListings.length === 0 ? <div className="property-empty"><h3>No saved properties yet</h3><p>Tap the heart on a listing to save it here.</p></div> : <div className="property-type-grid property-listings-grid">
           {visibleListings.map(item => {
             const photos = listingImages(item.imagesJson).filter(url => !failedImageUrls.includes(url))
             const activePhoto = photos.length ? (galleryIndex[item.id] || 0) % photos.length : 0
@@ -216,7 +210,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           <h3>{kn ? (type === 'All properties' ? 'ಹೊಸ ಆಸ್ತಿ ಪಟ್ಟಿಗಳು ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿವೆ' : `${type} ಇನ್ನೂ ಪಟ್ಟಿ ಮಾಡಲಾಗಿಲ್ಲ`) : (type === 'All properties' ? 'New properties are coming soon' : `No ${type.toLowerCase()} listed just yet`)}</h3>
           <p>{kn ? 'ಈ ವಿಭಾಗದಲ್ಲಿ ಪ್ರಸ್ತುತ ಪರಿಶೀಲಿಸಿದ ಆಸ್ತಿಗಳು ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಇಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಿ.' : (type === 'All properties' ? 'We’re adding verified properties. Please check back soon, or be the first to list a property with Elite Properties.' : `We don’t have any verified ${type.toLowerCase()} available right now. New listings are added as they’re verified, so check back soon or tell us about a property you’d like to list.`)}</p>
           <div className="property-empty-actions">
-            {(type !== 'All properties' || location !== 'All locations' || minPrice || maxPrice) && <button type="button" className="new-btn new-btn-secondary" onClick={() => { setType('All properties'); setLocation('All locations'); setMinPrice(''); setMaxPrice(''); setFavoritesOnly(false) }}>{kn ? 'ಎಲ್ಲಾ ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ' : 'Clear all filters'}</button>}
+            {(type !== 'All properties' || location !== 'All locations') && <button type="button" className="new-btn new-btn-secondary" onClick={() => { setType('All properties'); setLocation('All locations'); setFavoritesOnly(false) }}>{kn ? 'ಎಲ್ಲಾ ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ' : 'Clear all filters'}</button>}
             <button type="button" className="new-btn new-btn-primary" onClick={() => setIntent('sell')}>{kn ? 'ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡಿ' : 'List your property'} <VisualIcon name="arrow" size={16} /></button>
           </div>
         </div>}
