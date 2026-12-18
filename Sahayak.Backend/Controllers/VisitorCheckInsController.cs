@@ -43,7 +43,7 @@ public class VisitorCheckInsController(SahayakContext db) : ControllerBase
             Latitude = request.Latitude,
             Longitude = request.Longitude,
             AccuracyMeters = request.AccuracyMeters is >= 0 and <= 100000 ? request.AccuracyMeters : null,
-            UserAgent = Request.Headers.UserAgent.ToString() is { Length: > 0 } agent ? agent[..Math.Min(agent.Length, 500)] : null,
+            UserAgent = Request.Headers["User-Agent"].ToString() is { Length: > 0 } agent ? agent[..Math.Min(agent.Length, 500)] : null,
             CreatedAt = DateTime.UtcNow
         };
         db.VisitorCheckIns.Add(row);
