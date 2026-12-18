@@ -27,9 +27,10 @@ public class VisitorCheckInsController(SahayakContext db) : ControllerBase
 
         var hasLatitude = request.Latitude.HasValue;
         var hasLongitude = request.Longitude.HasValue;
-        if (hasLatitude != hasLongitude ||
-            (hasLatitude && (request.Latitude < -90 || request.Latitude > 90 ||
-                             request.Longitude < -180 || request.Longitude > 180)))
+        if (hasLatitude != hasLongitude)
+            return BadRequest(new { message = "Both latitude and longitude are required." });
+        if (hasLatitude && (request.Latitude!.Value < -90 || request.Latitude.Value > 90 ||
+                            request.Longitude!.Value < -180 || request.Longitude.Value > 180))
             return BadRequest(new { message = "Location coordinates are invalid." });
         if (permission != "Granted" && hasLatitude)
             return BadRequest(new { message = "Coordinates can only be sent after location permission is granted." });
@@ -42,7 +43,7 @@ public class VisitorCheckInsController(SahayakContext db) : ControllerBase
             LocationPermissionStatus = permission,
             Latitude = request.Latitude,
             Longitude = request.Longitude,
-            AccuracyMeters = request.AccuracyMeters is >= 0 and <= 100000 ? request.AccuracyMeters : null,
+            AccuracyMeters = request.AccuracyMeters.HasValue && request.AccuracyMeters.Value >= 0 && request.AccuracyMeters.Value <= 100000 ? request.AccuracyMeters : null,
             UserAgent = Request.Headers["User-Agent"].ToString() is { Length: > 0 } agent ? agent[..Math.Min(agent.Length, 500)] : null,
             CreatedAt = DateTime.UtcNow
         };
