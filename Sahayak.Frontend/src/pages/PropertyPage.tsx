@@ -25,8 +25,8 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const [type, setType] = useState(propertyTypes[0])
-  const [location, setLocation] = useState(selectedLocation)
-  useEffect(() => { setLocation(selectedLocation) }, [selectedLocation])
+  // Show published listings across all locations by default; visitors can narrow results with the location filter.
+  const [location, setLocation] = useState('All locations')
   const [intent, setIntent] = useState<'buy' | 'sell'>('buy')
   useEffect(() => {
     if (intent !== 'sell') return
@@ -58,12 +58,12 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
     let active = true
     setLoading(true)
     setLoadError('')
-    marketplaceAPI.getProperties({ city: location, type, listingType: intent === 'buy' ? 'Sale' : undefined })
+    marketplaceAPI.getProperties({ city: location, type })
       .then(items => { if (active) setListings(items) })
       .catch(() => { if (active) setLoadError(kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.' : 'Unable to load property listings right now.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [location, type, intent, kn, reloadKey])
+  }, [location, type, kn, reloadKey])
 
   return (
     <div className="new-inner-page property-page">
