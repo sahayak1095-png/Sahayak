@@ -38,6 +38,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
     return () => window.cancelAnimationFrame(frame)
   }, [intent])
   const [listings, setListings] = useState<PropertyListing[]>([])
+  const [showingAllLocations, setShowingAllLocations] = useState(false)
   const [loading, setLoading] = useState(true)
   const [reloadKey, setReloadKey] = useState(0)
   const [loadError, setLoadError] = useState('')
@@ -60,8 +61,29 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
     let active = true
     setLoading(true)
     setLoadError('')
-    marketplaceAPI.getProperties({ city: location, type, minPrice: minPrice ? Number(minPrice) : undefined, maxPrice: maxPrice ? Number(maxPrice) : undefined })
-      .then(items => { if (active) setListings(items) })
+    setShowingAllLocations(false)
+    const filters = {
+      city: location,
+      type,
+      minPrice: minPrice ? Number(minPrice) : undefined,
+      maxPrice: maxPrice ? Number(maxPrice) : undefined
+    }
+    marketplaceAPI.getProperties(filters)
+      .then(async items => {
+        if (!active) return
+        if (items.length === 0 && location !== 'All locations') {
+          // Preserve type/price filters, but don't hide verified listings solely
+          // because the selected city currently has no matching properties.
+          const availableElsewhere = await marketplaceAPI.getProperties({ ...filters, city: 'All locations' })
+          if (!active) return
+          if (availableElsewhere.length > 0) {
+            setListings(availableElsewhere)
+            setShowingAllLocations(true)
+            return
+          }
+        }
+        setListings(items)
+      })
       .catch(() => { if (active) setLoadError(kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.' : 'Unable to load property listings right now.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
@@ -119,6 +141,11 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
         </div>
         {loading && <div className="property-empty"><h3>{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…' : 'Loading property listings…'}</h3></div>}
         {!loading && loadError && <div className="property-empty" role="alert"><h3>{loadError}</h3><button className="new-text-link" onClick={() => setReloadKey(current => current + 1)}>{kn ? 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ' : 'Try again'} →</button></div>}
+        {!loading && !loadError && showingAllLocations && listings.length > 0 && <div className="property-empty property-location-fallback" role="status">
+          <h3>{kn ? 'ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳದಲ್ಲಿ ಪಟ್ಟಿಗಳಿಲ್ಲ' : `No listings in ${location} yet`}</h3>
+          <p>{kn ? 'ಇತರ ಸ್ಥಳಗಳಲ್ಲಿರುವ ಪರಿಶೀಲಿಸಿದ ಆಸ್ತಿಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.' : 'To make sure you don’t miss available properties, we’re showing verified listings from other locations too.'}</p>
+          <button type="button" className="new-btn new-btn-secondary" onClick={() => { setLocation('All locations'); setShowingAllLocations(false) }}>{kn ? 'ಎಲ್ಲಾ ಸ್ಥಳಗಳನ್ನು ನೋಡಿ' : 'Browse all locations'}</button>
+        </div>}
         {!loading && !loadError && listings.length > 0 && <>
           <div className="property-favourites-toolbar"><button type="button" className={favoritesOnly ? 'active' : ''} onClick={() => setFavoritesOnly(value => !value)}>♥ {favoritesOnly ? 'Show all properties' : `Saved properties (${favorites.length})`}</button></div>
           {visibleListings.length === 0 ? <div className="property-empty"><h3>No saved properties yet</h3><p>Tap the heart on a listing to save it here.</p></div> : <div className="property-type-grid">
@@ -188,7 +215,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           <h3>{kn ? (type === 'All properties' ? 'ಹೊಸ ಆಸ್ತಿ ಪಟ್ಟಿಗಳು ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿವೆ' : `${type} ಇನ್ನೂ ಪಟ್ಟಿ ಮಾಡಲಾಗಿಲ್ಲ`) : (type === 'All properties' ? 'New properties are coming soon' : `No ${type.toLowerCase()} listed just yet`)}</h3>
           <p>{kn ? 'ಈ ವಿಭಾಗದಲ್ಲಿ ಪ್ರಸ್ತುತ ಪರಿಶೀಲಿಸಿದ ಆಸ್ತಿಗಳು ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಇಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಿ.' : (type === 'All properties' ? 'We’re adding verified properties. Please check back soon, or be the first to list a property with Elite Properties.' : `We don’t have any verified ${type.toLowerCase()} available right now. New listings are added as they’re verified, so check back soon or tell us about a property you’d like to list.`)}</p>
           <div className="property-empty-actions">
-            {type !== 'All properties' && <button type="button" className="new-btn new-btn-secondary" onClick={() => setType('All properties')}>{kn ? 'ಎಲ್ಲಾ ಆಸ್ತಿಗಳನ್ನು ನೋಡಿ' : 'Explore all properties'}</button>}
+            {(type !== 'All properties' || location !== 'All locations' || minPrice || maxPrice) && <button type="button" className="new-btn new-btn-secondary" onClick={() => { setType('All properties'); setLocation('All locations'); setMinPrice(''); setMaxPrice(''); setFavoritesOnly(false) }}>{kn ? 'ಎಲ್ಲಾ ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ' : 'Clear all filters'}</button>}
             <button type="button" className="new-btn new-btn-primary" onClick={() => setIntent('sell')}>{kn ? 'ನಿಮ್ಮ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡಿ' : 'List your property'} <VisualIcon name="arrow" size={16} /></button>
           </div>
         </div>}
