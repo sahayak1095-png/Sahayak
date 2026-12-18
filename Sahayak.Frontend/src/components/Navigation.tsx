@@ -363,59 +363,53 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     }
 
     setGeoStatus('locating')
-    // Use getCurrentPosition first because several mobile browsers do not reliably
-    // deliver an initial watchPosition update. If its fix is coarse or times out,
-    // continue with a short high-accuracy watch and keep the best fresh reading.
-    const getBestFreshPosition = () => new Promise<GeolocationPosition>((resolve, reject) => {
+    // Try a fresh high-accuracy fix first. Android browsers sometimes time out
+    // when GPS is cold-starting, so fall back to a recent network/Wi-Fi fix rather
+    // than treating every high-accuracy timeout as total location failure.
+    const getBestFreshPosition = async (): Promise<GeolocationPosition> => {
       let best: GeolocationPosition | null = null
-      let readings = 0
-      let watchId: number | null = null
-      let settled = false
-      let timer = 0
-      const finish = (position?: GeolocationPosition, error?: GeolocationPositionError | Error) => {
-        if (settled) return
-        settled = true
-        window.clearTimeout(timer)
-        if (watchId !== null) navigator.geolocation.clearWatch(watchId)
-        if (position) resolve(position)
-        else reject(error || new Error('location-unavailable'))
+      const getPosition = (options: PositionOptions) => new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, options)
+      })
+      try {
+        best = await getPosition({ enableHighAccuracy: true, timeout: 12000, maximumAge: 0 })
+        if (best.coords.accuracy <= 75) return best
+      } catch (error) {
+        if (error && typeof error === 'object' && 'code' in error && error.code === 1) throw error
       }
-      const refineWithWatch = () => {
-        if (settled || watchId !== null) return
-        timer = window.setTimeout(() => {
-          // A coarse fix is still useful as a starting point: let the user
-          // review and correct the pin instead of rejecting a working GPS fix.
-          if (best && Number.isFinite(best.coords.latitude) && Number.isFinite(best.coords.longitude)) finish(best)
-          else finish(undefined, new Error('location-no-fix'))
-        }, 12000)
-        watchId = navigator.geolocation.watchPosition(position => {
-          readings += 1
-          if (!best || position.coords.accuracy < best.coords.accuracy) best = position
-          if (position.coords.accuracy <= 25 && readings >= 2) finish(position)
-        }, error => {
-          if (best && Number.isFinite(best.coords.latitude) && Number.isFinite(best.coords.longitude)) finish(best)
-          else finish(undefined, error)
-        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 })
+
+      // If the first fix is too coarse or GPS is unavailable, allow Android's
+      // fused/network provider to return a usable position.
+      try {
+        const networkPosition = await getPosition({ enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 })
+        if (!best || networkPosition.coords.accuracy < best.coords.accuracy) best = networkPosition
+      } catch (error) {
+        if (error && typeof error === 'object' && 'code' in error && error.code === 1) throw error
       }
-      navigator.geolocation.getCurrentPosition(position => {
-        best = position
-        if (position.coords.accuracy <= 50) finish(position)
-        else refineWithWatch()
-      }, error => {
-        if (error.code === 1) finish(undefined, error)
-        else refineWithWatch()
-      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 })
-    })
+
+      // A coarse but valid fix is better than failing completely; the user can
+      // inspect and refine the marker on the map before saving.
+      if (best && Number.isFinite(best.coords.latitude) && Number.isFinite(best.coords.longitude)) return best
+      throw new Error('location-no-fix')
+    }
 
     void (async () => {
       try {
         const position = await getBestFreshPosition()
         const { latitude, longitude, accuracy } = position.coords
-        const result = await reverseGeocode(latitude, longitude)
-        const a = result.address
+        let result: { address: ReverseGeocodeAddress; formattedAddress: string } | null = null
+        try {
+          result = await reverseGeocode(latitude, longitude)
+        } catch {
+          // GPS coordinates are still valid even if the address provider is down.
+          // Keep the coordinates and let the user confirm/refine the map pin.
+        }
+        const a = result?.address || {}
         const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
         const details: AddressDetails = {
-          formattedAddress: result.formattedAddress,
+          formattedAddress: result?.formattedAddress || (lang === 'kn'
+            ? 'GPS ಸ್ಥಳ ಪತ್ತೆಯಾಗಿದೆ. ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಪರಿಶೀಲಿಸಿ.'
+            : 'GPS position detected. Review the pin on the map.'),
           houseNumber: a.house_number || '',
           road: a.road || a.pedestrian || a.residential || '',
           neighbourhood: a.neighbourhood || a.quarter || a.residential || '',
@@ -429,14 +423,15 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           longitude,
           accuracyMeters: Math.round(accuracy)
         }
-        if (!details.formattedAddress || !city) throw new Error('address-not-found')
         setManualMapPoint({ latitude, longitude })
         setPendingAddress(details)
         setManualMapOpen(false)
         setGeoStatus('success')
-        setGeoMessage(accuracy > 50
-          ? (lang === 'kn' ? `ಸ್ಥಳದ ಅಂದಾಜು ನಿಖರತೆ ±${Math.round(accuracy)} ಮೀ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಸರಿಪಡಿಸಿ.` : `Location accuracy is approximately ±${Math.round(accuracy)} m. Check the pin and adjust it on the map if needed.`)
-          : (lang === 'kn' ? 'ನಿಮ್ಮ ಪೂರ್ಣ ವಿಳಾಸ ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Your full address is shown below. Review the pin and confirm your location.'))
+        setGeoMessage(!result
+          ? (lang === 'kn' ? 'GPS ಸ್ಥಳ ಸಿಕ್ಕಿದೆ, ಆದರೆ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ನಕ್ಷೆಯ ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'GPS coordinates were detected, but the address lookup is unavailable. Review the map pin and confirm it.')
+          : accuracy > 75
+            ? (lang === 'kn' ? `ಸ್ಥಳದ ಅಂದಾಜು ನಿಖರತೆ ±${Math.round(accuracy)} ಮೀ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಸರಿಪಡಿಸಿ.` : `Location accuracy is approximately ±${Math.round(accuracy)} m. Check the pin and adjust it on the map if needed.`)
+            : (lang === 'kn' ? 'ನಿಮ್ಮ ಪೂರ್ಣ ವಿಳಾಸ ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Your full address is shown below. Review the pin and confirm your location.'))
       } catch (error) {
         setGeoStatus('error')
         if (error instanceof Error && error.message === 'location-no-fix') {
@@ -698,127 +693,3 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           </div> : null
 
   return (
-    <>
-    <div className="nav">
-      <button className="brand" onClick={() => handleNavigate('home')} aria-label="Sahayak home">
-        <div className="brand-mark">ಸ</div>
-        <div className="brand-copy">
-          <span className="brand-name">{t('brand.name')}</span>
-          <span className="brand-sub">{t('brand.sub')}</span>
-        </div>
-      </button>
-
-      <div className="controls">
-        <button
-          ref={hamburgerRef}
-          className={`hamburger ${navOpen ? 'open' : ''}`}
-          aria-label={t('nav.menu')}
-          aria-expanded={navOpen}
-          aria-controls="main-nav"
-          onClick={() => setNavOpen(open => !open)}
-        >
-          <span className="menu-icon" aria-hidden="true">{navOpen ? '×' : '☰'}</span>
-          <span className="menu-label">{t('nav.menu')}</span>
-        </button>
-
-        <nav ref={navMenuRef} className={`nav-links ${navOpen ? 'open' : ''}`} id="main-nav" aria-label={lang === 'kn' ? 'ಮುಖ್ಯ ನ್ಯಾವಿಗೇಶನ್' : 'Main navigation'}>
-          {MENU_OPTIONS.map(option => (
-            <button
-              key={option.page}
-              className={`navlink ${currentPage === option.page ? 'on' : ''}`}
-              aria-current={currentPage === option.page ? 'page' : undefined}
-              onClick={() => handleNavigate(option.page)}
-            >
-              {t(option.labelKey)}
-            </button>
-          ))}
-
-        </nav>
-
-        <div className="account-menu-wrap nav-profile-wrap" ref={accountMenuRef}>
-          <button type="button" className={`account-menu-trigger ${accountMenuOpen ? 'is-open' : ''}`} aria-expanded={accountMenuOpen} aria-haspopup="menu" onClick={() => setAccountMenuOpen(open => !open)}>
-            <span className="account-menu-avatar">{(signedInUser?.displayName || signedInUser?.phoneNumber || 'S').replace(/[^a-z0-9]/gi, '').slice(0, 1).toUpperCase()}</span>
-            <span className="account-menu-trigger-copy"><strong>{lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}</strong></span>
-            <span className="account-menu-chevron" aria-hidden="true">⌄</span>
-          </button>
-          {accountMenuOpen && <div className="account-dropdown" role="menu" aria-label={lang === 'kn' ? 'ಖಾತೆ ಮೆನು' : 'Account menu'}>
-            <div className="account-dropdown-topbar"><strong>{lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}</strong><button type="button" aria-label={lang === 'kn' ? 'ಮುಚ್ಚಿ' : 'Close account menu'} onClick={() => setAccountMenuOpen(false)}>×</button></div>
-            {signedInUser ? <>
-              <div className="account-dropdown-identity"><span className="account-menu-avatar large">{(signedInUser.displayName || signedInUser.phoneNumber || 'S').replace(/[^a-z0-9]/gi, '').slice(-1).toUpperCase()}</span><span><strong>{signedInUser.displayName || (lang === 'kn' ? 'ಸಹಾಯಕ ಬಳಕೆದಾರ' : 'Saha-yak member')}</strong><small>{signedInUser.phoneNumber || signedInUser.email || ''}</small></span></div>
-              <button role="menuitem" className="account-dropdown-item" onClick={() => handleNavigate('profile')}><span>◉</span><span><strong>{lang === 'kn' ? 'ನನ್ನ ಪ್ರೊಫೈಲ್' : 'My profile'}</strong><small>{lang === 'kn' ? 'ವಿವರಗಳು ಮತ್ತು ಪಾತ್ರಗಳನ್ನು ನಿರ್ವಹಿಸಿ' : 'Personal details and account roles'}</small></span></button>
-              <div className="account-dropdown-section">{lang === 'kn' ? 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗಳು' : 'YOUR WORKSPACES'}</div>
-              {adminAccount ? <button role="menuitem" className="account-dropdown-item" onClick={() => openWorkspace()}><span>▦</span><span><strong>{lang === 'kn' ? 'ನಿರ್ವಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Admin dashboard'}</strong><small>{lang === 'kn' ? 'ನಿರ್ವಹಣೆ ಮತ್ತು ನಿಯಂತ್ರಣಗಳು' : 'Manage Saha-yak operations'}</small></span><b>→</b></button> : accountRoles.map(role => {
-                const details: Record<string, { label: string; icon: string; description: string }> = {
-                  Customer: { label: lang === 'kn' ? 'ಗ್ರಾಹಕ' : 'Customer', icon: '⌂', description: lang === 'kn' ? 'ಸೇವಾ ಬುಕ್ಕಿಂಗ್‌ಗಳು' : 'Service bookings and requests' },
-                  Provider: { label: lang === 'kn' ? 'ಸೇವಾ ಪಾಲುದಾರ' : 'Service provider', icon: '⚒', description: lang === 'kn' ? 'ಕೆಲಸ ಮತ್ತು ಸೇವಾ ಪ್ರೊಫೈಲ್' : 'Jobs and provider profile' },
-                  Buyer: { label: lang === 'kn' ? 'ಆಸ್ತಿ ಖರೀದಿದಾರ' : 'Property buyer', icon: '⌕', description: lang === 'kn' ? 'ಆಸ್ತಿ ವಿಚಾರಣೆಗಳು ಮತ್ತು ಭೇಟಿಗಳು' : 'Property enquiries and visits' },
-                  Seller: { label: lang === 'kn' ? 'ಆಸ್ತಿ ಮಾರಾಟಗಾರ' : 'Property seller', icon: '⌂', description: lang === 'kn' ? 'ಪಟ್ಟಿಗಳು ಮತ್ತು ವಿಚಾರಣೆಗಳು' : 'Listings and buyer enquiries' },
-                  Agent: { label: lang === 'kn' ? 'ಆಸ್ತಿ ಏಜೆಂಟ್' : 'Property agent', icon: '♧', description: lang === 'kn' ? 'ಗ್ರಾಹಕರ ಆಸ್ತಿ ಚಟುವಟಿಕೆ' : 'Client property activity' }
-                }
-                const item = details[role]
-                return item ? <button role="menuitem" key={role} className="account-dropdown-item" onClick={() => openWorkspace(role)}><span>{item.icon}</span><span><strong>{item.label}</strong><small>{item.description}</small></span><b>→</b></button> : null
-              })}
-              <div className="account-dropdown-divider" />
-              <button role="menuitem" className="account-dropdown-item" onClick={() => handleNavigate('profile')}><span>＋</span><span><strong>{lang === 'kn' ? 'ಖಾತೆ ಆಯ್ಕೆಗಳು' : 'Account settings'}</strong><small>{lang === 'kn' ? 'ಪಾತ್ರ ಸೇರಿಸಿ ಅಥವಾ ವಿವರ ಬದಲಿಸಿ' : 'Add roles or update your details'}</small></span></button>
-              <button role="menuitem" className="account-dropdown-item danger" onClick={handleAccountSignOut}><span>↪</span><span><strong>{lang === 'kn' ? 'ಲಾಗ್ ಔಟ್' : 'Sign out'}</strong><small>{lang === 'kn' ? 'ಈ ಸಾಧನದಿಂದ ನಿರ್ಗಮಿಸಿ' : 'Sign out of this device'}</small></span></button>
-            </> : <>
-              <div className="account-dropdown-welcome"><strong>{lang === 'kn' ? 'ಸಹಾಯಕಕ್ಕೆ ಸುಸ್ವಾಗತ' : 'Welcome to Saha-yak'}</strong><p>{lang === 'kn' ? 'ನಿಮ್ಮ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ ಮತ್ತು ನಿಮ್ಮ ಸೇವೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ.' : 'Sign in to manage bookings, properties and your account.'}</p></div>
-              <button role="menuitem" className="account-dropdown-login" onClick={() => handleNavigate('onboarding')}>{lang === 'kn' ? 'ಲಾಗಿನ್ / ಖಾತೆ ರಚಿಸಿ' : 'Login / Create account'} <span>→</span></button>
-            </>}
-          </div>}
-        </div>
-
-        <div className="location-picker" ref={locationPickerRef}>
-          <button type="button" className="location-trigger" title={savedAddress || selectedLocation} aria-label={`${lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'Your location'}: ${selectedLocation}${savedAddress ? `. ${savedAddress}` : ''}`} aria-expanded={locationOpen} aria-controls="location-panel" onClick={() => { setLocationOpen(open => !open); setGeoMessage(''); setGeoStatus('idle') }}>
-            <span className="location-pin">⌖</span><span className="location-trigger-copy"><small>{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'YOUR LOCATION'}</small><strong>{selectedLocation}</strong></span><span className="location-chevron" aria-hidden="true">⌄</span>
-          </button>
-          {!isMobileViewport && locationOpen && <div ref={locationPanelRef} className="location-panel" id="location-panel">
-            <div className="location-panel-heading"><strong>{lang === 'kn' ? 'ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose your location'}</strong><button type="button" aria-label="Close location selector" onClick={() => setLocationOpen(false)}>×</button></div>
-            <p>{lang === 'kn' ? 'GPS ಬಳಸಿ ಯಾವುದೇ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಸ್ಥಳವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'Use GPS to choose a location anywhere. Service and property availability may vary by area.'}</p>
-            {locationSearchControls}
-            {savedAddress && !pendingAddress && !manualMapOpen && <div className="location-address-review location-saved-address" aria-live="polite">
-              <strong>{lang === 'kn' ? 'ಪ್ರಸ್ತುತ ಆಯ್ಕೆ ಮಾಡಿದ ಪೂರ್ಣ ವಿಳಾಸ' : 'Currently selected full address'}</strong>
-              <p>{savedAddress}</p>
-              <small>{lang === 'kn' ? 'ಈ ಸ್ಥಳವನ್ನು ಈಗಾಗಲೇ ಉಳಿಸಲಾಗಿದೆ.' : 'This location is already saved and selected.'}</small>
-            </div>}
-            <button type="button" className="location-gps-button" onClick={detectCurrentLocation} disabled={geoStatus === 'locating'}>
-              <span aria-hidden="true">{geoStatus === 'locating' ? '◌' : '◎'}</span>
-              {geoStatus === 'locating'
-                ? (lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Detecting your location…')
-                : (lang === 'kn' ? 'ನನ್ನ ಪ್ರಸ್ತುತ ಸ್ಥಳ ಬಳಸಿ' : 'Use my current location')}
-            </button>
-            <button type="button" className="location-gps-button location-map-choice-button" onClick={() => {
-              setPendingAddress(null)
-              setGeoMessage('')
-              setGeoStatus('idle')
-              setManualMapOpen(open => !open)
-            }}>
-              <span aria-hidden="true">⌖</span>
-              {manualMapOpen
-                ? (lang === 'kn' ? 'ನಕ್ಷೆ ಮುಚ್ಚಿ' : 'Close map')
-                : (lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose location on map')}
-            </button>
-            {geoMessage && <p className={`location-gps-message ${geoStatus}`} role="status">{geoMessage}</p>}
-            {manualMapOpen && <div className="location-address-review"><strong>{lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿ ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ದೃಢೀಕರಿಸಿ' : 'Confirm your location on the map'}</strong><ConfirmLocationMap latitude={manualMapPoint.latitude} longitude={manualMapPoint.longitude} initialZoom={manualMapPoint.latitude === 20.5937 && manualMapPoint.longitude === 78.9629 ? 5 : 16} lang={lang} onMove={(latitude, longitude) => setManualMapPoint({ latitude, longitude })} /><button type="button" className="location-gps-button" onClick={confirmManualMapPoint} disabled={geoStatus === 'locating'}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ದೃಢೀಕರಿಸಿ' : 'Confirm this location'}</button></div>}
-            {pendingAddress && <div className="location-address-review" aria-live="polite">
-              <strong>{lang === 'kn' ? 'ಪತ್ತೆಯಾದ ಪೂರ್ಣ ವಿಳಾಸ' : 'Detected full address'}</strong>
-              <p>{pendingAddress.formattedAddress}</p>
-              <small>{pendingAddress.latitude.toFixed(6)}, {pendingAddress.longitude.toFixed(6)} · {lang === 'kn' ? `ನಿಖರತೆ ±${pendingAddress.accuracyMeters} ಮೀ` : `±${pendingAddress.accuracyMeters} m accuracy`}</small>
-              <ConfirmLocationMap latitude={pendingAddress.latitude} longitude={pendingAddress.longitude} lang={lang} onMove={updatePendingAddressFromMap} />
-              <button type="button" className="location-gps-button" onClick={confirmDetectedAddress}>{lang === 'kn' ? 'ಈ ಸ್ಥಳ ದೃಢೀಕರಿಸಿ' : 'Confirm this location'}</button>
-            </div>}
-            <small className="location-coverage">{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಎಲ್ಲಿಂದಲಾದರೂ ಆಯ್ಕೆಮಾಡಬಹುದು. ಸೇವೆ ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಪ್ರದೇಶವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'You can select a location anywhere. Service and property availability depends on the area.'}</small>
-          </div>}
-        </div>
-        <div className="language-picker">
-          <select value={lang} onChange={event => setLang(event.target.value as 'en' | 'kn')} aria-label="Select language">
-            <option value="en">English</option>
-            <option value="kn">ಕನ್ನಡ</option>
-          </select>
-        </div>
-      </div>
-    </div>
-    {isMobileViewport && locationPanel && createPortal(locationPanel, document.body)}
-    </>
-  )
-}
