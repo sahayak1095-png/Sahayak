@@ -17,7 +17,7 @@ import type { User } from 'firebase/auth'
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
-  const [pageHistory, setPageHistory] = useState<string[]>([])
+  const [, setPageHistory] = useState<string[]>([])
   const [selectedLocation, setSelectedLocation] = useState(() => localStorage.getItem('sahayak-location') || 'Bengaluru')
   const [authReady, setAuthReady] = useState(false)
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null)
