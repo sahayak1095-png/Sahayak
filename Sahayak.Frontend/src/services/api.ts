@@ -592,6 +592,33 @@ export const marketplaceAPI = {
   }
 };
 
+async function optimizePropertyPhoto(file: File): Promise<File> {
+  if (typeof createImageBitmap !== 'function') return file
+  let bitmap: ImageBitmap
+  try {
+    bitmap = await createImageBitmap(file)
+  } catch {
+    return file
+  }
+
+  try {
+    const maxDimension = 1600
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+    const context = canvas.getContext('2d')
+    if (!context) return file
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/webp', 0.78))
+    if (!blob || blob.size >= file.size) return file
+    const baseName = file.name.replace(/\.[^.]+$/, '') || 'property-photo'
+    return new File([blob], `${baseName}.webp`, { type: 'image/webp', lastModified: file.lastModified })
+  } finally {
+    bitmap.close()
+  }
+}
+
 export async function uploadPropertyImage(file: File, onProgress?: (percent: number) => void): Promise<string> {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
     throw new Error('Use JPG, PNG or WebP photos.')
@@ -600,11 +627,13 @@ export async function uploadPropertyImage(file: File, onProgress?: (percent: num
     throw new Error('Each photo must be 8 MB or smaller.')
   }
 
+  // Resize and convert photos before uploading so mobile connections send far fewer bytes.
+  const uploadFile = await optimizePropertyPhoto(file)
   const headers = await authHeaders()
   const ticketResponse = await fetch(`${API_BASE_URL}/storage/property-photo/upload-url`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size })
+    body: JSON.stringify({ fileName: uploadFile.name, contentType: uploadFile.type, sizeBytes: uploadFile.size })
   })
   if (!ticketResponse.ok) {
     if (ticketResponse.status === 403) throw new Error('Your account needs the Seller or Agent role to upload property photos.')
@@ -631,7 +660,7 @@ export async function uploadPropertyImage(file: File, onProgress?: (percent: num
     }
     request.onerror = () => reject(new Error('Photo upload could not reach storage. Check your connection and bucket CORS settings.'))
     request.onabort = () => reject(new Error('Photo upload was cancelled.'))
-    request.send(file)
+    request.send(uploadFile)
   })
   return ticket.publicUrl
 }
