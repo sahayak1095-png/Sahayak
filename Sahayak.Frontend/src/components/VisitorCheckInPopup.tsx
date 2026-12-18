@@ -1,11 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-// @ts-ignore Leaflet runtime is installed; its declarations are not included in this project.\nimport * as L from 'leaflet'
-import 'leaflet/dist/leaflet.css'
 import { visitorCheckInsAPI } from '../services/api'
 
 type Coordinates = { latitude: number; longitude: number }
-const DEFAULT_MAP_CENTER = [20.5937, 78.9629] as [number, number]
+
+const DEFAULT_MAP_CENTER: google.maps.LatLngLiteral = { lat: 20.5937, lng: 78.9629 }
+let googleMapsLoader: Promise<void> | null = null
+
+function loadGoogleMaps(apiKey: string): Promise<void> {
+  if (window.google?.maps) return Promise.resolve()
+  if (!googleMapsLoader) {
+    googleMapsLoader = new Promise((resolve, reject) => {
+      const existingScript = document.getElementById('sahayak-google-maps') as HTMLScriptElement | null
+      if (existingScript) {
+        existingScript.addEventListener('load', () => resolve(), { once: true })
+        existingScript.addEventListener('error', () => reject(new Error('Google Maps could not be loaded.')), { once: true })
+        return
+      }
+      const script = document.createElement('script')
+      script.id = 'sahayak-google-maps'
+      script.async = true
+      script.defer = true
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly`
+      script.onload = () => resolve()
+      script.onerror = () => reject(new Error('Google Maps could not be loaded. Check the API key and Maps JavaScript API settings.'))
+      document.head.appendChild(script)
+    })
+  }
+  return googleMapsLoader
+}
 
 export default function VisitorCheckInPopup() {
   const [visible, setVisible] = useState(false)
@@ -15,8 +38,8 @@ export default function VisitorCheckInPopup() {
   const [selectedLocation, setSelectedLocation] = useState<Coordinates | null>(null)
   const [mapMessage, setMapMessage] = useState('')
   const mapElementRef = useRef<HTMLDivElement | null>(null)
-  const mapRef = useRef<any>(null)
-  const markerRef = useRef<any>(null)
+  const mapRef = useRef<google.maps.Map | null>(null)
+  const markerRef = useRef<google.maps.Marker | null>(null)
 
   useEffect(() => {
     const timer = window.setTimeout(() => setVisible(true), 900)
@@ -25,22 +48,40 @@ export default function VisitorCheckInPopup() {
 
   useEffect(() => {
     if (!mapOpen || !mapElementRef.current || mapRef.current) return
-    const map = L.map(mapElementRef.current, { zoomControl: true }).setView(DEFAULT_MAP_CENTER, 5)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
-    }).addTo(map)
-    map.on('click', (event: { latlng: { lat: number; lng: number } }) => {
-      const coordinates = { latitude: event.latlng.lat, longitude: event.latlng.lng }
-      setSelectedLocation(coordinates)
-      setMapMessage('Location selected. Confirm to share this pin.')
-      if (markerRef.current) markerRef.current.setLatLng(event.latlng)
-      else markerRef.current = L.circleMarker(event.latlng, {
-        radius: 9, color: '#ffffff', weight: 3, fillColor: '#07865c', fillOpacity: 1
-      }).addTo(map)
+    let cancelled = false
+    const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined
+    if (!apiKey) {
+      setMapMessage('Google Maps is not configured yet. Please contact support or continue without sharing.')
+      return
+    }
+
+    void loadGoogleMaps(apiKey).then(() => {
+      if (cancelled || !mapElementRef.current) return
+      const map = new google.maps.Map(mapElementRef.current, {
+        center: DEFAULT_MAP_CENTER,
+        zoom: 5,
+        mapTypeControl: true,
+        streetViewControl: false,
+        fullscreenControl: false,
+        clickableIcons: false,
+        gestureHandling: 'greedy'
+      })
+      const marker = new google.maps.Marker({ map, clickable: false })
+      map.addListener('click', (event: google.maps.MapMouseEvent) => {
+        if (!event.latLng) return
+        const coordinates = { latitude: event.latLng.lat(), longitude: event.latLng.lng() }
+        setSelectedLocation(coordinates)
+        setMapMessage('Location selected. Confirm to share this pin.')
+        marker.setPosition(event.latLng)
+      })
+      mapRef.current = map
+      markerRef.current = marker
+      setMapMessage('Tap anywhere on the map to place your location pin.')
+    }).catch(() => {
+      if (!cancelled) setMapMessage('Google Maps could not load. Check the Maps API key and billing/API settings.')
     })
-    mapRef.current = map
-    window.setTimeout(() => map.invalidateSize(), 80)
-    return () => { map.remove(); mapRef.current = null; markerRef.current = null }
+
+    return () => { cancelled = true; mapRef.current = null; markerRef.current = null }
   }, [mapOpen])
 
   const finish = () => { setVisible(false); setMapOpen(false) }
@@ -61,7 +102,7 @@ export default function VisitorCheckInPopup() {
   const openMap = () => {
     if (busy) return
     setSelectedLocation(null)
-    setMapMessage('Tap anywhere on the map to place your location pin.')
+    setMapMessage('Loading Google Maps…')
     setMapOpen(true)
   }
 
@@ -75,14 +116,11 @@ export default function VisitorCheckInPopup() {
       const coordinates = { latitude: position.coords.latitude, longitude: position.coords.longitude }
       setSelectedLocation(coordinates)
       setMapMessage('Your current location is selected. Adjust the pin if needed.')
-      const map = mapRef.current
-      if (map) {
-        const point = L.latLng(coordinates.latitude, coordinates.longitude)
-        map.setView(point, 16)
-        if (markerRef.current) markerRef.current.setLatLng(point)
-        else markerRef.current = L.circleMarker(point, {
-          radius: 9, color: '#ffffff', weight: 3, fillColor: '#07865c', fillOpacity: 1
-        }).addTo(map)
+      const point = { lat: coordinates.latitude, lng: coordinates.longitude }
+      if (mapRef.current && markerRef.current) {
+        mapRef.current.setCenter(point)
+        mapRef.current.setZoom(16)
+        markerRef.current.setPosition(point)
       }
     }, () => setMapMessage('Could not access your location. Tap the map to choose a pin manually.'), {
       enableHighAccuracy: true, timeout: 12000, maximumAge: 60000
@@ -99,8 +137,8 @@ export default function VisitorCheckInPopup() {
         {mapOpen ? <>
           <span className="visitor-checkin-eyebrow">SAHA-YAK LOCATION</span>
           <h2 id="visitor-checkin-title">Choose your location</h2>
-          <p className="visitor-checkin-copy">Tap the map to place a pin, or use your current location and adjust it if needed.</p>
-          <div className="visitor-checkin-map" ref={mapElementRef} aria-label="Interactive location map" />
+          <p className="visitor-checkin-copy">Tap the Google Map to place a pin, or use your current location and adjust it if needed.</p>
+          <div className="visitor-checkin-map" ref={mapElementRef} aria-label="Google Maps location picker" />
           <p className="visitor-checkin-map-message" aria-live="polite">{mapMessage}</p>
           <button className="visitor-checkin-secondary visitor-checkin-current-location" type="button" onClick={useCurrentLocation} disabled={busy}>◎ Use my current location</button>
           <button className="visitor-checkin-primary" type="button" onClick={() => selectedLocation && void saveCheckIn('Granted', selectedLocation)} disabled={busy || !selectedLocation}>
@@ -120,7 +158,7 @@ export default function VisitorCheckInPopup() {
           <input id="visitor-checkin-name" className="visitor-checkin-input" value={name} maxLength={80} autoComplete="name" placeholder="Enter your name (optional)" onChange={event => setName(event.target.value)} />
           <div className="visitor-checkin-location-card">
             <span className="visitor-checkin-location-icon" aria-hidden="true">⌖</span>
-            <span><strong>Share your location</strong><small>Choose a pin on the map. You can also skip this step.</small></span>
+            <span><strong>Share your location</strong><small>Choose a pin on Google Maps. You can also skip this step.</small></span>
           </div>
           <button className="visitor-checkin-primary" type="button" onClick={openMap} disabled={busy}>Choose location on map</button>
           <button className="visitor-checkin-secondary" type="button" onClick={() => { if (!busy) void saveCheckIn('Skipped') }} disabled={busy}>Continue without sharing</button>
