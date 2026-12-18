@@ -111,6 +111,10 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [navOpen, setNavOpen] = useState(false)
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const accountMenuRef = useRef<HTMLDivElement>(null)
+  const hamburgerRef = useRef<HTMLButtonElement>(null)
+  const navMenuRef = useRef<HTMLElement>(null)
+  const locationPickerRef = useRef<HTMLDivElement>(null)
+  const locationPanelRef = useRef<HTMLDivElement>(null)
   const [signedInUser, setSignedInUser] = useState<User | null>(() => getCurrentFirebaseUser())
   const [accountRoles, setAccountRoles] = useState<string[]>([])
   const [adminAccount, setAdminAccount] = useState(false)
@@ -239,13 +243,25 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   }, [currentPage, onLocationChange])
 
   useEffect(() => {
-    if (!navOpen) return
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setNavOpen(false)
+    if (!navOpen && !locationOpen) return
+    const closeOnOutside = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (locationOpen && !locationPickerRef.current?.contains(target) && !locationPanelRef.current?.contains(target)) setLocationOpen(false)
+      if (navOpen && !hamburgerRef.current?.contains(target) && !navMenuRef.current?.contains(target)) setNavOpen(false)
     }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setNavOpen(false)
+      setLocationOpen(false)
+      setAccountMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOnOutside)
     window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [navOpen])
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutside)
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [navOpen, locationOpen])
 
   const handleNavigate = (page: string) => {
     onPageChange(page)
@@ -438,7 +454,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     setLocationOpen(false)
   }
 
-  const locationPanel = locationOpen ? <div className="location-panel location-panel-portal" id="location-panel">
+  const locationPanel = locationOpen ? <div ref={locationPanelRef} className="location-panel location-panel-portal" id="location-panel">
             <div className="location-panel-heading"><strong>{lang === 'kn' ? 'ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose your location'}</strong><button type="button" aria-label="Close location selector" onClick={() => setLocationOpen(false)}>×</button></div>
             <p>{lang === 'kn' ? 'GPS ಬಳಸಿ ಯಾವುದೇ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಸ್ಥಳವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'Use GPS to choose a location anywhere. Service and property availability may vary by area.'}</p>
             {savedAddress && !pendingAddress && !manualMapOpen && <div className="location-address-review location-saved-address" aria-live="polite">
@@ -488,6 +504,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
 
       <div className="controls">
         <button
+          ref={hamburgerRef}
           className={`hamburger ${navOpen ? 'open' : ''}`}
           aria-label={t('nav.menu')}
           aria-expanded={navOpen}
@@ -498,7 +515,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           <span className="menu-label">{t('nav.menu')}</span>
         </button>
 
-        <nav className={`nav-links ${navOpen ? 'open' : ''}`} id="main-nav" aria-label={lang === 'kn' ? 'ಮುಖ್ಯ ನ್ಯಾವಿಗೇಶನ್' : 'Main navigation'}>
+        <nav ref={navMenuRef} className={`nav-links ${navOpen ? 'open' : ''}`} id="main-nav" aria-label={lang === 'kn' ? 'ಮುಖ್ಯ ನ್ಯಾವಿಗೇಶನ್' : 'Main navigation'}>
           {MENU_OPTIONS.map(option => (
             <button
               key={option.page}
@@ -545,11 +562,11 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           </div>}
         </div>
 
-        <div className="location-picker">
+        <div className="location-picker" ref={locationPickerRef}>
           <button type="button" className="location-trigger" title={savedAddress || selectedLocation} aria-label={`${lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'Your location'}: ${selectedLocation}${savedAddress ? `. ${savedAddress}` : ''}`} aria-expanded={locationOpen} aria-controls="location-panel" onClick={() => { setLocationOpen(open => !open); setGeoMessage(''); setGeoStatus('idle') }}>
             <span className="location-pin">⌖</span><span className="location-trigger-copy"><small>{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'YOUR LOCATION'}</small><strong>{selectedLocation}</strong></span><span className="location-chevron" aria-hidden="true">⌄</span>
           </button>
-          {!isMobileViewport && locationOpen && <div className="location-panel" id="location-panel">
+          {!isMobileViewport && locationOpen && <div ref={locationPanelRef} className="location-panel" id="location-panel">
             <div className="location-panel-heading"><strong>{lang === 'kn' ? 'ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose your location'}</strong><button type="button" aria-label="Close location selector" onClick={() => setLocationOpen(false)}>×</button></div>
             <p>{lang === 'kn' ? 'GPS ಬಳಸಿ ಯಾವುದೇ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಸ್ಥಳವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'Use GPS to choose a location anywhere. Service and property availability may vary by area.'}</p>
             {savedAddress && !pendingAddress && !manualMapOpen && <div className="location-address-review location-saved-address" aria-live="polite">
