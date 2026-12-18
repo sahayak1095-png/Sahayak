@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { visitorCheckInsAPI } from '../services/api'
 
-const completedKey = 'sahayak-visitor-checkin-v1'
-
 export default function VisitorCheckInPopup() {
   const [visible, setVisible] = useState(false)
   const [name, setName] = useState('')
@@ -11,13 +9,11 @@ export default function VisitorCheckInPopup() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (localStorage.getItem(completedKey)) return
     const timer = window.setTimeout(() => setVisible(true), 900)
     return () => window.clearTimeout(timer)
   }, [])
 
   const finish = () => {
-    localStorage.setItem(completedKey, '1')
     setVisible(false)
   }
 
