@@ -399,9 +399,9 @@ export interface PropertyListing {
   landAreaUnit?: string | null;
   city: string;
   locality: string;
-  address: string;
-  pinCode: string;
-  contactPhone: string;
+  address?: string;
+  pinCode?: string;
+  contactPhone?: string;
   imagesJson: string;
   status: string;
   createdAt: string;
@@ -559,11 +559,13 @@ export const marketplaceAPI = {
     if (!response.ok) throw new Error('Unable to load your property listings');
     return response.json();
   },
-  getProperties: async (filters: { city?: string; type?: string; listingType?: string } = {}): Promise<PropertyListing[]> => {
+  getProperties: async (filters: { city?: string; type?: string; listingType?: string; minPrice?: number; maxPrice?: number } = {}): Promise<PropertyListing[]> => {
     const params = new URLSearchParams();
     if (filters.city && filters.city !== 'All locations') params.set('city', filters.city);
     if (filters.type && filters.type !== 'All properties') params.set('type', filters.type);
     if (filters.listingType) params.set('listingType', filters.listingType);
+    if (filters.minPrice !== undefined) params.set('minPrice', String(filters.minPrice));
+    if (filters.maxPrice !== undefined) params.set('maxPrice', String(filters.maxPrice));
     const response = await fetch(`${API_BASE_URL}/marketplace/properties?${params.toString()}`);
     if (!response.ok) throw new Error('Failed to fetch property listings');
     return response.json();
@@ -572,7 +574,7 @@ export const marketplaceAPI = {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
-    if (response.status === 403) throw new Error('Your account needs the Seller or Agent role to list a property. Add it from your dashboard first.');
+    if (response.status === 403) { const body = await response.json().catch(() => null); throw new Error(body?.message || 'Only active, admin-verified Sellers or Agents can submit property listings.'); }
     if (!response.ok) throw new Error('Failed to submit property listing');
     return response.json();
   },
@@ -580,14 +582,14 @@ export const marketplaceAPI = {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/enquiries`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to submit property enquiry');
+    if (!response.ok) { const body = await response.json().catch(() => null); throw new Error(body?.detail || body?.message || 'Failed to submit property enquiry. Please try again.'); }
     return response.json();
   },
   requestVisit: async (id: number, data: { firebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string }) => {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/visits`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to request a property visit');
+    if (!response.ok) { const body = await response.json().catch(() => null); throw new Error(body?.detail || body?.message || 'Failed to request a property visit. Please try again.'); }
     return response.json();
   }
 };
