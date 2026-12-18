@@ -20,7 +20,6 @@ public partial class AddVisitorCheckIns : Migration
                 Latitude = table.Column<double>(type: "double precision", nullable: true),
                 Longitude = table.Column<double>(type: "double precision", nullable: true),
                 AccuracyMeters = table.Column<double>(type: "double precision", nullable: true),
-                UserAgent = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                 CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
             },
             constraints: table => table.PrimaryKey("PK_VisitorCheckIns", x => x.Id));
