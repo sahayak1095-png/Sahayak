@@ -17,6 +17,7 @@ import type { User } from 'firebase/auth'
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
+  const [pageHistory, setPageHistory] = useState<string[]>([])
   const [selectedLocation, setSelectedLocation] = useState(() => localStorage.getItem('sahayak-location') || 'Bengaluru')
   const [authReady, setAuthReady] = useState(false)
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null)
@@ -41,6 +42,7 @@ function App() {
   }, [authReady, firebaseUser])
 
   const navigate = (page: string) => {
+    if (page === currentPage) return
     if (['request', 'dashboard'].includes(page)) {
       if (!authReady) {
         localStorage.setItem('sahayak-intended-page', page)
@@ -48,11 +50,21 @@ function App() {
       }
       if (!firebaseUser) {
         localStorage.setItem('sahayak-intended-page', page)
+        setPageHistory(history => [...history, currentPage])
         setCurrentPage('onboarding')
         return
       }
     }
+    setPageHistory(history => [...history, currentPage])
     setCurrentPage(page)
+  }
+
+  const goBack = () => {
+    setPageHistory(history => {
+      const previousPage = history[history.length - 1] || 'home'
+      setCurrentPage(previousPage)
+      return history.slice(0, -1)
+    })
   }
 
   useEffect(() => {
@@ -81,6 +93,7 @@ function App() {
           </div>
         </div>
         <main key={currentPage} className="app-page-transition">
+          {currentPage !== 'home' && <div className="page-back-row"><button type="button" className="page-back-button" onClick={goBack} aria-label="Go back to previous page"><span aria-hidden="true">←</span><span>Back</span></button></div>}
           {currentPage === 'home' && <HomePage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'services' && <ServicesPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'request' && <ServiceRequestPage onNavigate={navigate} selectedLocation={selectedLocation} />}
