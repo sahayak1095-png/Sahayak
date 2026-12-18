@@ -363,59 +363,47 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     }
 
     setGeoStatus('locating')
-    // Use getCurrentPosition first because several mobile browsers do not reliably
-    // deliver an initial watchPosition update. If its fix is coarse or times out,
-    // continue with a short high-accuracy watch and keep the best fresh reading.
-    const getBestFreshPosition = () => new Promise<GeolocationPosition>((resolve, reject) => {
+    // Try a fresh high-accuracy fix first. Android browsers sometimes time out
+    // when GPS is cold-starting, so fall back to a recent network/Wi-Fi fix rather
+    // than treating every high-accuracy timeout as total location failure.
+    const getBestFreshPosition = async (): Promise<GeolocationPosition> => {
       let best: GeolocationPosition | null = null
-      let readings = 0
-      let watchId: number | null = null
-      let settled = false
-      let timer = 0
-      const finish = (position?: GeolocationPosition, error?: GeolocationPositionError | Error) => {
-        if (settled) return
-        settled = true
-        window.clearTimeout(timer)
-        if (watchId !== null) navigator.geolocation.clearWatch(watchId)
-        if (position) resolve(position)
-        else reject(error || new Error('location-unavailable'))
+      const getPosition = (options: PositionOptions) => new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, options)
+      })
+      try {
+        best = await getPosition({ enableHighAccuracy: true, timeout: 12000, maximumAge: 0 })
+        if (best.coords.accuracy <= 75) return best
+      } catch (error) {
+        if (error && typeof error === 'object' && 'code' in error && error.code === 1) throw error
       }
-      const refineWithWatch = () => {
-        if (settled || watchId !== null) return
-        timer = window.setTimeout(() => {
-          // A coarse fix is still useful as a starting point: let the user
-          // review and correct the pin instead of rejecting a working GPS fix.
-          if (best && Number.isFinite(best.coords.latitude) && Number.isFinite(best.coords.longitude)) finish(best)
-          else finish(undefined, new Error('location-no-fix'))
-        }, 12000)
-        watchId = navigator.geolocation.watchPosition(position => {
-          readings += 1
-          if (!best || position.coords.accuracy < best.coords.accuracy) best = position
-          if (position.coords.accuracy <= 25 && readings >= 2) finish(position)
-        }, error => {
-          if (best && Number.isFinite(best.coords.latitude) && Number.isFinite(best.coords.longitude)) finish(best)
-          else finish(undefined, error)
-        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 })
+      try {
+        const networkPosition = await getPosition({ enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 })
+        if (!best || networkPosition.coords.accuracy < best.coords.accuracy) best = networkPosition
+      } catch (error) {
+        if (error && typeof error === 'object' && 'code' in error && error.code === 1) throw error
       }
-      navigator.geolocation.getCurrentPosition(position => {
-        best = position
-        if (position.coords.accuracy <= 50) finish(position)
-        else refineWithWatch()
-      }, error => {
-        if (error.code === 1) finish(undefined, error)
-        else refineWithWatch()
-      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 })
-    })
+      if (best && Number.isFinite(best.coords.latitude) && Number.isFinite(best.coords.longitude)) return best
+      throw new Error('location-no-fix')
+    }
 
     void (async () => {
       try {
         const position = await getBestFreshPosition()
         const { latitude, longitude, accuracy } = position.coords
-        const result = await reverseGeocode(latitude, longitude)
-        const a = result.address
+        let result: { address: ReverseGeocodeAddress; formattedAddress: string } | null = null
+        try {
+          result = await reverseGeocode(latitude, longitude)
+        } catch {
+          // GPS coordinates are still valid even if the address provider is down.
+          // Keep the coordinates and let the user confirm/refine the map pin.
+        }
+        const a = result?.address || {}
         const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
         const details: AddressDetails = {
-          formattedAddress: result.formattedAddress,
+          formattedAddress: result?.formattedAddress || (lang === 'kn'
+            ? 'GPS ಸ್ಥಳ ಪತ್ತೆಯಾಗಿದೆ. ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಪರಿಶೀಲಿಸಿ.'
+            : 'GPS position detected. Review the pin on the map.'),
           houseNumber: a.house_number || '',
           road: a.road || a.pedestrian || a.residential || '',
           neighbourhood: a.neighbourhood || a.quarter || a.residential || '',
@@ -429,14 +417,15 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           longitude,
           accuracyMeters: Math.round(accuracy)
         }
-        if (!details.formattedAddress || !city) throw new Error('address-not-found')
         setManualMapPoint({ latitude, longitude })
         setPendingAddress(details)
         setManualMapOpen(false)
         setGeoStatus('success')
-        setGeoMessage(accuracy > 50
-          ? (lang === 'kn' ? `ಸ್ಥಳದ ಅಂದಾಜು ನಿಖರತೆ ±${Math.round(accuracy)} ಮೀ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಸರಿಪಡಿಸಿ.` : `Location accuracy is approximately ±${Math.round(accuracy)} m. Check the pin and adjust it on the map if needed.`)
-          : (lang === 'kn' ? 'ನಿಮ್ಮ ಪೂರ್ಣ ವಿಳಾಸ ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Your full address is shown below. Review the pin and confirm your location.'))
+        setGeoMessage(!result
+          ? (lang === 'kn' ? 'GPS ಸ್ಥಳ ಸಿಕ್ಕಿದೆ, ಆದರೆ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ನಕ್ಷೆಯ ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'GPS coordinates were detected, but the address lookup is unavailable. Review the map pin and confirm it.')
+          : accuracy > 75
+            ? (lang === 'kn' ? `ಸ್ಥಳದ ಅಂದಾಜು ನಿಖರತೆ ±${Math.round(accuracy)} ಮೀ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಸರಿಪಡಿಸಿ.` : `Location accuracy is approximately ±${Math.round(accuracy)} m. Check the pin and adjust it on the map if needed.`)
+            : (lang === 'kn' ? 'ನಿಮ್ಮ ಪೂರ್ಣ ವಿಳಾಸ ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Your full address is shown below. Review the pin and confirm your location.'))
       } catch (error) {
         setGeoStatus('error')
         if (error instanceof Error && error.message === 'location-no-fix') {
