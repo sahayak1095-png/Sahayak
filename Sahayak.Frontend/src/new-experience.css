@@ -5399,3 +5399,16 @@ img[loading="lazy"] {
 .property-card-details { width:100%; margin:8px 0; padding:9px 11px; border:1px solid var(--line-soft); border-radius:10px; background:var(--surface-muted); text-align:left; }
 .property-card-details summary { color:var(--teal); font-size:12px; font-weight:700; cursor:pointer; }
 .property-card-details p { margin:8px 0 4px; color:var(--ink-soft); font-size:12px; line-height:1.55; white-space:pre-wrap; }
+
+/* Give the Saha-yak wordmark clearer visual priority in the shared header. */
+.nav .brand-name {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+@media (max-width: 640px) {
+  .nav .brand-name { font-size: 21px; font-weight: 800; }
+}
+@media (max-width: 360px) {
+  .nav .brand-name { font-size: 19px; }
+}
