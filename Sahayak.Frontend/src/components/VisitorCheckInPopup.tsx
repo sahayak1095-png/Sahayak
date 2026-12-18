@@ -37,6 +37,8 @@ export default function VisitorCheckInPopup() {
   const [mapOpen, setMapOpen] = useState(false)
   const [selectedLocation, setSelectedLocation] = useState<Coordinates | null>(null)
   const [mapMessage, setMapMessage] = useState('')
+  const [locationQuery, setLocationQuery] = useState('')
+  const [searching, setSearching] = useState(false)
   const mapElementRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<google.maps.Map | null>(null)
   const markerRef = useRef<google.maps.Marker | null>(null)
@@ -66,7 +68,12 @@ export default function VisitorCheckInPopup() {
         clickableIcons: false,
         gestureHandling: 'greedy'
       })
-      const marker = new google.maps.Marker({ map, clickable: false })
+      const marker = new google.maps.Marker({ map, draggable: true, clickable: false })
+      marker.addListener('dragend', (event: google.maps.MapMouseEvent) => {
+        if (!event.latLng) return
+        setSelectedLocation({ latitude: event.latLng.lat(), longitude: event.latLng.lng() })
+        setMapMessage('Pin moved. Confirm to share this location.')
+      })
       map.addListener('click', (event: google.maps.MapMouseEvent) => {
         if (!event.latLng) return
         const coordinates = { latitude: event.latLng.lat(), longitude: event.latLng.lng() }
@@ -76,6 +83,10 @@ export default function VisitorCheckInPopup() {
       })
       mapRef.current = map
       markerRef.current = marker
+      if (selectedLocation) {
+        const point = { lat: selectedLocation.latitude, lng: selectedLocation.longitude }
+        map.setCenter(point); map.setZoom(16); marker.setPosition(point)
+      }
       setMapMessage('Tap anywhere on the map to place your location pin.')
     }).catch(() => {
       if (!cancelled) setMapMessage('Google Maps could not load. Check the Maps API key and billing/API settings.')
@@ -83,6 +94,29 @@ export default function VisitorCheckInPopup() {
 
     return () => { cancelled = true; mapRef.current = null; markerRef.current = null }
   }, [mapOpen])
+
+  const searchForLocation = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const query = locationQuery.trim()
+    if (query.length < 2) { setMapMessage('Enter an area, village, landmark or address to search.'); return }
+    if (!window.google?.maps) { setMapMessage('Google Maps is still loading. Please try again in a moment.'); return }
+    setSearching(true)
+    setMapMessage('Searching for this place…')
+    try {
+      const geocoder = new google.maps.Geocoder()
+      const response = await geocoder.geocode({ address: query, componentRestrictions: { country: 'IN' }, region: 'in' })
+      const result = response.results?.[0]
+      if (!result) throw new Error('No matching place found. Try a nearby landmark or a more specific area.')
+      const point = result.geometry.location
+      setSelectedLocation({ latitude: point.lat(), longitude: point.lng() })
+      if (mapRef.current && markerRef.current) {
+        mapRef.current.panTo(point); mapRef.current.setZoom(16); markerRef.current.setPosition(point)
+      }
+      setMapMessage(`Found: ${result.formatted_address}. Adjust the pin if needed, then confirm.`)
+    } catch (error) {
+      setMapMessage(error instanceof Error ? error.message : 'Could not find that location. Try another search.')
+    } finally { setSearching(false) }
+  }
 
   const finish = () => { setVisible(false); setMapOpen(false) }
 
@@ -102,6 +136,7 @@ export default function VisitorCheckInPopup() {
   const openMap = () => {
     if (busy) return
     setSelectedLocation(null)
+    setLocationQuery('')
     setMapMessage('Loading Google Maps…')
     setMapOpen(true)
   }
@@ -137,7 +172,11 @@ export default function VisitorCheckInPopup() {
         {mapOpen ? <>
           <span className="visitor-checkin-eyebrow">SAHA-YAK LOCATION</span>
           <h2 id="visitor-checkin-title">Choose your location</h2>
-          <p className="visitor-checkin-copy">Tap the Google Map to place a pin, or use your current location and adjust it if needed.</p>
+          <p className="visitor-checkin-copy">Search for an area, village or landmark, or use your current location. You can adjust the pin before confirming.</p>
+          <form className="visitor-checkin-location-search" onSubmit={searchForLocation}>
+            <input aria-label="Search area or place" value={locationQuery} onChange={event => setLocationQuery(event.target.value)} placeholder="Search area, village or landmark" autoComplete="off" />
+            <button type="submit" disabled={searching || !locationQuery.trim()}>{searching ? '…' : 'Search'}</button>
+          </form>
           <div className="visitor-checkin-map" ref={mapElementRef} aria-label="Google Maps location picker" />
           <p className="visitor-checkin-map-message" aria-live="polite">{mapMessage}</p>
           <button className="visitor-checkin-secondary visitor-checkin-current-location" type="button" onClick={useCurrentLocation} disabled={busy}>◎ Use my current location</button>
