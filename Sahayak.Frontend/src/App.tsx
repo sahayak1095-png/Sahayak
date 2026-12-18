@@ -9,7 +9,6 @@ import NewAccountPage from './pages/NewAccountPage'
 import DashboardPage from './pages/DashboardPage'
 import ProfilePage from './pages/ProfilePage'
 import Footer from './components/Footer'
-import NotificationCenter from './components/NotificationCenter'
 import ToastHost from './components/ToastHost'
 import InstallPrompt from './components/InstallPrompt'
 import VisitorCheckInPopup from './components/VisitorCheckInPopup'
@@ -63,7 +62,6 @@ function App() {
   return (
     <LanguageProvider>
       <div className="app page-transition">
-        <NotificationCenter onNavigate={navigate} />
         <ToastHost />
         <InstallPrompt />
         <VisitorCheckInPopup />
