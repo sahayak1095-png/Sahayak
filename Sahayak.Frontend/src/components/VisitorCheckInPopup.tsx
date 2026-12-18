@@ -5,7 +5,7 @@ const completedKey = 'sahayak-visitor-checkin-v1'
 
 export default function VisitorCheckInPopup() {
   const [visible, setVisible] = useState(false)
-  const [name, setName] = useState(() => localStorage.getItem('sahayak-visitor-name') || '')
+  const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -28,7 +28,6 @@ export default function VisitorCheckInPopup() {
     }
     setBusy(true)
     setError('')
-    localStorage.setItem('sahayak-visitor-name', cleanName)
     try {
       await visitorCheckInsAPI.create({
         name: cleanName,
