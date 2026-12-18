@@ -481,6 +481,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
 
   const searchLocations = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const requestId = ++locationSearchRequestId.current
     const query = locationSearchQuery.trim()
     if (query.length < 3) {
       setLocationSearchError(lang === 'kn' ? 'ದಯವಿಟ್ಟು ಕನಿಷ್ಠ 3 ಅಕ್ಷರಗಳನ್ನು ನಮೂದಿಸಿ.' : 'Enter at least 3 characters to search.')
@@ -585,12 +586,14 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           } as LocationSearchResult
         }).filter((item: LocationSearchResult) => Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lon)))
       }
+      if (requestId !== locationSearchRequestId.current) return
       setLocationSearchResults(results)
       if (!results.length) setLocationSearchError(lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳ ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ಹೆಸರು ಪ್ರಯತ್ನಿಸಿ.' : 'No matching places found. Try another area or place name.')
     } catch {
+      if (requestId !== locationSearchRequestId.current) return
       setLocationSearchError(lang === 'kn' ? 'ಸ್ಥಳ ಹುಡುಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Could not search this place right now. Please try again in a moment.')
     } finally {
-      setLocationSearchBusy(false)
+      if (requestId === locationSearchRequestId.current) setLocationSearchBusy(false)
     }
   }
 
