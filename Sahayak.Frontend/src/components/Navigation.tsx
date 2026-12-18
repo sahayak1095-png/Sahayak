@@ -27,6 +27,7 @@ type GeoStatus = 'idle' | 'locating' | 'success' | 'error'
 type AddressDetails = { formattedAddress: string; houseNumber: string; road: string; neighbourhood: string; suburb: string; city: string; district: string; state: string; postcode: string; country: string; latitude: number; longitude: number; accuracyMeters: number }
 
 type ReverseGeocodeAddress = Record<string, string>
+type LocationSearchResult = { place_id: number; display_name: string; lat: string; lon: string; address?: ReverseGeocodeAddress }
 
 type ConfirmMapProps = { latitude: number; longitude: number; onMove: (latitude: number, longitude: number) => void; lang: string; initialZoom?: number }
 
@@ -162,6 +163,10 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [savedAddress, setSavedAddress] = useState(() => {
     try { return JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')?.formattedAddress || '' } catch { return '' }
   })
+  const [locationSearchQuery, setLocationSearchQuery] = useState('')
+  const [locationSearchResults, setLocationSearchResults] = useState<LocationSearchResult[]>([])
+  const [locationSearchBusy, setLocationSearchBusy] = useState(false)
+  const [locationSearchError, setLocationSearchError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -372,6 +377,61 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     })()
   }
 
+  const searchLocations = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const query = locationSearchQuery.trim()
+    if (query.length < 3) {
+      setLocationSearchError(lang === 'kn' ? 'ದಯವಿಟ್ಟು ಕನಿಷ್ಠ 3 ಅಕ್ಷರಗಳನ್ನು ನಮೂದಿಸಿ.' : 'Enter at least 3 characters to search.')
+      setLocationSearchResults([])
+      return
+    }
+    setLocationSearchBusy(true)
+    setLocationSearchError('')
+    setLocationSearchResults([])
+    try {
+      const response = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=${encodeURIComponent(query)}`, {
+        headers: { Accept: 'application/json' }
+      })
+      if (!response.ok) throw new Error('Location search is temporarily unavailable.')
+      const results = await response.json() as LocationSearchResult[]
+      setLocationSearchResults(results)
+      if (!results.length) setLocationSearchError(lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳ ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ಹೆಸರು ಪ್ರಯತ್ನಿಸಿ.' : 'No matching places found. Try another area or place name.')
+    } catch (error) {
+      setLocationSearchError(error instanceof Error ? error.message : 'Unable to search locations right now.')
+    } finally {
+      setLocationSearchBusy(false)
+    }
+  }
+
+  const chooseSearchResult = (result: LocationSearchResult) => {
+    const latitude = Number(result.lat)
+    const longitude = Number(result.lon)
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return
+    const a = result.address || {}
+    const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
+    const details: AddressDetails = {
+      formattedAddress: result.display_name,
+      houseNumber: a.house_number || '',
+      road: a.road || a.pedestrian || a.residential || '',
+      neighbourhood: a.neighbourhood || a.quarter || a.residential || '',
+      suburb: a.suburb || a.city_district || '',
+      city,
+      district: a.state_district || a.county || '',
+      state: a.state || '',
+      postcode: a.postcode || '',
+      country: a.country || '',
+      latitude,
+      longitude,
+      accuracyMeters: 0
+    }
+    setManualMapPoint({ latitude, longitude })
+    setPendingAddress(details)
+    setManualMapOpen(false)
+    setGeoStatus('success')
+    setGeoMessage(lang === 'kn' ? 'ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳವನ್ನು ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Review the selected place and confirm it on the map.')
+    setLocationSearchResults([])
+  }
+
   const confirmManualMapPoint = async () => {
     setGeoStatus('locating')
     setGeoMessage(lang === 'kn' ? 'ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳದ ವಿಳಾಸ ಪಡೆಯಲಾಗುತ್ತಿದೆ…' : 'Getting the address for your selected map point…')
@@ -454,9 +514,33 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     setLocationOpen(false)
   }
 
+  const locationSearchControls = <>
+    <form className="location-search-form" onSubmit={searchLocations}>
+      <label htmlFor="sahayak-location-search">{lang === 'kn' ? 'ಪ್ರದೇಶ ಅಥವಾ ಸ್ಥಳದ ಹೆಸರಿನಿಂದ ಹುಡುಕಿ' : 'Search by area or place name'}</label>
+      <div className="location-search-row">
+        <input
+          id="sahayak-location-search"
+          type="search"
+          value={locationSearchQuery}
+          onChange={event => { setLocationSearchQuery(event.target.value); setLocationSearchError(''); setLocationSearchResults([]) }}
+          placeholder={lang === 'kn' ? 'ಉದಾ: ಕುಮಟಾ, ಇಂದಿರಾನಗರ, ಗೋಕರ್ಣ' : 'e.g. Kumta, Indiranagar, Gokarna'}
+          autoComplete="off"
+        />
+        <button type="submit" disabled={locationSearchBusy}>{locationSearchBusy ? '…' : (lang === 'kn' ? 'ಹುಡುಕಿ' : 'Search')}</button>
+      </div>
+    </form>
+    {locationSearchError && <p className="location-search-message" role="status">{locationSearchError}</p>}
+    {locationSearchResults.length > 0 && <div className="location-search-results" role="listbox" aria-label={lang === 'kn' ? 'ಹುಡುಕಾಟ ಫಲಿತಾಂಶಗಳು' : 'Location search results'}>
+      {locationSearchResults.map(result => <button type="button" role="option" aria-selected="false" key={result.place_id} onClick={() => chooseSearchResult(result)}>
+        <span aria-hidden="true">⌖</span><span>{result.display_name}</span>
+      </button>)}
+    </div>}
+  </>;
+
   const locationPanel = locationOpen ? <div ref={locationPanelRef} className="location-panel location-panel-portal" id="location-panel">
             <div className="location-panel-heading"><strong>{lang === 'kn' ? 'ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose your location'}</strong><button type="button" aria-label="Close location selector" onClick={() => setLocationOpen(false)}>×</button></div>
             <p>{lang === 'kn' ? 'GPS ಬಳಸಿ ಯಾವುದೇ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಸ್ಥಳವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'Use GPS to choose a location anywhere. Service and property availability may vary by area.'}</p>
+            {locationSearchControls}
             {savedAddress && !pendingAddress && !manualMapOpen && <div className="location-address-review location-saved-address" aria-live="polite">
               <strong>{lang === 'kn' ? 'ಪ್ರಸ್ತುತ ಆಯ್ಕೆ ಮಾಡಿದ ಪೂರ್ಣ ವಿಳಾಸ' : 'Currently selected full address'}</strong>
               <p>{savedAddress}</p>
@@ -569,6 +653,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           {!isMobileViewport && locationOpen && <div ref={locationPanelRef} className="location-panel" id="location-panel">
             <div className="location-panel-heading"><strong>{lang === 'kn' ? 'ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ' : 'Choose your location'}</strong><button type="button" aria-label="Close location selector" onClick={() => setLocationOpen(false)}>×</button></div>
             <p>{lang === 'kn' ? 'GPS ಬಳಸಿ ಯಾವುದೇ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಸ್ಥಳವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'Use GPS to choose a location anywhere. Service and property availability may vary by area.'}</p>
+            {locationSearchControls}
             {savedAddress && !pendingAddress && !manualMapOpen && <div className="location-address-review location-saved-address" aria-live="polite">
               <strong>{lang === 'kn' ? 'ಪ್ರಸ್ತುತ ಆಯ್ಕೆ ಮಾಡಿದ ಪೂರ್ಣ ವಿಳಾಸ' : 'Currently selected full address'}</strong>
               <p>{savedAddress}</p>
