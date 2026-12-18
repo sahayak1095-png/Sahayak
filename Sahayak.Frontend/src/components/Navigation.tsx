@@ -495,45 +495,57 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       let results: LocationSearchResult[] = []
       try {
         const maps = await loadGoogleMaps()
-        // Search Google Places first so named POIs (individual houses, buildings,
-        // shops and businesses) resolve to the actual place pin, not just a
-        // similarly named street/locality returned by address geocoding.
+        // Use the same Google Places Autocomplete prediction engine users see in Google Maps.
+        // Resolve each prediction by its real Place ID so the pin and displayed name come
+        // from the selected Google place rather than a broad text-search approximation.
         try {
-          const placesService = new maps.places.PlacesService(document.createElement('div'))
           const savedPoint = (() => {
             try {
               const saved = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')
               if (Number.isFinite(saved?.latitude) && Number.isFinite(saved?.longitude)) {
                 return new maps.LatLng(saved.latitude, saved.longitude)
               }
-            } catch { /* Use country-wide Places search. */ }
+            } catch { /* Use country-wide India autocomplete. */ }
             return null
           })()
-          const places = await new Promise<any[]>((resolve, reject) => {
-            placesService.textSearch({
-              query: /\b(india|भारत)\b/i.test(query) ? query : query + ', India',
-              region: 'in',
-              ...(savedPoint ? { location: savedPoint, radius: 50000 } : {})
+          const autocomplete = new maps.places.AutocompleteService()
+          const predictions = await new Promise<any[]>((resolve, reject) => {
+            autocomplete.getPlacePredictions({
+              input: query,
+              componentRestrictions: { country: 'in' },
+              ...(savedPoint ? { locationBias: { center: savedPoint, radius: 50000 } } : {})
             }, (items: any[], status: string) => {
               if (status === maps.places.PlacesServiceStatus.OK || status === maps.places.PlacesServiceStatus.ZERO_RESULTS) resolve(items || [])
-              else reject(new Error('Places search unavailable'))
+              else reject(new Error('Google Places autocomplete unavailable: ' + status))
             })
           })
-          results = places.filter((item: any) => {
-            const address = String(item.formatted_address || item.vicinity || '')
-            return /\bIndia\b/i.test(address) || /\bKarnataka\b/i.test(address)
-          }).slice(0, 6).map((item: any, index: number) => {
-            const point = item.geometry?.location
+          const detailsService = new maps.places.PlacesService(document.createElement('div'))
+          const resolved = await Promise.all(predictions.slice(0, 6).map((prediction: any) =>
+            new Promise<any | null>(resolve => {
+              detailsService.getDetails({
+                placeId: prediction.place_id,
+                fields: ['place_id', 'name', 'formatted_address', 'geometry', 'address_components']
+              }, (place: any, status: string) => {
+                if (status !== maps.places.PlacesServiceStatus.OK || !place?.geometry?.location) {
+                  resolve(null)
+                  return
+                }
+                resolve(place)
+              })
+            })
+          ))
+          results = resolved.filter(Boolean).map((place: any, index: number) => {
+            const point = place.geometry.location
             return {
               place_id: index + 1,
-              display_name: [item.name, item.formatted_address || item.vicinity].filter(Boolean).join(', '),
-              lat: String(point?.lat?.() ?? ''),
-              lon: String(point?.lng?.() ?? ''),
-              address: googleAddressFromComponents(item.address_components || [])
+              display_name: [place.name, place.formatted_address].filter(Boolean).join(', '),
+              lat: String(point.lat()),
+              lon: String(point.lng()),
+              address: googleAddressFromComponents(place.address_components || [])
             } as LocationSearchResult
-          }).filter((item: LocationSearchResult) => Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lon)))
+          })
         } catch {
-          // Continue with geocoding if Places search is unavailable or restricted.
+          // Keep geocoding and Photon as fallbacks when Places Autocomplete is unavailable.
         }
         if (!results.length) {
           const geocoder = new maps.Geocoder()
