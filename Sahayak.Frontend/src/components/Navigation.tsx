@@ -133,15 +133,53 @@ function ConfirmLocationMap({ latitude, longitude, onMove, lang, initialZoom = 1
   </div>
 }
 
+const photonAddressFromProperties = (properties: any = {}): ReverseGeocodeAddress => ({
+  house_number: properties.housenumber || '',
+  road: properties.street || '',
+  neighbourhood: properties.neighbourhood || properties.locality || '',
+  suburb: properties.suburb || properties.district || '',
+  city: properties.city || properties.town || properties.village || properties.county || '',
+  town: properties.town || '',
+  village: properties.village || '',
+  state_district: properties.district || properties.county || '',
+  state: properties.state || '',
+  postcode: properties.postcode || '',
+  country: properties.country || ''
+})
+
+const photonFormattedAddress = (properties: any = {}): string => {
+  const parts = [properties.name, properties.housenumber, properties.street, properties.neighbourhood, properties.suburb, properties.city || properties.town || properties.village, properties.district, properties.state, properties.postcode, properties.country]
+    .filter((part): part is string => typeof part === 'string' && Boolean(part.trim()))
+  return [...new Set(parts)].join(', ')
+}
+
+const photonReverseGeocode = async (latitude: number, longitude: number): Promise<{ address: ReverseGeocodeAddress; formattedAddress: string }> => {
+  const url = 'https://photon.komoot.io/reverse?lat=' + encodeURIComponent(latitude) + '&lon=' + encodeURIComponent(longitude) + '&lang=en'
+  const response = await fetch(url)
+  if (!response.ok) throw new Error('Location lookup is temporarily unavailable.')
+  const data = await response.json()
+  const feature = data.features?.[0]
+  if (!feature?.properties) throw new Error('address-not-found')
+  const formattedAddress = photonFormattedAddress(feature.properties)
+  if (!formattedAddress) throw new Error('address-not-found')
+  return { address: photonAddressFromProperties(feature.properties), formattedAddress }
+}
+
 const reverseGeocode = async (latitude: number, longitude: number): Promise<{ address: ReverseGeocodeAddress; formattedAddress: string }> => {
-  const maps = await loadGoogleMaps()
-  const geocoder = new maps.Geocoder()
-  const response = await geocoder.geocode({ location: { lat: latitude, lng: longitude } })
-  const result = response.results?.find((item: any) =>
-    item.address_components?.some((component: any) => component.types?.includes('locality') || component.types?.includes('administrative_area_level_3'))
-  ) || response.results?.[0]
-  if (!result?.formatted_address) throw new Error('address-not-found')
-  return { address: googleAddressFromComponents(result.address_components || []), formattedAddress: result.formatted_address }
+  try {
+    const maps = await loadGoogleMaps()
+    const geocoder = new maps.Geocoder()
+    const response = await geocoder.geocode({ location: { lat: latitude, lng: longitude } })
+    const result = response.results?.find((item: any) =>
+      item.address_components?.some((component: any) => component.types?.includes('locality') || component.types?.includes('administrative_area_level_3'))
+    ) || response.results?.[0]
+    if (!result?.formatted_address) throw new Error('address-not-found')
+    return { address: googleAddressFromComponents(result.address_components || []), formattedAddress: result.formatted_address }
+  } catch {
+    // Google Geocoding can be unavailable when its API key restrictions are incomplete.
+    // Keep GPS and manual map selection usable through the independent Photon geocoder.
+    return photonReverseGeocode(latitude, longitude)
+  }
 }
 
 export default function Navigation({ currentPage, onPageChange, selectedLocation, onLocationChange }: NavigationProps) {
@@ -426,23 +464,45 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     setLocationSearchError('')
     setLocationSearchResults([])
     try {
-      const maps = await loadGoogleMaps()
-      const geocoder = new maps.Geocoder()
-      const response = await geocoder.geocode({ address: query, componentRestrictions: { country: 'IN' }, region: 'in' })
-      const results = (response.results || []).slice(0, 6).map((item: any, index: number) => {
-        const point = item.geometry.location
-        return {
-          place_id: item.place_id || `${point.lat()}-${point.lng()}-${index}`,
-          display_name: item.formatted_address,
-          lat: String(point.lat()),
-          lon: String(point.lng()),
-          address: googleAddressFromComponents(item.address_components || [])
-        } as LocationSearchResult
-      })
+      let results: LocationSearchResult[] = []
+      try {
+        const maps = await loadGoogleMaps()
+        const geocoder = new maps.Geocoder()
+        const response = await geocoder.geocode({ address: query, componentRestrictions: { country: 'IN' }, region: 'in' })
+        results = (response.results || []).slice(0, 6).map((item: any, index: number) => {
+          const point = item.geometry.location
+          return {
+            place_id: index + 1,
+            display_name: item.formatted_address,
+            lat: String(point.lat()),
+            lon: String(point.lng()),
+            address: googleAddressFromComponents(item.address_components || [])
+          } as LocationSearchResult
+        })
+      } catch {
+        // Fall back below when Google Geocoding is denied by key/API restrictions.
+      }
+      if (!results.length) {
+        const url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(query) + '&lat=20.5937&lon=78.9629&limit=6&lang=en'
+        const response = await fetch(url)
+        if (!response.ok) throw new Error('Location search is temporarily unavailable. Please try again.')
+        const data = await response.json()
+        results = (data.features || []).slice(0, 6).map((feature: any, index: number) => {
+          const coordinates = feature.geometry?.coordinates || []
+          const properties = feature.properties || {}
+          return {
+            place_id: Number(properties.osm_id) || index + 1,
+            display_name: photonFormattedAddress(properties) || query,
+            lat: String(coordinates[1]),
+            lon: String(coordinates[0]),
+            address: photonAddressFromProperties(properties)
+          } as LocationSearchResult
+        }).filter((item: LocationSearchResult) => Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lon)))
+      }
       setLocationSearchResults(results)
       if (!results.length) setLocationSearchError(lang === 'kn' ? 'ಯಾವುದೇ ಸ್ಥಳ ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ಹೆಸರು ಪ್ರಯತ್ನಿಸಿ.' : 'No matching places found. Try another area or place name.')
-    } catch (error) {
-      setLocationSearchError(error instanceof Error ? error.message : 'Unable to search locations right now.')
+    } catch {
+      setLocationSearchError(lang === 'kn' ? 'ಸ್ಥಳ ಹುಡುಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Could not search this place right now. Please try again in a moment.')
     } finally {
       setLocationSearchBusy(false)
     }
