@@ -142,6 +142,7 @@ builder.Services.AddScoped<IServiceItemService, ServiceItemService>();
 builder.Services.AddScoped<IAreaService, AreaService>();
 builder.Services.AddScoped<IServiceLogService, ServiceLogService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddHttpClient<IWhatsAppAdminNotifier, WhatsAppAdminNotifier>();
 
 
 var firebaseProjectId = builder.Configuration["Firebase:ProjectId"] ?? Environment.GetEnvironmentVariable("FIREBASE_PROJECT_ID");
