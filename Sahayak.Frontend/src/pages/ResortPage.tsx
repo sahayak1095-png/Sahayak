@@ -14,6 +14,7 @@ const accommodationTypes = [
   { value: 'Villa', label: 'Villas' }
 ]
 
+
 export default function ResortPage({ selectedLocation }: ResortPageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
