@@ -121,7 +121,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
         var query = db.ResortListings.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(status) && status != "All") query = query.Where(x => x.Status == status);
         var rows = await query.OrderByDescending(x => x.CreatedAt).Take(200)
-            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.AmenitiesJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.Status, x.CreatedAt, x.UpdatedAt, UnitCount = x.Units.Count })
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.AmenitiesJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.Status, x.CreatedAt, x.UpdatedAt, Units = x.Units.Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson, u.Status }).ToList() })
             .ToListAsync();
         return Ok(rows);
     }
@@ -194,6 +194,25 @@ public class ResortsController(SahayakContext db) : ControllerBase
         listing.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         return Ok(new { listing.Id, listing.ReferenceId, listing.Status, listing.UpdatedAt });
+    }
+
+    [Authorize]
+    [HttpPost("admin/{id:int}/units")]
+    public async Task<IActionResult> AdminAddUnit(int id, [FromBody] CreateResortUnitDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        var listing = await db.ResortListings.FindAsync(id);
+        if (listing == null) return NotFound();
+        if (dto.ImageUrls.Count > 12) return BadRequest("A room or unit can include up to 12 photos.");
+        var unit = new ResortAccommodationUnit {
+            ResortListingId = id, Name = dto.Name.Trim(), UnitType = dto.UnitType.Trim(),
+            Description = dto.Description?.Trim() ?? "", MaxGuests = dto.MaxGuests,
+            TotalUnits = dto.TotalUnits, BasePricePerNight = dto.BasePricePerNight,
+            ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls), Status = "Active"
+        };
+        db.ResortAccommodationUnits.Add(unit);
+        await db.SaveChangesAsync();
+        return Ok(new { unit.Id, unit.ResortListingId, unit.Name, unit.UnitType, unit.BasePricePerNight, unit.Status });
     }
 
     [Authorize]
