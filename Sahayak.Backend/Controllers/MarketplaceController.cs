@@ -55,6 +55,7 @@ public class MarketplaceController(SahayakContext db, IWhatsAppAdminNotifier wha
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var user = await db.MarketplaceUsers.Include(x => x.Roles).SingleOrDefaultAsync(x => x.FirebaseUid == uid);
+        var isNewCustomer = user == null;
         if (user == null) { user = new MarketplaceUser { FirebaseUid = uid }; db.MarketplaceUsers.Add(user); }
         var verifiedPhone = User.FindFirst("phone_number")?.Value;
         if (string.IsNullOrWhiteSpace(verifiedPhone) ||
@@ -71,6 +72,12 @@ public class MarketplaceController(SahayakContext db, IWhatsAppAdminNotifier wha
         if (user.Roles.Any(x => x.Role == "Provider") && !await db.ServiceProviderProfiles.AnyAsync(x => x.FirebaseUid == uid))
             db.ServiceProviderProfiles.Add(new ServiceProviderProfile { FirebaseUid = uid, DisplayName = user.DisplayName, PrimaryCategory = "Unassigned" });
         await db.SaveChangesAsync();
+        if (isNewCustomer)
+        {
+            db.AdminNotifications.Add(new AdminNotification { Title = "New customer registration", Message = $"{user.DisplayName} registered on Saha-yak with mobile {user.Phone}.", Type = "UserRegistration", RelatedEntityId = user.Id, ReferenceId = user.Phone, CreatedAt = DateTime.UtcNow });
+            await db.SaveChangesAsync();
+            await whatsapp.SendAsync("New customer registration", $"{user.DisplayName} registered on Saha-yak with mobile {user.Phone}.", user.Phone);
+        }
         return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, Roles = user.Roles.Select(x => x.Role) });
     }
 
