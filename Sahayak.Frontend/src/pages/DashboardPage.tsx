@@ -47,7 +47,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     if (!activeRole) return
     const frame = window.requestAnimationFrame(() => {
       const root = dashboardContentRef.current
-      const selector = activeRole === 'Customer' ? '.customer-bookings-panel' : activeRole === 'Provider' ? '.provider-job-card' : '.dashboard-panel'
+      const selector = activeRole === 'Customer' ? '.customer-bookings-panel' : activeRole === 'Provider' ? '[data-dashboard-focus="provider-jobs"]' : '.dashboard-panel'
       const target = root?.querySelector<HTMLElement>(selector)
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     })
@@ -309,7 +309,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           <label>About your service<textarea rows={4} maxLength={1000} value={bio} onChange={event => setBio(event.target.value)} placeholder="Describe your experience and skills."/></label>
           <button className="new-btn new-btn-primary" disabled={saving} onClick={() => void saveProvider()}>{saving ? 'Saving…' : 'Save provider profile'}</button>
         </div>
-        <div className="dashboard-panel">
+        <div className="dashboard-panel" data-dashboard-focus="provider-jobs">
           <div className="dashboard-panel-heading"><div><h3>Assigned jobs</h3><p>Customer requests assigned to your provider account.</p></div><button className="new-btn new-btn-secondary" onClick={() => void refreshProviderJobs()} disabled={refreshingProviderJobs}>{refreshingProviderJobs ? 'Refreshing…' : '↻ Refresh jobs'}</button></div>
           {providerJobs.length === 0 ? <div className="dashboard-empty"><span>🧰</span><b>No jobs assigned yet</b><p>When an administrator assigns a verified booking to you, it will appear here.</p></div> :
             <div className="dashboard-list">{providerJobs.map(job => <article className="dashboard-list-item provider-job-card" key={job.id}>
