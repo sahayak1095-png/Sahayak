@@ -48,6 +48,8 @@ public class ResortsController(SahayakContext db) : ControllerBase
     [HttpGet("mine")]
     public async Task<IActionResult> Mine()
     {
+        return Forbid();
+#pragma warning disable CS0162
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var rows = await db.ResortListings.AsNoTracking().Where(x => x.OwnerFirebaseUid == uid)
@@ -62,6 +64,8 @@ public class ResortsController(SahayakContext db) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateResortListingDto dto)
     {
+        return Forbid();
+#pragma warning disable CS0162
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var owner = await db.MarketplaceUsers.Include(x => x.Roles).SingleOrDefaultAsync(x => x.FirebaseUid == uid);
@@ -89,6 +93,8 @@ public class ResortsController(SahayakContext db) : ControllerBase
     [HttpPost("{id:int}/units")]
     public async Task<IActionResult> AddUnit(int id, [FromBody] CreateResortUnitDto dto)
     {
+        return Forbid();
+#pragma warning disable CS0162
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var listing = await db.ResortListings.SingleOrDefaultAsync(x => x.Id == id && x.OwnerFirebaseUid == uid);
@@ -115,7 +121,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
         var query = db.ResortListings.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(status) && status != "All") query = query.Where(x => x.Status == status);
         var rows = await query.OrderByDescending(x => x.CreatedAt).Take(200)
-            .Select(x => new { x.Id, x.ReferenceId, x.OwnerFirebaseUid, x.Name, x.AccommodationType, x.City, x.Locality, x.Status, x.CreatedAt, x.UpdatedAt, UnitCount = x.Units.Count })
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.AmenitiesJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.Status, x.CreatedAt, x.UpdatedAt, UnitCount = x.Units.Count })
             .ToListAsync();
         return Ok(rows);
     }
