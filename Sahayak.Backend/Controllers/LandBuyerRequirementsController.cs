@@ -22,8 +22,8 @@ public class LandBuyerRequirementsController(SahayakContext db, IAdminNotifier a
         if (!string.IsNullOrWhiteSpace(dto.Website)) return Ok(new { accepted = true });
         var digits = new string(dto.Phone.Where(char.IsDigit).ToArray());
         if (digits.Length < 10 || digits.Length > 15) return BadRequest("Enter a valid mobile number.");
-        var adminNotifier = new string((dto.WhatsApp ?? string.Empty).Where(char.IsDigit).ToArray());
-        if (adminNotifier.Length > 0 && (adminNotifier.Length < 10 || adminNotifier.Length > 15))
+        var whatsappContact = new string((dto.WhatsApp ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (whatsappContact.Length > 0 && (whatsappContact.Length < 10 || whatsappContact.Length > 15))
             return BadRequest("Enter a valid WhatsApp number or leave it blank.");
 
         var item = new LandBuyerRequirement
@@ -31,7 +31,7 @@ public class LandBuyerRequirementsController(SahayakContext db, IAdminNotifier a
             ReferenceId = "LB-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
             Name = dto.Name.Trim(),
             Phone = digits,
-            WhatsApp = adminNotifier,
+            WhatsApp = whatsappContact,
             PreferredLocation = dto.PreferredLocation.Trim(),
             LandType = dto.LandType.Trim(),
             LandArea = dto.LandArea?.Trim() ?? string.Empty,
