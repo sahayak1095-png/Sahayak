@@ -836,8 +836,15 @@ export interface ResortAccommodationUnit {
 export interface ResortListing {
   id: number; referenceId: string; name: string; accommodationType: string;
   description: string; city: string; locality: string; address: string;
-  latitude?: number | null; longitude?: number | null; imagesJson: string;
-  amenitiesJson: string; units: ResortAccommodationUnit[];
+  latitude?: number | null; longitude?: number | null; imagesJson: string; videosJson: string;
+  amenitiesJson: string; googlePlaceId?: string; googleRating?: number | null;
+  googleReviewCount?: number | null; status?: string; units: ResortAccommodationUnit[];
+}
+export interface AdminResortInput {
+  name: string; accommodationType: string; description: string; city: string; locality: string;
+  address: string; latitude?: number; longitude?: number; googlePlaceId?: string;
+  googleRating?: number; googleReviewCount?: number; imageUrls: string[]; videoUrls: string[];
+  amenities: string[]; publish: boolean;
 }
 export const resortsAPI = {
   browse: async (filters: { city?: string; type?: string; search?: string } = {}): Promise<ResortListing[]> => {
@@ -849,13 +856,51 @@ export const resortsAPI = {
     if (!response.ok) throw new Error('Unable to load resorts and stays.')
     return response.json()
   },
-  mine: async () => {
-    const response = await fetch(`${API_BASE_URL}/resorts/mine`, { headers: await authHeaders() })
-    if (!response.ok) throw new Error(response.status === 403 ? 'Resort owner access is required.' : 'Unable to load your resort listings.')
+  getAdmin: async (): Promise<ResortListing[]> => {
+    const response = await fetch(`${API_BASE_URL}/resorts/admin`, { headers: await authHeaders() })
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load resort directory.')
     return response.json()
+  },
+  saveAdmin: async (data: AdminResortInput, id?: number): Promise<{ id: number; referenceId: string; status: string }> => {
+    const response = await fetch(`${API_BASE_URL}/resorts/admin${id ? `/${id}` : ''}`, {
+      method: id ? 'PUT' : 'POST', headers: await authHeaders(), body: JSON.stringify(data)
+    })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to save resort.')
+    return response.json()
+  },
+  removeAdmin: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}`, { method: 'DELETE', headers: await authHeaders() })
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to delete resort.')
+  },
+  addAdminUnit: async (id: number, data: { name: string; unitType: string; description: string; maxGuests: number; totalUnits: number; basePricePerNight: number; imageUrls: string[] }) => {
+    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/units`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to add accommodation.')
+    return response.json()
+  },
+  uploadAdminMedia: async (file: File, onProgress?: (percent: number) => void): Promise<string> => {
+    const image = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
+    const video = ['video/mp4', 'video/webm'].includes(file.type)
+    if (!image && !video) throw new Error('Use JPG, PNG, WebP, MP4 or WebM files.')
+    const maxSize = image ? 8 * 1024 * 1024 : 100 * 1024 * 1024
+    if (file.size <= 0 || file.size > maxSize) throw new Error(image ? 'Each image must be 8 MB or smaller.' : 'Each video must be 100 MB or smaller.')
+    const ticketResponse = await fetch(`${API_BASE_URL}/storage/admin/resort-media/upload-url`, {
+      method: 'POST', headers: await authHeaders(),
+      body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size })
+    })
+    if (!ticketResponse.ok) throw new Error(await ticketResponse.text() || 'Unable to prepare resort media upload.')
+    const ticket = await ticketResponse.json() as { uploadUrl: string; publicUrl: string; requiredHeaders: { contentType: string } }
+    await new Promise<void>((resolve, reject) => {
+      const request = new XMLHttpRequest()
+      request.open('PUT', ticket.uploadUrl)
+      request.setRequestHeader('Content-Type', ticket.requiredHeaders.contentType)
+      request.upload.onprogress = event => { if (event.lengthComputable) onProgress?.(Math.round(event.loaded / event.total * 100)) }
+      request.onload = () => request.status >= 200 && request.status < 300 ? resolve() : reject(new Error('Resort media upload failed.'))
+      request.onerror = () => reject(new Error('Resort media upload could not reach storage.'))
+      request.send(file)
+    })
+    return ticket.publicUrl
   }
 }
-
 
 export interface EventEnquiry {
   id: number; referenceId: string; name: string; phone: string; eventCategory: string;
