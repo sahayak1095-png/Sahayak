@@ -153,26 +153,19 @@ export default function AdminManagementPage() {
     if (row.serviceAreasJson) {
       try { serviceAreas = (JSON.parse(row.serviceAreasJson) as string[]).join(', ') } catch { serviceAreas = '' }
     }
-    return <article className="dashboard-list-item admin-account-row" key={row.firebaseUid}>
-      <div className="admin-account-main">
-        <span className="admin-account-avatar">{(row.displayName || '?').slice(0, 1).toUpperCase()}</span>
-        <div className="admin-account-info">
-          <b>{row.displayName || 'Unnamed account'}</b>
-          <small>{row.phone} · {row.firebaseUid.slice(0, 9)}…</small>
-          <small>{section === 'sellers' ? `${row.listingCount ?? 0} property listing(s)` : [row.primaryCategory, serviceAreas].filter(Boolean).join(' · ')}</small>
-        </div>
-      </div>
-      <div className="admin-account-controls">
-        <span className={`dashboard-status ${row.verificationStatus.toLowerCase()}`}>{row.verificationStatus}</span>
-        <span className={`dashboard-status ${row.status.toLowerCase()}`}>{row.status}</span>
-        <div className="admin-account-actions">
-          {row.verificationStatus === 'Pending' && <button className="new-btn new-btn-primary" disabled={!!busyUid} onClick={() => void moderate(row, 'verify')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Verify'}</button>}
-          {!rejected && !suspended && <button className="new-btn new-btn-secondary" disabled={!!busyUid} onClick={() => void moderate(row, 'suspend')}>Suspend</button>}
-          {suspended && <button className="new-btn new-btn-primary" disabled={!!busyUid} onClick={() => void moderate(row, 'activate')}>Reactivate</button>}
-          {row.verificationStatus === 'Pending' && <button className="new-btn new-btn-secondary" disabled={!!busyUid} onClick={() => void moderate(row, 'reject')}>Reject</button>}
-        </div>
-      </div>
-    </article>
+    return <tr key={row.firebaseUid}>
+      <td><b>{row.displayName || 'Unnamed account'}</b><small>UID: {row.firebaseUid.slice(0, 9)}…</small></td>
+      <td>{row.phone || '—'}</td>
+      <td>{section === 'sellers' ? (row.listingCount ?? 0) + ' listing(s)' : <><b>{row.primaryCategory || '—'}</b><small>{serviceAreas || 'Coverage not set'}</small></>}</td>
+      <td><span className={`dashboard-status ${row.verificationStatus.toLowerCase()}`}>{row.verificationStatus}</span></td>
+      <td><span className={`dashboard-status ${row.status.toLowerCase()}`}>{row.status}</span></td>
+      <td><div className="admin-account-actions">
+        {row.verificationStatus === 'Pending' && <button className="new-btn new-btn-primary" disabled={!!busyUid} onClick={() => void moderate(row, 'verify')}>{busyUid === row.firebaseUid ? 'Saving…' : 'Verify'}</button>}
+        {!rejected && !suspended && <button className="new-btn new-btn-secondary" disabled={!!busyUid} onClick={() => void moderate(row, 'suspend')}>Suspend</button>}
+        {suspended && <button className="new-btn new-btn-primary" disabled={!!busyUid} onClick={() => void moderate(row, 'activate')}>Reactivate</button>}
+        {row.verificationStatus === 'Pending' && <button className="new-btn new-btn-secondary" disabled={!!busyUid} onClick={() => void moderate(row, 'reject')}>Reject</button>}
+      </div></td>
+    </tr>
   }
 
   return <section className="new-inner-page">
@@ -211,18 +204,26 @@ export default function AdminManagementPage() {
           })}</div>
         </section>)}
       </nav>
+      <div className="admin-workspace-content">
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       {section === 'resorts' ? <AdminResortsPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
         <div className="dashboard-panel-heading"><div><h3>Events & Venues enquiries</h3><p>Check the event date with the vendor, then mark availability and set the confirmed booking amount.</p></div><button className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div>
-        {eventEnquiries.length === 0 ? <div className="dashboard-empty">No event enquiries yet.</div> : <div className="dashboard-list">{eventEnquiries.map(item => <article className="dashboard-list-item" key={item.id}>
-          <div><b>{item.eventCategory} · {item.eventType}</b><small>{item.referenceId} · {item.name} · {item.phone}</small><small>{new Date(item.eventDate).toLocaleDateString('en-IN')} {item.eventTime} · {item.location}</small><small>{item.guestCount ? item.guestCount + ' guests · ' : ''}{item.details}</small></div>
-          <div className="admin-account-controls"><span className="dashboard-status">{item.status}</span>{item.confirmedAmount ? <small>Booking ₹{item.confirmedAmount.toLocaleString('en-IN')} · 15% advance ₹{(item.confirmedAmount * .15).toLocaleString('en-IN')}</small> : null}
-            <select aria-label={'Update status for ' + item.referenceId} defaultValue={item.status} disabled={busyEventId === item.id} onChange={async e => { const status=e.target.value; setBusyEventId(item.id); try { const updated=await eventEnquiriesAPI.updateAdmin(item.id,status,item.confirmedAmount ?? undefined); setEventEnquiries(rows=>rows.map(row=>row.id===item.id?updated:row)); } catch (cause) { setError(cause instanceof Error?cause.message:'Unable to update enquiry.') } finally { setBusyEventId(null) } }}>
-              {['New','Checking availability','Available','Not available','Awaiting payment','Cancelled'].map(s=><option key={s}>{s}</option>)}
-            </select>
-            {item.status === 'New' || item.status === 'Checking availability' ? <input aria-label="Confirmed booking amount" type="number" min="1" placeholder="Confirmed amount ₹" onBlur={async e=>{const amount=Number(e.target.value);if(!amount)return;setBusyEventId(item.id);try{const updated=await eventEnquiriesAPI.updateAdmin(item.id,item.status,amount);setEventEnquiries(rows=>rows.map(row=>row.id===item.id?updated:row));}catch(cause){setError(cause instanceof Error?cause.message:'Unable to save amount.')}finally{setBusyEventId(null)}}}/> : null}
-          </div>
-        </article>)}</div>}
+        {eventEnquiries.length === 0 ? <div className="dashboard-empty">No event enquiries yet.</div> : <div className="admin-data-table-wrap"><table className="admin-data-table">
+          <thead><tr><th>Enquiry</th><th>Customer</th><th>Event date & location</th><th>Booking amount</th><th>Status & action</th></tr></thead>
+          <tbody>{eventEnquiries.map(item => <tr key={item.id}>
+            <td><b>{item.referenceId}</b><small>{item.eventCategory} · {item.eventType}</small><small>{item.guestCount ? item.guestCount + ' guests' : 'Guest count not set'}</small></td>
+            <td><b>{item.name}</b><small>{item.phone}</small></td>
+            <td><b>{new Date(item.eventDate).toLocaleDateString('en-IN')} {item.eventTime}</b><small>{item.location}</small></td>
+            <td>{item.confirmedAmount ? <><b>₹{item.confirmedAmount.toLocaleString('en-IN')}</b><small>15% advance ₹{(item.confirmedAmount * .15).toLocaleString('en-IN')}</small></> : <span className="admin-table-muted">Not quoted</span>}</td>
+            <td><span className="dashboard-status">{item.status}</span>
+              <select aria-label={'Update status for ' + item.referenceId} value={item.status} disabled={busyEventId === item.id} onChange={async e => { const status=e.target.value; setBusyEventId(item.id); try { const updated=await eventEnquiriesAPI.updateAdmin(item.id,status,item.confirmedAmount ?? undefined); setEventEnquiries(rows=>rows.map(row=>row.id===item.id?updated:row)); } catch (cause) { setError(cause instanceof Error?cause.message:'Unable to update enquiry.') } finally { setBusyEventId(null) } }}>
+                {['New','Checking availability','Available','Not available','Awaiting payment','Cancelled'].map(s=><option key={s}>{s}</option>)}
+              </select>
+              {(item.status === 'New' || item.status === 'Checking availability') && <input aria-label="Confirmed booking amount" type="number" min="1" placeholder="Booking amount ₹" onBlur={async e=>{const amount=Number(e.target.value);if(!amount)return;setBusyEventId(item.id);try{const updated=await eventEnquiriesAPI.updateAdmin(item.id,item.status,amount);setEventEnquiries(rows=>rows.map(row=>row.id===item.id?updated:row));}catch(cause){setError(cause instanceof Error?cause.message:'Unable to save amount.')}finally{setBusyEventId(null)}}}/>}
+            </td>
+          </tr>)}</tbody>
+        </table></div>}
+
       </div> : section === 'overview' ? <>
         {loading && <p className="dashboard-empty">Loading admin overview…</p>}
         <div className="admin-overview-intro">
@@ -254,13 +255,17 @@ export default function AdminManagementPage() {
               {['All', 'Customer', 'Provider', 'Seller', 'Agent', 'Buyer'].map(role => <option key={role}>{role}</option>)}
             </select>
           </div>
-          {loading ? <p className="dashboard-empty">Loading registered users…</p> : visibleUsers.length ? <div className="dashboard-list">{visibleUsers.map(user => <article className="dashboard-list-item admin-account-row" key={user.firebaseUid}>
-            <div className="admin-account-main"><span className="admin-account-avatar">{(user.displayName || '?').slice(0,1).toUpperCase()}</span><div className="admin-account-info">
-              <b>{user.displayName || 'Unnamed user'}</b><small>{user.phone} · Joined {new Date(user.createdAt).toLocaleDateString('en-IN')}</small><small>{user.roles.length ? user.roles.join(' · ') : 'No marketplace role selected'}</small>
-              <small>Account ID: {user.firebaseUid.slice(0, 10)}…</small>
-            </div></div>
-            <div className="admin-account-controls"><span className="dashboard-status active">Registered</span>{user.roles.includes('Seller') || user.roles.includes('Agent') ? <span className={`dashboard-status ${user.sellerVerificationStatus.toLowerCase()}`}>Seller: {user.sellerVerificationStatus}</span> : null}</div>
-          </article>)}</div> : <div className="dashboard-empty"><b>No matching users</b><p>Try another search or role filter.</p></div>}
+          {loading ? <p className="dashboard-empty">Loading registered users…</p> : visibleUsers.length ? <div className="admin-data-table-wrap"><table className="admin-data-table">
+            <thead><tr><th>User</th><th>Mobile</th><th>Roles</th><th>Joined</th><th>Account</th></tr></thead>
+            <tbody>{visibleUsers.map(user => <tr key={user.firebaseUid}>
+              <td><b>{user.displayName || 'Unnamed user'}</b><small>UID: {user.firebaseUid.slice(0, 10)}…</small></td>
+              <td>{user.phone || '—'}</td>
+              <td>{user.roles.length ? user.roles.map(role => <span className="admin-table-tag" key={role}>{role}</span>) : <span className="admin-table-muted">No role selected</span>}</td>
+              <td>{new Date(user.createdAt).toLocaleDateString('en-IN')}</td>
+              <td><span className="dashboard-status active">Registered</span>{(user.roles.includes('Seller') || user.roles.includes('Agent')) && <small>Seller: {user.sellerVerificationStatus}</small>}</td>
+            </tr>)}</tbody>
+          </table></div> : <div className="dashboard-empty"><b>No matching users</b><p>Try another search or role filter.</p></div>}
+
         </div>
         <p className="dashboard-note">This section is read-only. Seller and provider verification and suspension controls remain in their dedicated sections.</p>
       </> : section === 'reports' ? <>
@@ -337,10 +342,14 @@ export default function AdminManagementPage() {
       </div>
       <div className="dashboard-panel admin-accounts-panel">
         <div className="dashboard-panel-heading"><div><h3>{section === 'sellers' ? 'Seller accounts' : 'Service provider accounts'}</h3><p>{visibleRows.length} account(s) matching your filters</p></div></div>
-        {loading ? <p className="dashboard-empty">Loading marketplace accounts…</p> : visibleRows.length ? <div className="dashboard-list">{visibleRows.map(renderRow)}</div> : <div className="dashboard-empty"><span>🔎</span><b>No matching accounts</b><p>Try changing the search text or status filter.</p></div>}
+        {loading ? <p className="dashboard-empty">Loading marketplace accounts…</p> : visibleRows.length ? <div className="admin-data-table-wrap"><table className="admin-data-table">
+          <thead><tr><th>Account</th><th>Mobile</th><th>{section === 'sellers' ? 'Listings' : 'Service & coverage'}</th><th>Verification</th><th>Account status</th><th>Actions</th></tr></thead>
+          <tbody>{visibleRows.map(renderRow)}</tbody>
+        </table></div> : <div className="dashboard-empty"><span>🔎</span><b>No matching accounts</b><p>Try changing the search text or status filter.</p></div>}
       </div>
       <p className="dashboard-note">Account actions are saved to the Saha-yak backend. Only authenticated users with the trusted Firebase admin claim can access these endpoints.</p>
       </>}
+      </div>
     </div>
   </section>
 }
