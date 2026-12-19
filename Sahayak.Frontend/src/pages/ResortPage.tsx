@@ -20,7 +20,7 @@ function ResortEnquiryForm({ item }: { item: ResortListing }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [reference, setReference] = useState('')
-  const update = (key: keyof typeof form, value: string | number) => setForm(current => ({ ...current, [key]: value }))
+  const update = (key: keyof typeof form, value: string | number) => setForm(current => ({ ...current, [key]: value } as typeof form))
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     setBusy(true); setError('')
