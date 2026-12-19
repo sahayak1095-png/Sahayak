@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { adminConsoleAPI, dashboardAPI, landBuyerRequirementsAPI, eventEnquiriesAPI, marketplaceAPI, requestsAPI, type AdminActivityItem, type AdminConsoleUser, type AdminMarketplaceAccount, type AdminPropertyListing, type AdminReportData, type AdminStats, type LandBuyerRequirement, type EventEnquiry } from '../services/api'
 import AdminPropertyManagementPage from './AdminPropertyManagementPage'
 import AdminServiceRequestsPage from './AdminServiceRequestsPage'
@@ -37,6 +37,16 @@ const adminNavigation: { title: string; items: { section: Section; label: string
 
 export default function AdminManagementPage() {
   const [section, setSection] = useState<Section>('overview')
+  const workspaceContentRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const content = workspaceContentRef.current
+      const target = content?.querySelector<HTMLElement>('.admin-data-table-wrap, .customer-table-wrap, table, .dashboard-panel-heading, h2, h3')
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [section])
   const [darkMode, setDarkMode] = useState(() => window.localStorage.getItem('sahayak-admin-theme') === 'dark')
 
   useEffect(() => {
@@ -205,7 +215,7 @@ export default function AdminManagementPage() {
           })}</div>
         </section>)}
       </nav>
-      <div className="admin-workspace-content">
+      <div className="admin-workspace-content" ref={workspaceContentRef}>
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       {section === 'resorts' ? <AdminResortsPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
         <div className="dashboard-panel-heading"><div><h3>Events & Venues enquiries</h3><p>Check the event date with the vendor, then mark availability and set the confirmed booking amount.</p></div><button className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div>
