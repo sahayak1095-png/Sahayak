@@ -126,7 +126,7 @@ export default function AdminResortsPage() {
       <h4>{editingId ? 'Edit resort' : 'Add a resort'}</h4>
       <div className="admin-resort-form-grid">
         <label>Resort / stay name<input required maxLength={160} value={form.name} onChange={e => update('name', e.target.value)} /></label>
-        <label>Accommodation type<select value={form.accommodationType} onChange={e => update('accommodationType', e.target.value)}>{['Resort','Homestay','Cottage','Villa'].map(x => <option key={x}>{x}</option>)}</select></label>
+        <label>Accommodation type<select value={form.accommodationType} onChange={e => update('accommodationType', e.target.value)}>{['Resort','Homestay','Beach Stay','Cottage','Tent','Villa'].map(x => <option key={x}>{x}</option>)}</select></label>
         <label>City<input required value={form.city} onChange={e => update('city', e.target.value)} /></label>
         <label>Area / locality<input required value={form.locality} onChange={e => update('locality', e.target.value)} /></label>
         <label className="wide">Full address<input value={form.address} onChange={e => update('address', e.target.value)} /></label>

@@ -5899,3 +5899,41 @@ img[loading="lazy"] {
 .resort-enquiry-success small{line-height:1.5;color:#52685e}
 .resort-enquiry-success button{justify-self:start;border:0;background:transparent;color:#176b4b;font-weight:700;text-decoration:underline;padding:4px 0}
 @media(max-width:560px){.resort-enquiry-panel{margin:0 10px 12px;padding:14px}.resort-enquiry-grid{grid-template-columns:1fr}.resort-enquiry-wide{grid-column:auto}}
+
+
+/* Resort search: one clean, aligned search control */
+.resort-page .resort-search-form{
+  display:flex;align-items:stretch;gap:10px;width:min(100%,720px);margin-top:26px;
+}
+.resort-page .resort-search-form .new-search{
+  flex:1;min-width:0;max-width:none;height:60px;margin:0;padding:0 20px;
+  display:flex;align-items:center;gap:13px;border:1px solid rgba(20,76,67,.16);
+  border-radius:16px;background:rgba(255,255,255,.97);
+  box-shadow:0 12px 30px rgba(15,61,57,.09);transition:border-color .18s ease,box-shadow .18s ease;
+}
+.resort-page .resort-search-form .new-search:focus-within{
+  border-color:var(--teal-bright);box-shadow:0 0 0 4px rgba(24,137,116,.10),0 12px 30px rgba(15,61,57,.08);
+}
+.resort-page .resort-search-form .new-search span{flex:0 0 auto;color:var(--teal-bright);font-size:22px}
+.resort-page .resort-search-form .new-search input{
+  min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;
+  color:var(--ink);font:500 15px 'Work Sans',sans-serif;box-shadow:none;
+}
+.resort-page .resort-search-form .new-search input::placeholder{color:#84938e;opacity:1}
+.resort-page .resort-search-form>.new-btn{
+  flex:0 0 auto;min-width:132px;min-height:60px;margin:0;border-radius:15px;
+  padding:0 24px;box-shadow:0 9px 22px rgba(242,169,59,.22)
+}
+.resort-page .services-trust-line{margin-top:13px;font-size:12px;color:var(--ink-faint)}
+.resort-page .services-trust-line strong{color:var(--teal);font-weight:700}
+@media(max-width:600px){
+  .resort-page .resort-search-form{gap:8px;margin-top:20px}
+  .resort-page .resort-search-form .new-search{height:54px;padding:0 13px;gap:9px;border-radius:13px}
+  .resort-page .resort-search-form .new-search span{font-size:20px}
+  .resort-page .resort-search-form .new-search input{font-size:13px}
+  .resort-page .resort-search-form>.new-btn{min-width:92px;min-height:54px;padding:0 13px;gap:7px;border-radius:13px;font-size:12px}
+}
+@media(max-width:370px){
+  .resort-page .resort-search-form{flex-direction:column}
+  .resort-page .resort-search-form .new-search,.resort-page .resort-search-form>.new-btn{width:100%;max-width:none}
+}
