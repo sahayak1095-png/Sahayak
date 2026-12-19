@@ -72,7 +72,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
         if (owner == null || !owner.Roles.Any(x => x.Role == "Seller" || x.Role == "Agent")) return Forbid();
         if (owner.SellerVerificationStatus != "Verified" || owner.SellerStatus != "Active")
             return StatusCode(StatusCodes.Status403Forbidden, new { message = "Your Seller or Agent account must be verified and active before submitting a resort listing." });
-        if (!ValidAccommodationType(dto.AccommodationType)) return BadRequest("Choose Resort, Homestay, Cottage or Villa.");
+        if (!ValidAccommodationType(dto.AccommodationType)) return BadRequest("Choose Resort, Homestay, Beach Stay, Cottage, Tent or Villa.");
         if (dto.ImageUrls.Count > 20 || dto.Amenities.Count > 40) return BadRequest("A listing can include up to 20 photos and 40 amenities.");
         var listing = new ResortListing
         {
@@ -228,7 +228,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
     }
 
     private static bool ValidAccommodationType(string value) =>
-        new[] { "Resort", "Homestay", "Cottage", "Villa" }.Contains(value, StringComparer.OrdinalIgnoreCase);
+        new[] { "Resort", "Homestay", "Beach Stay", "Cottage", "Tent", "Villa" }.Contains(value, StringComparer.OrdinalIgnoreCase);
 }
 
 public class CreateResortListingDto
