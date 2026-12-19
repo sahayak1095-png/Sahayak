@@ -5536,3 +5536,55 @@ img[loading="lazy"] {
     line-height: 1.2;
   }
 }
+
+
+/* Hero artwork now represents all four Saha-yak marketplace modules. */
+.new-hero-art .hero-float-card {
+  z-index: 2;
+  animation: hero-card-drift 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+.new-hero-art .float-property { animation-delay: -1.4s; }
+.new-hero-art .float-stays {
+  top: 65px;
+  right: 0;
+  animation-delay: -2.8s;
+}
+.new-hero-art .float-events {
+  bottom: 58px;
+  left: 0;
+  animation-delay: -4.1s;
+}
+.new-hero-art .float-stays .float-icon { background: #edf4ff; color: #426d9c; }
+.new-hero-art .float-events .float-icon { background: #fff0e8; color: #b66b45; }
+@keyframes hero-card-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+@media (max-width: 900px) {
+  .new-hero-art .float-service { top: 18px; left: 1%; }
+  .new-hero-art .float-stays { top: 18px; right: 1%; }
+  .new-hero-art .float-events { bottom: 18px; left: 1%; }
+  .new-hero-art .float-property { bottom: 18px; right: 1%; }
+  .new-hero-art .hero-float-card { max-width: 46%; box-sizing: border-box; }
+}
+@media (max-width: 640px) {
+  .new-hero-art { min-height: 270px; }
+  .new-hero-art .hero-float-card {
+    max-width: 48%;
+    min-height: 46px;
+    padding: 6px 7px;
+    gap: 6px;
+    border-radius: 11px;
+  }
+  .new-hero-art .hero-float-card .float-icon { flex: 0 0 27px; width: 27px; height: 27px; }
+  .new-hero-art .hero-float-card b { display: block; font-size: 9px; line-height: 1.2; }
+  .new-hero-art .hero-float-card small { display: block; font-size: 7px; line-height: 1.2; }
+  .new-hero-art .float-service,
+  .new-hero-art .float-stays { top: 8px; }
+  .new-hero-art .float-events,
+  .new-hero-art .float-property { bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-hero-art .hero-float-card { animation: none; }
+}
