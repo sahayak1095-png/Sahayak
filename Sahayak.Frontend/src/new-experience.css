@@ -35,6 +35,26 @@
 .module-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-soft); }
 .module-services { background: linear-gradient(145deg, #edf5ef, #fff 78%); }
 .module-property { background: linear-gradient(145deg, #fbf0df, #fff 78%); }
+
+/* Photo-led homepage cards for Resorts & Stays and Events & Venues. */
+.module-card.module-stays,
+.module-card.module-events {
+  position: relative; isolation: isolate; overflow: hidden;
+  border-color: rgba(255,255,255,.22); background-position: center; background-size: cover; color: #fff;
+}
+.module-card.module-stays { background-image: linear-gradient(180deg, rgba(8,35,39,.22) 0%, rgba(8,35,39,.76) 100%), url('https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=85'); }
+.module-card.module-events { background-image: linear-gradient(180deg, rgba(47,25,31,.20) 0%, rgba(47,25,31,.80) 100%), url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=85'); }
+.module-card.module-stays .module-icon, .module-card.module-events .module-icon { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(8px); }
+.module-card.module-stays .module-arrow, .module-card.module-events .module-arrow,
+.module-card.module-stays .module-kicker, .module-card.module-events .module-kicker,
+.module-card.module-stays h3, .module-card.module-events h3,
+.module-card.module-stays p, .module-card.module-events p,
+.module-card.module-stays .module-link, .module-card.module-events .module-link { color: #fff; }
+.module-card.module-stays p, .module-card.module-events p { text-shadow: 0 1px 8px rgba(0,0,0,.24); }
+.module-card.module-stays .module-link, .module-card.module-events .module-link { text-decoration: underline; text-decoration-color: rgba(255,255,255,.55); text-underline-offset: 4px; }
+.module-card.module-stays:hover, .module-card.module-events:hover { filter: saturate(1.08); }
+@media (max-width: 640px) { .module-card.module-stays, .module-card.module-events { min-height: 285px; background-position: center; } }
+
 .module-card-top { display: flex; align-items: center; justify-content: space-between; }
 .module-icon { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 17px; background: rgba(15,61,57,.08); font-size: 27px; }
 .module-arrow { color: var(--teal-bright); font-size: 24px; }
