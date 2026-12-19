@@ -45,6 +45,11 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
     {
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var verifiedPhone = User.FindFirst("phone_number")?.Value;
+        var verifiedDigits = new string((verifiedPhone ?? string.Empty).Where(char.IsDigit).ToArray());
+        var suppliedDigits = new string((dto.Phone ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (verifiedDigits.Length < 10 || suppliedDigits.Length < 10 || !verifiedDigits.EndsWith(suppliedDigits[^10..], StringComparison.Ordinal))
+            return BadRequest("The booking phone number must match the Firebase-verified mobile number.");
         if (dto.CheckIn.Date < DateTime.UtcNow.Date || dto.CheckOut.Date <= dto.CheckIn.Date) return BadRequest("Choose valid check-in and check-out dates.");
         var resort = await db.ResortListings.AsNoTracking().SingleOrDefaultAsync(x => x.Id == dto.ResortListingId && x.Status == "Published");
         if (resort == null) return NotFound("This stay is no longer published.");
@@ -66,7 +71,7 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
         var row = new ResortBooking {
             ReferenceId = "STB-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
             FirebaseUid = uid, ResortListingId = resort.Id, AccommodationUnitId = unit.Id,
-            ResortName = resort.Name, UnitName = unit.Name, CustomerName = dto.CustomerName.Trim(), Phone = new string(dto.Phone.Where(char.IsDigit).ToArray()),
+            ResortName = resort.Name, UnitName = unit.Name, CustomerName = dto.CustomerName.Trim(), Phone = verifiedPhone!,
             CheckIn = start, CheckOut = end, Nights = nights, Quantity = dto.Quantity, Adults = dto.Adults, Children = dto.Children,
             UnitPricePerNight = unit.BasePricePerNight, TotalAmount = total, AdvancePercentageSnapshot = resort.AdvancePercentage,
             AdvanceAmount = advance, BalanceAmount = total - advance
@@ -88,6 +93,7 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
         var row = await db.ResortBookings.SingleOrDefaultAsync(x => x.Id == id && x.FirebaseUid == uid);
         if (row == null) return NotFound();
         if (row.PaymentStatus == "Payment Confirmed" || row.BookingStatus == "Confirmed") return Conflict("This booking payment is already confirmed.");
+        if (row.BookingStatus == "Cancelled") return Conflict("This booking has been cancelled.");
         if (string.IsNullOrWhiteSpace(dto.UpiTransactionReference)) return BadRequest("Enter the UPI transaction reference.");
         row.UpiTransactionReference = dto.UpiTransactionReference.Trim();
         row.PaymentScreenshotUrl = dto.PaymentScreenshotUrl?.Trim();
@@ -148,6 +154,7 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
         if (dto.Status != "Payment Confirmed" && dto.Status != "Payment Rejected") return BadRequest("Choose Payment Confirmed or Payment Rejected.");
         var row = await db.ResortBookings.SingleOrDefaultAsync(x => x.Id == id);
         if (row == null) return NotFound();
+        if (row.BookingStatus == "Cancelled") return Conflict("A cancelled booking cannot be confirmed.");
         if (string.IsNullOrWhiteSpace(row.UpiTransactionReference)) return Conflict("Customer has not submitted payment details.");
         row.PaymentStatus = dto.Status;
         row.BookingStatus = dto.Status == "Payment Confirmed" ? "Confirmed" : "Payment Rejected";
