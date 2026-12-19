@@ -13,6 +13,7 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const [busy, setBusy] = useState(false)
+  const [formOpen, setFormOpen] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -43,7 +44,8 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
       <div className="resort-hero-art events-hero-art"><span>CELEBRATE • CREATE • CAPTURE</span></div>
     </div>
     <div className="events-service-grid">{eventServices.map(service => <article className="events-service-card" key={service.title}><span>{service.icon}</span><h2>{service.title}</h2><p>{service.items}</p></article>)}</div>
-    <section className="events-enquiry-panel">
+    <button type="button" className="general-enquiry-banner events-general-enquiry-banner" aria-expanded={formOpen} onClick={() => setFormOpen(value => !value)}><span><strong>Planning an event?</strong><small>Tell us what you're organising. We'll help you find suitable venues and event professionals.</small></span><b>{formOpen ? 'Close enquiry −' : 'Send an event enquiry →'}</b></button>
+    {formOpen && <section className="events-enquiry-panel">
       <div className="dashboard-panel-heading"><div><span className="new-eyebrow"><i />PLAN WITH SAHA-YAK</span><h2>Send an event enquiry</h2><p>Share your date and requirements. Our team will check availability with the vendor.</p></div></div>
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       <form className="events-enquiry-form" onSubmit={submit}>
@@ -60,7 +62,7 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
         <div className="events-form-wide events-payment-note"><b>Note</b><p>Submitting this enquiry does not confirm your booking. Our team will contact you after checking availability.</p></div>
         <div className="events-form-wide"><button className="new-btn new-btn-primary" type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Submit event enquiry'} <span>→</span></button></div>
       </form>
-    </section>
+    </section>}
     {message && <div className="event-success-backdrop" role="presentation" onClick={() => setMessage('')}>
       <section className="event-success-modal" role="dialog" aria-modal="true" aria-labelledby="event-success-title" onClick={event => event.stopPropagation()}>
         <span className="event-success-icon" aria-hidden="true">✓</span>
