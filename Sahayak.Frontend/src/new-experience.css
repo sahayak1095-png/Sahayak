@@ -5937,3 +5937,20 @@ img[loading="lazy"] {
   .resort-page .resort-search-form{flex-direction:column}
   .resort-page .resort-search-form .new-search,.resort-page .resort-search-form>.new-btn{width:100%;max-width:none}
 }
+
+
+/* Resort booking and payment verification */
+.resort-card-actions{display:grid;gap:14px;margin-top:16px}
+.resort-booking-panel{border-top:1px solid var(--border,#e5e7eb);padding-top:14px}
+.resort-booking-content{margin-top:14px;padding:16px;border-radius:16px;background:var(--surface-soft,#f7f8fa);display:grid;gap:12px}
+.resort-booking-content h4{margin:0}
+.resort-booking-content form{display:grid;gap:12px}
+.resort-booking-content label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.resort-booking-content input,.resort-booking-content select{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--border,#d8dce3);border-radius:9px;background:var(--surface,#fff);color:inherit}
+.resort-booking-summary{display:grid;gap:7px;padding:13px;border:1px solid var(--border,#e1e5eb);border-radius:12px;background:var(--surface,#fff)}
+.resort-booking-summary small{color:var(--text-muted,#667085)}
+.resort-payment-qr{display:block;width:min(240px,100%);height:auto;object-fit:contain;padding:8px;border-radius:12px;background:#fff;border:1px solid #e5e7eb}
+.admin-notification-item{width:100%;text-align:left;color:inherit;background:transparent;border:0;cursor:pointer}
+.admin-notification-item:hover{background:var(--surface-soft,#f7f8fa)}
+.admin-notification-shortcut{position:relative}
+.admin-notification-shortcut b{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:5px;padding:0 5px;border-radius:20px;background:#d92d20;color:#fff;font-size:11px}
