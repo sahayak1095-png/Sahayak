@@ -4,6 +4,7 @@ import Navigation from './components/Navigation'
 import HomePage from './pages/HomePage'
 import ServicesPage from './pages/ServicesPage'
 import PropertyPage from './pages/PropertyPage'
+import ResortPage from './pages/ResortPage'
 import ServiceRequestPage from './pages/ServiceRequestPage'
 import NewAccountPage from './pages/NewAccountPage'
 import DashboardPage from './pages/DashboardPage'
@@ -103,6 +104,7 @@ function App() {
           {currentPage === 'services' && <ServicesPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'request' && <ServiceRequestPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'property' && <PropertyPage onNavigate={navigate} selectedLocation={selectedLocation} />}
+          {currentPage === 'resorts' && <ResortPage selectedLocation={selectedLocation} />}
           {currentPage === 'onboarding' && <NewAccountPage onNavigate={navigate} />}
           {currentPage === 'dashboard' && <DashboardPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'profile' && <ProfilePage onNavigate={navigate} />}
