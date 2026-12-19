@@ -902,6 +902,41 @@ export const resortsAPI = {
   }
 }
 
+export interface ResortEnquiry {
+  id: number; referenceId: string; resortListingId: number; resortName: string;
+  name: string; phone: string; checkIn: string; checkOut: string; adults: number;
+  children: number; rooms: number; roomPreference: string; budget: string;
+  message: string; status: string; createdAt: string; updatedAt: string;
+}
+export interface CreateResortEnquiry {
+  resortListingId: number; name: string; phone: string; checkIn: string; checkOut: string;
+  adults: number; children: number; rooms: number; roomPreference: string;
+  budget?: string; message?: string;
+}
+export const resortEnquiriesAPI = {
+  create: async (data: CreateResortEnquiry): Promise<Pick<ResortEnquiry, 'id' | 'referenceId' | 'status' | 'createdAt'>> => {
+    const response = await fetch(`${API_BASE_URL}/resorts/enquiries`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to submit resort enquiry.');
+    return response.json();
+  },
+  getAdmin: async (): Promise<ResortEnquiry[]> => {
+    const response = await fetch(`${API_BASE_URL}/resorts/enquiries/admin`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load resort enquiries.');
+    return response.json();
+  },
+  updateAdmin: async (id: number, status: string): Promise<ResortEnquiry> => {
+    const response = await fetch(`${API_BASE_URL}/resorts/enquiries/admin/${id}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update resort enquiry.');
+    return response.json();
+  },
+  removeAdmin: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/resorts/enquiries/admin/${id}`, { method: 'DELETE', headers: await authHeaders() });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to delete resort enquiry.');
+  }
+};
+
 export interface EventEnquiry {
   id: number; referenceId: string; name: string; phone: string; eventCategory: string;
   eventType: string; eventDate: string; eventTime: string; location: string;
