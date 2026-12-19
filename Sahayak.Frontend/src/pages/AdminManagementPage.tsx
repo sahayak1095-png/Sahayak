@@ -6,8 +6,9 @@ import AdminServiceCataloguePage from './AdminServiceCataloguePage'
 import AdminLiveUpdatesPage from './AdminLiveUpdatesPage'
 import VisitorInsightsPage from './VisitorInsightsPage'
 import AdminResortsPage from './AdminResortsPage'
+import AdminResortEnquiriesPage from './AdminResortEnquiriesPage'
 
-type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates' | 'visitors' | 'event-enquiries' | 'resorts'
+type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates' | 'visitors' | 'event-enquiries' | 'resorts' | 'resort-enquiries'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
@@ -24,6 +25,7 @@ const adminNavigation: { title: string; items: { section: Section; label: string
     { section: 'requests', label: 'Service requests', icon: '☷' },
     { section: 'event-enquiries', label: 'Event enquiries', icon: '✦' },
     { section: 'resorts', label: 'Resort management', icon: '⌂' },
+    { section: 'resort-enquiries', label: 'Resort enquiries', icon: '▤' },
     { section: 'buyer-enquiries', label: 'Buyer enquiries', icon: '⌕' }
   ] },
   { title: 'Content & insights', items: [
@@ -217,7 +219,7 @@ export default function AdminManagementPage() {
       </nav>
       <div className="admin-workspace-content" ref={workspaceContentRef}>
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
-      {section === 'resorts' ? <AdminResortsPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
+      {section === 'resorts' ? <AdminResortsPage /> : section === 'resort-enquiries' ? <AdminResortEnquiriesPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
         <div className="dashboard-panel-heading"><div><h3>Events & Venues enquiries</h3><p>Check the event date with the vendor, then mark availability and set the confirmed booking amount.</p></div><button className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div>
         {eventEnquiries.length === 0 ? <div className="dashboard-empty">No event enquiries yet.</div> : <div className="admin-data-table-wrap"><table className="admin-data-table">
           <thead><tr><th>Enquiry</th><th>Customer</th><th>Event date & location</th><th>Booking amount</th><th>Status & action</th></tr></thead>
@@ -231,6 +233,13 @@ export default function AdminManagementPage() {
                 {['New','Checking availability','Available','Not available','Awaiting payment','Cancelled'].map(s=><option key={s}>{s}</option>)}
               </select>
               {(item.status === 'New' || item.status === 'Checking availability') && <input aria-label="Confirmed booking amount" type="number" min="1" placeholder="Booking amount ₹" onBlur={async e=>{const amount=Number(e.target.value);if(!amount)return;setBusyEventId(item.id);try{const updated=await eventEnquiriesAPI.updateAdmin(item.id,item.status,amount);setEventEnquiries(rows=>rows.map(row=>row.id===item.id?updated:row));}catch(cause){setError(cause instanceof Error?cause.message:'Unable to save amount.')}finally{setBusyEventId(null)}}}/>}
+              <button type="button" className="new-btn new-btn-secondary" disabled={busyEventId === item.id || item.status === 'Awaiting payment'} onClick={async () => {
+                if (!window.confirm('Delete event enquiry ' + item.referenceId + '? This cannot be undone.')) return
+                setBusyEventId(item.id)
+                try { await eventEnquiriesAPI.removeAdmin(item.id); setEventEnquiries(rows => rows.filter(row => row.id !== item.id)); setNotice('Event enquiry deleted.') }
+                catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete event enquiry.') }
+                finally { setBusyEventId(null) }
+              }}>Delete</button>
             </td>
           </tr>)}</tbody>
         </table></div>}
@@ -331,6 +340,13 @@ export default function AdminManagementPage() {
                 catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update enquiry status.') }
                 finally { setBusyEnquiryId(null) }
               }}><option value="New">New</option><option value="Contacted">Contacted</option><option value="Interested">Interested</option><option value="Closed">Closed</option></select>
+              <button type="button" className="new-btn new-btn-secondary" disabled={busyEnquiryId === item.id} onClick={async () => {
+                if (!window.confirm('Delete buyer enquiry ' + item.referenceId + '? This cannot be undone.')) return
+                setBusyEnquiryId(item.id); setError(''); setNotice('')
+                try { await landBuyerRequirementsAPI.removeAdmin(item.id); setBuyerEnquiries(rows => rows.filter(row => row.id !== item.id)); setNotice('Buyer enquiry deleted.') }
+                catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete buyer enquiry.') }
+                finally { setBusyEnquiryId(null) }
+              }}>Delete</button>
             </div>
           </article>)}</div> : <div className="dashboard-empty"><b>No buyer enquiries yet</b><p>New submissions from the homepage form will appear here.</p></div>}
         </div>

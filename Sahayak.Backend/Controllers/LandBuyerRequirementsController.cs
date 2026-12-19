@@ -83,6 +83,17 @@ public class LandBuyerRequirementsController(SahayakContext db) : ControllerBase
         await db.SaveChangesAsync();
         return Ok(new { item.Id, item.Status });
     }
+    [Authorize]
+    [HttpDelete("admin/{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        if (!IsAdmin) return Forbid();
+        var item = await db.LandBuyerRequirements.FindAsync(id);
+        if (item == null) return NotFound();
+        db.LandBuyerRequirements.Remove(item);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
 }
 
 public class CreateLandBuyerRequirementDto

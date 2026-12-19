@@ -428,6 +428,33 @@ namespace Sahayak.Backend.Migrations
                     b.ToTable("EventEnquiries");
                 });
 
+
+            modelBuilder.Entity("Sahayak.Backend.Models.ResortEnquiry", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<int>("Adults").HasColumnType("integer");
+                    b.Property<string>("Budget").IsRequired().HasMaxLength(120).HasColumnType("character varying(120)");
+                    b.Property<DateTime>("CheckIn").HasColumnType("timestamp with time zone");
+                    b.Property<DateTime>("CheckOut").HasColumnType("timestamp with time zone");
+                    b.Property<int>("Children").HasColumnType("integer");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Message").IsRequired().HasMaxLength(1500).HasColumnType("character varying(1500)");
+                    b.Property<string>("Name").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("Phone").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<string>("ReferenceId").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.Property<int>("ResortListingId").HasColumnType("integer");
+                    b.Property<string>("ResortName").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
+                    b.Property<string>("RoomPreference").IsRequired().HasMaxLength(12).HasColumnType("character varying(12)");
+                    b.Property<int>("Rooms").HasColumnType("integer");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(24).HasColumnType("character varying(24)");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("CreatedAt");
+                    b.HasIndex("ReferenceId").IsUnique();
+                    b.ToTable("ResortEnquiries");
+                });
+
 #pragma warning restore 612, 618
         }
     }

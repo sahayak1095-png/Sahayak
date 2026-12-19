@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { dashboardAPI, type AdminLandBuyerRequirement, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit } from '../services/api'
+import { dashboardAPI, landBuyerRequirementsAPI, type AdminLandBuyerRequirement, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit } from '../services/api'
 
 type PropertyFilter = 'All' | 'Pending' | 'Published' | 'Rejected' | 'NeedsChanges'
 type PropertyTab = 'listings' | 'enquiries' | 'visits' | 'buyerRequirements'
@@ -84,6 +84,39 @@ export default function AdminPropertyManagementPage() {
     finally { setBusyId(null) }
   }
 
+  const removeListing = async (item: AdminPropertyListing) => {
+    if (!window.confirm('Delete property ' + item.referenceId + '? Related enquiries and visit records will also be removed.')) return
+    setBusyId(item.id); setError(''); setNotice('')
+    try { await dashboardAPI.removeAdminProperty(item.id); setItems(rows => rows.filter(row => row.id !== item.id)); setNotice('Property listing deleted.') }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete property listing.') }
+    finally { setBusyId(null) }
+  }
+
+  const removeEnquiry = async (item: AdminPropertyEnquiry) => {
+    if (!window.confirm('Delete customer enquiry for ' + item.propertyReference + '?')) return
+    setBusyId(item.id); setError(''); setNotice('')
+    try { await dashboardAPI.removeAdminPropertyEnquiry(item.id); setEnquiries(rows => rows.filter(row => row.id !== item.id)); setNotice('Property enquiry deleted.') }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete property enquiry.') }
+    finally { setBusyId(null) }
+  }
+
+  const removeVisit = async (item: AdminPropertyVisit) => {
+    if (item.status === 'Confirmed' || item.status === 'Completed') { setError('Confirmed or completed visits cannot be deleted. Cancel the visit first if appropriate.'); return }
+    if (!window.confirm('Delete property visit request for ' + item.propertyReference + '?')) return
+    setBusyId(item.id); setError(''); setNotice('')
+    try { await dashboardAPI.removeAdminPropertyVisit(item.id); setVisits(rows => rows.filter(row => row.id !== item.id)); setNotice('Property visit request deleted.') }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete property visit.') }
+    finally { setBusyId(null) }
+  }
+
+  const removeBuyerRequirement = async (item: AdminLandBuyerRequirement) => {
+    if (!window.confirm('Delete buyer enquiry ' + item.referenceId + '?')) return
+    setBusyId(item.id); setError(''); setNotice('')
+    try { await landBuyerRequirementsAPI.removeAdmin(item.id); setBuyerRequirements(rows => rows.filter(row => row.id !== item.id)); setNotice('Buyer enquiry deleted.') }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete buyer enquiry.') }
+    finally { setBusyId(null) }
+  }
+
   const updateVisit = async (item: AdminPropertyVisit, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
     setBusyId(item.id); setError(''); setNotice('')
     try {
@@ -131,6 +164,7 @@ export default function AdminPropertyManagementPage() {
               {item.status !== 'Published' && <button className="new-btn new-btn-primary" disabled={busyId !== null} onClick={() => void moderate(item, 'Published')}>{busyId === item.id ? 'Saving…' : 'Publish'}</button>}
               {item.status !== 'Rejected' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void moderate(item, 'Rejected')}>Reject</button>}
               {item.status === 'Pending' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void moderate(item, 'NeedsChanges')}>Needs changes</button>}
+              <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void removeListing(item)}>Delete</button>
             </div>
           </div>
         </article>)}</div>}
@@ -138,19 +172,19 @@ export default function AdminPropertyManagementPage() {
       <div className="dashboard-panel-heading"><div><h3>Property enquiries</h3><p>Customer messages and contact details for listed properties.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading enquiries…</p> : enquiries.length ? <div className="dashboard-list">{enquiries.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
         <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>{item.message || 'No message provided'}</small><small>Received {new Date(item.createdAt).toLocaleString('en-IN')}</small></div>
-        <div className="admin-account-controls"><select aria-label={`Enquiry status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateEnquiry(item, e.target.value as 'New' | 'Contacted' | 'Closed')}>{['New', 'Contacted', 'Closed'].map(x => <option key={x}>{x}</option>)}</select></div>
+        <div className="admin-account-controls"><select aria-label={`Enquiry status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateEnquiry(item, e.target.value as 'New' | 'Contacted' | 'Closed')}>{['New', 'Contacted', 'Closed'].map(x => <option key={x}>{x}</option>)}</select><button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id} onClick={() => void removeEnquiry(item)}>Delete</button></div>
       </article>)}</div> : <div className="dashboard-empty"><b>No property enquiries yet</b><p>Customer enquiries will appear here.</p></div>}
     </> : tab === 'visits' ? <>
       <div className="dashboard-panel-heading"><div><h3>Property visit requests</h3><p>Coordinate requested visits with property owners and customers.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading visit requests…</p> : visits.length ? <div className="dashboard-list">{visits.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
         <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>Preferred: {new Date(item.preferredDate).toLocaleDateString('en-IN')} · {item.preferredTime}</small><small>Requested {new Date(item.createdAt).toLocaleString('en-IN')}</small></div>
-        <div className="admin-account-controls"><select aria-label={`Visit status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateVisit(item, e.target.value as 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled')}>{['Requested', 'Confirmed', 'Completed', 'Cancelled'].map(x => <option key={x}>{x}</option>)}</select></div>
+        <div className="admin-account-controls"><select aria-label={`Visit status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateVisit(item, e.target.value as 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled')}>{['Requested', 'Confirmed', 'Completed', 'Cancelled'].map(x => <option key={x}>{x}</option>)}</select><button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id || item.status === 'Confirmed' || item.status === 'Completed'} onClick={() => void removeVisit(item)}>Delete</button></div>
       </article>)}</div> : <div className="dashboard-empty"><b>No property visits requested yet</b><p>Visit requests will appear here.</p></div>}
     </> : <>
       <div className="dashboard-panel-heading"><div><h3>Property buyer enquiries</h3><p>Public land, house and apartment enquiries submitted from the home page. No OTP or login required.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading buyer requirements…</p> : buyerRequirements.length ? <div className="dashboard-list">{buyerRequirements.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
         <div className="admin-account-info"><b>{item.name} <small>· {item.referenceId}</small></b><small>Mobile: {item.phone}{item.whatsApp ? ` · WhatsApp: ${item.whatsApp}` : ''}</small><small>Location: {item.preferredLocation} · Property: {item.landType}</small><small>Area / built-up: {item.landArea ? `${item.landArea} ${item.landAreaUnit || ''}` : 'Not specified'} · Budget: {item.budget || 'Not specified'}</small><small>Purpose: {item.purpose || 'Not specified'} · Submitted {new Date(item.createdAt).toLocaleString('en-IN')}</small>{item.notes && <small>Notes: {item.notes}</small>}</div>
-        <div className="admin-account-controls"><select aria-label={`Land buyer lead status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateBuyerRequirement(item, e.target.value as 'New' | 'Contacted' | 'Interested' | 'Closed')}>{['New', 'Contacted', 'Interested', 'Closed'].map(x => <option key={x}>{x}</option>)}</select><a href={`https://wa.me/${item.whatsApp || item.phone}`} target="_blank" rel="noreferrer" className="new-btn new-btn-secondary">WhatsApp</a></div>
+        <div className="admin-account-controls"><select aria-label={`Land buyer lead status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateBuyerRequirement(item, e.target.value as 'New' | 'Contacted' | 'Interested' | 'Closed')}>{['New', 'Contacted', 'Interested', 'Closed'].map(x => <option key={x}>{x}</option>)}</select><a href={`https://wa.me/${item.whatsApp || item.phone}`} target="_blank" rel="noreferrer" className="new-btn new-btn-secondary">WhatsApp</a><button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id} onClick={() => void removeBuyerRequirement(item)}>Delete</button></div>
       </article>)}</div> : <div className="dashboard-empty"><b>No property buyer enquiries yet</b><p>New submissions from the home page will appear here.</p></div>}
     </>}
   </div>

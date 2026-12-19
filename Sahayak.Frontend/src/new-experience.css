@@ -5884,3 +5884,18 @@ img[loading="lazy"] {
 @media (prefers-reduced-motion: reduce) {
   .event-success-backdrop, .event-success-modal { animation: none; }
 }
+
+
+/* Resort enquiry form */
+.resort-enquiry-panel{margin:0 16px 18px;padding:18px;border:1px solid rgba(34,94,82,.16);border-radius:16px;background:linear-gradient(145deg,rgba(235,248,243,.92),rgba(248,251,249,.96))}
+.resort-enquiry-panel h4{margin:0 0 5px;font-size:1rem;color:var(--text-primary,#183b32)}
+.resort-enquiry-panel>p{margin:0 0 14px;font-size:.86rem;color:var(--text-secondary,#64756e)}
+.resort-enquiry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.resort-enquiry-grid label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;font-weight:600;color:var(--text-primary,#27483f)}
+.resort-enquiry-grid input,.resort-enquiry-grid select,.resort-enquiry-grid textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid rgba(42,86,73,.2);border-radius:9px;background:#fff;color:#1d342d;font:inherit;font-weight:400}
+.resort-enquiry-wide{grid-column:1/-1}
+.resort-enquiry-panel form>.new-btn{margin-top:12px}
+.resort-enquiry-success{display:grid;gap:8px;padding:14px;border-radius:12px;background:#fff;border:1px solid rgba(28,125,82,.22);color:#1e513b}
+.resort-enquiry-success small{line-height:1.5;color:#52685e}
+.resort-enquiry-success button{justify-self:start;border:0;background:transparent;color:#176b4b;font-weight:700;text-decoration:underline;padding:4px 0}
+@media(max-width:560px){.resort-enquiry-panel{margin:0 10px 12px;padding:14px}.resort-enquiry-grid{grid-template-columns:1fr}.resort-enquiry-wide{grid-column:auto}}
