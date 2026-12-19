@@ -18,7 +18,7 @@ public sealed class WhatsAppAdminNotifier(HttpClient http, IConfiguration config
     {
         var token = configuration["WhatsApp:AccessToken"] ?? Environment.GetEnvironmentVariable("WHATSAPP_ACCESS_TOKEN");
         var phoneNumberId = configuration["WhatsApp:PhoneNumberId"] ?? Environment.GetEnvironmentVariable("WHATSAPP_PHONE_NUMBER_ID");
-        var recipient = configuration["WhatsApp:AdminNumber"] ?? Environment.GetEnvironmentVariable("ADMIN_WHATSAPP_NUMBER");
+        var recipient = configuration["WhatsApp:AdminNumber"] ?? Environment.GetEnvironmentVariable("ADMIN_WHATSAPP_NUMBER") ?? "918884721366";
         var template = configuration["WhatsApp:TemplateName"] ?? Environment.GetEnvironmentVariable("WHATSAPP_TEMPLATE_NAME") ?? "sahayak_admin_alert";
         var language = configuration["WhatsApp:TemplateLanguage"] ?? Environment.GetEnvironmentVariable("WHATSAPP_TEMPLATE_LANGUAGE") ?? "en";
         if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(phoneNumberId) || string.IsNullOrWhiteSpace(recipient))
