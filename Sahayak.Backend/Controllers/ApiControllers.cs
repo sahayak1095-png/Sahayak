@@ -135,6 +135,21 @@ public class RequestsController : ControllerBase
         return Ok(results);
     }
 
+
+    [Authorize]
+    [HttpPut("{id}/cancel")]
+    public async Task<ActionResult<ServiceRequestDto>> CancelMyRequest(int id)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var existing = await _requestService.GetRequestAsync(id);
+        if (existing == null) return NotFound();
+        if (existing.FirebaseUid != uid) return Forbid();
+        if (existing.Status == "Completed" || existing.Status == "Cancelled") return Conflict("This service booking can no longer be cancelled.");
+        var result = await _requestService.UpdateStatusAsync(id, "Cancelled");
+        return result == null ? NotFound() : Ok(result);
+    }
+
     [Authorize]
     [HttpPut("{id}/status")]
     public async Task<ActionResult<ServiceRequestDto>> UpdateStatus(int id, [FromBody] UpdateServiceRequestStatusDto dto)
