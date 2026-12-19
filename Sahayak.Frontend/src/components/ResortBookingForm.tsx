@@ -1,14 +1,15 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { resortBookingsAPI, type ResortBooking, type ResortListing } from '../services/api'
 
-export default function ResortBookingForm({ item }: { item: ResortListing }) {
+export default function ResortBookingForm({ item, autoOpenKey = 0 }: { item: ResortListing; autoOpenKey?: number }) {
   const [open,setOpen]=useState(false), [unitId,setUnitId]=useState(item.units[0]?.id || 0)
   const [checkIn,setCheckIn]=useState(''), [checkOut,setCheckOut]=useState(''), [quantity,setQuantity]=useState(1)
   const [adults,setAdults]=useState(2), [children,setChildren]=useState(0), [name,setName]=useState(''), [phone,setPhone]=useState('')
   const [transactionRef,setTransactionRef]=useState(''), [screenshotUrl,setScreenshotUrl]=useState(''), [booking,setBooking]=useState<ResortBooking|null>(null)
   const [payment,setPayment]=useState<{payeeName:string;upiId:string;qrImageUrl:string}|null>(null)
   const [busy,setBusy]=useState(false), [error,setError]=useState('')
+  useEffect(() => { if (autoOpenKey > 0) setOpen(true) }, [autoOpenKey])
   const unit=item.units.find(x=>x.id===unitId)||item.units[0]
   const nights=checkIn&&checkOut&&checkOut>checkIn?Math.round((new Date(checkOut).getTime()-new Date(checkIn).getTime())/86400000):0
   const total=useMemo(()=>unit&&nights>0?unit.basePricePerNight*nights*quantity:0,[unit,nights,quantity])
