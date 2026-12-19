@@ -101,6 +101,7 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
         row.PaymentScreenshotUrl = dto.PaymentScreenshotUrl?.Trim();
         row.PaymentStatus = "Payment Verification Pending";
         row.BookingStatus = "Payment Verification Pending";
+        row.AdminNote = null;
         row.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification { Title = "Resort payment submitted", Message = $"{row.ReferenceId}: ₹{row.AdvanceAmount:N2} submitted for verification by {row.CustomerName}.", Type = "ResortBooking", RelatedEntityId = row.Id, ReferenceId = row.ReferenceId, CreatedAt = DateTime.UtcNow });
@@ -118,8 +119,8 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var row = await db.ResortBookings.SingleOrDefaultAsync(x => x.Id == id && x.FirebaseUid == uid);
         if (row == null) return NotFound();
-        if (row.PaymentStatus == "Payment Confirmed" || row.BookingStatus == "Confirmed")
-            return Conflict("A paid and confirmed booking cannot be cancelled online. Please contact Saha-yak support.");
+        if (row.PaymentStatus == "Payment Confirmed" || row.BookingStatus == "Confirmed" || row.PaymentStatus == "Payment Verification Pending" || !string.IsNullOrWhiteSpace(row.UpiTransactionReference))
+            return Conflict("A booking with submitted or confirmed payment cannot be cancelled online. Please contact Saha-yak support.");
         if (row.BookingStatus == "Cancelled") return Ok(row);
         row.BookingStatus = "Cancelled";
         row.PaymentStatus = "Cancelled";
