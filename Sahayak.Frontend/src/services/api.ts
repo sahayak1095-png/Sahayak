@@ -137,6 +137,10 @@ export const landBuyerRequirementsAPI = {
       method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status })
     });
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to update enquiry status.');
+  },
+  removeAdmin: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin/${id}`, { method: 'DELETE', headers: await authHeaders() });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to delete buyer enquiry.');
   }
 
 };
@@ -967,5 +971,10 @@ export const eventEnquiriesAPI = {
     });
     if (!response.ok) throw new Error(await response.text() || 'Unable to update event enquiry.');
     return response.json();
+  }
+  ,
+  removeAdmin: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/events/enquiries/admin/${id}`, { method: 'DELETE', headers: await authHeaders() });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to delete event enquiry.');
   }
 };
