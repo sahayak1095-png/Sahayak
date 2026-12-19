@@ -35,6 +35,7 @@ imageHintObserver.observe(document.documentElement, { childList: true, subtree: 
 document.querySelectorAll('img').forEach(addImageLoadingHints)
 import './styles/visitor-checkin.css'
 import './mobile-layout-fixes.css'
+import './styles/visual-audit.css'
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
