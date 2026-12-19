@@ -14,12 +14,6 @@ const accommodationTypes = [
   { value: 'Villa', label: 'Villas' }
 ]
 
-function firstImage(imagesJson: string): string | null {
-  try {
-    const images = JSON.parse(imagesJson)
-    return Array.isArray(images) && typeof images[0] === 'string' ? images[0] : null
-  } catch { return null }
-}
 
 export default function ResortPage({ selectedLocation }: ResortPageProps) {
   const { lang } = useLanguage()
