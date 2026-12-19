@@ -30,7 +30,8 @@ export default function AdminServiceCataloguePage() {
 
   const addCategory = async (event: FormEvent) => {
     event.preventDefault()
-    if (!categoryName.trim()) return
+    if (categoryName.trim().length < 2) { setError('Category name must contain at least 2 characters.'); return }
+    if (categoryName.trim().length > 100) { setError('Category name must be 100 characters or fewer.'); return }
     setSaving(true); setError(''); setNotice('')
     try {
       await adminServiceCatalogueAPI.createCategory(categoryName.trim(), categoryIcon.trim())
@@ -44,7 +45,9 @@ export default function AdminServiceCataloguePage() {
 
   const addItem = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (!itemName.trim() || !itemCategoryId) return
+    if (!itemCategoryId || !categories.some(category => String(category.id) === itemCategoryId)) { setError('Choose a valid service category.'); return }
+    if (itemName.trim().length < 2) { setError('Service name must contain at least 2 characters.'); return }
+    if (itemName.trim().length > 200) { setError('Service name must be 200 characters or fewer.'); return }
     setSaving(true); setError(''); setNotice('')
     try {
       await adminServiceCatalogueAPI.createItem(itemName.trim(), Number(itemCategoryId))
@@ -101,7 +104,7 @@ export default function AdminServiceCataloguePage() {
     <div className="admin-catalogue-forms">
       <form className="admin-catalogue-form" onSubmit={addCategory}>
         <b>Add service category</b>
-        <input aria-label="New category name" value={categoryName} onChange={e => setCategoryName(e.target.value)} placeholder="e.g. Home maintenance" maxLength={100} required />
+        <input aria-label="New category name" value={categoryName} onChange={e => setCategoryName(e.target.value)} placeholder="e.g. Home maintenance" minLength={2} maxLength={100} required />
         <input aria-label="Category icon or emoji" value={categoryIcon} onChange={e => setCategoryIcon(e.target.value)} placeholder="Icon or emoji" maxLength={20} />
         <button className="new-btn new-btn-primary" disabled={saving || !categoryName.trim()}>{saving ? 'Saving…' : 'Add category'}</button>
       </form>
@@ -111,7 +114,7 @@ export default function AdminServiceCataloguePage() {
           <option value="">Choose category…</option>
           {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
         </select>
-        <input aria-label="New service name" value={itemName} onChange={e => setItemName(e.target.value)} placeholder="e.g. Tap repair" maxLength={200} required />
+        <input aria-label="New service name" value={itemName} onChange={e => setItemName(e.target.value)} placeholder="e.g. Tap repair" minLength={2} maxLength={200} required />
         <button className="new-btn new-btn-primary" disabled={saving || !itemName.trim() || !itemCategoryId}>Add service</button>
       </form>
     </div>
