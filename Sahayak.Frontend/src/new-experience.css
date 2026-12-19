@@ -5801,3 +5801,37 @@ img[loading="lazy"] {
   .customer-dashboard .customer-bookings-panel { padding: 14px 11px; }
   .customer-dashboard .customer-bookings-heading { align-items: flex-start; }
 }
+
+
+/* Bring secondary admin queues (property approvals, resort media, activity) into the same dense row rhythm. */
+.admin-management-shell .dashboard-list {
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--admin-line, #e4ebe5);
+  border-radius: 13px;
+  background: var(--admin-surface, #fff);
+}
+.admin-management-shell .dashboard-list-item {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 13px 15px;
+  border: 0;
+  border-bottom: 1px solid #edf1ed;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.admin-management-shell .dashboard-list-item:last-child { border-bottom: 0; }
+.admin-management-shell .dashboard-list-item:hover { transform: none; background: #f8fbf8; }
+.admin-management-shell .dashboard-list-item .admin-account-info { min-width: 0; }
+.admin-management-shell .dashboard-list-item .admin-account-controls { justify-content: flex-end; }
+.admin-management-shell.admin-theme-dark .dashboard-list { border-color: var(--admin-line); background: var(--admin-surface); }
+.admin-management-shell.admin-theme-dark .dashboard-list-item { border-color: #2b4438; }
+.admin-management-shell.admin-theme-dark .dashboard-list-item:hover { background: #1b3025; }
+@media (max-width: 640px) {
+  .admin-management-shell .dashboard-list-item { grid-template-columns: 1fr; gap: 10px; padding: 12px; }
+  .admin-management-shell .dashboard-list-item .admin-account-controls { justify-content: flex-start; }
+}
