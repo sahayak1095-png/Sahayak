@@ -45,7 +45,6 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
     <div className="events-service-grid">{eventServices.map(service => <article className="events-service-card" key={service.title}><span>{service.icon}</span><h2>{service.title}</h2><p>{service.items}</p></article>)}</div>
     <section className="events-enquiry-panel">
       <div className="dashboard-panel-heading"><div><span className="new-eyebrow"><i />PLAN WITH SAHA-YAK</span><h2>Send an event enquiry</h2><p>Share your date and requirements. Our team will check availability with the vendor.</p></div></div>
-      {message && <div className="dashboard-success" role="status">{message}</div>}
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       <form className="events-enquiry-form" onSubmit={submit}>
         <label>Your name<input name="name" required maxLength={100} autoComplete="name" /></label>
@@ -62,5 +61,14 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
         <div className="events-form-wide"><button className="new-btn new-btn-primary" type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Submit event enquiry'} <span>→</span></button></div>
       </form>
     </section>
+  </section>
+    {message && <div className="event-success-backdrop" role="presentation" onClick={() => setMessage('')}>
+      <section className="event-success-modal" role="dialog" aria-modal="true" aria-labelledby="event-success-title" onClick={event => event.stopPropagation()}>
+        <span className="event-success-icon" aria-hidden="true">✓</span>
+        <h2 id="event-success-title">Enquiry submitted successfully!</h2>
+        <p>{message}</p>
+        <button type="button" className="new-btn new-btn-primary" onClick={() => setMessage('')}>Got it</button>
+      </section>
+    </div>}
   </section>
 }
