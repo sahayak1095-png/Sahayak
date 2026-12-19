@@ -7,14 +7,15 @@ import AdminLiveUpdatesPage from './AdminLiveUpdatesPage'
 import VisitorInsightsPage from './VisitorInsightsPage'
 import AdminResortsPage from './AdminResortsPage'
 import AdminResortEnquiriesPage from './AdminResortEnquiriesPage'
+import AdminNotificationsPanel from './AdminNotificationsPanel'
 
-type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates' | 'visitors' | 'event-enquiries' | 'resorts' | 'resort-enquiries'
+type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates' | 'visitors' | 'event-enquiries' | 'resorts' | 'resort-enquiries' | 'notifications'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
 
 const adminNavigation: { title: string; items: { section: Section; label: string; icon: string }[] }[] = [
-  { title: 'Home', items: [{ section: 'overview', label: 'Overview', icon: '⌂' }] },
+  { title: 'Home', items: [{ section: 'overview', label: 'Overview', icon: '⌂' }, { section: 'notifications', label: 'Notifications', icon: '♢' }] },
   { title: 'Marketplace', items: [
     { section: 'users', label: 'All users', icon: '♙' },
     { section: 'sellers', label: 'Property sellers', icon: '⌂' },
@@ -226,7 +227,7 @@ export default function AdminManagementPage() {
       </nav>
       <div className="admin-workspace-content" ref={workspaceContentRef}>
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
-      {section === 'resorts' ? <AdminResortsPage /> : section === 'resort-enquiries' ? <AdminResortEnquiriesPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
+      {section === 'notifications' ? <AdminNotificationsPanel onOpenRecord={(target) => setSection(target as Section)} /> : section === 'resorts' ? <AdminResortsPage /> : section === 'resort-enquiries' ? <AdminResortEnquiriesPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
         <div className="dashboard-panel-heading"><div><h3>Events & Venues enquiries</h3><p>Check the event date with the vendor, then mark availability and set the confirmed booking amount.</p></div><button className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div>
         {eventEnquiries.length === 0 ? <div className="dashboard-empty">No event enquiries yet.</div> : <div className="admin-data-table-wrap"><table className="admin-data-table">
           <thead><tr><th>Enquiry</th><th>Customer</th><th>Event date & location</th><th>Booking amount</th><th>Status & action</th></tr></thead>
