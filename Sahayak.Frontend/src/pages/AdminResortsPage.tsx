@@ -18,6 +18,7 @@ export default function AdminResortsPage() {
   const [roomGuests, setRoomGuests] = useState('2')
   const [busy, setBusy] = useState(false)
   const [uploading, setUploading] = useState('')
+  const [placeLoading, setPlaceLoading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -56,6 +57,40 @@ export default function AdminResortsPage() {
       imageUrls: images, videoUrls: videos, amenities, publish: item.status === 'Published'
     })
     setAmenityText(amenities.join(', ')); setEditingId(item.id); setError(''); setNotice('')
+  }
+
+
+  const fetchGooglePlace = async () => {
+    const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+    if (!key) { setError('Google Maps key is not configured for this environment.'); return }
+    setPlaceLoading(true); setError('')
+    try {
+      const w = window as any
+      if (!w.google?.maps?.importLibrary) {
+        await new Promise<void>((resolve, reject) => {
+          const existing = document.querySelector('script[src*="maps.googleapis.com/maps/api/js"]') as HTMLScriptElement | null
+          if (existing) { existing.addEventListener('load', () => resolve(), { once: true }); existing.addEventListener('error', () => reject(new Error('Google Maps could not load.')), { once: true }); return }
+          const script = document.createElement('script')
+          script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&v=weekly&loading=async'
+          script.async = true; script.defer = true; script.onload = () => resolve(); script.onerror = () => reject(new Error('Google Maps could not load.'))
+          document.head.appendChild(script)
+        })
+      }
+      const places = await w.google.maps.importLibrary('places')
+      const query = [form.name, form.address, form.locality, form.city].filter(Boolean).join(', ')
+      const result = await places.Place.searchByText({ textQuery: query, fields: ['id', 'displayName', 'formattedAddress', 'location', 'rating', 'userRatingCount'] })
+      const place = result.places?.[0]
+      if (!place) throw new Error('No matching Google place found. Check the resort name and address.')
+      await place.fetchFields({ fields: ['id', 'displayName', 'formattedAddress', 'location', 'rating', 'userRatingCount'] })
+      setForm(current => ({
+        ...current, googlePlaceId: place.id || '', googleRating: place.rating,
+        googleReviewCount: place.userRatingCount, address: place.formattedAddress || current.address,
+        latitude: place.location?.lat(), longitude: place.location?.lng()
+      }))
+      setNotice('Google Maps place details and rating retrieved.')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to retrieve Google place details. Confirm Places API is enabled.')
+    } finally { setPlaceLoading(false) }
   }
 
   const save = async (event: FormEvent) => {
@@ -97,7 +132,7 @@ export default function AdminResortsPage() {
         <label className="wide">Full address<input value={form.address} onChange={e => update('address', e.target.value)} /></label>
         <label>Latitude<input type="number" step="any" value={form.latitude ?? ''} onChange={e => update('latitude', e.target.value === '' ? undefined : Number(e.target.value))} /></label>
         <label>Longitude<input type="number" step="any" value={form.longitude ?? ''} onChange={e => update('longitude', e.target.value === '' ? undefined : Number(e.target.value))} /></label>
-        <label>Google Place ID<input value={form.googlePlaceId || ''} onChange={e => update('googlePlaceId', e.target.value)} placeholder="Place ID" /></label>
+        <label>Google Place ID<input value={form.googlePlaceId || ''} onChange={e => update('googlePlaceId', e.target.value)} placeholder="Place ID" /></label><button type="button" className="new-btn new-btn-secondary" disabled={placeLoading || !form.name.trim()} onClick={() => void fetchGooglePlace()}>{placeLoading ? 'Fetching Google details…' : 'Fetch Google rating & map details'}</button>
         <label>Google rating snapshot (0–5)<input type="number" min="0" max="5" step="0.1" value={form.googleRating ?? ''} onChange={e => update('googleRating', e.target.value === '' ? undefined : Number(e.target.value))} /></label>
         <label>Google review count<input type="number" min="0" value={form.googleReviewCount ?? ''} onChange={e => update('googleReviewCount', e.target.value === '' ? undefined : Number(e.target.value))} /></label>
         <label className="wide">Description<textarea rows={4} maxLength={3000} value={form.description} onChange={e => update('description', e.target.value)} /></label>
@@ -127,6 +162,6 @@ export default function AdminResortsPage() {
       <div className="admin-account-controls"><span className={'dashboard-status ' + (item.status || '').toLowerCase()}>{item.status}</span><button className="new-btn new-btn-secondary" type="button" onClick={() => edit(item)}>Edit</button><button className="new-btn new-btn-secondary" type="button" disabled={busy} onClick={() => void remove(item)}>Delete</button></div>
     </article>)}</div>
     {!items.length && <div className="dashboard-empty">No resorts have been added yet. Add the first resort above.</div>}
-    <p className="dashboard-note">Images: JPG/PNG/WebP up to 8 MB each. Videos: MP4/WebM up to 100 MB each. Google rating fields are currently admin-entered snapshots; live Places API sync is a separate integration.</p>
+    <p className="dashboard-note">Images: JPG/PNG/WebP up to 8 MB each. Videos: MP4/WebM up to 100 MB each. Google place lookup uses the Google Maps JavaScript Places library. Enable Places API (New) for the configured Maps key in Google Cloud.</p>
   </section>
 }
