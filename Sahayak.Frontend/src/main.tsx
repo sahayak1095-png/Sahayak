@@ -34,6 +34,7 @@ const imageHintObserver = new MutationObserver(records => {
 imageHintObserver.observe(document.documentElement, { childList: true, subtree: true })
 document.querySelectorAll('img').forEach(addImageLoadingHints)
 import './styles/visitor-checkin.css'
+import './mobile-layout-fixes.css'
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
