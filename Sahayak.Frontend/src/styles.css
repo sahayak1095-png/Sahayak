@@ -3779,3 +3779,59 @@ footer {
 .events-payment-note p { margin:5px 0 0; color:var(--ink-soft); font-size:12px; line-height:1.55; }
 @media(max-width:900px) { .events-service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:620px) { .events-service-grid { grid-template-columns:1fr 1fr; gap:9px; width:calc(100% - 24px); } .events-service-card { padding:14px; } .events-service-card h2 { font-size:14px; } .events-service-card p { font-size:11px; } .events-enquiry-panel { width:calc(100% - 24px); padding:16px; } .events-enquiry-form { grid-template-columns:1fr; gap:12px; } .events-form-wide { grid-column:auto; } }
+
+
+/* Refined back/home action row: consistent sizing, baseline and mobile spacing. */
+.page-back-row {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: min(1180px, calc(100% - 32px));
+  margin: 14px auto 0;
+}
+.page-back-row .page-back-button,
+.page-back-row .page-home-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 112px;
+  min-height: 40px;
+  padding: 8px 15px;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.page-back-row .page-back-button > span:first-child,
+.page-back-row .page-home-button > span:first-child {
+  display: inline-flex;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  line-height: 1;
+}
+.page-back-row .page-back-button:hover,
+.page-back-row .page-home-button:hover {
+  transform: translateY(-1px);
+}
+@media (max-width: 640px) {
+  .page-back-row {
+    width: calc(100% - 24px);
+    margin-top: 10px;
+    gap: 8px;
+  }
+  .page-back-row .page-back-button,
+  .page-back-row .page-home-button {
+    min-width: 104px;
+    min-height: 38px;
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+}
