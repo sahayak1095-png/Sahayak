@@ -43,6 +43,16 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [isAdmin, setIsAdmin] = useState(false)
   const touchStartY = useRef<number | null>(null)
   const dashboardContentRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!activeRole) return
+    const frame = window.requestAnimationFrame(() => {
+      const root = dashboardContentRef.current
+      const selector = activeRole === 'Customer' ? '.customer-bookings-panel' : activeRole === 'Provider' ? '.provider-job-card' : '.dashboard-panel'
+      const target = root?.querySelector<HTMLElement>(selector)
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [activeRole])
 
   useEffect(() => {
     let active = true
@@ -196,16 +206,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   if (error && !profile) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-alert" role="alert">{error}</div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Verify phone / sign in</button></div></section>
 
   const current = activeRole ? roleLabels[activeRole] : null
-  useEffect(() => {
-    if (!activeRole) return
-    const frame = window.requestAnimationFrame(() => {
-      const root = dashboardContentRef.current
-      const selector = activeRole === 'Customer' ? '.customer-bookings-panel' : activeRole === 'Provider' ? '.provider-job-card' : '.dashboard-panel'
-      const target = root?.querySelector<HTMLElement>(selector)
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    })
-    return () => window.cancelAnimationFrame(frame)
-  }, [activeRole])
   const handlePullRefreshEnd = (endY: number) => {
     const startY = touchStartY.current
     touchStartY.current = null
