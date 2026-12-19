@@ -20,7 +20,8 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
     public async Task<IActionResult> PaymentSettings()
     {
         var settings = await db.ResortPaymentSettings.AsNoTracking().SingleOrDefaultAsync(x => x.Id == 1);
-        return Ok(settings == null ? new { payeeName = "Saha-yak", upiId = "", qrImageUrl = "" } : new { settings.PayeeName, settings.UpiId, settings.QrImageUrl });
+        if (settings == null) return Ok(new { payeeName = "Saha-yak", upiId = "", qrImageUrl = "" });
+        return Ok(new { payeeName = settings.PayeeName, upiId = settings.UpiId, qrImageUrl = settings.QrImageUrl });
     }
 
     [Authorize]
@@ -97,6 +98,28 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
         db.AdminNotifications.Add(new AdminNotification { Title = "Resort payment submitted", Message = $"{row.ReferenceId}: ₹{row.AdvanceAmount:N2} submitted for verification by {row.CustomerName}.", Type = "ResortBooking", RelatedEntityId = row.Id, ReferenceId = row.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
         await whatsapp.SendAsync("Resort payment submitted", $"{row.ReferenceId}: ₹{row.AdvanceAmount:N2} payment submitted for verification.", row.ReferenceId);
+        return Ok(row);
+    }
+
+
+    [Authorize]
+    [HttpPost("{id:int}/cancel")]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var row = await db.ResortBookings.SingleOrDefaultAsync(x => x.Id == id && x.FirebaseUid == uid);
+        if (row == null) return NotFound();
+        if (row.PaymentStatus == "Payment Confirmed" || row.BookingStatus == "Confirmed")
+            return Conflict("A paid and confirmed booking cannot be cancelled online. Please contact Saha-yak support.");
+        if (row.BookingStatus == "Cancelled") return Ok(row);
+        row.BookingStatus = "Cancelled";
+        row.PaymentStatus = "Cancelled";
+        row.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        db.AdminNotifications.Add(new AdminNotification { Title = "Resort booking cancelled", Message = $"{row.CustomerName} cancelled resort booking {row.ReferenceId} for {row.ResortName}.", Type = "ResortBooking", RelatedEntityId = row.Id, ReferenceId = row.ReferenceId, CreatedAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+        await whatsapp.SendAsync("Resort booking cancelled", $"{row.CustomerName} cancelled booking {row.ReferenceId} at {row.ResortName}.", row.ReferenceId);
         return Ok(row);
     }
 
