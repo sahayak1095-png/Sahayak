@@ -3835,3 +3835,7 @@ footer {
     font-size: 12px;
   }
 }
+
+/* Slightly stronger Saha-yak wordmark in the main navigation */
+.nav .brand-name { font-size: 28px; }
+@media (max-width: 600px) { .nav .brand-name { font-size: 26px; } }
