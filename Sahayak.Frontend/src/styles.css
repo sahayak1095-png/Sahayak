@@ -3735,7 +3735,7 @@ footer {
 .resort-search-form { display:flex; gap:10px; align-items:center; max-width:700px; margin:24px 0 16px; }
 .resort-search-form .new-search { flex:1; min-width:0; }
 .resort-type-filters { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 22px; }
-.resort-type-filters button { border:1px solid var(--line); background:#fff; color:var(--ink-soft); border-radius:999px; padding:9px 15px; font:600 13px inherit; cursor:pointer; }
+.resort-type-filters button { border:1px solid var(--line); background:#fff; color:var(--ink-soft); border-radius:999px; padding:9px 15px; font-size:13px; font-weight:600; cursor:pointer; }
 .resort-type-filters button.active { background:var(--teal); color:#fff; border-color:var(--teal); }
 .resort-listing-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
 .resort-listing-card { overflow:hidden; border:1px solid var(--line); border-radius:20px; background:#fff; box-shadow:0 8px 24px rgba(15,61,57,.06); }
