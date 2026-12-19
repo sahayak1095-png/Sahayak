@@ -73,6 +73,13 @@ export default function AdminServiceRequestsPage() {
           </td>
           <td><span className={`dashboard-status ${item.status.toLowerCase().replace(/ /g, '-')}`}>{item.status}</span>
             <select aria-label={`Update status for ${item.referenceId}`} value={item.status} disabled={busyId === item.id} onChange={e => void update(item, e.target.value)}>{Array.from(new Set([...statuses, item.status])).map(x => <option key={x}>{x}</option>)}</select>
+            <button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id} onClick={async () => {
+              if (!window.confirm('Delete service request ' + item.referenceId + '? This cannot be undone.')) return
+              setBusyId(item.id); setError('')
+              try { await requestsAPI.deleteRequest(item.id); setItems(rows => rows.filter(row => row.id !== item.id)); setStats(await requestsAPI.getStats()) }
+              catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete service request.') }
+              finally { setBusyId(null) }
+            }}>Delete</button>
           </td>
         </tr>)}</tbody>
       </table></div>}
