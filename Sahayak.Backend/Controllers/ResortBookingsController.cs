@@ -11,7 +11,7 @@ namespace Sahayak.Backend.Controllers;
 
 [ApiController]
 [Route("api/resort-bookings")]
-public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier whatsapp) : ControllerBase
+public class ResortBookingsController(SahayakContext db, IAdminNotifier adminNotifier) : ControllerBase
 {
     private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
     private bool IsAdmin => User.HasClaim("admin", "true");
@@ -82,7 +82,7 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
         await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification { Title = "New resort booking", Message = $"{row.CustomerName} requested {row.Quantity} × {row.UnitName} at {row.ResortName}, advance ₹{row.AdvanceAmount:N2}.", Type = "ResortBooking", RelatedEntityId = row.Id, ReferenceId = row.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await whatsapp.SendAsync("New resort booking", $"{row.CustomerName}: {row.ResortName}, {row.CheckIn:dd MMM}–{row.CheckOut:dd MMM}; advance ₹{row.AdvanceAmount:N2}.", row.ReferenceId);
+        await adminNotifier.SendAsync("New resort booking", $"{row.CustomerName}: {row.ResortName}, {row.CheckIn:dd MMM}–{row.CheckOut:dd MMM}; advance ₹{row.AdvanceAmount:N2}.", row.ReferenceId);
         return Ok(row);
     }
 
@@ -112,7 +112,7 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
         await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification { Title = "Resort payment submitted", Message = $"{row.ReferenceId}: ₹{row.AdvanceAmount:N2} submitted for verification by {row.CustomerName}.", Type = "ResortBooking", RelatedEntityId = row.Id, ReferenceId = row.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await whatsapp.SendAsync("Resort payment submitted", $"{row.ReferenceId}: ₹{row.AdvanceAmount:N2} payment submitted for verification.", row.ReferenceId);
+        await adminNotifier.SendAsync("Resort payment submitted", $"{row.ReferenceId}: ₹{row.AdvanceAmount:N2} payment submitted for verification.", row.ReferenceId);
         return Ok(row);
     }
 
@@ -134,7 +134,7 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
         await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification { Title = "Resort booking cancelled", Message = $"{row.CustomerName} cancelled resort booking {row.ReferenceId} for {row.ResortName}.", Type = "ResortBooking", RelatedEntityId = row.Id, ReferenceId = row.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await whatsapp.SendAsync("Resort booking cancelled", $"{row.CustomerName} cancelled booking {row.ReferenceId} at {row.ResortName}.", row.ReferenceId);
+        await adminNotifier.SendAsync("Resort booking cancelled", $"{row.CustomerName} cancelled booking {row.ReferenceId} at {row.ResortName}.", row.ReferenceId);
         return Ok(row);
     }
 
@@ -171,7 +171,7 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
         row.UpdatedAt = DateTime.UtcNow;
         db.AdminActivityLogs.Add(new AdminActivityLog { ActorFirebaseUid = FirebaseUid ?? "admin", Action = "Verified resort payment", EntityType = "ResortBooking", EntityId = row.Id.ToString(), Summary = $"{row.ReferenceId} marked {dto.Status}", CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await whatsapp.SendAsync(dto.Status == "Payment Confirmed" ? "Resort payment confirmed" : "Resort payment rejected", $"{row.ReferenceId}: {dto.Status}.", row.ReferenceId);
+        await adminNotifier.SendAsync(dto.Status == "Payment Confirmed" ? "Resort payment confirmed" : "Resort payment rejected", $"{row.ReferenceId}: {dto.Status}.", row.ReferenceId);
         return Ok(row);
     }
 }
