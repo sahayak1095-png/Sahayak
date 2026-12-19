@@ -27,7 +27,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
             query = query.Where(x => x.Name.ToLower().Contains(term) || x.City.ToLower().Contains(term) || x.Locality.ToLower().Contains(term));
         }
         var rows = await query.OrderByDescending(x => x.CreatedAt).Take(100)
-            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AmenitiesJson,
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AmenitiesJson, x.AdvancePercentage, x.AdvancePercentage,
                 Units = x.Units.Where(u => u.Status == "Active").Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson }).ToList() })
             .ToListAsync();
         return Ok(rows);
@@ -166,7 +166,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
             VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.VideoUrls),
             AmenitiesJson = System.Text.Json.JsonSerializer.Serialize(dto.Amenities),
             GooglePlaceId = dto.GooglePlaceId?.Trim() ?? "", GoogleRating = dto.GoogleRating,
-            GoogleReviewCount = dto.GoogleReviewCount, Status = dto.Publish ? "Published" : "Draft"
+            GoogleReviewCount = dto.GoogleReviewCount, AdvancePercentage = dto.AdvancePercentage, Status = dto.Publish ? "Published" : "Draft"
         };
         db.ResortListings.Add(listing);
         await db.SaveChangesAsync();
@@ -190,7 +190,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
         listing.VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.VideoUrls);
         listing.AmenitiesJson = System.Text.Json.JsonSerializer.Serialize(dto.Amenities);
         listing.GooglePlaceId = dto.GooglePlaceId?.Trim() ?? ""; listing.GoogleRating = dto.GoogleRating;
-        listing.GoogleReviewCount = dto.GoogleReviewCount; listing.Status = dto.Publish ? "Published" : "Draft";
+        listing.GoogleReviewCount = dto.GoogleReviewCount; listing.AdvancePercentage = dto.AdvancePercentage; listing.Status = dto.Publish ? "Published" : "Draft";
         listing.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         return Ok(new { listing.Id, listing.ReferenceId, listing.Status, listing.UpdatedAt });
@@ -271,6 +271,7 @@ public class AdminResortDto
     [MaxLength(160)] public string? GooglePlaceId { get; set; }
     [Range(typeof(decimal), "0", "5")] public decimal? GoogleRating { get; set; }
     [Range(0, 10000000)] public int? GoogleReviewCount { get; set; }
+    [Range(typeof(decimal), "0", "100")] public decimal AdvancePercentage { get; set; } = 0m;
     public List<string> ImageUrls { get; set; } = new();
     public List<string> VideoUrls { get; set; } = new();
     public List<string> Amenities { get; set; } = new();
