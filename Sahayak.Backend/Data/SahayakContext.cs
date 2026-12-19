@@ -60,8 +60,6 @@ public class SahayakContext : DbContext
         modelBuilder.Entity<VisitorCheckIn>().HasIndex(x => x.CreatedAt);
         modelBuilder.Entity<ResortListing>().HasIndex(x => x.ReferenceId).IsUnique();
         modelBuilder.Entity<ResortListing>().HasIndex(x => new { x.Status, x.City, x.AccommodationType });
-        modelBuilder.Entity<ResortListing>().Property(x => x.Latitude).HasPrecision(18, 6);
-        modelBuilder.Entity<ResortListing>().Property(x => x.Longitude).HasPrecision(18, 6);
         modelBuilder.Entity<ResortListing>().HasMany(x => x.Units).WithOne(x => x.ResortListing)
             .HasForeignKey(x => x.ResortListingId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<ResortAccommodationUnit>().Property(x => x.BasePricePerNight).HasPrecision(18, 2);
