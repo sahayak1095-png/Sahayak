@@ -23,6 +23,9 @@ public class SahayakContext : DbContext
     public DbSet<AdminNotification> AdminNotifications { get; set; }
     public DbSet<LiveUpdate> LiveUpdates { get; set; }
     public DbSet<VisitorCheckIn> VisitorCheckIns { get; set; }
+    public DbSet<ResortListing> ResortListings { get; set; }
+    public DbSet<ResortAccommodationUnit> ResortAccommodationUnits { get; set; }
+    public DbSet<EventEnquiry> EventEnquiries { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,5 +59,10 @@ public class SahayakContext : DbContext
         modelBuilder.Entity<AdminNotification>().HasIndex(x => new { x.IsRead, x.CreatedAt });
         modelBuilder.Entity<LiveUpdate>().HasIndex(x => new { x.IsPublished, x.PublishedAt });
         modelBuilder.Entity<VisitorCheckIn>().HasIndex(x => x.CreatedAt);
+        modelBuilder.Entity<ResortListing>().HasIndex(x => x.ReferenceId).IsUnique();
+        modelBuilder.Entity<ResortListing>().HasIndex(x => new { x.Status, x.City, x.AccommodationType });
+        modelBuilder.Entity<ResortListing>().HasMany(x => x.Units).WithOne(x => x.ResortListing)
+            .HasForeignKey(x => x.ResortListingId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<ResortAccommodationUnit>().Property(x => x.BasePricePerNight).HasPrecision(18, 2);
     }
 }

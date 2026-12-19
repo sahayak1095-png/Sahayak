@@ -827,3 +827,65 @@ export const visitorCheckInsAPI = {
     return response.json()
   }
 }
+
+
+export interface ResortAccommodationUnit {
+  id: number; name: string; unitType: string; description: string;
+  maxGuests: number; totalUnits: number; basePricePerNight: number; imagesJson: string;
+}
+export interface ResortListing {
+  id: number; referenceId: string; name: string; accommodationType: string;
+  description: string; city: string; locality: string; address: string;
+  latitude?: number | null; longitude?: number | null; imagesJson: string;
+  amenitiesJson: string; units: ResortAccommodationUnit[];
+}
+export const resortsAPI = {
+  browse: async (filters: { city?: string; type?: string; search?: string } = {}): Promise<ResortListing[]> => {
+    const params = new URLSearchParams()
+    if (filters.city) params.set('city', filters.city)
+    if (filters.type) params.set('type', filters.type)
+    if (filters.search) params.set('search', filters.search)
+    const response = await fetch(`${API_BASE_URL}/resorts?${params.toString()}`)
+    if (!response.ok) throw new Error('Unable to load resorts and stays.')
+    return response.json()
+  },
+  mine: async () => {
+    const response = await fetch(`${API_BASE_URL}/resorts/mine`, { headers: await authHeaders() })
+    if (!response.ok) throw new Error(response.status === 403 ? 'Resort owner access is required.' : 'Unable to load your resort listings.')
+    return response.json()
+  }
+}
+
+
+export interface EventEnquiry {
+  id: number; referenceId: string; name: string; phone: string; eventCategory: string;
+  eventType: string; eventDate: string; eventTime: string; location: string;
+  guestCount?: number | null; budget?: number | null; details: string; status: string;
+  confirmedAmount?: number | null; advanceAmount?: number | null; createdAt: string; updatedAt: string;
+}
+export interface CreateEventEnquiry {
+  name: string; phone: string; eventCategory: string; eventType: string;
+  eventDate: string; eventTime: string; location: string; guestCount?: number;
+  budget?: number; details: string;
+}
+export const eventEnquiriesAPI = {
+  create: async (data: CreateEventEnquiry): Promise<EventEnquiry> => {
+    const response = await fetch(`${API_BASE_URL}/events/enquiries`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to submit event enquiry.');
+    return response.json();
+  },
+  getAdmin: async (): Promise<EventEnquiry[]> => {
+    const response = await fetch(`${API_BASE_URL}/events/enquiries/admin`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load event enquiries.');
+    return response.json();
+  },
+  updateAdmin: async (id: number, status: string, confirmedAmount?: number): Promise<EventEnquiry> => {
+    const response = await fetch(`${API_BASE_URL}/events/enquiries/admin/${id}`, {
+      method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status, confirmedAmount })
+    });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update event enquiry.');
+    return response.json();
+  }
+};

@@ -3726,3 +3726,56 @@ footer {
 @media (max-width: 640px) {
   .page-home-button { min-height: 36px; padding: 7px 13px; }
 }
+
+
+/* Resorts & stays */
+.module-stays { background: linear-gradient(145deg, #eef5ee, #fffaf0); }
+.resort-page-hero { background: linear-gradient(120deg, #e8f1e9 0%, #f7f3e8 54%, #fff 100%); }
+.resort-hero-art { min-height: 280px; border-radius: 24px; background: linear-gradient(180deg, rgba(9,42,36,.04), rgba(9,42,36,.42)), url('https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80') center/cover; display:flex; align-items:flex-end; padding:22px; color:#fff; font-size:12px; font-weight:800; letter-spacing:.16em; box-shadow:var(--shadow-soft); }
+.resort-search-form { display:flex; gap:10px; align-items:center; max-width:700px; margin:24px 0 16px; }
+.resort-search-form .new-search { flex:1; min-width:0; }
+.resort-type-filters { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 22px; }
+.resort-type-filters button { border:1px solid var(--line); background:#fff; color:var(--ink-soft); border-radius:999px; padding:9px 15px; font-size:13px; font-weight:600; cursor:pointer; }
+.resort-type-filters button.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+.resort-listing-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.resort-listing-card { overflow:hidden; border:1px solid var(--line); border-radius:20px; background:#fff; box-shadow:0 8px 24px rgba(15,61,57,.06); }
+.resort-listing-image { height:190px; position:relative; overflow:hidden; background:#e9eee8; }
+.resort-listing-image img { width:100%; height:100%; object-fit:cover; display:block; }
+.resort-image-placeholder { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--teal-bright); }
+.resort-image-placeholder span { font-size:10px; font-weight:800; letter-spacing:.16em; }
+.resort-type-pill { position:absolute; left:12px; top:12px; border-radius:999px; background:rgba(255,255,255,.92); color:var(--teal); padding:6px 10px; font-size:11px; font-weight:700; }
+.resort-listing-copy { padding:16px; }
+.resort-listing-location { display:flex; align-items:center; gap:5px; color:var(--teal-bright); font-size:12px; font-weight:600; }
+.resort-listing-copy h3 { margin:7px 0 5px; font-size:19px; }
+.resort-listing-copy p { color:var(--ink-soft); font-size:13px; margin:0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.resort-amenities { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
+.resort-amenities span { background:#f1f5f1; color:#47625a; border-radius:999px; padding:5px 8px; font-size:10px; }
+.resort-unit-summary { border-top:1px solid var(--line-soft); margin-top:14px; padding-top:11px; color:var(--ink-soft); font-size:12px; font-weight:600; }
+.resort-loading,.resort-error { padding:20px; border-radius:14px; background:#fff; color:var(--ink-soft); }
+.resort-error { color:#a33; }
+@media (max-width:900px) { .resort-listing-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .resort-hero-art { min-height:220px; } }
+@media (max-width:620px) { .resort-search-form { align-items:stretch; flex-direction:column; } .resort-search-form .new-btn { width:100%; justify-content:center; } .resort-listing-grid { grid-template-columns:1fr; } .resort-listing-image { height:210px; } .resort-page-hero { gap:18px; } }
+
+
+/* Events & Venues module */
+.module-events { background: linear-gradient(145deg, #fff0e8, #fffaf1); }
+.events-page { padding-bottom: 44px; }
+.events-hero-art { background-image: linear-gradient(180deg, rgba(35,20,40,.04), rgba(35,20,40,.45)), url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80'); }
+.events-service-grid { width:min(1180px,calc(100% - 32px)); margin:22px auto 30px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.events-service-card { padding:20px; border:1px solid var(--line); border-radius:18px; background:#fff; box-shadow:0 8px 24px rgba(15,61,57,.05); }
+.events-service-card > span { font-size:28px; }
+.events-service-card h2 { margin:10px 0 6px; font-size:17px; }
+.events-service-card p { margin:0; color:var(--ink-soft); font-size:13px; line-height:1.55; }
+.events-enquiry-panel { width:min(920px,calc(100% - 32px)); margin:0 auto; padding:24px; border:1px solid var(--line); border-radius:22px; background:#fff; box-shadow:var(--shadow-soft); }
+.events-enquiry-panel .dashboard-panel-heading { margin-bottom:18px; }
+.events-enquiry-panel .dashboard-panel-heading h2 { margin:7px 0 5px; font-size:24px; }
+.events-enquiry-panel .dashboard-panel-heading p { margin:0; color:var(--ink-soft); font-size:13px; }
+.events-enquiry-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.events-enquiry-form label { display:grid; gap:6px; color:var(--ink); font-size:12px; font-weight:700; }
+.events-enquiry-form input,.events-enquiry-form select,.events-enquiry-form textarea { width:100%; min-width:0; box-sizing:border-box; border:1px solid var(--line); border-radius:10px; padding:11px 12px; background:#fff; color:var(--ink); font:inherit; font-size:13px; }
+.events-enquiry-form input:focus,.events-enquiry-form select:focus,.events-enquiry-form textarea:focus { outline:2px solid rgba(20,120,85,.18); border-color:var(--teal-bright); }
+.events-form-wide { grid-column:1/-1; }
+.events-payment-note { padding:14px; border-radius:12px; background:#f4f8f4; color:var(--ink); }
+.events-payment-note p { margin:5px 0 0; color:var(--ink-soft); font-size:12px; line-height:1.55; }
+@media(max-width:900px) { .events-service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:620px) { .events-service-grid { grid-template-columns:1fr 1fr; gap:9px; width:calc(100% - 24px); } .events-service-card { padding:14px; } .events-service-card h2 { font-size:14px; } .events-service-card p { font-size:11px; } .events-enquiry-panel { width:calc(100% - 24px); padding:16px; } .events-enquiry-form { grid-template-columns:1fr; gap:12px; } .events-form-wide { grid-column:auto; } }

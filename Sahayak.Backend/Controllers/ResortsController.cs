@@ -1,0 +1,176 @@
+using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Sahayak.Backend.Data;
+using Sahayak.Backend.Models;
+
+namespace Sahayak.Backend.Controllers;
+
+[ApiController]
+[Route("api/resorts")]
+public class ResortsController(SahayakContext db) : ControllerBase
+{
+    private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    private bool IsAdmin => User.HasClaim("admin", "true");
+
+    [HttpGet]
+    public async Task<IActionResult> Browse([FromQuery] string? city, [FromQuery] string? type, [FromQuery] string? search)
+    {
+        var query = db.ResortListings.AsNoTracking().Where(x => x.Status == "Published");
+        if (!string.IsNullOrWhiteSpace(city)) query = query.Where(x => x.City.ToLower().Contains(city.Trim().ToLower()) || x.Locality.ToLower().Contains(city.Trim().ToLower()));
+        if (!string.IsNullOrWhiteSpace(type)) query = query.Where(x => x.AccommodationType == type);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(x => x.Name.ToLower().Contains(term) || x.City.ToLower().Contains(term) || x.Locality.ToLower().Contains(term));
+        }
+        var rows = await query.OrderByDescending(x => x.CreatedAt).Take(100)
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.AmenitiesJson,
+                Units = x.Units.Where(u => u.Status == "Active").Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson }).ToList() })
+            .ToListAsync();
+        return Ok(rows);
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> Details(int id)
+    {
+        var resort = await db.ResortListings.AsNoTracking()
+            .Where(x => x.Id == id && x.Status == "Published")
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.AmenitiesJson,
+                Units = x.Units.Where(u => u.Status == "Active").Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson }).ToList() })
+            .SingleOrDefaultAsync();
+        return resort == null ? NotFound() : Ok(resort);
+    }
+
+    [Authorize]
+    [HttpGet("mine")]
+    public async Task<IActionResult> Mine()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var rows = await db.ResortListings.AsNoTracking().Where(x => x.OwnerFirebaseUid == uid)
+            .OrderByDescending(x => x.UpdatedAt)
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.City, x.Locality, x.Status, x.CreatedAt, x.UpdatedAt,
+                UnitCount = x.Units.Count })
+            .ToListAsync();
+        return Ok(rows);
+    }
+
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] CreateResortListingDto dto)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var owner = await db.MarketplaceUsers.Include(x => x.Roles).SingleOrDefaultAsync(x => x.FirebaseUid == uid);
+        if (owner == null || !owner.Roles.Any(x => x.Role == "Seller" || x.Role == "Agent")) return Forbid();
+        if (owner.SellerVerificationStatus != "Verified" || owner.SellerStatus != "Active")
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Your Seller or Agent account must be verified and active before submitting a resort listing." });
+        if (!ValidAccommodationType(dto.AccommodationType)) return BadRequest("Choose Resort, Homestay, Cottage or Villa.");
+        if (dto.ImageUrls.Count > 20 || dto.Amenities.Count > 40) return BadRequest("A listing can include up to 20 photos and 40 amenities.");
+        var listing = new ResortListing
+        {
+            ReferenceId = "ST-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
+            OwnerFirebaseUid = uid, Name = dto.Name.Trim(), AccommodationType = dto.AccommodationType,
+            Description = dto.Description?.Trim() ?? "", City = dto.City.Trim(), Locality = dto.Locality.Trim(),
+            Address = dto.Address?.Trim() ?? "", Latitude = dto.Latitude, Longitude = dto.Longitude,
+            ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls),
+            AmenitiesJson = System.Text.Json.JsonSerializer.Serialize(dto.Amenities),
+            Status = "Pending"
+        };
+        db.ResortListings.Add(listing);
+        await db.SaveChangesAsync();
+        return CreatedAtAction(nameof(Details), new { id = listing.Id }, new { listing.Id, listing.ReferenceId, listing.Status });
+    }
+
+    [Authorize]
+    [HttpPost("{id:int}/units")]
+    public async Task<IActionResult> AddUnit(int id, [FromBody] CreateResortUnitDto dto)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var listing = await db.ResortListings.SingleOrDefaultAsync(x => x.Id == id && x.OwnerFirebaseUid == uid);
+        if (listing == null) return NotFound();
+        if (listing.Status == "Rejected") return BadRequest("Update the resort listing with the administrator before adding accommodation units.");
+        if (dto.ImageUrls.Count > 12) return BadRequest("A room or unit can include up to 12 photos.");
+        var unit = new ResortAccommodationUnit
+        {
+            ResortListingId = id, Name = dto.Name.Trim(), UnitType = dto.UnitType.Trim(),
+            Description = dto.Description?.Trim() ?? "", MaxGuests = dto.MaxGuests,
+            TotalUnits = dto.TotalUnits, BasePricePerNight = dto.BasePricePerNight,
+            ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls)
+        };
+        db.ResortAccommodationUnits.Add(unit);
+        await db.SaveChangesAsync();
+        return Ok(new { unit.Id, unit.ResortListingId, unit.Name, unit.Status });
+    }
+
+    [Authorize]
+    [HttpGet("admin")]
+    public async Task<IActionResult> AdminList([FromQuery] string? status)
+    {
+        if (!IsAdmin) return Forbid();
+        var query = db.ResortListings.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(status) && status != "All") query = query.Where(x => x.Status == status);
+        var rows = await query.OrderByDescending(x => x.CreatedAt).Take(200)
+            .Select(x => new { x.Id, x.ReferenceId, x.OwnerFirebaseUid, x.Name, x.AccommodationType, x.City, x.Locality, x.Status, x.CreatedAt, x.UpdatedAt, UnitCount = x.Units.Count })
+            .ToListAsync();
+        return Ok(rows);
+    }
+
+    [Authorize]
+    [HttpPut("admin/{id:int}/moderation")]
+    public async Task<IActionResult> Moderate(int id, [FromBody] ModerateResortDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (dto.Status != "Published" && dto.Status != "Rejected" && dto.Status != "NeedsChanges")
+            return BadRequest("Unsupported resort moderation status.");
+        var listing = await db.ResortListings.FindAsync(id);
+        if (listing == null) return NotFound();
+        listing.Status = dto.Status;
+        listing.UpdatedAt = DateTime.UtcNow;
+        db.AdminActivityLogs.Add(new AdminActivityLog
+        {
+            ActorFirebaseUid = FirebaseUid ?? "admin",
+            Action = "Moderated resort listing",
+            EntityType = "ResortListing",
+            EntityId = listing.Id.ToString(),
+            Summary = $"Resort {listing.ReferenceId} changed to {dto.Status}",
+            CreatedAt = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+        return Ok(new { listing.Id, listing.ReferenceId, listing.Status, listing.UpdatedAt });
+    }
+
+    private static bool ValidAccommodationType(string value) =>
+        new[] { "Resort", "Homestay", "Cottage", "Villa" }.Contains(value, StringComparer.OrdinalIgnoreCase);
+}
+
+public class CreateResortListingDto
+{
+    [Required, MaxLength(160)] public string Name { get; set; } = "";
+    [Required, MaxLength(24)] public string AccommodationType { get; set; } = "Resort";
+    [MaxLength(3000)] public string? Description { get; set; }
+    [Required, MaxLength(160)] public string City { get; set; } = "";
+    [Required, MaxLength(160)] public string Locality { get; set; } = "";
+    [MaxLength(500)] public string? Address { get; set; }
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+    public List<string> ImageUrls { get; set; } = new();
+    public List<string> Amenities { get; set; } = new();
+}
+
+public class CreateResortUnitDto
+{
+    [Required, MaxLength(120)] public string Name { get; set; } = "";
+    [Required, MaxLength(24)] public string UnitType { get; set; } = "Room";
+    [MaxLength(1200)] public string? Description { get; set; }
+    [Range(1, 30)] public int MaxGuests { get; set; } = 2;
+    [Range(1, 500)] public int TotalUnits { get; set; } = 1;
+    [Range(typeof(decimal), "0.01", "9999999")] public decimal BasePricePerNight { get; set; }
+    public List<string> ImageUrls { get; set; } = new();
+}
+
+public class ModerateResortDto { [Required] public string Status { get; set; } = ""; }
