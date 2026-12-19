@@ -10,7 +10,7 @@ namespace Sahayak.Backend.Controllers;
 
 [ApiController]
 [Route("api/land-buyer-requirements")]
-public class LandBuyerRequirementsController(SahayakContext db, IWhatsAppAdminNotifier whatsapp) : ControllerBase
+public class LandBuyerRequirementsController(SahayakContext db, IWhatsAppAdminNotifier whatsAppNotifier) : ControllerBase
 {
     private bool IsAdmin => User.HasClaim("admin", "true");
 
@@ -57,7 +57,7 @@ public class LandBuyerRequirementsController(SahayakContext db, IWhatsAppAdminNo
         });
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        await whatsapp.SendAsync("New buyer enquiry", $"{item.Name} submitted a property requirement for {item.LandType} in {item.PreferredLocation}.", item.ReferenceId);
+        await whatsAppNotifier.SendAsync("New buyer enquiry", $"{item.Name} submitted a property requirement for {item.LandType} in {item.PreferredLocation}.", item.ReferenceId);
         return Created("/api/land-buyer-requirements/" + item.Id, new { item.Id, item.ReferenceId, item.Status, item.CreatedAt });
     }
 
