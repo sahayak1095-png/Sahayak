@@ -26,7 +26,7 @@ public sealed class TelegramAdminNotifier(HttpClient http, IConfiguration config
         var text = $"🔔 Saha-yak Admin Alert\n\n{Limit(title, 120)}\n{Limit(message, 2500)}\nReference: {Limit(referenceId ?? "—", 80)}";
         try
         {
-            var endpoint = $"https://api.telegram.org/bot{Uri.EscapeDataString(token)}/sendMessage";
+            var endpoint = $"https://api.telegram.org/bot{token}/sendMessage";
             using var response = await http.PostAsJsonAsync(endpoint, new
             {
                 chat_id = chatId,
