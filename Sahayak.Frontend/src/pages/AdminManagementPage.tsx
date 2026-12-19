@@ -221,10 +221,7 @@ export default function AdminManagementPage() {
             {item.status === 'New' || item.status === 'Checking availability' ? <input aria-label="Confirmed booking amount" type="number" min="1" placeholder="Confirmed amount ₹" onBlur={async e=>{const amount=Number(e.target.value);if(!amount)return;setBusyEventId(item.id);try{const updated=await eventEnquiriesAPI.updateAdmin(item.id,item.status,amount);setEventEnquiries(rows=>rows.map(row=>row.id===item.id?updated:row));}catch(cause){setError(cause instanceof Error?cause.message:'Unable to save amount.')}finally{setBusyEventId(null)}}}/> : null}
           </div>
         </article>)}</div>}
-      </div> : null}
-
-      
-{section === 'overview' ? <>
+      </div> : section === 'overview' ? <>
         {loading && <p className="dashboard-empty">Loading admin overview…</p>}
         <div className="admin-overview-intro">
           <div><h2>Operations overview</h2><p>A live snapshot of Saha-yak marketplace activity and items waiting for review.</p></div>
