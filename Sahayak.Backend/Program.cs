@@ -223,6 +223,10 @@ app.UseHttpsRedirection();
 app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Notify the admin after backend mutations complete. Read-only API traffic is
+// intentionally excluded to avoid noisy polling/listing alerts.
+app.UseMiddleware<Sahayak.Backend.Middleware.TelegramBackendActivityMiddleware>();
 app.MapControllers();
 
 app.MapGet("/", () => Results.Ok(new { status = "Sahayak backend is running", api = "/api" }));

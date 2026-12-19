@@ -70,6 +70,19 @@ export async function sendPhoneVerification(phone: string) {
 export async function verifyPhoneCode(code: string) {
   if (!confirmation) throw new Error('Please request a new verification code first.')
   const result = await confirmation.confirm(code)
+  // Firebase authentication completes client-side; report successful login
+  // without ever transmitting or logging the OTP.
+  try {
+    const rawApiBase = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || (import.meta.env.DEV ? 'http://localhost:4000' : 'https://api.saha-yak.in')
+    const apiBase = rawApiBase.replace(/\/+$|\/api$/, '')
+    const idToken = await result.user.getIdToken()
+    await fetch(`${apiBase}/api/auth-events/login`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${idToken}` }
+    })
+  } catch {
+    // Telegram notification is best-effort and must not block sign-in.
+  }
   confirmation = null
   if (verifier) {
     await verifier.clear()
