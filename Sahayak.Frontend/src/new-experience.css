@@ -5954,3 +5954,7 @@ img[loading="lazy"] {
 .admin-notification-item:hover{background:var(--surface-soft,#f7f8fa)}
 .admin-notification-shortcut{position:relative}
 .admin-notification-shortcut b{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:5px;padding:0 5px;border-radius:20px;background:#d92d20;color:#fff;font-size:11px}
+
+.resort-customer-payment{display:grid;gap:7px;margin-top:9px;max-width:220px}
+.resort-customer-payment .resort-payment-qr{width:150px}
+.resort-customer-payment input{min-width:0;width:100%;padding:8px;border:1px solid var(--border,#d8dce3);border-radius:8px}
