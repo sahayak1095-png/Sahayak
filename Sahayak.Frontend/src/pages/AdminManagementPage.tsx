@@ -190,6 +190,7 @@ export default function AdminManagementPage() {
           <div><span>⌕</span><small>New leads</small><b>{buyerEnquiries.filter(item => item.status === 'New').length}</b></div>
         </div>
       </section>
+      <div className="admin-workspace-layout">
       <nav className="admin-navigation" aria-label="Admin tools">
         {adminNavigation.map(group => <section className="admin-navigation-group" key={group.title}>
           <h2>{group.title}</h2>
@@ -349,6 +350,7 @@ export default function AdminManagementPage() {
       </div>
       <p className="dashboard-note">Account actions are saved to the Saha-yak backend. Only authenticated users with the trusted Firebase admin claim can access these endpoints.</p>
       </>}
+      </div>
       </div>
     </div>
   </section>
