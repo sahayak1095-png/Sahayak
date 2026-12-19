@@ -30,12 +30,13 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
     let active = true
     setLoading(true)
     setError('')
-    resortsAPI.browse({ city: selectedLocation, type, search })
+    // Show every admin-published stay by default; location is used only when the customer searches.
+    resortsAPI.browse({ type, search })
       .then(rows => { if (active) setItems(rows) })
       .catch(err => { if (active) setError(err instanceof Error ? err.message : 'Unable to load stays right now.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [selectedLocation, type, search])
+  }, [type, search])
 
   const visibleItems = waterActivitiesOnly ? items.filter(item => {
     try {
