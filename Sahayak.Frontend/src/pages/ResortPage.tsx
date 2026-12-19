@@ -73,7 +73,7 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
         </div>
         {loading && <div className="resort-loading" role="status">Finding available stays…</div>}
         {!loading && error && <div className="resort-error" role="alert">{error}</div>}
-        {!loading && !error && visible.length > 0 && <div className="resort-listing-grid">
+        {!loading && !error && items.length > 0 && <div className="resort-listing-grid">
           {items.map(item => {
             const image = firstImage(item.imagesJson)
             let amenities: string[] = []
@@ -84,7 +84,7 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
             </article>
           })}
         </div>}
-        {!loading && !error && visible.length === 0 && <EmptyState title={kn ? 'ಇನ್ನೂ ವಾಸ್ತವ್ಯಗಳು ಲಭ್ಯವಿಲ್ಲ' : 'No stays listed here yet'} description={kn ? 'ಬೇರೆ ಸ್ಥಳ ಅಥವಾ ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Try another location or accommodation type. New resort and homestay listings will appear here after approval.'} actionLabel={kn ? 'ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ' : 'Clear filters'} onAction={() => { setSearch(''); setSearchInput(''); setType('') }} />}
+        {!loading && !error && items.length === 0 && <EmptyState title={kn ? 'ಇನ್ನೂ ವಾಸ್ತವ್ಯಗಳು ಲಭ್ಯವಿಲ್ಲ' : 'No stays listed here yet'} description={kn ? 'ಬೇರೆ ಸ್ಥಳ ಅಥವಾ ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Try another location or accommodation type. New resort and homestay listings will appear here after approval.'} actionLabel={kn ? 'ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ' : 'Clear filters'} onAction={() => { setSearch(''); setSearchInput(''); setType('') }} />}
       </section>
     </div>
   )
