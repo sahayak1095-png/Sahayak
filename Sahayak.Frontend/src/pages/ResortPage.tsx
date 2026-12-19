@@ -10,7 +10,9 @@ const accommodationTypes = [
   { value: '', label: 'All stays' },
   { value: 'Resort', label: 'Resorts' },
   { value: 'Homestay', label: 'Homestays' },
+  { value: 'Beach Stay', label: 'Beach Stays' },
   { value: 'Cottage', label: 'Cottages' },
+  { value: 'Tent', label: 'Tents' },
   { value: 'Villa', label: 'Villas' }
 ]
 
@@ -94,7 +96,7 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
         <div className="page-hero-content">
           <span className="new-eyebrow"><i />{kn ? 'ವಾಸ್ತವ್ಯ ಮತ್ತು ರಜೆ' : 'STAYS, GETAWAYS & EXPERIENCES'}</span>
           <h1>{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ವಾಸ್ತವ್ಯವನ್ನು ಹುಡುಕಿ.' : 'Find your next place to stay.'}</h1>
-          <p>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು, ಹೋಂಸ್ಟೇಗಳು, ಕಾಟೇಜ್‌ಗಳು, ವಿಲ್ಲಾಗಳು ಮತ್ತು ಲಭ್ಯವಿರುವ ಜಲ ಚಟುವಟಿಕೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Discover resorts, homestays, cottages and villas, with water experiences and outdoor activities where available.'}</p>
+          <p>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು, ಹೋಂಸ್ಟೇಗಳು, ಬೀಚ್ ಸ್ಟೇಗಳು, ಕಾಟೇಜ್‌ಗಳು, ಟೆಂಟ್ ಸ್ಟೇಗಳು, ವಿಲ್ಲಾಗಳು ಮತ್ತು ಜಲ ಚಟುವಟಿಕೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Discover resorts, homestays, beach stays, cottages, tent stays and villas, with water experiences and outdoor activities where available.'}</p>
           <form className="resort-search-form" onSubmit={submitSearch}>
             <label className="new-search"><VisualIcon name="search" size={20} /><input value={searchInput} onChange={event => setSearchInput(event.target.value)} placeholder={kn ? 'ಸ್ಥಳ ಅಥವಾ ವಾಸ್ತವ್ಯದ ಹೆಸರನ್ನು ಹುಡುಕಿ' : 'Search a place or stay name'} /></label>
             <button className="new-btn new-btn-primary" type="submit">{kn ? 'ಹುಡುಕಿ' : 'Search'} <VisualIcon name="arrow" size={17} /></button>
