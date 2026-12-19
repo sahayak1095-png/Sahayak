@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { liveUpdatesAPI, type LiveUpdate, type ManageLiveUpdateInput } from '../services/api'
+import { isValidHttpUrl } from '../services/formValidation'
 
 function AdminUpdateImage({ src }: { src: string }) {
   const [failed, setFailed] = useState(false)
@@ -35,7 +36,14 @@ export default function AdminLiveUpdatesPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const submit = async (event: FormEvent) => {
-    event.preventDefault(); setSaving(true); setError(''); setNotice('')
+    event.preventDefault()
+    const title = form.title.trim()
+    const description = form.description.trim()
+    if (title.length < 3) { setError('Title must contain at least 3 characters.'); return }
+    if (description.length < 5) { setError('Description must contain at least 5 characters.'); return }
+    if (!['Announcement', 'Property', 'Services', 'Offer', 'Platform news'].includes(form.category)) { setError('Choose a valid update category.'); return }
+    if (!isValidHttpUrl(form.imageUrl) || !isValidHttpUrl(form.linkUrl)) { setError('Image and button links must be valid HTTP or HTTPS URLs.'); return }
+    setSaving(true); setError(''); setNotice('')
     try {
       await liveUpdatesAPI.save(form, editingId)
       setNotice(editingId ? 'Live update saved.' : 'Live update created.')
@@ -63,8 +71,8 @@ export default function AdminLiveUpdatesPage() {
     {notice && <div className="dashboard-success" role="status">{notice}</div>}
     <form onSubmit={submit} style={{ display: 'grid', gap: 14, margin: '18px 0 26px', padding: 18, borderRadius: 16, background: 'var(--surface-soft, rgba(20,80,70,.045))', border: '1px solid var(--line-soft)' }}>
       <h3 style={{ margin: 0 }}>{editingId ? 'Edit live update' : 'Create a live update'}</h3>
-      <label style={{ display: 'grid', gap: 6 }}>Title<input required maxLength={140} value={form.title} onChange={e => setForm(v => ({ ...v, title: e.target.value }))} placeholder="e.g. New properties added this week" /></label>
-      <label style={{ display: 'grid', gap: 6 }}>Description<textarea required maxLength={1200} rows={3} value={form.description} onChange={e => setForm(v => ({ ...v, description: e.target.value }))} placeholder="Write a short update for visitors…" /></label>
+      <label style={{ display: 'grid', gap: 6 }}>Title<input required minLength={3} maxLength={140} value={form.title} onChange={e => setForm(v => ({ ...v, title: e.target.value }))} placeholder="e.g. New properties added this week" /></label>
+      <label style={{ display: 'grid', gap: 6 }}>Description<textarea required minLength={5} maxLength={1200} rows={3} value={form.description} onChange={e => setForm(v => ({ ...v, description: e.target.value }))} placeholder="Write a short update for visitors…" /></label>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(210px,1fr))', gap: 12 }}>
         <label style={{ display: 'grid', gap: 6 }}>Category<select value={form.category} onChange={e => setForm(v => ({ ...v, category: e.target.value }))}>{['Announcement', 'Property', 'Services', 'Offer', 'Platform news'].map(x => <option key={x}>{x}</option>)}</select></label>
         <label style={{ display: 'grid', gap: 6 }}>Image URL (optional)<input type="url" value={form.imageUrl} onChange={e => setForm(v => ({ ...v, imageUrl: e.target.value }))} placeholder="https://…" /></label>
