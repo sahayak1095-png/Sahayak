@@ -27,7 +27,7 @@ export default function AdminResortsPage() {
   }, [])
   useEffect(() => { void load() }, [load])
 
-  const update = (key: keyof AdminResortInput, value: unknown) => setForm(current => ({ ...current, [key]: value }))
+  const update = <K extends keyof AdminResortInput>(key: K, value: AdminResortInput[K]) => setForm(current => ({ ...current, [key]: value }))
   const reset = () => { setForm(blank); setEditingId(undefined); setAmenityText(''); setRoomName(''); setRoomPrice('') }
 
   const addMedia = async (files: FileList | null, kind: 'image' | 'video') => {
@@ -37,7 +37,7 @@ export default function AdminResortsPage() {
       setUploading(file.name)
       try {
         const url = await resortsAPI.uploadAdminMedia(file)
-        update(kind === 'image' ? 'imageUrls' : 'videoUrls', [...(kind === 'image' ? form.imageUrls : form.videoUrls), url])
+        setForm(current => ({ ...current, [kind === 'image' ? 'imageUrls' : 'videoUrls']: [...(kind === 'image' ? current.imageUrls : current.videoUrls), url] }))
       } catch (cause) { setError(cause instanceof Error ? cause.message : 'Media upload failed.') }
       finally { setUploading('') }
     }
