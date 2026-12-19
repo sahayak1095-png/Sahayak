@@ -756,6 +756,19 @@ export const dashboardAPI = {
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to update property listing.');
     return response.json() as Promise<{ id: number; referenceId: string; status: string; updatedAt: string }>;
   }
+  ,
+  removeAdminProperty: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/admin/records/property-listings/${id}`, { method: 'DELETE', headers: await authHeaders() });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to delete property listing.');
+  },
+  removeAdminPropertyEnquiry: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/admin/records/property-enquiries/${id}`, { method: 'DELETE', headers: await authHeaders() });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to delete property enquiry.');
+  },
+  removeAdminPropertyVisit: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/admin/records/property-visits/${id}`, { method: 'DELETE', headers: await authHeaders() });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to delete property visit.');
+  }
 };
 
 
