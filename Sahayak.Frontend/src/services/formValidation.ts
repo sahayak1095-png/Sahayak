@@ -3,7 +3,8 @@ export const digitsOnly = (value: string) => value.replace(/\D/g, '')
 
 export function isValidIndianMobile(value: string): boolean {
   const digits = digitsOnly(value)
-  return /^[6-9]\d{9}$/.test(digits.slice(-10)) && digits.length >= 10 && digits.length <= 12
+  return (digits.length === 10 && /^[6-9]\d{9}$/.test(digits)) ||
+    (digits.length === 12 && digits.startsWith('91') && /^[6-9]\d{9}$/.test(digits.slice(2)))
 }
 
 export function isValidPinCode(value: string): boolean {
