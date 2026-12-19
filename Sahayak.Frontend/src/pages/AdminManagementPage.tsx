@@ -233,6 +233,13 @@ export default function AdminManagementPage() {
                 {['New','Checking availability','Available','Not available','Awaiting payment','Cancelled'].map(s=><option key={s}>{s}</option>)}
               </select>
               {(item.status === 'New' || item.status === 'Checking availability') && <input aria-label="Confirmed booking amount" type="number" min="1" placeholder="Booking amount ₹" onBlur={async e=>{const amount=Number(e.target.value);if(!amount)return;setBusyEventId(item.id);try{const updated=await eventEnquiriesAPI.updateAdmin(item.id,item.status,amount);setEventEnquiries(rows=>rows.map(row=>row.id===item.id?updated:row));}catch(cause){setError(cause instanceof Error?cause.message:'Unable to save amount.')}finally{setBusyEventId(null)}}}/>}
+              <button type="button" className="new-btn new-btn-secondary" disabled={busyEventId === item.id || item.status === 'Awaiting payment'} onClick={async () => {
+                if (!window.confirm('Delete event enquiry ' + item.referenceId + '? This cannot be undone.')) return
+                setBusyEventId(item.id)
+                try { await eventEnquiriesAPI.removeAdmin(item.id); setEventEnquiries(rows => rows.filter(row => row.id !== item.id)); setNotice('Event enquiry deleted.') }
+                catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete event enquiry.') }
+                finally { setBusyEventId(null) }
+              }}>Delete</button>
             </td>
           </tr>)}</tbody>
         </table></div>}
@@ -333,6 +340,13 @@ export default function AdminManagementPage() {
                 catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update enquiry status.') }
                 finally { setBusyEnquiryId(null) }
               }}><option value="New">New</option><option value="Contacted">Contacted</option><option value="Interested">Interested</option><option value="Closed">Closed</option></select>
+              <button type="button" className="new-btn new-btn-secondary" disabled={busyEnquiryId === item.id} onClick={async () => {
+                if (!window.confirm('Delete buyer enquiry ' + item.referenceId + '? This cannot be undone.')) return
+                setBusyEnquiryId(item.id); setError(''); setNotice('')
+                try { await landBuyerRequirementsAPI.removeAdmin(item.id); setBuyerEnquiries(rows => rows.filter(row => row.id !== item.id)); setNotice('Buyer enquiry deleted.') }
+                catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete buyer enquiry.') }
+                finally { setBusyEnquiryId(null) }
+              }}>Delete</button>
             </div>
           </article>)}</div> : <div className="dashboard-empty"><b>No buyer enquiries yet</b><p>New submissions from the homepage form will appear here.</p></div>}
         </div>
