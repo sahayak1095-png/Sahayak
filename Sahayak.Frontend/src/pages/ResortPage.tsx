@@ -4,6 +4,7 @@ import VisualIcon from '../components/VisualIcon'
 import EmptyState from '../components/EmptyState'
 import ResortBookingForm from '../components/ResortBookingForm'
 import { eventEnquiriesAPI, resortsAPI, type ResortListing } from '../services/api'
+import { isValidIndianMobile, isValidDateRange, isPositiveNumber, getLocalDateString } from '../services/formValidation'
 
 interface ResortPageProps { selectedLocation: string }
 
@@ -89,10 +90,54 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
         {generalEnquiryOpen && <section className="resort-enquiry-panel general-stay-enquiry"><h3>Find a stay that suits your trip</h3><p>This enquiry is for any stay on Saha-yak, not a specific property.</p>
           {generalEnquiryMessage && <div className="resort-enquiry-success" role="status">{generalEnquiryMessage}</div>}
           {generalEnquiryError && <div className="resort-error" role="alert">{generalEnquiryError}</div>}
-          <form className="resort-enquiry-grid" onSubmit={async event => { event.preventDefault(); const form=event.currentTarget; const data=new FormData(form); setGeneralEnquiryBusy(true); setGeneralEnquiryError(''); setGeneralEnquiryMessage(''); try { const result=await eventEnquiriesAPI.create({name:String(data.get('name')||'').trim(),phone:String(data.get('phone')||'').trim(),eventCategory:'Stay / Accommodation',eventType:String(data.get('stayType')||'Any stay'),eventDate:String(data.get('checkIn')||''),eventTime:'Flexible',location:String(data.get('location')||'').trim(),guestCount:Number(data.get('guests'))||undefined,budget:Number(data.get('budget'))||undefined,details:'Stay enquiry. Check-out: '+String(data.get('checkOut')||'')+'. Rooms: '+String(data.get('rooms')||'1')+'. Requirements: '+String(data.get('details')||'')}); setGeneralEnquiryMessage('Your stay enquiry was submitted. Our team will contact you. Reference: '+result.referenceId); form.reset(); } catch(cause) { setGeneralEnquiryError(cause instanceof Error?cause.message:'Unable to submit enquiry.'); } finally { setGeneralEnquiryBusy(false); } }}>
-            <label>Your name<input name="name" required maxLength={100}/></label><label>Mobile number<input name="phone" required type="tel" inputMode="tel" maxLength={20}/></label>
-            <label>Stay type<select name="stayType"><option>Any stay</option><option>Resort</option><option>Homestay</option><option>Beach Stay</option><option>Cottage</option><option>Tent</option><option>Villa</option></select></label><label>Preferred location<input name="location" required defaultValue={selectedLocation} maxLength={180}/></label>
-            <label>Check-in<input name="checkIn" type="date" required/></label><label>Check-out<input name="checkOut" type="date" required/></label><label>Guests<input name="guests" type="number" min="1" max="100" defaultValue="2"/></label><label>Rooms<input name="rooms" type="number" min="1" max="30" defaultValue="1"/></label><label>Budget (₹, optional)<input name="budget" type="number" min="1"/></label><label className="resort-enquiry-wide">Additional requirements<textarea name="details" rows={3} maxLength={1500}/></label>
+          <form className="resort-enquiry-grid" onSubmit={async event => {
+            event.preventDefault()
+            const form = event.currentTarget
+            const data = new FormData(form)
+            const name = String(data.get('name') || '').trim()
+            const phone = String(data.get('phone') || '').trim()
+            const location = String(data.get('location') || '').trim()
+            const checkIn = String(data.get('checkIn') || '')
+            const checkOut = String(data.get('checkOut') || '')
+            const guests = String(data.get('guests') || '2')
+            const rooms = String(data.get('rooms') || '1')
+            const budget = String(data.get('budget') || '')
+            const details = String(data.get('details') || '').trim()
+            if (name.length < 2) { setGeneralEnquiryError('Enter your full name (at least 2 characters).'); return }
+            if (!isValidIndianMobile(phone)) { setGeneralEnquiryError('Enter a valid 10-digit Indian mobile number.'); return }
+            if (location.length < 2) { setGeneralEnquiryError('Enter your preferred stay location.'); return }
+            if (!isValidDateRange(checkIn, checkOut)) { setGeneralEnquiryError('Choose a valid check-in date and a check-out date after check-in.'); return }
+            if (!Number.isInteger(Number(guests)) || Number(guests) < 1 || Number(guests) > 100) { setGeneralEnquiryError('Guests must be between 1 and 100.'); return }
+            if (!Number.isInteger(Number(rooms)) || Number(rooms) < 1 || Number(rooms) > 30) { setGeneralEnquiryError('Rooms must be between 1 and 30.'); return }
+            if (budget && (!isPositiveNumber(budget) || Number(budget) > 100000000)) { setGeneralEnquiryError('Enter a valid budget up to ₹10 crore.'); return }
+            if (details.length > 1500) { setGeneralEnquiryError('Additional requirements must be 1,500 characters or fewer.'); return }
+            setGeneralEnquiryBusy(true)
+            setGeneralEnquiryError('')
+            setGeneralEnquiryMessage('')
+            try {
+              const result = await eventEnquiriesAPI.create({
+                name, phone, eventCategory: 'Stay / Accommodation',
+                eventType: String(data.get('stayType') || 'Any stay'),
+                eventDate: checkIn, eventTime: 'Flexible', location,
+                guestCount: Number(guests), budget: budget ? Number(budget) : undefined,
+                details: 'Stay enquiry. Check-out: ' + checkOut + '. Rooms: ' + rooms + '. Requirements: ' + details
+              })
+              setGeneralEnquiryMessage('Your stay enquiry was submitted. Our team will contact you. Reference: ' + result.referenceId)
+              form.reset()
+            } catch (cause) {
+              setGeneralEnquiryError(cause instanceof Error ? cause.message : 'Unable to submit enquiry. Please check your details and try again.')
+            } finally { setGeneralEnquiryBusy(false) }
+          }}>
+            <label>Your name<input name="name" required minLength={2} maxLength={100} autoComplete="name"/></label>
+            <label>Mobile number<input name="phone" required type="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" minLength={10} maxLength={10} autoComplete="tel"/></label>
+            <label>Stay type<select name="stayType"><option>Any stay</option><option>Resort</option><option>Homestay</option><option>Beach Stay</option><option>Cottage</option><option>Tent</option><option>Villa</option></select></label>
+            <label>Preferred location<input name="location" required minLength={2} defaultValue={selectedLocation} maxLength={180}/></label>
+            <label>Check-in<input name="checkIn" type="date" required min={getLocalDateString()}/></label>
+            <label>Check-out<input name="checkOut" type="date" required min={getLocalDateString()}/></label>
+            <label>Guests<input name="guests" type="number" min="1" max="100" step="1" defaultValue="2"/></label>
+            <label>Rooms<input name="rooms" type="number" min="1" max="30" step="1" defaultValue="1"/></label>
+            <label>Budget (₹, optional)<input name="budget" type="number" min="1" max="100000000" step="1"/></label>
+            <label className="resort-enquiry-wide">Additional requirements<textarea name="details" rows={3} maxLength={1500}/></label>
             <div className="resort-enquiry-wide"><button className="new-btn new-btn-primary" type="submit" disabled={generalEnquiryBusy}>{generalEnquiryBusy?'Submitting…':'Submit stay enquiry →'}</button></div>
           </form></section>}
         <div className="resort-type-filters" aria-label="Accommodation type">
