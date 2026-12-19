@@ -3,6 +3,7 @@ import { adminNotificationsAPI, type AdminNotification } from '../services/api'
 
 const destination: Record<string, string> = {
   BuyerEnquiry: 'buyer-enquiries',
+  UserRegistration: 'users',
   EventEnquiry: 'event-enquiries',
   ResortEnquiry: 'resort-enquiries',
   ResortBooking: 'resort-payments',
