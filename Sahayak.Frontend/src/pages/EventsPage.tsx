@@ -58,7 +58,7 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
         <label>Expected guests<input name="guestCount" type="number" min="1" max="10000" placeholder="Optional" /></label>
         <label>Estimated budget (₹)<input name="budget" type="number" min="1" max="100000000" placeholder="Optional" /></label>
         <label className="events-form-wide">Requirements / details<textarea name="details" required rows={4} maxLength={2000} placeholder="Tell us about the venue, theme, shoot requirements, package or other details…" /></label>
-        <div className="events-form-wide events-payment-note"><b>How booking works</b><p>Submit your enquiry first. Admin will check availability and confirm the booking amount. Once marked available, you can proceed with the 15% advance payment to Saha-yak. The remaining 85% is paid as agreed with the vendor.</p></div>
+        <div className="events-form-wide events-payment-note"><b>How booking works</b><p>Submit your enquiry first. Admin will check availability and confirm the booking amount. Once marked available, the 15% advance amount will be confirmed. Payment checkout will be enabled after the payment gateway is connected; no payment is taken when you submit this enquiry. The remaining 85% is paid as agreed with the vendor.</p></div>
         <div className="events-form-wide"><button className="new-btn new-btn-primary" type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Submit event enquiry'} <span>→</span></button></div>
       </form>
     </section>
