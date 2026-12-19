@@ -61,9 +61,20 @@ export default function AdminServiceRequestsPage() {
     </div>
     {error && <div className="dashboard-alert" role="alert">{error}</div>}
     {loading ? <p className="dashboard-empty">Loading service requests…</p> : visible.length === 0 ? <div className="dashboard-empty"><b>No matching service requests</b><p>New customer bookings will appear here.</p></div> :
-      <div className="dashboard-list">{visible.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
-        <div className="admin-account-info"><b>{item.category} · {item.referenceId}</b><small>{item.name} · {item.phone}</small><small>{item.selectedServices.join(', ')} · {item.area}, {item.city}</small><small>{item.preferredDate || 'No preferred date'} · {item.preferredTime || 'Any time'}</small><small>{item.assignedProviderFirebaseUid ? 'Assigned to ' + (providers.find(p => p.firebaseUid === item.assignedProviderFirebaseUid)?.displayName || 'service provider') : 'Not assigned to a provider yet'}</small></div>
-        <div className="admin-account-controls"><span className={`dashboard-status ${item.status.toLowerCase().replace(/ /g, '-')}`}>{item.status}</span><select aria-label={`Assign provider for ${item.referenceId}`} value={item.assignedProviderFirebaseUid || ''} disabled={busyId === item.id} onChange={e => void assign(item, e.target.value)}><option value="">Assign provider…</option>{providers.filter(p => p.firebaseUid === item.assignedProviderFirebaseUid || (p.verificationStatus === 'Verified' && p.status === 'Active' && p.isAvailable)).map(p => <option key={p.firebaseUid} value={p.firebaseUid}>{p.displayName} · {p.primaryCategory}</option>)}</select><select aria-label={`Update status for ${item.referenceId}`} value={item.status} disabled={busyId === item.id} onChange={e => void update(item, e.target.value)}>{Array.from(new Set([...statuses, item.status])).map(x => <option key={x}>{x}</option>)}</select></div>
-      </article>)}</div>}
+      <div className="admin-data-table-wrap"><table className="admin-data-table">
+        <thead><tr><th>Booking</th><th>Customer</th><th>Service & location</th><th>Schedule</th><th>Assigned provider</th><th>Status & action</th></tr></thead>
+        <tbody>{visible.map(item => <tr key={item.id}>
+          <td><b>{item.referenceId}</b><small>{item.category}</small></td>
+          <td><b>{item.name}</b><small>{item.phone}</small></td>
+          <td><b>{item.selectedServices.join(', ') || item.category}</b><small>{[item.area, item.city].filter(Boolean).join(', ')}</small></td>
+          <td>{item.preferredDate || 'Flexible'}<small>{item.preferredTime || 'Any time'}</small></td>
+          <td>{item.assignedProviderFirebaseUid ? providers.find(p => p.firebaseUid === item.assignedProviderFirebaseUid)?.displayName || 'Service provider' : <span className="admin-table-muted">Not assigned</span>}
+            <select aria-label={`Assign provider for ${item.referenceId}`} value={item.assignedProviderFirebaseUid || ''} disabled={busyId === item.id} onChange={e => void assign(item, e.target.value)}><option value="">Assign provider…</option>{providers.filter(p => p.firebaseUid === item.assignedProviderFirebaseUid || (p.verificationStatus === 'Verified' && p.status === 'Active' && p.isAvailable)).map(p => <option key={p.firebaseUid} value={p.firebaseUid}>{p.displayName} · {p.primaryCategory}</option>)}</select>
+          </td>
+          <td><span className={`dashboard-status ${item.status.toLowerCase().replace(/ /g, '-')}`}>{item.status}</span>
+            <select aria-label={`Update status for ${item.referenceId}`} value={item.status} disabled={busyId === item.id} onChange={e => void update(item, e.target.value)}>{Array.from(new Set([...statuses, item.status])).map(x => <option key={x}>{x}</option>)}</select>
+          </td>
+        </tr>)}</tbody>
+      </table></div>}
   </div>
 }
