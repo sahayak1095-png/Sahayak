@@ -5635,3 +5635,9 @@ img[loading="lazy"] {
 .admin-resort-thumb img{width:100%;height:100%;object-fit:cover}
 .admin-resort-list .admin-account-controls{flex-wrap:wrap}
 @media(max-width:640px){.admin-resort-form{padding:14px}.admin-resort-form-grid{grid-template-columns:1fr}.admin-resort-form-grid label.wide{grid-column:auto}.admin-resort-list .dashboard-list-item{align-items:flex-start;flex-direction:column}.admin-resort-list .admin-account-controls{width:100%;justify-content:flex-start}}
+
+.resort-google-rating{display:flex;align-items:center;gap:6px;color:#d18b16;font-weight:750;font-size:.88rem;margin:3px 0 8px}
+.resort-google-rating span{color:var(--muted,#687386);font-size:.78rem;font-weight:500}
+.resort-card-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.resort-card-links a{font-size:.82rem;font-weight:700;color:var(--accent,#2563eb);text-decoration:none}
+.resort-card-links a:hover{text-decoration:underline}
