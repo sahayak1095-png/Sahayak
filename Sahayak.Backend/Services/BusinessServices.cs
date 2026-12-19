@@ -175,7 +175,7 @@ public class ServiceRequestService : IServiceRequestService
         _context.ServiceRequests.Update(request);
         await _context.SaveChangesAsync();
         if (status == "Cancelled") {
-            _context.AdminNotifications.Add(new AdminNotification { Title = "Service booking cancelled", Message = $"{request.ReferenceId} was cancelled by the customer.", Type = "ServiceRequest", RelatedEntityId = request.Id, ReferenceId = request.ReferenceId, CreatedAt = DateTime.UtcNow });
+            _context.AdminNotifications.Add(new AdminNotification { Title = "Service booking cancelled", Message = $"{request.ReferenceId} was cancelled.", Type = "ServiceRequest", RelatedEntityId = request.Id, ReferenceId = request.ReferenceId, CreatedAt = DateTime.UtcNow });
             await _context.SaveChangesAsync();
             await _whatsapp.SendAsync("Service booking cancelled", $"{request.ReferenceId} was cancelled.", request.ReferenceId);
         }
