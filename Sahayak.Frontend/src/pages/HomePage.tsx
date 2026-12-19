@@ -260,7 +260,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
             <span className="module-link">{kn ? 'ವಾಸ್ತವ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore stays'} <b>→</b></span>
           </button>
           <button className="module-card module-events" onClick={() => onNavigate('events')}>
-            <div className="module-card-top"><span className="module-icon"><VisualIcon name="calendar" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
+            <div className="module-card-top"><span className="module-icon"><VisualIcon name="spark" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
             <span className="module-kicker">{kn ? 'ಆಚರಣೆಗಳು ಮತ್ತು ಕಾರ್ಯಕ್ರಮಗಳು' : 'CELEBRATIONS & EXPERIENCES'}</span>
             <h3>{kn ? 'ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಸ್ಥಳಗಳು' : 'Events & Venues'}</h3>
             <p>{kn ? 'ಮದುವೆ, ಹುಟ್ಟುಹಬ್ಬ, ಅಲಂಕಾರ, ಫೋಟೋಗ್ರಫಿ, ವೀಡಿಯೋಗ್ರಫಿ ಮತ್ತು ಸ್ಥಳಗಳನ್ನು ಹುಡುಕಿ.' : 'Find venues, wedding and birthday decorators, photographers, videographers and event professionals.'}</p>
