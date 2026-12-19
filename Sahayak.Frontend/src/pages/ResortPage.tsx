@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import VisualIcon from '../components/VisualIcon'
 import EmptyState from '../components/EmptyState'
-import { resortsAPI, type ResortListing } from '../services/api'
+import { resortEnquiriesAPI, resortsAPI, type ResortListing } from '../services/api'
 
 interface ResortPageProps { selectedLocation: string }
 
@@ -14,6 +14,44 @@ const accommodationTypes = [
   { value: 'Villa', label: 'Villas' }
 ]
 
+
+function ResortEnquiryForm({ item }: { item: ResortListing }) {
+  const [form, setForm] = useState({ name: '', phone: '', checkIn: '', checkOut: '', adults: 2, children: 0, rooms: 1, roomPreference: 'Any', budget: '', message: '' })
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [reference, setReference] = useState('')
+  const update = (key: keyof typeof form, value: string | number) => setForm(current => ({ ...current, [key]: value }))
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    setBusy(true); setError('')
+    try {
+      const result = await resortEnquiriesAPI.create({ ...form, resortListingId: item.id })
+      setReference(result.referenceId)
+      setForm({ name: '', phone: '', checkIn: '', checkOut: '', adults: 2, children: 0, rooms: 1, roomPreference: 'Any', budget: '', message: '' })
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to submit your enquiry. Please try again.') }
+    finally { setBusy(false) }
+  }
+  return <div className="resort-enquiry-panel">
+    <h4>Enquire about this stay</h4>
+    <p>Share your trip details. Our team will check availability and contact you.</p>
+    {reference ? <div className="resort-enquiry-success" role="status"><b>Enquiry submitted successfully!</b><span>Reference: {reference}</span><small>This is an enquiry, not a confirmed booking. Our team will contact you after checking availability.</small><button type="button" onClick={() => setReference('')}>Submit another enquiry</button></div> : <form onSubmit={submit}>
+      <div className="resort-enquiry-grid">
+        <label>Your name<input required maxLength={100} value={form.name} onChange={e => update('name', e.target.value)} /></label>
+        <label>Mobile number<input required type="tel" inputMode="tel" maxLength={20} value={form.phone} onChange={e => update('phone', e.target.value)} /></label>
+        <label>Check-in<input required type="date" value={form.checkIn} onChange={e => update('checkIn', e.target.value)} /></label>
+        <label>Check-out<input required type="date" min={form.checkIn || undefined} value={form.checkOut} onChange={e => update('checkOut', e.target.value)} /></label>
+        <label>Adults<input required type="number" min="1" max="50" value={form.adults} onChange={e => update('adults', Number(e.target.value))} /></label>
+        <label>Children<input type="number" min="0" max="50" value={form.children} onChange={e => update('children', Number(e.target.value))} /></label>
+        <label>Rooms<input required type="number" min="1" max="30" value={form.rooms} onChange={e => update('rooms', Number(e.target.value))} /></label>
+        <label>Room preference<select value={form.roomPreference} onChange={e => update('roomPreference', e.target.value)}><option value="Any">Any</option><option value="AC">AC</option><option value="Non-AC">Non-AC</option></select></label>
+        <label className="resort-enquiry-wide">Budget (optional)<input maxLength={120} value={form.budget} onChange={e => update('budget', e.target.value)} placeholder="e.g. ₹8,000–₹12,000" /></label>
+        <label className="resort-enquiry-wide">Additional message (optional)<textarea rows={2} maxLength={1500} value={form.message} onChange={e => update('message', e.target.value)} /></label>
+      </div>
+      {error && <div className="resort-error" role="alert">{error}</div>}
+      <button className="new-btn new-btn-primary" type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Submit enquiry'}</button>
+    </form>}
+  </div>
+}
 
 export default function ResortPage({ selectedLocation }: ResortPageProps) {
   const { lang } = useLanguage()
@@ -91,6 +129,7 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
             return <article className="resort-listing-card" key={item.id}>
               <div className="resort-listing-image">{image ? <img src={image} alt={item.name} loading="lazy" /> : <div className="resort-image-placeholder"><VisualIcon name="building" size={38} /><span>SAHA-YAK STAYS</span></div>}<span className="resort-type-pill">{item.accommodationType}</span></div>{images.length > 1 && <div className="resort-listing-gallery">{images.slice(1, 5).map((url, index) => <img key={url} src={url} alt={item.name + " photo " + (index + 2)} loading="lazy" />)}</div>}{videos[0] && <video className="resort-listing-video" src={videos[0]} controls preload="metadata" aria-label={item.name + " resort video"} /> }
               <div className="resort-listing-copy"><div className="resort-listing-location"><VisualIcon name="pin" size={14} /> {item.locality}, {item.city}</div><h3>{item.name}</h3>{item.googleRating != null && <div className="resort-google-rating" aria-label={'Google rating ' + item.googleRating + ' out of 5'}>★ {item.googleRating.toFixed(1)} <span>Google · {item.googleReviewCount ?? 0} reviews</span></div>}<p>{item.description || 'A comfortable place to stay for your next getaway.'}</p>{amenities.length > 0 && <div className="resort-amenities">{amenities.map(amenity => <span key={amenity}>{amenity}</span>)}</div>}<div className="resort-unit-summary">{item.units.length} accommodation {item.units.length === 1 ? 'option' : 'options'}</div><div className="resort-card-links">{(item.latitude != null && item.longitude != null) || item.googlePlaceId ? <a href={item.googlePlaceId ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(item.name) + '&query_place_id=' + encodeURIComponent(item.googlePlaceId) : 'https://www.google.com/maps/search/?api=1&query=' + item.latitude + ',' + item.longitude} target="_blank" rel="noreferrer">View on Google Maps</a> : null}</div></div>
+              <ResortEnquiryForm item={item} />
             </article>
           })}
         </div>}
