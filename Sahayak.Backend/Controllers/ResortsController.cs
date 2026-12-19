@@ -19,7 +19,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
     public async Task<IActionResult> Browse([FromQuery] string? city, [FromQuery] string? type, [FromQuery] string? search)
     {
         var query = db.ResortListings.AsNoTracking().Where(x => x.Status == "Published");
-        if (!string.IsNullOrWhiteSpace(city)) query = query.Where(x => x.City.ToLower().Contains(city.Trim().ToLower()));
+        if (!string.IsNullOrWhiteSpace(city)) query = query.Where(x => x.City.ToLower().Contains(city.Trim().ToLower()) || x.Locality.ToLower().Contains(city.Trim().ToLower()));
         if (!string.IsNullOrWhiteSpace(type)) query = query.Where(x => x.AccommodationType == type);
         if (!string.IsNullOrWhiteSpace(search))
         {
