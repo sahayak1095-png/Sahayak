@@ -26,9 +26,10 @@ public class EventsController(SahayakContext db) : ControllerBase
             EventTime = dto.EventTime.Trim(), Location = dto.Location.Trim(), GuestCount = dto.GuestCount, Budget = dto.Budget, Details = dto.Details.Trim()
         };
         db.EventEnquiries.Add(row);
+        await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification { Title = "New event enquiry", Message = $"{row.ReferenceId}: {row.EventCategory} for {row.EventDate:dd MMM yyyy} in {row.Location}", Type = "EventEnquiry", RelatedEntityId = row.Id, ReferenceId = row.ReferenceId, IsRead = false, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        return CreatedAtAction(nameof(GetMine), new { id = row.Id }, new { row.Id, row.ReferenceId, row.Status, row.CreatedAt, row.UpdatedAt });
+        return Ok(new { row.Id, row.ReferenceId, row.Status, row.CreatedAt, row.UpdatedAt });
     }
 
     [Authorize]
