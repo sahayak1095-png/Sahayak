@@ -25,6 +25,7 @@ public class SahayakContext : DbContext
     public DbSet<VisitorCheckIn> VisitorCheckIns { get; set; }
     public DbSet<ResortListing> ResortListings { get; set; }
     public DbSet<ResortAccommodationUnit> ResortAccommodationUnits { get; set; }
+    public DbSet<EventEnquiry> EventEnquiries { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
