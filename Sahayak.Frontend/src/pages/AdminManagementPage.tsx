@@ -40,8 +40,15 @@ const adminNavigation: { title: string; items: { section: Section; label: string
 export default function AdminManagementPage() {
   const [section, setSection] = useState<Section>('overview')
   const workspaceContentRef = useRef<HTMLDivElement>(null)
+  const hasEnteredAdminWorkspace = useRef(false)
 
   useEffect(() => {
+    // Keep the initial dashboard view at the top; only jump to a table after
+    // the administrator deliberately selects another workspace section.
+    if (!hasEnteredAdminWorkspace.current) {
+      hasEnteredAdminWorkspace.current = true
+      return
+    }
     const frame = window.requestAnimationFrame(() => {
       const content = workspaceContentRef.current
       const target = content?.querySelector<HTMLElement>('.admin-data-table-wrap, .customer-table-wrap, table, .dashboard-panel-heading, h2, h3')
