@@ -827,3 +827,31 @@ export const visitorCheckInsAPI = {
     return response.json()
   }
 }
+
+
+export interface ResortAccommodationUnit {
+  id: number; name: string; unitType: string; description: string;
+  maxGuests: number; totalUnits: number; basePricePerNight: number; imagesJson: string;
+}
+export interface ResortListing {
+  id: number; referenceId: string; name: string; accommodationType: string;
+  description: string; city: string; locality: string; address: string;
+  latitude?: number | null; longitude?: number | null; imagesJson: string;
+  amenitiesJson: string; units: ResortAccommodationUnit[];
+}
+export const resortsAPI = {
+  browse: async (filters: { city?: string; type?: string; search?: string } = {}): Promise<ResortListing[]> => {
+    const params = new URLSearchParams()
+    if (filters.city) params.set('city', filters.city)
+    if (filters.type) params.set('type', filters.type)
+    if (filters.search) params.set('search', filters.search)
+    const response = await fetch(`${API_BASE_URL}/resorts?${params.toString()}`)
+    if (!response.ok) throw new Error('Unable to load resorts and stays.')
+    return response.json()
+  },
+  mine: async () => {
+    const response = await fetch(`${API_BASE_URL}/resorts/mine`, { headers: await authHeaders() })
+    if (!response.ok) throw new Error(response.status === 403 ? 'Resort owner access is required.' : 'Unable to load your resort listings.')
+    return response.json()
+  }
+}
