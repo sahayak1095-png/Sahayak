@@ -27,6 +27,8 @@ public class SahayakContext : DbContext
     public DbSet<ResortAccommodationUnit> ResortAccommodationUnits { get; set; }
     public DbSet<EventEnquiry> EventEnquiries { get; set; }
     public DbSet<ResortEnquiry> ResortEnquiries { get; set; }
+    public DbSet<ResortBooking> ResortBookings { get; set; }
+    public DbSet<ResortPaymentSettings> ResortPaymentSettings { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -67,5 +69,14 @@ public class SahayakContext : DbContext
         modelBuilder.Entity<ResortAccommodationUnit>().Property(x => x.BasePricePerNight).HasPrecision(18, 2);
         modelBuilder.Entity<ResortEnquiry>().HasIndex(x => x.ReferenceId).IsUnique();
         modelBuilder.Entity<ResortEnquiry>().HasIndex(x => x.CreatedAt);
+        modelBuilder.Entity<ResortListing>().Property(x => x.AdvancePercentage).HasPrecision(5, 2);
+        modelBuilder.Entity<ResortBooking>().HasIndex(x => x.ReferenceId).IsUnique();
+        modelBuilder.Entity<ResortBooking>().HasIndex(x => new { x.FirebaseUid, x.CreatedAt });
+        modelBuilder.Entity<ResortBooking>().HasIndex(x => new { x.AccommodationUnitId, x.CheckIn, x.CheckOut });
+        modelBuilder.Entity<ResortBooking>().Property(x => x.UnitPricePerNight).HasPrecision(18, 2);
+        modelBuilder.Entity<ResortBooking>().Property(x => x.TotalAmount).HasPrecision(18, 2);
+        modelBuilder.Entity<ResortBooking>().Property(x => x.AdvancePercentageSnapshot).HasPrecision(5, 2);
+        modelBuilder.Entity<ResortBooking>().Property(x => x.AdvanceAmount).HasPrecision(18, 2);
+        modelBuilder.Entity<ResortBooking>().Property(x => x.BalanceAmount).HasPrecision(18, 2);
     }
 }
