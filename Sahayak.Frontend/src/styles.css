@@ -3839,3 +3839,26 @@ footer {
 /* Slightly stronger Saha-yak wordmark in the main navigation */
 .nav .brand-name { font-size: 28px; }
 @media (max-width: 600px) { .nav .brand-name { font-size: 26px; } }
+
+
+/* General enquiry banners for stays and events */
+.general-enquiry-banner {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  gap: 18px; padding: 20px 24px; margin: 20px 0; text-align: left;
+  border: 1px solid rgba(34, 139, 112, .28); border-radius: 18px;
+  background: linear-gradient(115deg, rgba(225, 247, 239, .96), rgba(239, 246, 255, .96));
+  color: #173b32; cursor: pointer; box-shadow: 0 8px 24px rgba(20, 65, 55, .07);
+}
+.general-enquiry-banner span { display: grid; gap: 6px; min-width: 0; }
+.general-enquiry-banner strong { font-size: 1.12rem; }
+.general-enquiry-banner small { color: #45645c; line-height: 1.5; }
+.general-enquiry-banner > b { flex: 0 0 auto; color: #087653; }
+.general-stay-enquiry { margin: 12px 0 24px; }
+.general-stay-enquiry .resort-enquiry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.general-stay-enquiry label { min-width: 0; display: grid; gap: 6px; }
+.general-stay-enquiry input, .general-stay-enquiry select, .general-stay-enquiry textarea { width: 100%; min-width: 0; }
+@media (max-width: 640px) {
+  .general-enquiry-banner { align-items: flex-start; flex-direction: column; padding: 17px; }
+  .general-enquiry-banner > b { white-space: normal; }
+  .general-stay-enquiry .resort-enquiry-grid { grid-template-columns: minmax(0, 1fr); }
+}
