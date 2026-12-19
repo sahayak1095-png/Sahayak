@@ -61,7 +61,6 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
         <div className="events-form-wide"><button className="new-btn new-btn-primary" type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Submit event enquiry'} <span>→</span></button></div>
       </form>
     </section>
-  </section>
     {message && <div className="event-success-backdrop" role="presentation" onClick={() => setMessage('')}>
       <section className="event-success-modal" role="dialog" aria-modal="true" aria-labelledby="event-success-title" onClick={event => event.stopPropagation()}>
         <span className="event-success-icon" aria-hidden="true">✓</span>
