@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { adminConsoleAPI, dashboardAPI, landBuyerRequirementsAPI, marketplaceAPI, requestsAPI, type AdminActivityItem, type AdminConsoleUser, type AdminMarketplaceAccount, type AdminPropertyListing, type AdminReportData, type AdminStats, type LandBuyerRequirement } from '../services/api'
+import { adminConsoleAPI, dashboardAPI, landBuyerRequirementsAPI, eventEnquiriesAPI, marketplaceAPI, requestsAPI, type AdminActivityItem, type AdminConsoleUser, type AdminMarketplaceAccount, type AdminPropertyListing, type AdminReportData, type AdminStats, type LandBuyerRequirement, type EventEnquiry } from '../services/api'
 import AdminPropertyManagementPage from './AdminPropertyManagementPage'
 import AdminServiceRequestsPage from './AdminServiceRequestsPage'
 import AdminServiceCataloguePage from './AdminServiceCataloguePage'
 import AdminLiveUpdatesPage from './AdminLiveUpdatesPage'
 import VisitorInsightsPage from './VisitorInsightsPage'
 
-type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates' | 'visitors'
+type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates' | 'visitors' | 'event-enquiries'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
@@ -21,6 +21,7 @@ const adminNavigation: { title: string; items: { section: Section; label: string
   { title: 'Operations', items: [
     { section: 'properties', label: 'Property approvals', icon: '▧' },
     { section: 'requests', label: 'Service requests', icon: '☷' },
+    { section: 'event-enquiries', label: 'Event enquiries', icon: '✦' },
     { section: 'buyer-enquiries', label: 'Buyer enquiries', icon: '⌕' }
   ] },
   { title: 'Content & insights', items: [
@@ -44,6 +45,8 @@ export default function AdminManagementPage() {
   const [propertyListings, setPropertyListings] = useState<AdminPropertyListing[]>([])
   const [requestStats, setRequestStats] = useState<AdminStats | null>(null)
   const [buyerEnquiries, setBuyerEnquiries] = useState<LandBuyerRequirement[]>([])
+  const [eventEnquiries, setEventEnquiries] = useState<EventEnquiry[]>([])
+  const [busyEventId, setBusyEventId] = useState<number | null>(null)
   const [busyEnquiryId, setBusyEnquiryId] = useState<number | null>(null)
   const [allUsers, setAllUsers] = useState<AdminConsoleUser[]>([])
   const [reportData, setReportData] = useState<AdminReportData | null>(null)
@@ -63,7 +66,7 @@ export default function AdminManagementPage() {
     setLoading(true)
     setError('')
     try {
-      const [sellerRows, providerRows, propertyRows, serviceStats, userRows, reports, activity, buyerRows] = await Promise.all([
+      const [sellerRows, providerRows, propertyRows, serviceStats, userRows, reports, activity, buyerRows, eventRows] = await Promise.all([
         marketplaceAPI.getAdminSellers(),
         marketplaceAPI.getAdminProviders(),
         dashboardAPI.getAdminProperties(),
@@ -71,7 +74,8 @@ export default function AdminManagementPage() {
         adminConsoleAPI.getUsers().catch(() => []),
         adminConsoleAPI.getReports().catch(() => null),
         adminConsoleAPI.getActivity(100).catch(() => []),
-        landBuyerRequirementsAPI.getAdmin()
+        landBuyerRequirementsAPI.getAdmin(),
+        eventEnquiriesAPI.getAdmin()
       ])
       setSellers(sellerRows)
       setProviders(providerRows)
@@ -81,6 +85,7 @@ export default function AdminManagementPage() {
       setReportData(reports)
       setActivityRows(activity)
       setBuyerEnquiries(buyerRows)
+      setEventEnquiries(eventRows)
       setLastRefreshed(new Date())
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load admin dashboard data.')
@@ -194,10 +199,10 @@ export default function AdminManagementPage() {
         {adminNavigation.map(group => <section className="admin-navigation-group" key={group.title}>
           <h2>{group.title}</h2>
           <div>{group.items.map(item => {
-            const count = item.section === 'users' ? allUsers.length : item.section === 'sellers' ? sellerCounts.all : item.section === 'providers' ? providerCounts.all : item.section === 'buyer-enquiries' ? buyerEnquiries.filter(row => row.status === 'New').length : null
+            const count = item.section === 'users' ? allUsers.length : item.section === 'sellers' ? sellerCounts.all : item.section === 'providers' ? providerCounts.all : item.section === 'buyer-enquiries' ? buyerEnquiries.filter(row => row.status === 'New').length : item.section === 'event-enquiries' ? eventEnquiries.filter(row => ['New','Checking availability'].includes(row.status)).length : null
             return <button key={item.section} type="button" className={section === item.section ? 'active' : ''} aria-current={section === item.section ? 'page' : undefined} onClick={() => {
               setSection(item.section)
-              if (item.section === 'sellers' || item.section === 'providers' || item.section === 'properties' || item.section === 'requests') { setFilter('All'); setSearch('') }
+              if (item.section === 'sellers' || item.section === 'providers' || item.section === 'properties' || item.section === 'requests' || item.section === 'event-enquiries') { setFilter('All'); setSearch('') }
             }}>
               <span className="admin-navigation-icon" aria-hidden="true">{item.icon}</span><span>{item.label}</span>{count !== null && <small>{count}</small>}
             </button>
@@ -205,6 +210,19 @@ export default function AdminManagementPage() {
         </section>)}
       </nav>
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
+      {section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
+        <div className="dashboard-panel-heading"><div><h3>Events & Venues enquiries</h3><p>Check the event date with the vendor, then mark availability and set the confirmed booking amount.</p></div><button className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div>
+        {eventEnquiries.length === 0 ? <div className="dashboard-empty">No event enquiries yet.</div> : <div className="dashboard-list">{eventEnquiries.map(item => <article className="dashboard-list-item" key={item.id}>
+          <div><b>{item.eventCategory} · {item.eventType}</b><small>{item.referenceId} · {item.name} · {item.phone}</small><small>{new Date(item.eventDate).toLocaleDateString('en-IN')} {item.eventTime} · {item.location}</small><small>{item.guestCount ? item.guestCount + ' guests · ' : ''}{item.details}</small></div>
+          <div className="admin-account-controls"><span className="dashboard-status">{item.status}</span>{item.confirmedAmount ? <small>Booking ₹{item.confirmedAmount.toLocaleString('en-IN')} · 15% advance ₹{(item.confirmedAmount * .15).toLocaleString('en-IN')}</small> : null}
+            <select aria-label={'Update status for ' + item.referenceId} defaultValue={item.status} disabled={busyEventId === item.id} onChange={async e => { const status=e.target.value; setBusyEventId(item.id); try { const updated=await eventEnquiriesAPI.updateAdmin(item.id,status,item.confirmedAmount ?? undefined); setEventEnquiries(rows=>rows.map(row=>row.id===item.id?updated:row)); } catch (cause) { setError(cause instanceof Error?cause.message:'Unable to update enquiry.') } finally { setBusyEventId(null) } }}>
+              {['New','Checking availability','Available','Not available','Awaiting payment','Booking confirmed','Cancelled'].map(s=><option key={s}>{s}</option>)}
+            </select>
+            {item.status === 'New' || item.status === 'Checking availability' ? <input aria-label="Confirmed booking amount" type="number" min="1" placeholder="Confirmed amount ₹" onBlur={async e=>{const amount=Number(e.target.value);if(!amount)return;setBusyEventId(item.id);try{const updated=await eventEnquiriesAPI.updateAdmin(item.id,item.status,amount);setEventEnquiries(rows=>rows.map(row=>row.id===item.id?updated:row));}catch(cause){setError(cause instanceof Error?cause.message:'Unable to save amount.')}finally{setBusyEventId(null)}}}/> : null}
+          </div>
+        </article>)}</div>}
+      </div> : null}
+
       
 {section === 'overview' ? <>
         {loading && <p className="dashboard-empty">Loading admin overview…</p>}
