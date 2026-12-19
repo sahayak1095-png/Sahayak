@@ -1,75 +1,47 @@
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 namespace Sahayak.Backend.Services;
 
-public interface IWhatsAppAdminNotifier
+public interface IAdminNotifier
 {
     Task SendAsync(string title, string message, string? referenceId = null);
 }
 
 /// <summary>
-/// Sends approved WhatsApp template notifications through Meta Cloud API.
-/// Missing credentials intentionally disable delivery without affecting customer actions.
+/// Sends admin alerts to the configured Telegram bot. Missing credentials or
+/// delivery failures never affect customer bookings, enquiries, or payments.
 /// </summary>
-public sealed class WhatsAppAdminNotifier(HttpClient http, IConfiguration configuration, ILogger<WhatsAppAdminNotifier> logger) : IWhatsAppAdminNotifier
+public sealed class TelegramAdminNotifier(HttpClient http, IConfiguration configuration, ILogger<TelegramAdminNotifier> logger) : IAdminNotifier
 {
     public async Task SendAsync(string title, string message, string? referenceId = null)
     {
-        var token = configuration["WhatsApp:AccessToken"] ?? Environment.GetEnvironmentVariable("WHATSAPP_ACCESS_TOKEN");
-        var phoneNumberId = configuration["WhatsApp:PhoneNumberId"] ?? Environment.GetEnvironmentVariable("WHATSAPP_PHONE_NUMBER_ID");
-        var recipient = configuration["WhatsApp:AdminNumber"] ?? Environment.GetEnvironmentVariable("ADMIN_WHATSAPP_NUMBER") ?? "918884721366";
-        var template = configuration["WhatsApp:TemplateName"] ?? Environment.GetEnvironmentVariable("WHATSAPP_TEMPLATE_NAME") ?? "sahayak_admin_alert";
-        var language = configuration["WhatsApp:TemplateLanguage"] ?? Environment.GetEnvironmentVariable("WHATSAPP_TEMPLATE_LANGUAGE") ?? "en";
-        if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(phoneNumberId) || string.IsNullOrWhiteSpace(recipient))
+        var token = configuration["Telegram:BotToken"] ?? Environment.GetEnvironmentVariable("TELEGRAM_BOT_TOKEN");
+        var chatId = configuration["Telegram:ChatId"] ?? Environment.GetEnvironmentVariable("TELEGRAM_CHAT_ID");
+        if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(chatId))
         {
-            logger.LogInformation("WhatsApp admin alerts are disabled until Meta Cloud API credentials are configured.");
+            logger.LogInformation("Telegram admin alerts are disabled until TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are configured.");
             return;
         }
 
-        var to = new string(recipient.Where(char.IsDigit).ToArray());
-        if (to.Length < 10) { logger.LogWarning("WhatsApp admin recipient is not a valid international number."); return; }
-        var endpoint = $"https://graph.facebook.com/v22.0/{Uri.EscapeDataString(phoneNumberId)}/messages";
-        using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        request.Content = JsonContent.Create(new
-        {
-            messaging_product = "whatsapp",
-            recipient_type = "individual",
-            to,
-            type = "template",
-            template = new
-            {
-                name = template,
-                language = new { code = language },
-                components = new[]
-                {
-                    new {
-                        type = "body",
-                        parameters = new object[]
-                        {
-                            new { type = "text", text = Limit(title, 120) },
-                            new { type = "text", text = Limit(message, 900) },
-                            new { type = "text", text = Limit(referenceId ?? "—", 40) }
-                        }
-                    }
-                }
-            }
-        });
-
+        var text = $"🔔 Saha-yak Admin Alert\n\n{Limit(title, 120)}\n{Limit(message, 2500)}\nReference: {Limit(referenceId ?? "—", 80)}";
         try
         {
-            using var response = await http.SendAsync(request);
+            var endpoint = $"https://api.telegram.org/bot{Uri.EscapeDataString(token)}/sendMessage";
+            using var response = await http.PostAsJsonAsync(endpoint, new
+            {
+                chat_id = chatId,
+                text,
+                disable_web_page_preview = true
+            });
             if (!response.IsSuccessStatusCode)
             {
                 var detail = await response.Content.ReadAsStringAsync();
-                logger.LogWarning("WhatsApp notification delivery failed ({StatusCode}): {Detail}", (int)response.StatusCode, Limit(detail, 700));
+                logger.LogWarning("Telegram notification delivery failed ({StatusCode}): {Detail}", (int)response.StatusCode, Limit(detail, 700));
             }
         }
         catch (Exception ex)
         {
-            // Messaging outages must never roll back a booking, enquiry, or payment submission.
-            logger.LogWarning(ex, "WhatsApp admin notification could not be delivered.");
+            logger.LogWarning(ex, "Telegram admin notification could not be delivered.");
         }
     }
 
