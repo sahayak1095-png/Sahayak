@@ -18,44 +18,6 @@ const accommodationTypes = [
 ]
 
 
-function ResortEnquiryForm({ item }: { item: ResortListing }) {
-  const [form, setForm] = useState({ name: '', phone: '', checkIn: '', checkOut: '', adults: 2, children: 0, rooms: 1, roomPreference: 'Any', budget: '', message: '' })
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [reference, setReference] = useState('')
-  const update = (key: keyof typeof form, value: string | number) => setForm(current => ({ ...current, [key]: value } as typeof form))
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    setBusy(true); setError('')
-    try {
-      const result = await resortEnquiriesAPI.create({ ...form, resortListingId: item.id })
-      setReference(result.referenceId)
-      setForm({ name: '', phone: '', checkIn: '', checkOut: '', adults: 2, children: 0, rooms: 1, roomPreference: 'Any', budget: '', message: '' })
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to submit your enquiry. Please try again.') }
-    finally { setBusy(false) }
-  }
-  return <div className="resort-enquiry-panel">
-    <h4>Enquire about this stay</h4>
-    <p>Share your trip details. Our team will check availability and contact you.</p>
-    {reference ? <div className="resort-enquiry-success" role="status"><b>Enquiry submitted successfully!</b><span>Reference: {reference}</span><small>This is an enquiry, not a confirmed booking. Our team will contact you after checking availability.</small><button type="button" onClick={() => setReference('')}>Submit another enquiry</button></div> : <form onSubmit={submit}>
-      <div className="resort-enquiry-grid">
-        <label>Your name<input required maxLength={100} value={form.name} onChange={e => update('name', e.target.value)} /></label>
-        <label>Mobile number<input required type="tel" inputMode="tel" maxLength={20} value={form.phone} onChange={e => update('phone', e.target.value)} /></label>
-        <label>Check-in<input required type="date" value={form.checkIn} onChange={e => update('checkIn', e.target.value)} /></label>
-        <label>Check-out<input required type="date" min={form.checkIn || undefined} value={form.checkOut} onChange={e => update('checkOut', e.target.value)} /></label>
-        <label>Adults<input required type="number" min="1" max="50" value={form.adults} onChange={e => update('adults', Number(e.target.value))} /></label>
-        <label>Children<input type="number" min="0" max="50" value={form.children} onChange={e => update('children', Number(e.target.value))} /></label>
-        <label>Rooms<input required type="number" min="1" max="30" value={form.rooms} onChange={e => update('rooms', Number(e.target.value))} /></label>
-        <label>Room preference<select value={form.roomPreference} onChange={e => update('roomPreference', e.target.value)}><option value="Any">Any</option><option value="AC">AC</option><option value="Non-AC">Non-AC</option></select></label>
-        <label className="resort-enquiry-wide">Budget (optional)<input maxLength={120} value={form.budget} onChange={e => update('budget', e.target.value)} placeholder="e.g. ₹8,000–₹12,000" /></label>
-        <label className="resort-enquiry-wide">Additional message (optional)<textarea rows={2} maxLength={1500} value={form.message} onChange={e => update('message', e.target.value)} /></label>
-      </div>
-      {error && <div className="resort-error" role="alert">{error}</div>}
-      <button className="new-btn new-btn-primary" type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Submit enquiry'}</button>
-    </form>}
-  </div>
-}
-
 export default function ResortPage({ selectedLocation }: ResortPageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
