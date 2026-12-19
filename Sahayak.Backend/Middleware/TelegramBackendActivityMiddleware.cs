@@ -19,6 +19,11 @@ public sealed class TelegramBackendActivityMiddleware
         if (!context.Request.Path.StartsWithSegments("/api"))
             return;
 
+        // The login endpoint sends its own dedicated event; do not send a second
+        // generic mutation alert for the same successful login.
+        if (context.Request.Path.StartsWithSegments("/api/auth-events/login"))
+            return;
+
         var method = context.Request.Method;
         var isMutation = HttpMethods.IsPost(method) || HttpMethods.IsPut(method) ||
                          HttpMethods.IsPatch(method) || HttpMethods.IsDelete(method);
