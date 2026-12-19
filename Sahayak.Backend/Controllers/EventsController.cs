@@ -73,6 +73,18 @@ public class EventsController(SahayakContext db) : ControllerBase
         await db.SaveChangesAsync();
         return Ok(row);
     }
+    [Authorize]
+    [HttpDelete("admin/{id:int}")]
+    public async Task<IActionResult> AdminDelete(int id)
+    {
+        if (!IsAdmin) return Forbid();
+        var row = await db.EventEnquiries.FindAsync(id);
+        if (row == null) return NotFound();
+        if (row.Status == "Awaiting payment") return Conflict("An enquiry awaiting customer payment cannot be deleted. Cancel it first.");
+        db.EventEnquiries.Remove(row);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
 }
 
 public class CreateEventEnquiryDto
