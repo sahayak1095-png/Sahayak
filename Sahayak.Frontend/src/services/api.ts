@@ -949,6 +949,15 @@ export const resortBookingsAPI = {
     if (!response.ok) throw new Error(await response.text() || 'Unable to submit payment.')
     return response.json()
   },
+  uploadPaymentScreenshot: async (file: File): Promise<string> => {
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size <= 0 || file.size > 5 * 1024 * 1024) throw new Error('Use a JPG, PNG or WebP screenshot up to 5 MB.')
+    const ticketResponse = await fetch(`${API_BASE_URL}/storage/resort-payment-proof/upload-url`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size }) })
+    if (!ticketResponse.ok) throw new Error(await ticketResponse.text() || 'Unable to prepare screenshot upload.')
+    const ticket = await ticketResponse.json() as { uploadUrl: string; publicUrl: string; requiredHeaders: { contentType: string } }
+    const uploaded = await fetch(ticket.uploadUrl, { method: 'PUT', headers: { 'Content-Type': ticket.requiredHeaders.contentType }, body: file })
+    if (!uploaded.ok) throw new Error('Payment screenshot upload failed.')
+    return ticket.publicUrl
+  },
   getMine: async (): Promise<ResortBooking[]> => {
     const response = await fetch(`${API_BASE_URL}/resort-bookings/mine`, { headers: await authHeaders() })
     if (!response.ok) throw new Error('Unable to load your resort bookings.')
