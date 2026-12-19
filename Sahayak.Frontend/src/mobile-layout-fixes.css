@@ -334,3 +334,29 @@ body {
     padding-inline: 10px;
   }
 }
+
+
+/* Consistent footer spacing and app-wide reduced-motion support. */
+@media (max-width: 640px) {
+  footer,
+  .footer,
+  .site-footer {
+    padding-inline: 14px;
+    overflow-wrap: break-word;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

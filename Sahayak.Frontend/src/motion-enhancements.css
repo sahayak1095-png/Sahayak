@@ -62,7 +62,8 @@ button:not(:disabled):active { transform: scale(.985); }
   background: radial-gradient(circle at var(--ripple-x,50%) var(--ripple-y,50%),rgba(255,255,255,.5),transparent 42%);
   transition: opacity .28s ease;
 }
-.new-btn:active::after { opacity: 1; }\n.new-btn:active { filter: brightness(.98); }
+.new-btn:active::after { opacity: 1; }
+.new-btn:active { filter: brightness(.98); }
 .new-btn:focus-visible { outline: 3px solid rgba(29,114,104,.35); outline-offset: 3px; }
 .new-btn:disabled { cursor: wait; }
 .sahayak-map-pin span { position: relative; }
