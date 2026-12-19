@@ -4,6 +4,7 @@ import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import AdminManagementPage from './AdminManagementPage'
 import LoadingSkeleton from '../components/LoadingSkeleton'
+import MyResortBookingsPanel from '../components/MyResortBookingsPanel'
 import { showToast } from '../services/uiFeedback'
 
 type Role = 'Customer' | 'Provider' | 'Buyer' | 'Seller' | 'Agent'
@@ -293,6 +294,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
               })}</tbody>
             </table></div>}
         </section>
+        <MyResortBookingsPanel />
       </>}
 
       {activeRole === 'Provider' && <>

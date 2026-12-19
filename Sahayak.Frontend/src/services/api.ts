@@ -854,12 +854,12 @@ export interface ResortListing {
   description: string; city: string; locality: string; address: string;
   latitude?: number | null; longitude?: number | null; imagesJson: string; videosJson: string;
   amenitiesJson: string; googlePlaceId?: string; googleRating?: number | null;
-  googleReviewCount?: number | null; status?: string; units: ResortAccommodationUnit[];
+  googleReviewCount?: number | null; advancePercentage: number; status?: string; units: ResortAccommodationUnit[];
 }
 export interface AdminResortInput {
   name: string; accommodationType: string; description: string; city: string; locality: string;
   address: string; latitude?: number; longitude?: number; googlePlaceId?: string;
-  googleRating?: number; googleReviewCount?: number; imageUrls: string[]; videoUrls: string[];
+  googleRating?: number; googleReviewCount?: number; advancePercentage: number; imageUrls: string[]; videoUrls: string[];
   amenities: string[]; publish: boolean;
 }
 export const resortsAPI = {
@@ -915,6 +915,68 @@ export const resortsAPI = {
       request.send(file)
     })
     return ticket.publicUrl
+  }
+}
+
+
+export interface ResortBooking {
+  id: number; referenceId: string; firebaseUid: string; resortListingId: number; accommodationUnitId: number;
+  resortName: string; unitName: string; customerName: string; phone: string; checkIn: string; checkOut: string;
+  nights: number; quantity: number; adults: number; children: number; unitPricePerNight: number;
+  totalAmount: number; advancePercentageSnapshot: number; advanceAmount: number; balanceAmount: number;
+  upiTransactionReference?: string | null; paymentScreenshotUrl?: string | null;
+  bookingStatus: string; paymentStatus: string; adminNote?: string | null; createdAt: string; updatedAt: string;
+}
+export interface ResortPaymentSettings { payeeName: string; upiId: string; qrImageUrl: string; }
+export const resortBookingsAPI = {
+  paymentSettings: async (): Promise<ResortPaymentSettings> => {
+    const response = await fetch(`${API_BASE_URL}/resort-bookings/payment-settings`)
+    if (!response.ok) throw new Error('Unable to load resort payment settings.')
+    return response.json()
+  },
+  savePaymentSettings: async (data: ResortPaymentSettings): Promise<ResortPaymentSettings> => {
+    const response = await fetch(`${API_BASE_URL}/resort-bookings/payment-settings`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to save payment settings.')
+    return response.json()
+  },
+  create: async (data: { resortListingId: number; accommodationUnitId: number; customerName: string; phone: string; checkIn: string; checkOut: string; quantity: number; adults: number; children: number }): Promise<ResortBooking> => {
+    const response = await fetch(`${API_BASE_URL}/resort-bookings`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to create booking.')
+    return response.json()
+  },
+  submitPayment: async (id: number, data: { upiTransactionReference: string; paymentScreenshotUrl?: string }): Promise<ResortBooking> => {
+    const response = await fetch(`${API_BASE_URL}/resort-bookings/${id}/payment`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to submit payment.')
+    return response.json()
+  },
+  uploadPaymentScreenshot: async (file: File): Promise<string> => {
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size <= 0 || file.size > 5 * 1024 * 1024) throw new Error('Use a JPG, PNG or WebP screenshot up to 5 MB.')
+    const ticketResponse = await fetch(`${API_BASE_URL}/storage/resort-payment-proof/upload-url`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size }) })
+    if (!ticketResponse.ok) throw new Error(await ticketResponse.text() || 'Unable to prepare screenshot upload.')
+    const ticket = await ticketResponse.json() as { uploadUrl: string; publicUrl: string; requiredHeaders: { contentType: string } }
+    const uploaded = await fetch(ticket.uploadUrl, { method: 'PUT', headers: { 'Content-Type': ticket.requiredHeaders.contentType }, body: file })
+    if (!uploaded.ok) throw new Error('Payment screenshot upload failed.')
+    return ticket.publicUrl
+  },
+  cancel: async (id: number): Promise<ResortBooking> => {
+    const response = await fetch(`${API_BASE_URL}/resort-bookings/${id}/cancel`, { method: 'POST', headers: await authHeaders() })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to cancel resort booking.')
+    return response.json()
+  },
+  getMine: async (): Promise<ResortBooking[]> => {
+    const response = await fetch(`${API_BASE_URL}/resort-bookings/mine`, { headers: await authHeaders() })
+    if (!response.ok) throw new Error('Unable to load your resort bookings.')
+    return response.json()
+  },
+  getAdmin: async (): Promise<ResortBooking[]> => {
+    const response = await fetch(`${API_BASE_URL}/resort-bookings/admin`, { headers: await authHeaders() })
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load resort bookings.')
+    return response.json()
+  },
+  verifyAdmin: async (id: number, status: 'Payment Confirmed' | 'Payment Rejected', reason?: string): Promise<ResortBooking> => {
+    const response = await fetch(`${API_BASE_URL}/resort-bookings/admin/${id}/payment`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status, reason }) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to verify resort payment.')
+    return response.json()
   }
 }
 

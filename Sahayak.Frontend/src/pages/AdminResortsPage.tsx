@@ -3,7 +3,7 @@ import { resortsAPI, type AdminResortInput, type ResortListing } from '../servic
 
 const blank: AdminResortInput = {
   name: '', accommodationType: 'Resort', description: '', city: '', locality: '',
-  address: '', imageUrls: [], videoUrls: [], amenities: [], publish: false
+  address: '', advancePercentage: 0, imageUrls: [], videoUrls: [], amenities: [], publish: false
 }
 
 export default function AdminResortsPage() {
@@ -53,7 +53,7 @@ export default function AdminResortsPage() {
       name: item.name, accommodationType: item.accommodationType, description: item.description,
       city: item.city, locality: item.locality, address: item.address, latitude: item.latitude ?? undefined,
       longitude: item.longitude ?? undefined, googlePlaceId: item.googlePlaceId || '',
-      googleRating: item.googleRating ?? undefined, googleReviewCount: item.googleReviewCount ?? undefined,
+      googleRating: item.googleRating ?? undefined, googleReviewCount: item.googleReviewCount ?? undefined, advancePercentage: item.advancePercentage ?? 0,
       imageUrls: images, videoUrls: videos, amenities, publish: item.status === 'Published'
     })
     setAmenityText(amenities.join(', ')); setEditingId(item.id); setError(''); setNotice('')
@@ -136,6 +136,7 @@ export default function AdminResortsPage() {
         <label>Google Place ID<input value={form.googlePlaceId || ''} onChange={e => update('googlePlaceId', e.target.value)} placeholder="Place ID" /></label><button type="button" className="new-btn new-btn-secondary" disabled={placeLoading || !form.name.trim()} onClick={() => void fetchGooglePlace()}>{placeLoading ? 'Fetching Google details…' : 'Fetch Google rating & map details'}</button>
         <label>Google rating snapshot (0–5)<input type="number" min="0" max="5" step="0.1" value={form.googleRating ?? ''} onChange={e => update('googleRating', e.target.value === '' ? undefined : Number(e.target.value))} /></label>
         <label>Google review count<input type="number" min="0" value={form.googleReviewCount ?? ''} onChange={e => update('googleReviewCount', e.target.value === '' ? undefined : Number(e.target.value))} /></label>
+        <label>Advance payment (%)<input type="number" min="0" max="100" step="0.5" value={form.advancePercentage} onChange={e => update('advancePercentage', Number(e.target.value))} /><small>Set separately for this stay. Set 0 to disable online booking.</small></label>
         <label className="wide">Description<textarea rows={4} maxLength={3000} value={form.description} onChange={e => update('description', e.target.value)} /></label>
         <label className="wide">Facilities & activities (comma separated)<input value={amenityText} onChange={e => setAmenityText(e.target.value)} placeholder="Pool, restaurant, kayaking, boating..." /></label>
       </div>

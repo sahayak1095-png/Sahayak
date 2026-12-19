@@ -343,6 +343,7 @@ namespace Sahayak.Backend.Migrations
                     b.Property<string>("Address").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)");
                     b.Property<string>("AccommodationType").IsRequired().HasMaxLength(24).HasColumnType("character varying(24)");
                     b.Property<string>("AmenitiesJson").IsRequired().HasColumnType("text");
+                    b.Property<decimal>("AdvancePercentage").HasPrecision(5, 2).HasColumnType("numeric(5,2)");
                     b.Property<string>("City").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
                     b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
                     b.Property<string>("Description").IsRequired().HasMaxLength(3000).HasColumnType("character varying(3000)");
@@ -453,6 +454,55 @@ namespace Sahayak.Backend.Migrations
                     b.HasIndex("CreatedAt");
                     b.HasIndex("ReferenceId").IsUnique();
                     b.ToTable("ResortEnquiries");
+                });
+
+
+            modelBuilder.Entity("Sahayak.Backend.Models.ResortPaymentSettings", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedNever().HasColumnType("integer");
+                    b.Property<string>("PayeeName").IsRequired().HasMaxLength(120).HasColumnType("character varying(120)");
+                    b.Property<string>("UpiId").IsRequired().HasMaxLength(120).HasColumnType("character varying(120)");
+                    b.Property<string>("QrImageUrl").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.ToTable("ResortPaymentSettings");
+                });
+
+            modelBuilder.Entity("Sahayak.Backend.Models.ResortBooking", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<decimal>("AdvanceAmount").HasPrecision(18, 2).HasColumnType("numeric(18,2)");
+                    b.Property<decimal>("AdvancePercentageSnapshot").HasPrecision(5, 2).HasColumnType("numeric(5,2)");
+                    b.Property<string>("AdminNote").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<int>("AccommodationUnitId").HasColumnType("integer");
+                    b.Property<int>("Adults").HasColumnType("integer");
+                    b.Property<decimal>("BalanceAmount").HasPrecision(18, 2).HasColumnType("numeric(18,2)");
+                    b.Property<string>("BookingStatus").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.Property<DateTime>("CheckIn").HasColumnType("timestamp with time zone");
+                    b.Property<DateTime>("CheckOut").HasColumnType("timestamp with time zone");
+                    b.Property<int>("Children").HasColumnType("integer");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("CustomerName").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("FirebaseUid").IsRequired().HasMaxLength(128).HasColumnType("character varying(128)");
+                    b.Property<int>("Nights").HasColumnType("integer");
+                    b.Property<string>("PaymentScreenshotUrl").HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<string>("PaymentStatus").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.Property<string>("Phone").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<int>("Quantity").HasColumnType("integer");
+                    b.Property<string>("ReferenceId").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.Property<int>("ResortListingId").HasColumnType("integer");
+                    b.Property<string>("ResortName").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
+                    b.Property<decimal>("TotalAmount").HasPrecision(18, 2).HasColumnType("numeric(18,2)");
+                    b.Property<string>("UnitName").IsRequired().HasMaxLength(120).HasColumnType("character varying(120)");
+                    b.Property<decimal>("UnitPricePerNight").HasPrecision(18, 2).HasColumnType("numeric(18,2)");
+                    b.Property<string>("UpiTransactionReference").HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("ReferenceId").IsUnique();
+                    b.HasIndex("FirebaseUid", "CreatedAt");
+                    b.HasIndex("AccommodationUnitId", "CheckIn", "CheckOut");
+                    b.ToTable("ResortBookings");
                 });
 
 #pragma warning restore 612, 618

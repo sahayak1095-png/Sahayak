@@ -4,12 +4,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Sahayak.Backend.Data;
 using Sahayak.Backend.Models;
+using Sahayak.Backend.Services;
 
 namespace Sahayak.Backend.Controllers;
 
 [ApiController]
 [Route("api/land-buyer-requirements")]
-public class LandBuyerRequirementsController(SahayakContext db) : ControllerBase
+public class LandBuyerRequirementsController(SahayakContext db, IAdminNotifier adminNotifier) : ControllerBase
 {
     private bool IsAdmin => User.HasClaim("admin", "true");
 
@@ -21,8 +22,8 @@ public class LandBuyerRequirementsController(SahayakContext db) : ControllerBase
         if (!string.IsNullOrWhiteSpace(dto.Website)) return Ok(new { accepted = true });
         var digits = new string(dto.Phone.Where(char.IsDigit).ToArray());
         if (digits.Length < 10 || digits.Length > 15) return BadRequest("Enter a valid mobile number.");
-        var whatsapp = new string((dto.WhatsApp ?? string.Empty).Where(char.IsDigit).ToArray());
-        if (whatsapp.Length > 0 && (whatsapp.Length < 10 || whatsapp.Length > 15))
+        var whatsappContact = new string((dto.WhatsApp ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (whatsappContact.Length > 0 && (whatsappContact.Length < 10 || whatsappContact.Length > 15))
             return BadRequest("Enter a valid WhatsApp number or leave it blank.");
 
         var item = new LandBuyerRequirement
@@ -30,7 +31,7 @@ public class LandBuyerRequirementsController(SahayakContext db) : ControllerBase
             ReferenceId = "LB-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
             Name = dto.Name.Trim(),
             Phone = digits,
-            WhatsApp = whatsapp,
+            WhatsApp = whatsappContact,
             PreferredLocation = dto.PreferredLocation.Trim(),
             LandType = dto.LandType.Trim(),
             LandArea = dto.LandArea?.Trim() ?? string.Empty,
@@ -56,6 +57,7 @@ public class LandBuyerRequirementsController(SahayakContext db) : ControllerBase
         });
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
+        await adminNotifier.SendAsync("New buyer enquiry", $"{item.Name} submitted a property requirement for {item.LandType} in {item.PreferredLocation}.", item.ReferenceId);
         return Created("/api/land-buyer-requirements/" + item.Id, new { item.Id, item.ReferenceId, item.Status, item.CreatedAt });
     }
 

@@ -5,12 +5,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Sahayak.Backend.Data;
 using Sahayak.Backend.Models;
+using Sahayak.Backend.Services;
 
 namespace Sahayak.Backend.Controllers;
 
 [ApiController]
 [Route("api/resorts/enquiries")]
-public class ResortEnquiriesController(SahayakContext db) : ControllerBase
+public class ResortEnquiriesController(SahayakContext db, IAdminNotifier adminNotifier) : ControllerBase
 {
     private bool IsAdmin => User.HasClaim("admin", "true");
     private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -42,6 +43,7 @@ public class ResortEnquiriesController(SahayakContext db) : ControllerBase
             IsRead = false, CreatedAt = DateTime.UtcNow
         });
         await db.SaveChangesAsync();
+        await adminNotifier.SendAsync("New resort enquiry", $"{row.ReferenceId}: {row.ResortName}, {row.Adults + row.Children} guests, {row.CheckIn:dd MMM}–{row.CheckOut:dd MMM}.", row.ReferenceId);
         return Ok(new { row.Id, row.ReferenceId, row.Status, row.CreatedAt });
     }
 
