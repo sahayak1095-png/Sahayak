@@ -821,14 +821,14 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
 
         <div className="account-menu-wrap nav-profile-wrap" ref={accountMenuRef}>
           <button type="button" className={`account-menu-trigger ${accountMenuOpen ? 'is-open' : ''}`} aria-expanded={accountMenuOpen} aria-haspopup="menu" onClick={() => setAccountMenuOpen(open => !open)}>
-            <span className="account-menu-avatar">{(signedInUser?.displayName || signedInUser?.phoneNumber || 'S').replace(/[^a-z0-9]/gi, '').slice(0, 1).toUpperCase()}</span>
+            <span className="account-menu-avatar">{(signedInUser?.displayName?.trim().charAt(0) || 'S').toUpperCase()}</span>
             <span className="account-menu-trigger-copy"><strong>{lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}</strong></span>
             <span className="account-menu-chevron" aria-hidden="true">⌄</span>
           </button>
           {accountMenuOpen && <div className="account-dropdown" role="menu" aria-label={lang === 'kn' ? 'ಖಾತೆ ಮೆನು' : 'Account menu'}>
             <div className="account-dropdown-topbar"><strong>{lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}</strong><button type="button" aria-label={lang === 'kn' ? 'ಮುಚ್ಚಿ' : 'Close account menu'} onClick={() => setAccountMenuOpen(false)}>×</button></div>
             {signedInUser ? <>
-              <div className="account-dropdown-identity"><span className="account-menu-avatar large">{(signedInUser.displayName || signedInUser.phoneNumber || 'S').replace(/[^a-z0-9]/gi, '').slice(-1).toUpperCase()}</span><span><strong>{signedInUser.displayName || (lang === 'kn' ? 'ಸಹಾಯಕ ಬಳಕೆದಾರ' : 'Saha-yak member')}</strong><small>{signedInUser.phoneNumber || signedInUser.email || ''}</small></span></div>
+              <div className="account-dropdown-identity"><span className="account-menu-avatar large">{(signedInUser.displayName?.trim().charAt(0) || 'S').toUpperCase()}</span><span><strong>{signedInUser.displayName || (lang === 'kn' ? 'ಸಹಾಯಕ ಬಳಕೆದಾರ' : 'Saha-yak member')}</strong><small>{signedInUser.phoneNumber || signedInUser.email || ''}</small></span></div>
               <button role="menuitem" className="account-dropdown-item" onClick={() => handleNavigate('profile')}><span>◉</span><span><strong>{lang === 'kn' ? 'ನನ್ನ ಪ್ರೊಫೈಲ್' : 'My profile'}</strong><small>{lang === 'kn' ? 'ವಿವರಗಳು ಮತ್ತು ಪಾತ್ರಗಳನ್ನು ನಿರ್ವಹಿಸಿ' : 'Personal details and account roles'}</small></span></button>
               <div className="account-dropdown-section">{lang === 'kn' ? 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗಳು' : 'YOUR WORKSPACES'}</div>
               {adminAccount ? <button role="menuitem" className="account-dropdown-item" onClick={() => openWorkspace()}><span>▦</span><span><strong>{lang === 'kn' ? 'ನಿರ್ವಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Admin dashboard'}</strong><small>{lang === 'kn' ? 'ನಿರ್ವಹಣೆ ಮತ್ತು ನಿಯಂತ್ರಣಗಳು' : 'Manage Saha-yak operations'}</small></span><b>→</b></button> : accountRoles.map(role => {

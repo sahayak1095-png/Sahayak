@@ -265,28 +265,22 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           </div>
           {serviceRequests.length === 0 ? <div className="customer-empty-state"><span>✳</span><b>Your next task starts here</b><p>You haven’t booked a service yet. Find the help you need and we’ll keep every update here.</p><button className="customer-primary-action" onClick={() => onNavigate('request')}>Book your first service <span>↗</span></button></div> :
           customerBookings.length === 0 ? <div className="customer-filter-empty"><b>No {customerFilter.toLowerCase()} bookings</b><span>Try another filter to see your service activity.</span></div> :
-            <div className="dashboard-booking-list">{customerBookings.map(item => {
-              const stages = ['New', 'Contacted', 'Assigned', 'In Progress', 'Completed']
-              const currentStage = stages.indexOf(item.status)
-              const cancelled = item.status === 'Cancelled'
-              return <article className="dashboard-booking-card" key={item.id}>
-                <div className="dashboard-booking-header">
-                  <div><span className="dashboard-booking-reference">{item.referenceId}</span><h4>{item.category}</h4><p>{item.selectedServices.join(', ')}</p></div>
-                  <span className={'dashboard-status ' + item.status.toLowerCase().replace(/ /g, '-')}>{item.status}</span>
-                </div>
-                <div className="dashboard-booking-meta"><span>📍 {item.area}, {item.city}</span><span>Booked {new Date(item.submittedAt).toLocaleDateString()}</span></div>
-                {cancelled ? <div className="dashboard-booking-cancelled">This booking has been cancelled. Contact Saha-yak support if you need help.</div> :
-                  <ol className="booking-progress" aria-label={'Booking progress: ' + item.status}>
-                    {stages.map((stage, index) => <li className={index < currentStage ? 'complete' : index === currentStage ? 'current' : ''} key={stage}>
-                      <span className="booking-progress-dot">{index < currentStage ? '✓' : index + 1}</span><span>{stage}</span>
-                    </li>)}
-                  </ol>}
-                <div className="dashboard-booking-footer">
-                  <span>{item.updatedAt ? 'Last updated ' + new Date(item.updatedAt).toLocaleString() : 'Status updates will appear here.'}</span>
-                  <span>{item.preferredDate ? 'Preferred: ' + new Date(item.preferredDate).toLocaleDateString() : 'Flexible date'}{item.preferredTime ? ' · ' + item.preferredTime : ''}</span>
-                </div>
-              </article>
-            })}</div>}
+            <div className="customer-table-wrap"><table className="customer-bookings-table">
+              <thead><tr><th>Booking</th><th>Service</th><th>Location</th><th>Preferred schedule</th><th>Status & progress</th><th>Last update</th></tr></thead>
+              <tbody>{customerBookings.map(item => {
+                const stages = ['New', 'Contacted', 'Assigned', 'In Progress', 'Completed']
+                const currentStage = stages.indexOf(item.status)
+                const cancelled = item.status === 'Cancelled'
+                return <tr key={item.id}>
+                  <td><b className="customer-table-reference">{item.referenceId}</b><small>Booked {new Date(item.submittedAt).toLocaleDateString('en-IN')}</small></td>
+                  <td><b>{item.category}</b><small>{item.selectedServices.join(', ') || 'Service details pending'}</small></td>
+                  <td>{[item.area, item.city].filter(Boolean).join(', ') || '—'}</td>
+                  <td>{item.preferredDate ? new Date(item.preferredDate).toLocaleDateString('en-IN') : 'Flexible date'}<small>{item.preferredTime || 'Any time'}</small></td>
+                  <td><span className={'dashboard-status ' + item.status.toLowerCase().replace(/ /g, '-')}>{item.status}</span><small>{cancelled ? 'Booking cancelled' : currentStage >= 0 ? (currentStage + 1) + ' of ' + stages.length + ' steps' : 'Status update pending'}</small></td>
+                  <td>{item.updatedAt ? new Date(item.updatedAt).toLocaleDateString('en-IN') : 'Awaiting update'}</td>
+                </tr>
+              })}</tbody>
+            </table></div>}
         </section>
       </>}
 
