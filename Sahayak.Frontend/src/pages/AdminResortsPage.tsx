@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { resortsAPI, type AdminResortInput, type ResortListing } from '../services/api'
+import { isPositiveNumber } from '../services/formValidation'
 
 const blank: AdminResortInput = {
   name: '', accommodationType: 'Resort', description: '', city: '', locality: '',
@@ -94,7 +95,17 @@ export default function AdminResortsPage() {
   }
 
   const save = async (event: FormEvent) => {
-    event.preventDefault(); setBusy(true); setError(''); setNotice('')
+    event.preventDefault()
+    if (form.name.trim().length < 2 || form.city.trim().length < 2 || form.locality.trim().length < 2) { setError('Enter a resort name, city and area (at least 2 characters each).'); return }
+    if (form.name.trim().length > 160 || form.address.length > 300 || form.description.length > 3000) { setError('Please shorten the resort name, address or description to the indicated limits.'); return }
+    if ((form.latitude == null) !== (form.longitude == null)) { setError('Enter both latitude and longitude, or leave both blank.'); return }
+    if (form.latitude != null && (!Number.isFinite(form.latitude) || form.latitude < -90 || form.latitude > 90 || !Number.isFinite(form.longitude) || form.longitude! < -180 || form.longitude! > 180)) { setError('Enter valid map coordinates: latitude −90 to 90 and longitude −180 to 180.'); return }
+    if (form.googleRating != null && (!Number.isFinite(form.googleRating) || form.googleRating < 0 || form.googleRating > 5)) { setError('Google rating must be between 0 and 5.'); return }
+    if (form.googleReviewCount != null && (!Number.isInteger(form.googleReviewCount) || form.googleReviewCount < 0)) { setError('Google review count must be a whole number of 0 or more.'); return }
+    if (!Number.isFinite(form.advancePercentage) || form.advancePercentage < 0 || form.advancePercentage > 100) { setError('Advance payment percentage must be between 0 and 100.'); return }
+    const hasRoomDetails = !!roomName.trim() || !!roomPrice || !!roomCount || !!roomGuests
+    if (hasRoomDetails && (roomName.trim().length < 2 || !isPositiveNumber(roomPrice) || !Number.isInteger(Number(roomCount)) || !isPositiveNumber(roomCount) || !Number.isInteger(Number(roomGuests)) || !isPositiveNumber(roomGuests))) { setError('For an accommodation option, enter a name, positive nightly price, whole-number unit count and maximum guests.'); return }
+    setBusy(true); setError(''); setNotice('')
     try {
       const payload = { ...form, amenities: amenityText.split(',').map(x => x.trim()).filter(Boolean) }
       const saved = await resortsAPI.saveAdmin(payload, editingId)

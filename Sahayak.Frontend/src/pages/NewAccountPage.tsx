@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { sendPhoneVerification, verifyPhoneCode } from '../services/firebaseAuth'
 import { marketplaceAPI } from '../services/api'
+import { isValidIndianMobile } from '../services/formValidation'
 
 type RoleKey = 'customer' | 'technician' | 'buyer' | 'owner' | 'agent'
 
@@ -170,7 +171,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const next = async () => {
     setError('')
     if (step === 0) {
-      if (!/^\d{10}$/.test(phone)) { setError(t.required); return }
+      if (!isValidIndianMobile(phone)) { setError(lang === 'kn' ? 'ಮಾನ್ಯವಾದ 10 ಅಂಕಿಯ ಭಾರತೀಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.' : 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.'); return }
       setIsBusy(true)
       try {
         await sendPhoneVerification(phone)
@@ -183,7 +184,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
       return
     }
     if (step === 1) {
-      if (!/^\d{6}$/.test(otp)) { setError(t.required); return }
+      if (!/^\d{6}$/.test(otp)) { setError(lang === 'kn' ? '6 ಅಂಕಿಯ OTP ನಮೂದಿಸಿ.' : 'Enter the 6-digit verification code.'); return }
       setIsBusy(true)
       try {
         const verifiedUser = await verifyPhoneCode(otp)
@@ -223,7 +224,8 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
       return
     }
     if (step === 2) {
-      if (!name.trim() || roles.length === 0) { setError(t.required); return }
+      if (name.trim().length < 2 || name.trim().length > 100) { setError(lang === 'kn' ? 'ನಿಮ್ಮ ಹೆಸರನ್ನು 2 ರಿಂದ 100 ಅಕ್ಷರಗಳೊಳಗೆ ನಮೂದಿಸಿ.' : 'Enter your name using 2 to 100 characters.'); return }
+      if (roles.length === 0) { setError(lang === 'kn' ? 'ಕನಿಷ್ಠ ಒಂದು ಖಾತೆ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Select at least one account role to continue.'); return }
       setIsBusy(true)
       try {
         const backendRoles = roles.map(role => ({ customer: 'Customer', technician: 'Provider', buyer: 'Buyer', owner: 'Seller', agent: 'Agent' }[role]))

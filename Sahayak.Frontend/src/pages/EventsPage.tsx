@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { eventEnquiriesAPI } from '../services/api'
+import { isValidFutureOrTodayDate, isValidIndianMobile, isPositiveNumber } from '../services/formValidation'
 
 const eventServices = [
   { title: 'Venues & Halls', items: 'Marriage halls, convention centres, party halls and outdoor venues', icon: '🏛️' },
@@ -20,14 +21,31 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
+    const name = String(data.get('name') || '').trim()
+    const phone = String(data.get('phone') || '').trim()
+    const category = String(data.get('category') || '')
+    const eventType = String(data.get('eventType') || '').trim()
+    const eventDate = String(data.get('eventDate') || '')
+    const location = String(data.get('location') || '').trim()
+    const details = String(data.get('details') || '').trim()
+    const guests = String(data.get('guestCount') || '')
+    const budget = String(data.get('budget') || '')
+    if (name.length < 2) { setError('Enter your full name (at least 2 characters).'); return }
+    if (!isValidIndianMobile(phone)) { setError('Enter a valid 10-digit Indian mobile number.'); return }
+    if (!category) { setError('Choose an event service category.'); return }
+    if (eventType.length < 2) { setError('Enter the type of event, such as wedding or birthday.'); return }
+    if (!isValidFutureOrTodayDate(eventDate)) { setError('Choose a valid event date today or later.'); return }
+    if (location.length < 2) { setError('Enter the event location.'); return }
+    if (guests && (!isPositiveNumber(guests) || Number(guests) > 10000)) { setError('Expected guests must be between 1 and 10,000.'); return }
+    if (budget && (!isPositiveNumber(budget) || Number(budget) > 100000000)) { setError('Budget must be a positive amount up to ₹10 crore.'); return }
+    if (details.length < 5) { setError('Add a few details about your event (at least 5 characters).'); return }
     setBusy(true); setError(''); setMessage('')
     try {
       const result = await eventEnquiriesAPI.create({
-        name: String(data.get('name') || '').trim(), phone: String(data.get('phone') || '').trim(),
-        eventCategory: String(data.get('category') || ''), eventType: String(data.get('eventType') || '').trim(),
-        eventDate: String(data.get('eventDate') || ''), eventTime: String(data.get('eventTime') || ''),
-        location: String(data.get('location') || '').trim(), guestCount: Number(data.get('guestCount')) || undefined,
-        budget: Number(data.get('budget')) || undefined, details: String(data.get('details') || '').trim()
+        name, phone, eventCategory: category, eventType,
+        eventDate, eventTime: String(data.get('eventTime') || ''),
+        location, guestCount: guests ? Number(guests) : undefined,
+        budget: budget ? Number(budget) : undefined, details
       })
       setMessage(`Your enquiry has been submitted successfully! Our team will check availability and contact you with the booking details. You can track your enquiry status by logging in with the same mobile number used during submission. Reference: ${result.referenceId}.`)
       form.reset()
@@ -50,7 +68,7 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       <form className="events-enquiry-form" onSubmit={submit}>
         <label>Your name<input name="name" required maxLength={100} autoComplete="name" /></label>
-        <label>Mobile number<input name="phone" required inputMode="tel" pattern="[0-9+() -]{8,20}" maxLength={20} autoComplete="tel" /></label>
+        <label>Mobile number<input name="phone" required inputMode="numeric" pattern="[6-9][0-9]{9}" minLength={10} maxLength={10} autoComplete="tel" /></label>
         <label>Service category<select name="category" required defaultValue=""><option value="" disabled>Select a category</option><option>Venue / Hall</option><option>Wedding Decoration</option><option>Birthday Decoration</option><option>Other Event Decoration</option><option>Pre-wedding Photography</option><option>Wedding Photography & Videography</option><option>Other Photography / Videography</option><option>Catering</option><option>Makeup / Mehendi</option><option>DJ / Sound / Lighting</option><option>Event Planning</option><option>Multiple Services</option></select></label>
         <label>Event type<input name="eventType" required placeholder="Wedding, birthday, engagement…" maxLength={120} /></label>
         <label>Event date<input name="eventDate" type="date" required min={new Date().toISOString().slice(0,10)} /></label>

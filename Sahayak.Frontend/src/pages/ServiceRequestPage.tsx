@@ -3,6 +3,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import { marketplaceAPI, requestsAPI, type CreateServiceRequestDTO, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { showToast } from '../services/uiFeedback'
+import { isValidIndianMobile, isValidPinCode, isValidFutureOrTodayDate } from '../services/formValidation'
 
 const serviceOptions = [
   { name: 'Electrical', items: ['Electrical repairs', 'Wiring & installation', 'Lighting & fans'] },
@@ -94,12 +95,16 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
       setError(kn ? 'ದಯವಿಟ್ಟು ಸೇವೆ ಮತ್ತು ಕೆಲಸವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Choose a service category and at least one task.')
       return false
     }
-    if (step === 1 && (!form.street.trim() || !form.area.trim() || !form.city.trim() || !/^\d{6}$/.test(form.pinCode))) {
+    if (step === 1 && (!form.street.trim() || !form.area.trim() || !form.city.trim() || !isValidPinCode(form.pinCode))) {
       setError(kn ? 'ದಯವಿಟ್ಟು ವಿಳಾಸ, ಪ್ರದೇಶ, ನಗರ ಮತ್ತು ಸರಿಯಾದ ಪಿನ್ ಕೋಡ್ ನಮೂದಿಸಿ.' : 'Enter your street, area, city and a valid 6-digit PIN code.')
       return false
     }
-    if (step === 2 && (!form.name.trim() || !/^\d{10}$/.test(form.phone))) {
+    if (step === 2 && (form.name.trim().length < 2 || !isValidIndianMobile(form.phone))) {
       setError(kn ? 'ದಯವಿಟ್ಟು ಹೆಸರು ಮತ್ತು ಸರಿಯಾದ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.' : 'Enter your name and a valid 10-digit mobile number.')
+      return false
+    }
+    if (step === 2 && form.preferredDate && !isValidFutureOrTodayDate(form.preferredDate)) {
+      setError(kn ? 'ಸರಿಯಾದ ಭವಿಷ್ಯದ ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Choose a valid preferred date today or later.')
       return false
     }
     setError('')
@@ -191,8 +196,8 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
           <span className="new-eyebrow"><i />03 · {kn ? 'ಸಂಪರ್ಕ ಮತ್ತು ಸಮಯ' : 'CONTACT & TIMING'}</span>
           <h2>{kn ? 'ಯಾವಾಗ ಮತ್ತು ಯಾರನ್ನು ಸಂಪರ್ಕಿಸಬೇಕು?' : 'When should we contact you?'}</h2>
           <div className="request-fields-grid">
-            <label className="request-field"><span>{kn ? 'ಪೂರ್ಣ ಹೆಸರು' : 'Your name'} *</span><input autoComplete="name" value={form.name} onChange={event => update('name', event.target.value)} /></label>
-            <label className="request-field"><span>{kn ? 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ' : 'Mobile number'} *</span><div className="request-phone"><span>+91</span><input autoComplete="tel-national" value={form.phone} onChange={event => update('phone', event.target.value.replace(/\D/g, '').slice(0, 10))} inputMode="numeric" maxLength={10} /></div></label>
+            <label className="request-field"><span>{kn ? 'ಪೂರ್ಣ ಹೆಸರು' : 'Your name'} *</span><input autoComplete="name" minLength={2} maxLength={100} value={form.name} onChange={event => update('name', event.target.value)} /></label>
+            <label className="request-field"><span>{kn ? 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ' : 'Mobile number'} *</span><div className="request-phone"><span>+91</span><input autoComplete="tel-national" value={form.phone} onChange={event => update('phone', event.target.value.replace(/\D/g, '').slice(0, 10))} inputMode="numeric" maxLength={10} pattern="[6-9][0-9]{9}" /></div></label>
             <label className="request-field"><span>{kn ? 'ಯಾವ ದಿನ ಬೇಕು?' : 'Preferred date (optional)'}</span><input type="date" min={new Date().toISOString().slice(0, 10)} value={form.preferredDate} onChange={event => update('preferredDate', event.target.value)} /></label>
             <label className="request-field"><span>{kn ? 'ಯಾವ ಸಮಯ?' : 'Preferred time (optional)'}</span><select value={form.preferredTime} onChange={event => update('preferredTime', event.target.value)}><option value="">{kn ? 'ಯಾವುದೇ ಸಮಯ' : 'Any time'}</option><option value="Morning">{kn ? 'ಬೆಳಗ್ಗೆ' : 'Morning'}</option><option value="Afternoon">{kn ? 'ಮಧ್ಯಾಹ್ನ' : 'Afternoon'}</option><option value="Evening">{kn ? 'ಸಂಜೆ' : 'Evening'}</option></select></label>
           </div>

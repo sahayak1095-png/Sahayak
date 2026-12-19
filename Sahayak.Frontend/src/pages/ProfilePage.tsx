@@ -77,7 +77,8 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
   }, [onNavigate])
 
   const saveName = async () => {
-    if (!profile || !name.trim()) { setError('Please enter your name.'); return }
+    if (!profile) return
+    if (name.trim().length < 2 || name.trim().length > 120) { setError('Enter a name using 2 to 120 characters.'); return }
     setSaving(true); setError(''); setMessage('')
     try {
       await marketplaceAPI.saveUser({
@@ -141,7 +142,7 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
             <div className="profile-panel">
               <div className="profile-panel-heading"><div><h2>Personal details</h2><p>Your verified mobile number is linked to this account.</p></div><button className="profile-text-button" onClick={() => { setEditing(value => !value); setName(profile.displayName); setError(''); setMessage('') }}>{editing ? 'Cancel' : 'Edit name'}</button></div>
               <div className="profile-detail-grid">
-                <div><small>FULL NAME</small>{editing ? <input className="profile-input" value={name} onChange={event => setName(event.target.value)} maxLength={120} autoComplete="name" /> : <strong>{profile.displayName || 'Not added'}</strong>}</div>
+                <div><small>FULL NAME</small>{editing ? <input className="profile-input" value={name} onChange={event => setName(event.target.value)} minLength={2} maxLength={120} autoComplete="name" /> : <strong>{profile.displayName || 'Not added'}</strong>}</div>
                 <div><small>VERIFIED MOBILE</small><strong>{profile.phone || getCurrentFirebaseUser()?.phoneNumber || 'Not available'}</strong><span className="profile-verified">✓ Verified</span></div>
               </div>
               {editing && <div className="profile-actions"><button className="new-btn new-btn-primary" onClick={saveName} disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</button></div>}
