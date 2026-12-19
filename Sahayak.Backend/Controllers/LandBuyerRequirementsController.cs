@@ -10,7 +10,7 @@ namespace Sahayak.Backend.Controllers;
 
 [ApiController]
 [Route("api/land-buyer-requirements")]
-public class LandBuyerRequirementsController(SahayakContext db, IWhatsAppAdminNotifier whatsAppNotifier) : ControllerBase
+public class LandBuyerRequirementsController(SahayakContext db, IAdminNotifier adminNotifier) : ControllerBase
 {
     private bool IsAdmin => User.HasClaim("admin", "true");
 
@@ -22,8 +22,8 @@ public class LandBuyerRequirementsController(SahayakContext db, IWhatsAppAdminNo
         if (!string.IsNullOrWhiteSpace(dto.Website)) return Ok(new { accepted = true });
         var digits = new string(dto.Phone.Where(char.IsDigit).ToArray());
         if (digits.Length < 10 || digits.Length > 15) return BadRequest("Enter a valid mobile number.");
-        var whatsapp = new string((dto.WhatsApp ?? string.Empty).Where(char.IsDigit).ToArray());
-        if (whatsapp.Length > 0 && (whatsapp.Length < 10 || whatsapp.Length > 15))
+        var adminNotifier = new string((dto.WhatsApp ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (adminNotifier.Length > 0 && (adminNotifier.Length < 10 || adminNotifier.Length > 15))
             return BadRequest("Enter a valid WhatsApp number or leave it blank.");
 
         var item = new LandBuyerRequirement
@@ -31,7 +31,7 @@ public class LandBuyerRequirementsController(SahayakContext db, IWhatsAppAdminNo
             ReferenceId = "LB-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
             Name = dto.Name.Trim(),
             Phone = digits,
-            WhatsApp = whatsapp,
+            WhatsApp = adminNotifier,
             PreferredLocation = dto.PreferredLocation.Trim(),
             LandType = dto.LandType.Trim(),
             LandArea = dto.LandArea?.Trim() ?? string.Empty,
@@ -57,7 +57,7 @@ public class LandBuyerRequirementsController(SahayakContext db, IWhatsAppAdminNo
         });
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        await whatsAppNotifier.SendAsync("New buyer enquiry", $"{item.Name} submitted a property requirement for {item.LandType} in {item.PreferredLocation}.", item.ReferenceId);
+        await adminNotifier.SendAsync("New buyer enquiry", $"{item.Name} submitted a property requirement for {item.LandType} in {item.PreferredLocation}.", item.ReferenceId);
         return Created("/api/land-buyer-requirements/" + item.Id, new { item.Id, item.ReferenceId, item.Status, item.CreatedAt });
     }
 
