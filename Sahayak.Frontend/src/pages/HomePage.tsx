@@ -252,6 +252,13 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
             <p>{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ ಅಥವಾ ಪಟ್ಟಿ ಮಾಡಿ.' : 'Discover or list residential plots, agricultural land, homes and commercial properties.'}</p>
             <span className="module-link">{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore property'} <b>→</b></span>
           </button>
+          <button className="module-card module-stays" onClick={() => onNavigate('resorts')}>
+            <div className="module-card-top"><span className="module-icon"><VisualIcon name="building" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
+            <span className="module-kicker">{kn ? 'ಪ್ರಯಾಣ ಮತ್ತು ವಾಸ್ತವ್ಯ' : 'TRAVEL & ACCOMMODATION'}</span>
+            <h3>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು ಮತ್ತು ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</h3>
+            <p>{kn ? 'ರೆಸಾರ್ಟ್, ಹೋಂಸ್ಟೇ, ಕಾಟೇಜ್ ಮತ್ತು ವಿಲ್ಲಾಗಳನ್ನು ಹುಡುಕಿ.' : 'Explore resorts, homestays, cottages and villas for your next getaway.'}</p>
+            <span className="module-link">{kn ? 'ವಾಸ್ತವ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore stays'} <b>→</b></span>
+          </button>
         </div>
       </section>
 
