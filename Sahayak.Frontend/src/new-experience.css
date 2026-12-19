@@ -5774,7 +5774,7 @@ img[loading="lazy"] {
 .admin-management-shell.admin-theme-dark .admin-data-table th { background: #1d3428; color: #a7b9ac; border-color: var(--admin-line); }
 .admin-management-shell.admin-theme-dark .admin-data-table td { color: #c1d0c6; border-color: #2b4438; }
 .admin-management-shell.admin-theme-dark .admin-data-table td b { color: #e0eee4; }
-.admin-management-shell.admin-theme-dark .admin-data-table td small { color: #9daf a5; }
+.admin-management-shell.admin-theme-dark .admin-data-table td small { color: #9dafa5; }
 .admin-management-shell.admin-theme-dark .admin-data-table tbody tr:hover td { background: #1b3025; }
 .admin-management-shell.admin-theme-dark .admin-data-table td select,
 .admin-management-shell.admin-theme-dark .admin-data-table td input { border-color: var(--admin-line); background: #17291f; color: #e1eee5; }
