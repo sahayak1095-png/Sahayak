@@ -66,6 +66,13 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
   const [items, setItems] = useState<ResortListing[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [bookingResortId, setBookingResortId] = useState<number | null>(null)
+  const [bookingOpenRequest, setBookingOpenRequest] = useState(0)
+
+  const openResortBooking = (id: number) => {
+    setBookingResortId(id)
+    setBookingOpenRequest(value => value + 1)
+  }
 
   useEffect(() => {
     let active = true
@@ -129,10 +136,10 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
             const image = images[0] || null
             let amenities: string[] = []
             try { const parsed = JSON.parse(item.amenitiesJson); amenities = Array.isArray(parsed) ? parsed.slice(0, 5) : [] } catch { amenities = [] }
-            return <article className="resort-listing-card" key={item.id}>
+            return <article className="resort-listing-card" key={item.id} tabIndex={0} aria-label={`${item.name}. Click to open booking options.`} onClick={event => { if ((event.target as HTMLElement).closest('a, button, input, select, textarea, video, form, label')) return; openResortBooking(item.id) }} onKeyDown={event => { if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) { event.preventDefault(); openResortBooking(item.id) } }}>
               <div className="resort-listing-image">{image ? <img src={image} alt={item.name} loading="lazy" /> : <div className="resort-image-placeholder"><VisualIcon name="building" size={38} /><span>SAHA-YAK STAYS</span></div>}<span className="resort-type-pill">{item.accommodationType}</span></div>{images.length > 1 && <div className="resort-listing-gallery">{images.slice(1, 5).map((url, index) => <img key={url} src={url} alt={item.name + " photo " + (index + 2)} loading="lazy" />)}</div>}{videos[0] && <video className="resort-listing-video" src={videos[0]} controls preload="metadata" aria-label={item.name + " resort video"} /> }
               <div className="resort-listing-copy"><div className="resort-listing-location"><VisualIcon name="pin" size={14} /> {item.locality}, {item.city}</div><h3>{item.name}</h3>{item.googleRating != null && <div className="resort-google-rating" aria-label={'Google rating ' + item.googleRating + ' out of 5'}>★ {item.googleRating.toFixed(1)} <span>Google · {item.googleReviewCount ?? 0} reviews</span></div>}<p>{item.description || 'A comfortable place to stay for your next getaway.'}</p>{amenities.length > 0 && <div className="resort-amenities">{amenities.map(amenity => <span key={amenity}>{amenity}</span>)}</div>}<div className="resort-unit-summary">{item.units.length} accommodation {item.units.length === 1 ? 'option' : 'options'}</div><div className="resort-card-links">{(item.latitude != null && item.longitude != null) || item.googlePlaceId ? <a href={item.googlePlaceId ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(item.name) + '&query_place_id=' + encodeURIComponent(item.googlePlaceId) : 'https://www.google.com/maps/search/?api=1&query=' + item.latitude + ',' + item.longitude} target="_blank" rel="noreferrer">View on Google Maps</a> : null}</div></div>
-              <div className="resort-card-actions"><ResortBookingForm item={item} /><ResortEnquiryForm item={item} /></div>
+              <div className="resort-card-actions"><ResortBookingForm item={item} autoOpenKey={bookingResortId === item.id ? bookingOpenRequest : 0} /><ResortEnquiryForm item={item} /></div>
             </article>
           })}
         </div>}
