@@ -28,7 +28,7 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
         location: String(data.get('location') || '').trim(), guestCount: Number(data.get('guestCount')) || undefined,
         budget: Number(data.get('budget')) || undefined, details: String(data.get('details') || '').trim()
       })
-      setMessage(`Enquiry submitted. Reference: ${result.referenceId}. Our team will check availability and update you.`)
+      setMessage(`Your enquiry has been submitted successfully! Our team will check availability and contact you with the booking details. You can track your enquiry status by logging in with the same mobile number used during submission. Reference: ${result.referenceId}.`)
       form.reset()
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to submit your enquiry.') }
     finally { setBusy(false) }
@@ -58,7 +58,7 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
         <label>Expected guests<input name="guestCount" type="number" min="1" max="10000" placeholder="Optional" /></label>
         <label>Estimated budget (₹)<input name="budget" type="number" min="1" max="100000000" placeholder="Optional" /></label>
         <label className="events-form-wide">Requirements / details<textarea name="details" required rows={4} maxLength={2000} placeholder="Tell us about the venue, theme, shoot requirements, package or other details…" /></label>
-        <div className="events-form-wide events-payment-note"><b>How booking works</b><p>Submit your enquiry first. Admin will check availability and confirm the booking amount. Once marked available, the 15% advance amount will be confirmed. Payment checkout will be enabled after the payment gateway is connected; no payment is taken when you submit this enquiry. The remaining 85% is paid as agreed with the vendor.</p></div>
+        <div className="events-form-wide events-payment-note"><b>Note</b><p>Submitting this enquiry does not confirm your booking. Our team will contact you after checking availability.</p></div>
         <div className="events-form-wide"><button className="new-btn new-btn-primary" type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Submit event enquiry'} <span>→</span></button></div>
       </form>
     </section>
