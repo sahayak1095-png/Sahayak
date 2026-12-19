@@ -42,7 +42,7 @@ export default function AdminLiveUpdatesPage() {
     if (title.length < 3) { setError('Title must contain at least 3 characters.'); return }
     if (description.length < 5) { setError('Description must contain at least 5 characters.'); return }
     if (!['Announcement', 'Property', 'Services', 'Offer', 'Platform news'].includes(form.category)) { setError('Choose a valid update category.'); return }
-    if (!isValidHttpUrl(form.imageUrl) || !isValidHttpUrl(form.linkUrl)) { setError('Image and button links must be valid HTTP or HTTPS URLs.'); return }
+    if (!isValidHttpUrl(form.imageUrl ?? '') || !isValidHttpUrl(form.linkUrl ?? '')) { setError('Image and button links must be valid HTTP or HTTPS URLs.'); return }
     setSaving(true); setError(''); setNotice('')
     try {
       await liveUpdatesAPI.save(form, editingId)
