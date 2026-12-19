@@ -71,7 +71,7 @@ public sealed class TelegramBackendActivityMiddleware
                                   $"Time: {indiaTime:dd MMM yyyy, h:mm tt} IST\n" +
                                   $"Location: {Safe(location, "Not available")}\n" +
                                   $"Status: {(succeeded ? "Successful" : "Failed")}" +
-                                  (routeId is not null ? $"\nRecord: #{Safe(routeId, 40)}" : "") +
+                                  (routeId is not null ? $"\nRecord: #{(routeId.Length > 40 ? routeId[..40] : routeId)}" : "") +
                                   (succeeded ? "" : $"\nReason: {FailureReason(failure, status)}");
 
                     await notifier.SendAsync(
@@ -92,6 +92,7 @@ public sealed class TelegramBackendActivityMiddleware
     private static string DescribeAction(PathString path, string method)
     {
         var value = path.Value?.ToLowerInvariant() ?? "";
+        if (value.Contains("/resort-bookings") && value.Contains("/admin/") && value.EndsWith("/payment")) return "Reviewed stay booking payment";
         if (value.Contains("/resort-bookings") && value.EndsWith("/payment")) return "Submitted stay booking payment";
         if (value.Contains("/resort-bookings") && method == "POST") return "Submitted a stay booking";
         if (value.Contains("/resorts/enquiries")) return method == "POST" ? "Submitted a stay enquiry" : "Updated a stay enquiry";
