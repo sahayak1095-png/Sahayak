@@ -54,6 +54,8 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
         var resort = await db.ResortListings.AsNoTracking().SingleOrDefaultAsync(x => x.Id == dto.ResortListingId && x.Status == "Published");
         if (resort == null) return NotFound("This stay is no longer published.");
         if (resort.AdvancePercentage <= 0 || resort.AdvancePercentage > 100) return Conflict("Online booking is not configured for this stay yet. Please submit an enquiry.");
+        var paymentSettings = await db.ResortPaymentSettings.AsNoTracking().SingleOrDefaultAsync(x => x.Id == 1);
+        if (string.IsNullOrWhiteSpace(paymentSettings?.QrImageUrl)) return Conflict("Saha-yak online payment setup is not ready yet. Please submit an enquiry.");
         var unit = await db.ResortAccommodationUnits.AsNoTracking().SingleOrDefaultAsync(x => x.Id == dto.AccommodationUnitId && x.ResortListingId == resort.Id && x.Status == "Active");
         if (unit == null) return NotFound("Choose an active room or accommodation option.");
         if (dto.Quantity < 1 || dto.Quantity > unit.TotalUnits || dto.Adults < 1 || dto.Adults + dto.Children > unit.MaxGuests * dto.Quantity)
