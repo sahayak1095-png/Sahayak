@@ -70,6 +70,7 @@ public class SahayakContext : DbContext
         modelBuilder.Entity<ResortEnquiry>().HasIndex(x => x.ReferenceId).IsUnique();
         modelBuilder.Entity<ResortEnquiry>().HasIndex(x => x.CreatedAt);
         modelBuilder.Entity<ResortListing>().Property(x => x.AdvancePercentage).HasPrecision(5, 2);
+        modelBuilder.Entity<ResortPaymentSettings>().Property(x => x.Id).ValueGeneratedNever();
         modelBuilder.Entity<ResortBooking>().HasIndex(x => x.ReferenceId).IsUnique();
         modelBuilder.Entity<ResortBooking>().HasIndex(x => new { x.FirebaseUid, x.CreatedAt });
         modelBuilder.Entity<ResortBooking>().HasIndex(x => new { x.AccommodationUnitId, x.CheckIn, x.CheckOut });
