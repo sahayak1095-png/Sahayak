@@ -11,7 +11,7 @@ namespace Sahayak.Backend.Controllers;
 
 [ApiController]
 [Route("api/marketplace")]
-public class MarketplaceController(SahayakContext db, IWhatsAppAdminNotifier whatsapp) : ControllerBase
+public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifier) : ControllerBase
 {
     private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
     private bool IsAdmin => User.HasClaim("admin", "true");
@@ -76,7 +76,7 @@ public class MarketplaceController(SahayakContext db, IWhatsAppAdminNotifier wha
         {
             db.AdminNotifications.Add(new AdminNotification { Title = "New customer registration", Message = $"{user.DisplayName} registered on Saha-yak with mobile {user.Phone}.", Type = "UserRegistration", RelatedEntityId = user.Id, ReferenceId = user.Phone, CreatedAt = DateTime.UtcNow });
             await db.SaveChangesAsync();
-            await whatsapp.SendAsync("New customer registration", $"{user.DisplayName} registered on Saha-yak with mobile {user.Phone}.", user.Phone);
+            await adminNotifier.SendAsync("New customer registration", $"{user.DisplayName} registered on Saha-yak with mobile {user.Phone}.", user.Phone);
         }
         return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, Roles = user.Roles.Select(x => x.Role) });
     }
@@ -294,7 +294,7 @@ public class MarketplaceController(SahayakContext db, IWhatsAppAdminNotifier wha
         await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification { Title = "New property enquiry", Message = $"{e.Name} enquired about {listing.Title} ({listing.ReferenceId}).", Type = "PropertyEnquiry", RelatedEntityId = e.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await whatsapp.SendAsync("New property enquiry", $"{e.Name} enquired about {listing.Title}.", listing.ReferenceId);
+        await adminNotifier.SendAsync("New property enquiry", $"{e.Name} enquired about {listing.Title}.", listing.ReferenceId);
         return Ok(new { e.Id, e.Status, e.CreatedAt });
     }
 
@@ -321,7 +321,7 @@ public class MarketplaceController(SahayakContext db, IWhatsAppAdminNotifier wha
         await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification { Title = "New property visit request", Message = $"{v.Name} requested a visit for {listing.Title} on {v.PreferredDate:dd MMM yyyy}.", Type = "PropertyVisit", RelatedEntityId = v.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await whatsapp.SendAsync("New property visit request", $"{v.Name} requested a visit for {listing.Title} on {v.PreferredDate:dd MMM}.", listing.ReferenceId);
+        await adminNotifier.SendAsync("New property visit request", $"{v.Name} requested a visit for {listing.Title} on {v.PreferredDate:dd MMM}.", listing.ReferenceId);
         return Ok(new { v.Id, v.Status, v.CreatedAt });
     }
 }
