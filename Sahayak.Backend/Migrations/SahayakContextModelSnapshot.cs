@@ -396,6 +396,34 @@ namespace Sahayak.Backend.Migrations
                     b.Navigation("Units");
                 });
 
+
+            modelBuilder.Entity("Sahayak.Backend.Models.EventEnquiry", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<decimal?>("AdvanceAmount").HasColumnType("numeric(18,2)");
+                    b.Property<decimal?>("Budget").HasColumnType("numeric(18,2)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<decimal?>("ConfirmedAmount").HasColumnType("numeric(18,2)");
+                    b.Property<string>("Details").IsRequired().HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.Property<DateTime>("EventDate").HasColumnType("timestamp with time zone");
+                    b.Property<string>("EventCategory").IsRequired().HasMaxLength(80).HasColumnType("character varying(80)");
+                    b.Property<string>("EventTime").IsRequired().HasMaxLength(40).HasColumnType("character varying(40)");
+                    b.Property<string>("EventType").IsRequired().HasMaxLength(120).HasColumnType("character varying(120)");
+                    b.Property<string>("FirebaseUid").HasMaxLength(128).HasColumnType("character varying(128)");
+                    b.Property<int?>("GuestCount").HasColumnType("integer");
+                    b.Property<string>("Location").IsRequired().HasMaxLength(180).HasColumnType("character varying(180)");
+                    b.Property<string>("Name").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("Phone").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<string>("ReferenceId").IsRequired().HasMaxLength(28).HasColumnType("character varying(28)");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("ReferenceId").IsUnique();
+                    b.HasIndex("Status", "EventDate");
+                    b.ToTable("EventEnquiries");
+                });
+
 #pragma warning restore 612, 618
         }
     }
