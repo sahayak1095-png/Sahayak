@@ -65,5 +65,7 @@ public class SahayakContext : DbContext
         modelBuilder.Entity<ResortListing>().HasMany(x => x.Units).WithOne(x => x.ResortListing)
             .HasForeignKey(x => x.ResortListingId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<ResortAccommodationUnit>().Property(x => x.BasePricePerNight).HasPrecision(18, 2);
+        modelBuilder.Entity<ResortEnquiry>().HasIndex(x => x.ReferenceId).IsUnique();
+        modelBuilder.Entity<ResortEnquiry>().HasIndex(x => x.CreatedAt);
     }
 }
