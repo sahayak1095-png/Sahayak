@@ -11,7 +11,7 @@ namespace Sahayak.Backend.Controllers;
 
 [ApiController]
 [Route("api/events/enquiries")]
-public class EventsController(SahayakContext db, IWhatsAppAdminNotifier whatsapp) : ControllerBase
+public class EventsController(SahayakContext db, IAdminNotifier adminNotifier) : ControllerBase
 {
     private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
     private bool IsAdmin => User.HasClaim("admin", "true");
@@ -30,7 +30,7 @@ public class EventsController(SahayakContext db, IWhatsAppAdminNotifier whatsapp
         await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification { Title = "New event enquiry", Message = $"{row.ReferenceId}: {row.EventCategory} for {row.EventDate:dd MMM yyyy} in {row.Location}", Type = "EventEnquiry", RelatedEntityId = row.Id, ReferenceId = row.ReferenceId, IsRead = false, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await whatsapp.SendAsync("New event enquiry", $"{row.ReferenceId}: {row.EventCategory} for {row.EventDate:dd MMM yyyy} in {row.Location}.", row.ReferenceId);
+        await adminNotifier.SendAsync("New event enquiry", $"{row.ReferenceId}: {row.EventCategory} for {row.EventDate:dd MMM yyyy} in {row.Location}.", row.ReferenceId);
         return Ok(new { row.Id, row.ReferenceId, row.Status, row.CreatedAt, row.UpdatedAt });
     }
 
