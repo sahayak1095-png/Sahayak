@@ -5641,3 +5641,7 @@ img[loading="lazy"] {
 .resort-card-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
 .resort-card-links a{font-size:.82rem;font-weight:700;color:var(--accent,#2563eb);text-decoration:none}
 .resort-card-links a:hover{text-decoration:underline}
+
+.resort-listing-gallery{display:flex;gap:7px;padding:0 12px 10px;overflow-x:auto}
+.resort-listing-gallery img{width:68px;height:54px;object-fit:cover;border-radius:8px;flex:0 0 auto}
+.resort-listing-video{display:block;width:calc(100% - 24px);max-height:210px;margin:0 12px 12px;border-radius:12px;background:#111}
