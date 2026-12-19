@@ -3,7 +3,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import VisualIcon from '../components/VisualIcon'
 import EmptyState from '../components/EmptyState'
 import ResortBookingForm from '../components/ResortBookingForm'
-import { resortEnquiriesAPI, resortsAPI, type ResortListing } from '../services/api'
+import { eventEnquiriesAPI, resortsAPI, type ResortListing } from '../services/api'
 
 interface ResortPageProps { selectedLocation: string }
 
@@ -68,6 +68,10 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
   const [error, setError] = useState('')
   const [bookingResortId, setBookingResortId] = useState<number | null>(null)
   const [bookingOpenRequest, setBookingOpenRequest] = useState(0)
+  const [generalEnquiryOpen, setGeneralEnquiryOpen] = useState(false)
+  const [generalEnquiryBusy, setGeneralEnquiryBusy] = useState(false)
+  const [generalEnquiryMessage, setGeneralEnquiryMessage] = useState('')
+  const [generalEnquiryError, setGeneralEnquiryError] = useState('')
 
   const openResortBooking = (id: number) => {
     setBookingResortId(id)
@@ -119,6 +123,16 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
           <div><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ವಾಸ್ತವ್ಯವನ್ನು ಆರಿಸಿ' : 'EXPLORE ACCOMMODATION'}</span><h2>{kn ? 'ನಿಮ್ಮ ಪ್ರಯಾಣಕ್ಕೆ ಸರಿಯಾದ ಸ್ಥಳ' : 'A stay that fits your trip.'}</h2></div>
           <span className="new-result-count">{visibleItems.length} {kn ? 'ಸ್ಥಳಗಳು' : 'stays'}</span>
         </div>
+        <button type="button" className="general-enquiry-banner" aria-expanded={generalEnquiryOpen} onClick={() => setGeneralEnquiryOpen(value => !value)}><span><strong>Looking for any kind of stay?</strong><small>Tell us your destination, dates and budget. We'll help find a suitable resort, homestay, beach stay, cottage, tent or villa.</small></span><b>{generalEnquiryOpen ? 'Close enquiry −' : 'Send a stay enquiry →'}</b></button>
+        {generalEnquiryOpen && <section className="resort-enquiry-panel general-stay-enquiry"><h3>Find a stay that suits your trip</h3><p>This enquiry is for any stay on Saha-yak, not a specific property.</p>
+          {generalEnquiryMessage && <div className="resort-enquiry-success" role="status">{generalEnquiryMessage}</div>}
+          {generalEnquiryError && <div className="resort-error" role="alert">{generalEnquiryError}</div>}
+          <form className="resort-enquiry-grid" onSubmit={async event => { event.preventDefault(); const form=event.currentTarget; const data=new FormData(form); setGeneralEnquiryBusy(true); setGeneralEnquiryError(''); setGeneralEnquiryMessage(''); try { const result=await eventEnquiriesAPI.create({name:String(data.get('name')||'').trim(),phone:String(data.get('phone')||'').trim(),eventCategory:'Stay / Accommodation',eventType:String(data.get('stayType')||'Any stay'),eventDate:String(data.get('checkIn')||''),eventTime:'Flexible',location:String(data.get('location')||'').trim(),guestCount:Number(data.get('guests'))||undefined,budget:Number(data.get('budget'))||undefined,details:'Stay enquiry. Check-out: '+String(data.get('checkOut')||'')+'. Rooms: '+String(data.get('rooms')||'1')+'. Requirements: '+String(data.get('details')||'')}); setGeneralEnquiryMessage('Your stay enquiry was submitted. Our team will contact you. Reference: '+result.referenceId); form.reset(); } catch(cause) { setGeneralEnquiryError(cause instanceof Error?cause.message:'Unable to submit enquiry.'); } finally { setGeneralEnquiryBusy(false); } }}>
+            <label>Your name<input name="name" required maxLength={100}/></label><label>Mobile number<input name="phone" required type="tel" inputMode="tel" maxLength={20}/></label>
+            <label>Stay type<select name="stayType"><option>Any stay</option><option>Resort</option><option>Homestay</option><option>Beach Stay</option><option>Cottage</option><option>Tent</option><option>Villa</option></select></label><label>Preferred location<input name="location" required defaultValue={selectedLocation} maxLength={180}/></label>
+            <label>Check-in<input name="checkIn" type="date" required/></label><label>Check-out<input name="checkOut" type="date" required/></label><label>Guests<input name="guests" type="number" min="1" max="100" defaultValue="2"/></label><label>Rooms<input name="rooms" type="number" min="1" max="30" defaultValue="1"/></label><label>Budget (₹, optional)<input name="budget" type="number" min="1"/></label><label className="resort-enquiry-wide">Additional requirements<textarea name="details" rows={3} maxLength={1500}/></label>
+            <div className="resort-enquiry-wide"><button className="new-btn new-btn-primary" type="submit" disabled={generalEnquiryBusy}>{generalEnquiryBusy?'Submitting…':'Submit stay enquiry →'}</button></div>
+          </form></section>}
         <div className="resort-type-filters" aria-label="Accommodation type">
           {accommodationTypes.map(option => <button key={option.value} type="button" className={type === option.value ? 'active' : ''} onClick={() => setType(option.value)}>{kn && option.value === '' ? 'ಎಲ್ಲಾ ವಾಸ್ತವ್ಯಗಳು' : option.label}</button>)}
         </div>
@@ -139,7 +153,7 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
             return <article className="resort-listing-card" key={item.id} tabIndex={0} style={{ cursor: 'pointer' }} aria-label={`${item.name}. Click to open booking options.`} onClick={event => { if ((event.target as HTMLElement).closest('a, button, input, select, textarea, video, form, label')) return; openResortBooking(item.id) }} onKeyDown={event => { if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) { event.preventDefault(); openResortBooking(item.id) } }}>
               <div className="resort-listing-image">{image ? <img src={image} alt={item.name} loading="lazy" /> : <div className="resort-image-placeholder"><VisualIcon name="building" size={38} /><span>SAHA-YAK STAYS</span></div>}<span className="resort-type-pill">{item.accommodationType}</span></div>{images.length > 1 && <div className="resort-listing-gallery">{images.slice(1, 5).map((url, index) => <img key={url} src={url} alt={item.name + " photo " + (index + 2)} loading="lazy" />)}</div>}{videos[0] && <video className="resort-listing-video" src={videos[0]} controls preload="metadata" aria-label={item.name + " resort video"} /> }
               <div className="resort-listing-copy"><div className="resort-listing-location"><VisualIcon name="pin" size={14} /> {item.locality}, {item.city}</div><h3>{item.name}</h3>{item.googleRating != null && <div className="resort-google-rating" aria-label={'Google rating ' + item.googleRating + ' out of 5'}>★ {item.googleRating.toFixed(1)} <span>Google · {item.googleReviewCount ?? 0} reviews</span></div>}<p>{item.description || 'A comfortable place to stay for your next getaway.'}</p>{amenities.length > 0 && <div className="resort-amenities">{amenities.map(amenity => <span key={amenity}>{amenity}</span>)}</div>}<div className="resort-unit-summary">{item.units.length} accommodation {item.units.length === 1 ? 'option' : 'options'}</div><div className="resort-card-links">{(item.latitude != null && item.longitude != null) || item.googlePlaceId ? <a href={item.googlePlaceId ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(item.name) + '&query_place_id=' + encodeURIComponent(item.googlePlaceId) : 'https://www.google.com/maps/search/?api=1&query=' + item.latitude + ',' + item.longitude} target="_blank" rel="noreferrer">View on Google Maps</a> : null}</div></div>
-              <div className="resort-card-actions"><ResortBookingForm item={item} autoOpenKey={bookingResortId === item.id ? bookingOpenRequest : 0} /><ResortEnquiryForm item={item} /></div>
+              <div className="resort-card-actions"><ResortBookingForm item={item} autoOpenKey={bookingResortId === item.id ? bookingOpenRequest : 0} /></div>
             </article>
           })}
         </div>}
