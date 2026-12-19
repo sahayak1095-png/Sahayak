@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { resortsAPI, type AdminResortInput, type ResortListing } from '../services/api'
+
+const blank: AdminResortInput = {
+  name: '', accommodationType: 'Resort', description: '', city: '', locality: '',
+  address: '', imageUrls: [], videoUrls: [], amenities: [], publish: false
+}
+
+export default function AdminResortsPage() {
+  const [items, setItems] = useState<ResortListing[]>([])
+  const [form, setForm] = useState<AdminResortInput>(blank)
+  const [editingId, setEditingId] = useState<number | undefined>()
+  const [amenityText, setAmenityText] = useState('')
+  const [roomName, setRoomName] = useState('')
+  const [roomType, setRoomType] = useState('Deluxe Room')
+  const [roomPrice, setRoomPrice] = useState('')
+  const [roomCount, setRoomCount] = useState('1')
+  const [roomGuests, setRoomGuests] = useState('2')
+  const [busy, setBusy] = useState(false)
+  const [uploading, setUploading] = useState('')
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const load = useCallback(async () => {
+    try { setItems(await resortsAPI.getAdmin()) }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load resort directory.') }
+  }, [])
+  useEffect(() => { void load() }, [load])
+
+  const update = (key: keyof AdminResortInput, value: unknown) => setForm(current => ({ ...current, [key]: value }))
+  const reset = () => { setForm(blank); setEditingId(undefined); setAmenityText(''); setRoomName(''); setRoomPrice('') }
+
+  const addMedia = async (files: FileList | null, kind: 'image' | 'video') => {
+    if (!files?.length) return
+    setError('')
+    for (const file of Array.from(files)) {
+      setUploading(file.name)
+      try {
+        const url = await resortsAPI.uploadAdminMedia(file)
+        update(kind === 'image' ? 'imageUrls' : 'videoUrls', [...(kind === 'image' ? form.imageUrls : form.videoUrls), url])
+      } catch (cause) { setError(cause instanceof Error ? cause.message : 'Media upload failed.') }
+      finally { setUploading('') }
+    }
+  }
+
+  const edit = (item: ResortListing) => {
+    let images: string[] = []; let videos: string[] = []; let amenities: string[] = []
+    try { images = JSON.parse(item.imagesJson) } catch {}
+    try { videos = JSON.parse(item.videosJson || '[]') } catch {}
+    try { amenities = JSON.parse(item.amenitiesJson) } catch {}
+    setForm({
+      name: item.name, accommodationType: item.accommodationType, description: item.description,
+      city: item.city, locality: item.locality, address: item.address, latitude: item.latitude ?? undefined,
+      longitude: item.longitude ?? undefined, googlePlaceId: item.googlePlaceId || '',
+      googleRating: item.googleRating ?? undefined, googleReviewCount: item.googleReviewCount ?? undefined,
+      imageUrls: images, videoUrls: videos, amenities, publish: item.status === 'Published'
+    })
+    setAmenityText(amenities.join(', ')); setEditingId(item.id); setError(''); setNotice('')
+  }
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('')
+    try {
+      const payload = { ...form, amenities: amenityText.split(',').map(x => x.trim()).filter(Boolean) }
+      const saved = await resortsAPI.saveAdmin(payload, editingId)
+      if (roomName.trim() && roomPrice) {
+        await resortsAPI.addAdminUnit(saved.id, {
+          name: roomName.trim(), unitType: roomType, description: '', maxGuests: Number(roomGuests) || 2,
+          totalUnits: Number(roomCount) || 1, basePricePerNight: Number(roomPrice), imageUrls: []
+        })
+      }
+      setNotice(editingId ? 'Resort updated.' : 'Resort added to the directory.')
+      reset(); await load()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to save resort.') }
+    finally { setBusy(false) }
+  }
+
+  const remove = async (item: ResortListing) => {
+    if (!window.confirm('Delete ' + item.name + ' and its room options?')) return
+    setBusy(true); setError('')
+    try { await resortsAPI.removeAdmin(item.id); setItems(rows => rows.filter(row => row.id !== item.id)); if (editingId === item.id) reset(); setNotice('Resort deleted.') }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete resort.') }
+    finally { setBusy(false) }
+  }
+
+  return <section className="admin-resorts-page">
+    <div className="dashboard-panel-heading"><div><h3>Resort directory</h3><p>Only resorts published by Admin appear in customer discovery.</p></div><button type="button" className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div>
+    {error && <div className="dashboard-alert" role="alert">{error}</div>}
+    {notice && <div className="dashboard-success" role="status">{notice}</div>}
+    <form className="admin-resort-form" onSubmit={save}>
+      <h4>{editingId ? 'Edit resort' : 'Add a resort'}</h4>
+      <div className="admin-resort-form-grid">
+        <label>Resort / stay name<input required maxLength={160} value={form.name} onChange={e => update('name', e.target.value)} /></label>
+        <label>Accommodation type<select value={form.accommodationType} onChange={e => update('accommodationType', e.target.value)}>{['Resort','Homestay','Cottage','Villa'].map(x => <option key={x}>{x}</option>)}</select></label>
+        <label>City<input required value={form.city} onChange={e => update('city', e.target.value)} /></label>
+        <label>Area / locality<input required value={form.locality} onChange={e => update('locality', e.target.value)} /></label>
+        <label className="wide">Full address<input value={form.address} onChange={e => update('address', e.target.value)} /></label>
+        <label>Latitude<input type="number" step="any" value={form.latitude ?? ''} onChange={e => update('latitude', e.target.value === '' ? undefined : Number(e.target.value))} /></label>
+        <label>Longitude<input type="number" step="any" value={form.longitude ?? ''} onChange={e => update('longitude', e.target.value === '' ? undefined : Number(e.target.value))} /></label>
+        <label>Google Place ID<input value={form.googlePlaceId || ''} onChange={e => update('googlePlaceId', e.target.value)} placeholder="Place ID" /></label>
+        <label>Google rating snapshot (0–5)<input type="number" min="0" max="5" step="0.1" value={form.googleRating ?? ''} onChange={e => update('googleRating', e.target.value === '' ? undefined : Number(e.target.value))} /></label>
+        <label>Google review count<input type="number" min="0" value={form.googleReviewCount ?? ''} onChange={e => update('googleReviewCount', e.target.value === '' ? undefined : Number(e.target.value))} /></label>
+        <label className="wide">Description<textarea rows={4} maxLength={3000} value={form.description} onChange={e => update('description', e.target.value)} /></label>
+        <label className="wide">Facilities & activities (comma separated)<input value={amenityText} onChange={e => setAmenityText(e.target.value)} placeholder="Pool, restaurant, kayaking, boating..." /></label>
+      </div>
+      <div className="admin-resort-media-fields">
+        <label>Upload resort photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e => void addMedia(e.target.files, 'image')} /></label>
+        <label>Upload resort videos<input type="file" accept="video/mp4,video/webm" multiple onChange={e => void addMedia(e.target.files, 'video')} /></label>
+        {uploading && <small role="status">Uploading {uploading}…</small>}
+        <div className="admin-resort-media-preview">{form.imageUrls.map(url => <img key={url} src={url} alt="Resort upload" />)}{form.videoUrls.map(url => <video key={url} src={url} controls />)}</div>
+      </div>
+      <div className="admin-resort-room-fields">
+        <h4>Add an accommodation option {editingId ? '' : '(can also be added after saving)'}</h4>
+        <div className="admin-resort-form-grid">
+          <label>Room / unit name<input value={roomName} onChange={e => setRoomName(e.target.value)} placeholder="Deluxe Sea View Room" /></label>
+          <label>Room type<select value={roomType} onChange={e => setRoomType(e.target.value)}>{['Standard Room','Deluxe Room','Suite','Dormitory','Cottage','Villa','Tent','Family Room'].map(x => <option key={x}>{x}</option>)}</select></label>
+          <label>Price per night (₹)<input type="number" min="1" value={roomPrice} onChange={e => setRoomPrice(e.target.value)} /></label>
+          <label>Number of units<input type="number" min="1" value={roomCount} onChange={e => setRoomCount(e.target.value)} /></label>
+          <label>Maximum guests<input type="number" min="1" value={roomGuests} onChange={e => setRoomGuests(e.target.value)} /></label>
+        </div>
+      </div>
+      <label className="admin-resort-publish"><input type="checkbox" checked={form.publish} onChange={e => update('publish', e.target.checked)} /> Publish this resort for customers</label>
+      <div className="admin-resort-form-actions"><button className="new-btn new-btn-primary" type="submit" disabled={busy || !!uploading}>{busy ? 'Saving…' : editingId ? 'Save changes' : 'Add resort'}</button>{editingId && <button className="new-btn new-btn-secondary" type="button" onClick={reset}>Cancel edit</button>}</div>
+    </form>
+    <div className="dashboard-list admin-resort-list">{items.map(item => <article className="dashboard-list-item" key={item.id}>
+      <div className="admin-account-main"><div className="admin-resort-thumb">{(() => { try { const xs = JSON.parse(item.imagesJson); return xs[0] ? <img src={xs[0]} alt="" /> : '🏨' } catch { return '🏨' } })()}</div><div className="admin-account-info"><b>{item.name}</b><small>{item.referenceId} · {item.accommodationType} · {item.locality}, {item.city}</small><small>{item.units?.length || 0} room option(s) · {item.status}</small>{item.googleRating != null && <small>Google: ★ {item.googleRating} ({item.googleReviewCount ?? 0} reviews)</small>}</div></div>
+      <div className="admin-account-controls"><span className={'dashboard-status ' + (item.status || '').toLowerCase()}>{item.status}</span><button className="new-btn new-btn-secondary" type="button" onClick={() => edit(item)}>Edit</button><button className="new-btn new-btn-secondary" type="button" disabled={busy} onClick={() => void remove(item)}>Delete</button></div>
+    </article>)}</div>
+    {!items.length && <div className="dashboard-empty">No resorts have been added yet. Add the first resort above.</div>}
+    <p className="dashboard-note">Images: JPG/PNG/WebP up to 8 MB each. Videos: MP4/WebM up to 100 MB each. Google rating fields are currently admin-entered snapshots; live Places API sync is a separate integration.</p>
+  </section>
+}
