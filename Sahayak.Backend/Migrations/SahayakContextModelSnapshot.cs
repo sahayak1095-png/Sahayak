@@ -336,6 +336,66 @@ namespace Sahayak.Backend.Migrations
                     b.ToTable("LiveUpdates");
                 });
 
+            modelBuilder.Entity("Sahayak.Backend.Models.ResortListing", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<string>("Address").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("AccommodationType").IsRequired().HasMaxLength(24).HasColumnType("character varying(24)");
+                    b.Property<string>("AmenitiesJson").IsRequired().HasColumnType("text");
+                    b.Property<string>("City").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Description").IsRequired().HasMaxLength(3000).HasColumnType("character varying(3000)");
+                    b.Property<string>("ImagesJson").IsRequired().HasColumnType("text");
+                    b.Property<double?>("Latitude").HasColumnType("double precision");
+                    b.Property<double?>("Longitude").HasColumnType("double precision");
+                    b.Property<string>("Locality").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
+                    b.Property<string>("Name").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
+                    b.Property<string>("OwnerFirebaseUid").IsRequired().HasMaxLength(128).HasColumnType("character varying(128)");
+                    b.Property<string>("ReferenceId").IsRequired().HasMaxLength(24).HasColumnType("character varying(24)");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("ReferenceId").IsUnique();
+                    b.HasIndex("Status", "City", "AccommodationType");
+                    b.ToTable("ResortListings");
+                });
+
+            modelBuilder.Entity("Sahayak.Backend.Models.ResortAccommodationUnit", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<decimal>("BasePricePerNight").HasPrecision(18, 2).HasColumnType("numeric(18,2)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Description").IsRequired().HasMaxLength(1200).HasColumnType("character varying(1200)");
+                    b.Property<string>("ImagesJson").IsRequired().HasColumnType("text");
+                    b.Property<int>("MaxGuests").HasColumnType("integer");
+                    b.Property<string>("Name").IsRequired().HasMaxLength(120).HasColumnType("character varying(120)");
+                    b.Property<int>("ResortListingId").HasColumnType("integer");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<int>("TotalUnits").HasColumnType("integer");
+                    b.Property<string>("UnitType").IsRequired().HasMaxLength(24).HasColumnType("character varying(24)");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("ResortListingId");
+                    b.ToTable("ResortAccommodationUnits");
+                });
+
+            modelBuilder.Entity("Sahayak.Backend.Models.ResortAccommodationUnit", b =>
+                {
+                    b.HasOne("Sahayak.Backend.Models.ResortListing", "ResortListing")
+                        .WithMany("Units")
+                        .HasForeignKey("ResortListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                    b.Navigation("ResortListing");
+                });
+
+            modelBuilder.Entity("Sahayak.Backend.Models.ResortListing", b =>
+                {
+                    b.Navigation("Units");
+                });
+
 #pragma warning restore 612, 618
         }
     }
