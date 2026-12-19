@@ -16,7 +16,7 @@ export default function MyResortBookingsPanel() {
   useEffect(() => { void load() }, [])
   const submitPayment = async (row: ResortBooking) => {
     const reference = (references[row.id] || '').trim()
-    if (!reference) return
+    if (!/^[A-Za-z0-9-]{6,100}$/.test(reference)) { setError('Enter a valid UPI transaction reference (6–100 letters or numbers).'); return }
     setBusyId(row.id); setError('')
     try {
       const updated = await resortBookingsAPI.submitPayment(row.id, { upiTransactionReference: reference })
@@ -46,7 +46,7 @@ export default function MyResortBookingsPanel() {
           <td>{new Date(row.checkIn).toLocaleDateString('en-IN')} – {new Date(row.checkOut).toLocaleDateString('en-IN')}</td>
           <td><b>₹{row.totalAmount.toLocaleString('en-IN')}</b><small>Advance ₹{row.advanceAmount.toLocaleString('en-IN')} · Balance ₹{row.balanceAmount.toLocaleString('en-IN')}</small></td>
           <td><span className="dashboard-status">{row.paymentStatus}</span>{row.adminNote && <small>{row.adminNote}</small>}
-            {canPay && payment?.qrImageUrl && <div className="resort-customer-payment"><img className="resort-payment-qr" src={payment.qrImageUrl} alt="Saha-yak UPI QR"/>{payment.upiId && <small>UPI: {payment.upiId}</small>}<input aria-label={'UPI reference for '+row.referenceId} placeholder="UPI transaction reference" value={references[row.id] || ''} onChange={e => setReferences(v => ({...v,[row.id]:e.target.value}))}/><button className="new-btn new-btn-primary" disabled={busyId===row.id || !(references[row.id]||'').trim()} onClick={() => void submitPayment(row)}>{busyId===row.id?'Submitting…':row.paymentStatus==='Payment Rejected'?'Resubmit payment':'Submit payment'}</button></div>}
+            {canPay && payment?.qrImageUrl && <div className="resort-customer-payment"><img className="resort-payment-qr" src={payment.qrImageUrl} alt="Saha-yak UPI QR"/>{payment.upiId && <small>UPI: {payment.upiId}</small>}<input aria-label={'UPI reference for '+row.referenceId} placeholder="UPI transaction reference" minLength={6} maxLength={100} pattern="[A-Za-z0-9-]{6,100}" value={references[row.id] || ''} onChange={e => setReferences(v => ({...v,[row.id]:e.target.value}))}/><button className="new-btn new-btn-primary" disabled={busyId===row.id || !(references[row.id]||'').trim()} onClick={() => void submitPayment(row)}>{busyId===row.id?'Submitting…':row.paymentStatus==='Payment Rejected'?'Resubmit payment':'Submit payment'}</button></div>}
             {canCancel && <button className="new-btn new-btn-secondary" disabled={busyId===row.id} onClick={() => void cancel(row)}>Cancel booking</button>}
           </td>
         </tr>
