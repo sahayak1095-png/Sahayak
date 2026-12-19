@@ -27,7 +27,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
             query = query.Where(x => x.Name.ToLower().Contains(term) || x.City.ToLower().Contains(term) || x.Locality.ToLower().Contains(term));
         }
         var rows = await query.OrderByDescending(x => x.CreatedAt).Take(100)
-            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AmenitiesJson, x.AdvancePercentage, x.AdvancePercentage,
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AmenitiesJson, x.AdvancePercentage,
                 Units = x.Units.Where(u => u.Status == "Active").Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson }).ToList() })
             .ToListAsync();
         return Ok(rows);
@@ -38,7 +38,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
     {
         var resort = await db.ResortListings.AsNoTracking()
             .Where(x => x.Id == id && x.Status == "Published")
-            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AmenitiesJson,
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AmenitiesJson, x.AdvancePercentage,
                 Units = x.Units.Where(u => u.Status == "Active").Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson }).ToList() })
             .SingleOrDefaultAsync();
         return resort == null ? NotFound() : Ok(resort);
@@ -121,7 +121,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
         var query = db.ResortListings.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(status) && status != "All") query = query.Where(x => x.Status == status);
         var rows = await query.OrderByDescending(x => x.CreatedAt).Take(200)
-            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.AmenitiesJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.Status, x.CreatedAt, x.UpdatedAt, Units = x.Units.Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson, u.Status }).ToList() })
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.AmenitiesJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AdvancePercentage, x.Status, x.CreatedAt, x.UpdatedAt, Units = x.Units.Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson, u.Status }).ToList() })
             .ToListAsync();
         return Ok(rows);
     }
