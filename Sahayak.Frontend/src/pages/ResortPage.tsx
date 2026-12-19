@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import VisualIcon from '../components/VisualIcon'
 import EmptyState from '../components/EmptyState'
@@ -42,7 +42,6 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
     return () => { active = false }
   }, [selectedLocation, type, search])
 
-  const visible = useMemo(() => items, [items])
   const submitSearch = (event: FormEvent) => {
     event.preventDefault()
     setSearch(searchInput.trim())
@@ -67,7 +66,7 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
       <section className="new-inner-section resort-results-section">
         <div className="new-results-heading">
           <div><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ವಾಸ್ತವ್ಯವನ್ನು ಆರಿಸಿ' : 'EXPLORE ACCOMMODATION'}</span><h2>{kn ? 'ನಿಮ್ಮ ಪ್ರಯಾಣಕ್ಕೆ ಸರಿಯಾದ ಸ್ಥಳ' : 'A stay that fits your trip.'}</h2></div>
-          <span className="new-result-count">{visible.length} {kn ? 'ಸ್ಥಳಗಳು' : 'stays'}</span>
+          <span className="new-result-count">{items.length} {kn ? 'ಸ್ಥಳಗಳು' : 'stays'}</span>
         </div>
         <div className="resort-type-filters" aria-label="Accommodation type">
           {accommodationTypes.map(option => <button key={option.value} type="button" className={type === option.value ? 'active' : ''} onClick={() => setType(option.value)}>{kn && option.value === '' ? 'ಎಲ್ಲಾ ವಾಸ್ತವ್ಯಗಳು' : option.label}</button>)}
@@ -75,7 +74,7 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
         {loading && <div className="resort-loading" role="status">Finding available stays…</div>}
         {!loading && error && <div className="resort-error" role="alert">{error}</div>}
         {!loading && !error && visible.length > 0 && <div className="resort-listing-grid">
-          {visible.map(item => {
+          {items.map(item => {
             const image = firstImage(item.imagesJson)
             let amenities: string[] = []
             try { const parsed = JSON.parse(item.amenitiesJson); amenities = Array.isArray(parsed) ? parsed.slice(0, 4) : [] } catch { amenities = [] }
