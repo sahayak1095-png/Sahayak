@@ -5645,3 +5645,6 @@ img[loading="lazy"] {
 .resort-listing-gallery{display:flex;gap:7px;padding:0 12px 10px;overflow-x:auto}
 .resort-listing-gallery img{width:68px;height:54px;object-fit:cover;border-radius:8px;flex:0 0 auto}
 .resort-listing-video{display:block;width:calc(100% - 24px);max-height:210px;margin:0 12px 12px;border-radius:12px;background:#111}
+
+.admin-resort-map-preview{grid-column:1/-1;display:grid;gap:7px;font-size:.84rem;font-weight:650}
+.admin-resort-map-preview iframe{width:100%;height:210px;border:0;border-radius:12px;background:#eef1f5}
