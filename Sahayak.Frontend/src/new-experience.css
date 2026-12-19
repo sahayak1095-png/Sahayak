@@ -5668,3 +5668,136 @@ img[loading="lazy"] {
 
 .admin-resort-map-preview{grid-column:1/-1;display:grid;gap:7px;font-size:.84rem;font-weight:650}
 .admin-resort-map-preview iframe{width:100%;height:210px;border:0;border-radius:12px;background:#eef1f5}
+
+
+/* Table-first dashboard redesign — shared data-grid language for admin and customers. */
+.admin-management-shell {
+  max-width: 1440px;
+  width: min(100% - 40px, 1440px);
+  padding: 30px 0 64px;
+}
+.admin-management-shell .admin-workspace-layout {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.admin-management-shell .admin-navigation {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+}
+.admin-management-shell .admin-navigation-group {
+  padding: 11px;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(25,65,47,.035);
+}
+.admin-management-shell .admin-navigation-group>div { gap: 4px; }
+.admin-management-shell .admin-navigation-group button {
+  min-height: 39px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+.admin-management-shell .admin-workspace-content { min-width: 0; }
+.admin-management-shell .admin-data-table-wrap,
+.customer-dashboard .customer-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--admin-line, #e4ebe5);
+  border-radius: 13px;
+  background: var(--admin-surface, #fff);
+  -webkit-overflow-scrolling: touch;
+}
+.admin-management-shell .admin-data-table,
+.customer-dashboard .customer-bookings-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+.admin-management-shell .admin-data-table th,
+.customer-dashboard .customer-bookings-table th {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--admin-line, #e4ebe5);
+  background: #f5f8f5;
+  color: #718176;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.admin-management-shell .admin-data-table td,
+.customer-dashboard .customer-bookings-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #edf1ed;
+  color: #365044;
+  font-size: 11px;
+  vertical-align: middle;
+}
+.admin-management-shell .admin-data-table tbody tr:last-child td,
+.customer-dashboard .customer-bookings-table tbody tr:last-child td { border-bottom: 0; }
+.admin-management-shell .admin-data-table tbody tr:hover td,
+.customer-dashboard .customer-bookings-table tbody tr:hover td { background: #fbfdfb; }
+.admin-management-shell .admin-data-table td b,
+.customer-dashboard .customer-bookings-table td b { display: block; color: #234b39; font-size: 11px; font-weight: 750; }
+.admin-management-shell .admin-data-table td small,
+.customer-dashboard .customer-bookings-table td small { display: block; margin-top: 4px; color: #829087; font-size: 9px; line-height: 1.45; }
+.admin-management-shell .admin-data-table td select,
+.admin-management-shell .admin-data-table td input {
+  display: block;
+  max-width: 190px;
+  min-height: 31px;
+  margin-top: 6px;
+  padding: 5px 8px;
+  border: 1px solid #dce6dd;
+  border-radius: 7px;
+  background: #fff;
+  color: #315544;
+  font: inherit;
+}
+.admin-management-shell .admin-data-table td input { width: 145px; }
+.admin-management-shell .admin-data-table .dashboard-status,
+.customer-dashboard .customer-bookings-table .dashboard-status { display: inline-flex; white-space: nowrap; }
+.admin-management-shell .admin-account-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.admin-management-shell .admin-account-actions .new-btn { min-height: 29px; padding: 0 8px; font-size: 9px; white-space: nowrap; }
+.admin-management-shell .admin-table-tag { display: inline-block; margin: 2px 3px 2px 0; padding: 4px 7px; border-radius: 6px; background: #edf5ee; color: #386348; font-size: 9px; font-weight: 700; }
+.admin-management-shell .admin-table-muted { color: #9aa69e; font-size: 10px; }
+.admin-management-shell .admin-accounts-panel { padding: 17px; }
+.admin-management-shell .admin-accounts-panel .dashboard-list { gap: 0; }
+.admin-management-shell .admin-theme-dark .admin-data-table-wrap { border-color: var(--admin-line); background: var(--admin-surface); }
+.admin-management-shell.admin-theme-dark .admin-data-table th { background: #1d3428; color: #a7b9ac; border-color: var(--admin-line); }
+.admin-management-shell.admin-theme-dark .admin-data-table td { color: #c1d0c6; border-color: #2b4438; }
+.admin-management-shell.admin-theme-dark .admin-data-table td b { color: #e0eee4; }
+.admin-management-shell.admin-theme-dark .admin-data-table td small { color: #9daf a5; }
+.admin-management-shell.admin-theme-dark .admin-data-table tbody tr:hover td { background: #1b3025; }
+.admin-management-shell.admin-theme-dark .admin-data-table td select,
+.admin-management-shell.admin-theme-dark .admin-data-table td input { border-color: var(--admin-line); background: #17291f; color: #e1eee5; }
+.customer-dashboard .customer-bookings-panel { padding: 20px; border: 1px solid var(--line-soft); border-radius: 16px; background: var(--surface, #fff); }
+.customer-dashboard .customer-table-wrap { margin-top: 14px; border-color: var(--line-soft); }
+.customer-dashboard .customer-bookings-table { min-width: 760px; }
+.customer-dashboard .customer-bookings-table th { background: #f5f8f6; color: #77867d; }
+.customer-dashboard .customer-bookings-table td { color: var(--ink-soft); }
+.customer-dashboard .customer-bookings-table td b { color: var(--teal); }
+.customer-dashboard .customer-table-reference { letter-spacing: .02em; }
+@media (max-width: 980px) {
+  .admin-management-shell .admin-workspace-layout { grid-template-columns: 1fr; }
+  .admin-management-shell .admin-navigation { position: static; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 640px) {
+  .admin-management-shell { width: calc(100% - 16px); padding: 14px 0 34px; }
+  .admin-management-shell .admin-navigation { grid-template-columns: 1fr; }
+  .admin-management-shell .admin-navigation-group>div { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .admin-management-shell .admin-accounts-panel { padding: 12px; }
+  .admin-management-shell .admin-data-table th,
+  .admin-management-shell .admin-data-table td,
+  .customer-dashboard .customer-bookings-table th,
+  .customer-dashboard .customer-bookings-table td { padding: 10px 11px; }
+  .customer-dashboard .customer-bookings-panel { padding: 14px 11px; }
+  .customer-dashboard .customer-bookings-heading { align-items: flex-start; }
+}
