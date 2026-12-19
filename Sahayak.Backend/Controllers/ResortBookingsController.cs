@@ -65,7 +65,7 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
         var start = DateTime.SpecifyKind(dto.CheckIn.Date, DateTimeKind.Utc);
         var end = DateTime.SpecifyKind(dto.CheckOut.Date, DateTimeKind.Utc);
         var occupied = await db.ResortBookings.Where(x => x.AccommodationUnitId == unit.Id &&
-            x.BookingStatus != "Cancelled" && x.PaymentStatus != "Payment Rejected" &&
+            (x.PaymentStatus == "Payment Verification Pending" || x.PaymentStatus == "Payment Confirmed") &&
             x.CheckIn < end && x.CheckOut > start).SumAsync(x => (int?)x.Quantity) ?? 0;
         if (occupied + dto.Quantity > unit.TotalUnits) return Conflict("The selected quantity is not currently available for these dates. Please enquire with our team.");
         var total = decimal.Round(unit.BasePricePerNight * nights * dto.Quantity, 2);
@@ -97,6 +97,12 @@ public class ResortBookingsController(SahayakContext db, IWhatsAppAdminNotifier 
         if (row.PaymentStatus == "Payment Confirmed" || row.BookingStatus == "Confirmed") return Conflict("This booking payment is already confirmed.");
         if (row.BookingStatus == "Cancelled") return Conflict("This booking has been cancelled.");
         if (string.IsNullOrWhiteSpace(dto.UpiTransactionReference)) return BadRequest("Enter the UPI transaction reference.");
+        var unit = await db.ResortAccommodationUnits.AsNoTracking().SingleOrDefaultAsync(x => x.Id == row.AccommodationUnitId);
+        if (unit == null) return Conflict("The selected accommodation is no longer available.");
+        var occupied = await db.ResortBookings.Where(x => x.Id != row.Id && x.AccommodationUnitId == row.AccommodationUnitId &&
+            (x.PaymentStatus == "Payment Verification Pending" || x.PaymentStatus == "Payment Confirmed") &&
+            x.CheckIn < row.CheckOut && x.CheckOut > row.CheckIn).SumAsync(x => (int?)x.Quantity) ?? 0;
+        if (occupied + row.Quantity > unit.TotalUnits) return Conflict("This accommodation has become unavailable for the selected dates. Please contact our team before paying.");
         row.UpiTransactionReference = dto.UpiTransactionReference.Trim();
         row.PaymentScreenshotUrl = dto.PaymentScreenshotUrl?.Trim();
         row.PaymentStatus = "Payment Verification Pending";
