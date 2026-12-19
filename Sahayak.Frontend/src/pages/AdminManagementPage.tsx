@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { adminConsoleAPI, dashboardAPI, landBuyerRequirementsAPI, eventEnquiriesAPI, marketplaceAPI, requestsAPI, type AdminActivityItem, type AdminConsoleUser, type AdminMarketplaceAccount, type AdminPropertyListing, type AdminReportData, type AdminStats, type LandBuyerRequirement, type EventEnquiry } from '../services/api'
+import { adminConsoleAPI, dashboardAPI, landBuyerRequirementsAPI, eventEnquiriesAPI, marketplaceAPI, requestsAPI, adminNotificationsAPI, type AdminActivityItem, type AdminConsoleUser, type AdminMarketplaceAccount, type AdminPropertyListing, type AdminReportData, type AdminStats, type LandBuyerRequirement, type EventEnquiry } from '../services/api'
 import AdminPropertyManagementPage from './AdminPropertyManagementPage'
 import AdminServiceRequestsPage from './AdminServiceRequestsPage'
 import AdminServiceCataloguePage from './AdminServiceCataloguePage'
@@ -85,6 +85,7 @@ export default function AdminManagementPage() {
   const [busyUid, setBusyUid] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [unreadNotifications, setUnreadNotifications] = useState(0)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -119,6 +120,14 @@ export default function AdminManagementPage() {
   }, [])
 
   useEffect(() => { void load() }, [load])
+
+  useEffect(() => {
+    let active = true
+    const refreshNotifications = async () => { try { const result = await adminNotificationsAPI.get(); if (active) setUnreadNotifications(result.unreadCount) } catch { /* Admin-only notification endpoint may still be loading auth. */ } }
+    void refreshNotifications()
+    const timer = window.setInterval(() => void refreshNotifications(), 20000)
+    return () => { active = false; window.clearInterval(timer) }
+  }, [])
 
   const visibleRows = useMemo(() => {
     const rows = section === 'sellers' ? sellers : providers
@@ -196,6 +205,7 @@ export default function AdminManagementPage() {
         <div><span className="new-eyebrow"><i />SAHAYAK ADMINISTRATION</span><h1>Admin workspace</h1><p>One place to oversee marketplace activity and daily operations.</p></div>
         <div className="admin-heading-actions">
           <span className="admin-refresh-meta">{lastRefreshed ? `Updated ${lastRefreshed.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : 'Live workspace'}</span>
+          <button className="new-btn new-btn-secondary admin-notification-shortcut" type="button" onClick={() => setSection('notifications')}>♢ Notifications {unreadNotifications > 0 && <b>{unreadNotifications}</b>}</button>
           <button className="admin-theme-toggle" type="button" aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={darkMode} onClick={() => setDarkMode(value => !value)}><span>{darkMode ? '☀️' : '◐'}</span><span>{darkMode ? 'Light' : 'Dark'}</span></button>
           <button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh data'}</button>
         </div>
@@ -217,7 +227,7 @@ export default function AdminManagementPage() {
         {adminNavigation.map(group => <section className="admin-navigation-group" key={group.title}>
           <h2>{group.title}</h2>
           <div>{group.items.map(item => {
-            const count = item.section === 'users' ? allUsers.length : item.section === 'sellers' ? sellerCounts.all : item.section === 'providers' ? providerCounts.all : item.section === 'buyer-enquiries' ? buyerEnquiries.filter(row => row.status === 'New').length : item.section === 'event-enquiries' ? eventEnquiries.filter(row => ['New','Checking availability'].includes(row.status)).length : null
+            const count = item.section === 'notifications' ? unreadNotifications : item.section === 'users' ? allUsers.length : item.section === 'sellers' ? sellerCounts.all : item.section === 'providers' ? providerCounts.all : item.section === 'buyer-enquiries' ? buyerEnquiries.filter(row => row.status === 'New').length : item.section === 'event-enquiries' ? eventEnquiries.filter(row => ['New','Checking availability'].includes(row.status)).length : null
             return <button key={item.section} type="button" className={section === item.section ? 'active' : ''} aria-current={section === item.section ? 'page' : undefined} onClick={() => {
               setSection(item.section)
               if (item.section === 'sellers' || item.section === 'providers' || item.section === 'properties' || item.section === 'requests' || item.section === 'event-enquiries') { setFilter('All'); setSearch('') }
