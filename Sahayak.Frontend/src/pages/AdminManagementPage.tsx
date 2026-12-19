@@ -5,8 +5,9 @@ import AdminServiceRequestsPage from './AdminServiceRequestsPage'
 import AdminServiceCataloguePage from './AdminServiceCataloguePage'
 import AdminLiveUpdatesPage from './AdminLiveUpdatesPage'
 import VisitorInsightsPage from './VisitorInsightsPage'
+import AdminResortsPage from './AdminResortsPage'
 
-type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates' | 'visitors' | 'event-enquiries'
+type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates' | 'visitors' | 'event-enquiries' | 'resorts'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
@@ -22,6 +23,7 @@ const adminNavigation: { title: string; items: { section: Section; label: string
     { section: 'properties', label: 'Property approvals', icon: '▧' },
     { section: 'requests', label: 'Service requests', icon: '☷' },
     { section: 'event-enquiries', label: 'Event enquiries', icon: '✦' },
+    { section: 'resorts', label: 'Resort management', icon: '⌂' },
     { section: 'buyer-enquiries', label: 'Buyer enquiries', icon: '⌕' }
   ] },
   { title: 'Content & insights', items: [
@@ -210,7 +212,7 @@ export default function AdminManagementPage() {
         </section>)}
       </nav>
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
-      {section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
+      {section === 'resorts' ? <AdminResortsPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
         <div className="dashboard-panel-heading"><div><h3>Events & Venues enquiries</h3><p>Check the event date with the vendor, then mark availability and set the confirmed booking amount.</p></div><button className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div>
         {eventEnquiries.length === 0 ? <div className="dashboard-empty">No event enquiries yet.</div> : <div className="dashboard-list">{eventEnquiries.map(item => <article className="dashboard-list-item" key={item.id}>
           <div><b>{item.eventCategory} · {item.eventType}</b><small>{item.referenceId} · {item.name} · {item.phone}</small><small>{new Date(item.eventDate).toLocaleDateString('en-IN')} {item.eventTime} · {item.location}</small><small>{item.guestCount ? item.guestCount + ' guests · ' : ''}{item.details}</small></div>

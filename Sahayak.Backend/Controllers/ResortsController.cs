@@ -27,7 +27,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
             query = query.Where(x => x.Name.ToLower().Contains(term) || x.City.ToLower().Contains(term) || x.Locality.ToLower().Contains(term));
         }
         var rows = await query.OrderByDescending(x => x.CreatedAt).Take(100)
-            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.AmenitiesJson,
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AmenitiesJson,
                 Units = x.Units.Where(u => u.Status == "Active").Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson }).ToList() })
             .ToListAsync();
         return Ok(rows);
@@ -38,7 +38,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
     {
         var resort = await db.ResortListings.AsNoTracking()
             .Where(x => x.Id == id && x.Status == "Published")
-            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.AmenitiesJson,
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AmenitiesJson,
                 Units = x.Units.Where(u => u.Status == "Active").Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson }).ToList() })
             .SingleOrDefaultAsync();
         return resort == null ? NotFound() : Ok(resort);
@@ -48,6 +48,8 @@ public class ResortsController(SahayakContext db) : ControllerBase
     [HttpGet("mine")]
     public async Task<IActionResult> Mine()
     {
+        return Forbid();
+#pragma warning disable CS0162
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var rows = await db.ResortListings.AsNoTracking().Where(x => x.OwnerFirebaseUid == uid)
@@ -62,6 +64,8 @@ public class ResortsController(SahayakContext db) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateResortListingDto dto)
     {
+        return Forbid();
+#pragma warning disable CS0162
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var owner = await db.MarketplaceUsers.Include(x => x.Roles).SingleOrDefaultAsync(x => x.FirebaseUid == uid);
@@ -89,6 +93,8 @@ public class ResortsController(SahayakContext db) : ControllerBase
     [HttpPost("{id:int}/units")]
     public async Task<IActionResult> AddUnit(int id, [FromBody] CreateResortUnitDto dto)
     {
+        return Forbid();
+#pragma warning disable CS0162
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var listing = await db.ResortListings.SingleOrDefaultAsync(x => x.Id == id && x.OwnerFirebaseUid == uid);
@@ -115,7 +121,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
         var query = db.ResortListings.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(status) && status != "All") query = query.Where(x => x.Status == status);
         var rows = await query.OrderByDescending(x => x.CreatedAt).Take(200)
-            .Select(x => new { x.Id, x.ReferenceId, x.OwnerFirebaseUid, x.Name, x.AccommodationType, x.City, x.Locality, x.Status, x.CreatedAt, x.UpdatedAt, UnitCount = x.Units.Count })
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.AmenitiesJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.Status, x.CreatedAt, x.UpdatedAt, Units = x.Units.Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson, u.Status }).ToList() })
             .ToListAsync();
         return Ok(rows);
     }
@@ -142,6 +148,83 @@ public class ResortsController(SahayakContext db) : ControllerBase
         });
         await db.SaveChangesAsync();
         return Ok(new { listing.Id, listing.ReferenceId, listing.Status, listing.UpdatedAt });
+    }
+
+    [Authorize]
+    [HttpPost("admin")]
+    public async Task<IActionResult> AdminCreate([FromBody] AdminResortDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (!ValidAccommodationType(dto.AccommodationType)) return BadRequest("Choose Resort, Homestay, Cottage or Villa.");
+        if (dto.ImageUrls.Count > 30 || dto.VideoUrls.Count > 10 || dto.Amenities.Count > 60) return BadRequest("Media or amenity limit exceeded.");
+        var listing = new ResortListing {
+            ReferenceId = "ST-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
+            OwnerFirebaseUid = "admin", Name = dto.Name.Trim(), AccommodationType = dto.AccommodationType,
+            Description = dto.Description?.Trim() ?? "", City = dto.City.Trim(), Locality = dto.Locality.Trim(),
+            Address = dto.Address?.Trim() ?? "", Latitude = dto.Latitude, Longitude = dto.Longitude,
+            ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls),
+            VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.VideoUrls),
+            AmenitiesJson = System.Text.Json.JsonSerializer.Serialize(dto.Amenities),
+            GooglePlaceId = dto.GooglePlaceId?.Trim() ?? "", GoogleRating = dto.GoogleRating,
+            GoogleReviewCount = dto.GoogleReviewCount, Status = dto.Publish ? "Published" : "Draft"
+        };
+        db.ResortListings.Add(listing);
+        await db.SaveChangesAsync();
+        return Ok(new { listing.Id, listing.ReferenceId, listing.Status });
+    }
+
+    [Authorize]
+    [HttpPut("admin/{id:int}")]
+    public async Task<IActionResult> AdminUpdate(int id, [FromBody] AdminResortDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (!ValidAccommodationType(dto.AccommodationType)) return BadRequest("Choose Resort, Homestay, Cottage or Villa.");
+        if (dto.ImageUrls.Count > 30 || dto.VideoUrls.Count > 10 || dto.Amenities.Count > 60) return BadRequest("Media or amenity limit exceeded.");
+        var listing = await db.ResortListings.FindAsync(id);
+        if (listing == null) return NotFound();
+        listing.Name = dto.Name.Trim(); listing.AccommodationType = dto.AccommodationType;
+        listing.Description = dto.Description?.Trim() ?? ""; listing.City = dto.City.Trim();
+        listing.Locality = dto.Locality.Trim(); listing.Address = dto.Address?.Trim() ?? "";
+        listing.Latitude = dto.Latitude; listing.Longitude = dto.Longitude;
+        listing.ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls);
+        listing.VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.VideoUrls);
+        listing.AmenitiesJson = System.Text.Json.JsonSerializer.Serialize(dto.Amenities);
+        listing.GooglePlaceId = dto.GooglePlaceId?.Trim() ?? ""; listing.GoogleRating = dto.GoogleRating;
+        listing.GoogleReviewCount = dto.GoogleReviewCount; listing.Status = dto.Publish ? "Published" : "Draft";
+        listing.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return Ok(new { listing.Id, listing.ReferenceId, listing.Status, listing.UpdatedAt });
+    }
+
+    [Authorize]
+    [HttpPost("admin/{id:int}/units")]
+    public async Task<IActionResult> AdminAddUnit(int id, [FromBody] CreateResortUnitDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        var listing = await db.ResortListings.FindAsync(id);
+        if (listing == null) return NotFound();
+        if (dto.ImageUrls.Count > 12) return BadRequest("A room or unit can include up to 12 photos.");
+        var unit = new ResortAccommodationUnit {
+            ResortListingId = id, Name = dto.Name.Trim(), UnitType = dto.UnitType.Trim(),
+            Description = dto.Description?.Trim() ?? "", MaxGuests = dto.MaxGuests,
+            TotalUnits = dto.TotalUnits, BasePricePerNight = dto.BasePricePerNight,
+            ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls), Status = "Active"
+        };
+        db.ResortAccommodationUnits.Add(unit);
+        await db.SaveChangesAsync();
+        return Ok(new { unit.Id, unit.ResortListingId, unit.Name, unit.UnitType, unit.BasePricePerNight, unit.Status });
+    }
+
+    [Authorize]
+    [HttpDelete("admin/{id:int}")]
+    public async Task<IActionResult> AdminDelete(int id)
+    {
+        if (!IsAdmin) return Forbid();
+        var listing = await db.ResortListings.Include(x => x.Units).SingleOrDefaultAsync(x => x.Id == id);
+        if (listing == null) return NotFound();
+        db.ResortListings.Remove(listing);
+        await db.SaveChangesAsync();
+        return NoContent();
     }
 
     private static bool ValidAccommodationType(string value) =>
@@ -174,3 +257,22 @@ public class CreateResortUnitDto
 }
 
 public class ModerateResortDto { [Required] public string Status { get; set; } = ""; }
+
+public class AdminResortDto
+{
+    [Required, MaxLength(160)] public string Name { get; set; } = "";
+    [Required, MaxLength(24)] public string AccommodationType { get; set; } = "Resort";
+    [MaxLength(3000)] public string? Description { get; set; }
+    [Required, MaxLength(160)] public string City { get; set; } = "";
+    [Required, MaxLength(160)] public string Locality { get; set; } = "";
+    [MaxLength(500)] public string? Address { get; set; }
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+    [MaxLength(160)] public string? GooglePlaceId { get; set; }
+    [Range(typeof(decimal), "0", "5")] public decimal? GoogleRating { get; set; }
+    [Range(0, 10000000)] public int? GoogleReviewCount { get; set; }
+    public List<string> ImageUrls { get; set; } = new();
+    public List<string> VideoUrls { get; set; } = new();
+    public List<string> Amenities { get; set; } = new();
+    public bool Publish { get; set; }
+}

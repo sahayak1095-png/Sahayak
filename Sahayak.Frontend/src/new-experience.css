@@ -5536,3 +5536,115 @@ img[loading="lazy"] {
     line-height: 1.2;
   }
 }
+
+
+/* Hero artwork now represents all four Saha-yak marketplace modules. */
+.new-hero-art .hero-float-card {
+  z-index: 2;
+  animation: hero-card-drift 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+.new-hero-art .float-property { animation-delay: -1.4s; }
+.new-hero-art .float-stays {
+  top: 65px;
+  right: 0;
+  animation-delay: -2.8s;
+}
+.new-hero-art .float-events {
+  bottom: 58px;
+  left: 0;
+  animation-delay: -4.1s;
+}
+.new-hero-art .float-stays .float-icon { background: #edf4ff; color: #426d9c; }
+.new-hero-art .float-events .float-icon { background: #fff0e8; color: #b66b45; }
+@keyframes hero-card-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+@media (max-width: 900px) {
+  .new-hero-art .float-service { top: 18px; left: 1%; }
+  .new-hero-art .float-stays { top: 18px; right: 1%; }
+  .new-hero-art .float-events { bottom: 18px; left: 1%; }
+  .new-hero-art .float-property { bottom: 18px; right: 1%; }
+  .new-hero-art .hero-float-card { max-width: 46%; box-sizing: border-box; }
+}
+@media (max-width: 640px) {
+  .new-hero-art { min-height: 270px; }
+  .new-hero-art .hero-float-card {
+    max-width: 48%;
+    min-height: 46px;
+    padding: 6px 7px;
+    gap: 6px;
+    border-radius: 11px;
+  }
+  .new-hero-art .hero-float-card .float-icon { flex: 0 0 27px; width: 27px; height: 27px; }
+  .new-hero-art .hero-float-card b { display: block; font-size: 9px; line-height: 1.2; }
+  .new-hero-art .hero-float-card small { display: block; font-size: 7px; line-height: 1.2; }
+  .new-hero-art .float-service,
+  .new-hero-art .float-stays { top: 8px; }
+  .new-hero-art .float-events,
+  .new-hero-art .float-property { bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-hero-art .hero-float-card { animation: none; }
+}
+
+
+/* Resorts & Stays: highlight optional water experiences without implying every property offers them. */
+.resort-experience-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 20px 0 24px;
+  padding: 17px 19px;
+  border: 1px solid rgba(42, 126, 143, .16);
+  border-radius: 18px;
+  background: linear-gradient(110deg, #edf8f7, #f5f8ff);
+}
+.resort-experience-copy { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.resort-experience-icon { display: grid; flex: 0 0 44px; width: 44px; height: 44px; place-items: center; border-radius: 13px; background: #dcefed; color: #237c83; }
+.resort-experience-copy strong { display: block; color: var(--teal, #174b48); font-size: 14px; }
+.resort-experience-copy p { margin: 4px 0 0; color: var(--ink-soft, #66736f); font-size: 12px; line-height: 1.5; }
+.resort-experience-strip > button {
+  flex: 0 0 auto; min-height: 40px; padding: 9px 14px; border: 1px solid rgba(35,124,131,.28);
+  border-radius: 11px; background: white; color: #237c83; font-size: 12px; font-weight: 750; cursor: pointer;
+}
+.resort-experience-strip > button.active { background: #237c83; color: white; }
+@media (max-width: 640px) {
+  .resort-experience-strip { align-items: stretch; flex-direction: column; gap: 12px; margin: 14px 0 18px; padding: 14px; }
+  .resort-experience-strip > button { width: 100%; }
+}
+
+/* Admin-managed Resorts & Stays */
+.admin-resorts-page{display:grid;gap:18px}
+.admin-resort-form{padding:20px;border:1px solid var(--line,#e5e7eb);border-radius:18px;background:var(--surface,#fff);display:grid;gap:16px}
+.admin-resort-form h4,.admin-resort-room-fields h4{margin:0;font-size:1rem}
+.admin-resort-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-resort-form-grid label,.admin-resort-media-fields label{display:grid;gap:6px;font-size:.84rem;font-weight:650;color:var(--text,#253044)}
+.admin-resort-form-grid label.wide{grid-column:1/-1}
+.admin-resort-form input:not([type=checkbox]):not([type=file]),.admin-resort-form select,.admin-resort-form textarea{width:100%;min-width:0;border:1px solid var(--line,#d9dee8);border-radius:10px;padding:10px 12px;background:var(--surface,#fff);color:var(--text,#253044);font:inherit}
+.admin-resort-media-fields{display:grid;gap:12px;padding:14px;border-radius:14px;background:var(--surface-muted,#f7f8fb)}
+.admin-resort-media-preview{display:flex;gap:10px;overflow:auto;flex-wrap:wrap}
+.admin-resort-media-preview img,.admin-resort-media-preview video{width:116px;height:84px;object-fit:cover;border-radius:10px;background:#111}
+.admin-resort-room-fields{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--line,#e5e7eb)}
+.admin-resort-publish{display:flex;align-items:center;gap:9px;font-weight:650}
+.admin-resort-form-actions{display:flex;gap:10px;flex-wrap:wrap}
+.admin-resort-list{display:grid;gap:10px}
+.admin-resort-thumb{width:76px;height:64px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--surface-muted,#f3f5f9);font-size:1.5rem;flex-shrink:0}
+.admin-resort-thumb img{width:100%;height:100%;object-fit:cover}
+.admin-resort-list .admin-account-controls{flex-wrap:wrap}
+@media(max-width:640px){.admin-resort-form{padding:14px}.admin-resort-form-grid{grid-template-columns:1fr}.admin-resort-form-grid label.wide{grid-column:auto}.admin-resort-list .dashboard-list-item{align-items:flex-start;flex-direction:column}.admin-resort-list .admin-account-controls{width:100%;justify-content:flex-start}}
+
+.resort-google-rating{display:flex;align-items:center;gap:6px;color:#d18b16;font-weight:750;font-size:.88rem;margin:3px 0 8px}
+.resort-google-rating span{color:var(--muted,#687386);font-size:.78rem;font-weight:500}
+.resort-card-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.resort-card-links a{font-size:.82rem;font-weight:700;color:var(--accent,#2563eb);text-decoration:none}
+.resort-card-links a:hover{text-decoration:underline}
+
+.resort-listing-gallery{display:flex;gap:7px;padding:0 12px 10px;overflow-x:auto}
+.resort-listing-gallery img{width:68px;height:54px;object-fit:cover;border-radius:8px;flex:0 0 auto}
+.resort-listing-video{display:block;width:calc(100% - 24px);max-height:210px;margin:0 12px 12px;border-radius:12px;background:#111}
+
+.admin-resort-map-preview{grid-column:1/-1;display:grid;gap:7px;font-size:.84rem;font-weight:650}
+.admin-resort-map-preview iframe{width:100%;height:210px;border:0;border-radius:12px;background:#eef1f5}

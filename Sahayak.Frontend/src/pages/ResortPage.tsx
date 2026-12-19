@@ -27,6 +27,7 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [type, setType] = useState('')
+  const [waterActivitiesOnly, setWaterActivitiesOnly] = useState(false)
   const [items, setItems] = useState<ResortListing[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -42,6 +43,13 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
     return () => { active = false }
   }, [selectedLocation, type, search])
 
+  const visibleItems = waterActivitiesOnly ? items.filter(item => {
+    try {
+      const amenities = JSON.parse(item.amenitiesJson)
+      return Array.isArray(amenities) && amenities.some(value => /water|kayak|boating|jet.?ski|surf|snorkel|scuba|banana boat|paddle.?board|rafting|water.?sport|swimming/i.test(String(value)))
+    } catch { return false }
+  }) : items
+
   const submitSearch = (event: FormEvent) => {
     event.preventDefault()
     setSearch(searchInput.trim())
@@ -53,7 +61,7 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
         <div className="page-hero-content">
           <span className="new-eyebrow"><i />{kn ? 'ವಾಸ್ತವ್ಯ ಮತ್ತು ರಜೆ' : 'STAYS, GETAWAYS & EXPERIENCES'}</span>
           <h1>{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ವಾಸ್ತವ್ಯವನ್ನು ಹುಡುಕಿ.' : 'Find your next place to stay.'}</h1>
-          <p>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು, ಹೋಂಸ್ಟೇಗಳು, ಕಾಟೇಜ್‌ಗಳು ಮತ್ತು ವಿಲ್ಲಾಗಳನ್ನು ಒಂದೇ ಕಡೆ ಅನ್ವೇಷಿಸಿ.' : 'Discover resorts, homestays, cottages and villas in the places you love.'}</p>
+          <p>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು, ಹೋಂಸ್ಟೇಗಳು, ಕಾಟೇಜ್‌ಗಳು, ವಿಲ್ಲಾಗಳು ಮತ್ತು ಲಭ್ಯವಿರುವ ಜಲ ಚಟುವಟಿಕೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Discover resorts, homestays, cottages and villas, with water experiences and outdoor activities where available.'}</p>
           <form className="resort-search-form" onSubmit={submitSearch}>
             <label className="new-search"><VisualIcon name="search" size={20} /><input value={searchInput} onChange={event => setSearchInput(event.target.value)} placeholder={kn ? 'ಸ್ಥಳ ಅಥವಾ ವಾಸ್ತವ್ಯದ ಹೆಸರನ್ನು ಹುಡುಕಿ' : 'Search a place or stay name'} /></label>
             <button className="new-btn new-btn-primary" type="submit">{kn ? 'ಹುಡುಕಿ' : 'Search'} <VisualIcon name="arrow" size={17} /></button>
@@ -66,25 +74,32 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
       <section className="new-inner-section resort-results-section">
         <div className="new-results-heading">
           <div><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ವಾಸ್ತವ್ಯವನ್ನು ಆರಿಸಿ' : 'EXPLORE ACCOMMODATION'}</span><h2>{kn ? 'ನಿಮ್ಮ ಪ್ರಯಾಣಕ್ಕೆ ಸರಿಯಾದ ಸ್ಥಳ' : 'A stay that fits your trip.'}</h2></div>
-          <span className="new-result-count">{items.length} {kn ? 'ಸ್ಥಳಗಳು' : 'stays'}</span>
+          <span className="new-result-count">{visibleItems.length} {kn ? 'ಸ್ಥಳಗಳು' : 'stays'}</span>
         </div>
         <div className="resort-type-filters" aria-label="Accommodation type">
           {accommodationTypes.map(option => <button key={option.value} type="button" className={type === option.value ? 'active' : ''} onClick={() => setType(option.value)}>{kn && option.value === '' ? 'ಎಲ್ಲಾ ವಾಸ್ತವ್ಯಗಳು' : option.label}</button>)}
         </div>
+        <div className="resort-experience-strip">
+          <div className="resort-experience-copy"><span className="resort-experience-icon"><VisualIcon name="droplet" size={22} /></span><div><strong>{kn ? 'ಜಲ ಚಟುವಟಿಕೆಗಳಿರುವ ವಾಸ್ತವ್ಯಗಳು' : 'Stays with water activities'}</strong><p>{kn ? 'ಕಯಾಕಿಂಗ್, ಬೋಟಿಂಗ್, ಜೆಟ್ ಸ್ಕೀ, ಸರ್ಫಿಂಗ್, ಸ್ನಾರ್ಕೆಲಿಂಗ್ ಮತ್ತು ಇತರೆ ಅನುಭವಗಳು — ಲಭ್ಯತೆ ಸ್ಥಳದ ಮೇಲೆ ಅವಲಂಬಿತ.' : 'Explore kayaking, boating, jet skiing, surfing, snorkelling, scuba diving and more — where offered by the property.'}</p></div></div>
+          <button type="button" className={waterActivitiesOnly ? 'active' : ''} aria-pressed={waterActivitiesOnly} onClick={() => setWaterActivitiesOnly(value => !value)}>{waterActivitiesOnly ? (kn ? 'ಎಲ್ಲಾ ವಾಸ್ತವ್ಯಗಳನ್ನು ತೋರಿಸಿ' : 'Show all stays') : (kn ? 'ಜಲ ಚಟುವಟಿಕೆಗಳನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ' : 'Explore water activities')}</button>
+        </div>
         {loading && <div className="resort-loading" role="status">Finding available stays…</div>}
         {!loading && error && <div className="resort-error" role="alert">{error}</div>}
-        {!loading && !error && items.length > 0 && <div className="resort-listing-grid">
-          {items.map(item => {
-            const image = firstImage(item.imagesJson)
+        {!loading && !error && visibleItems.length > 0 && <div className="resort-listing-grid">
+          {visibleItems.map(item => {
+            let images: string[] = []; let videos: string[] = []
+            try { const parsed = JSON.parse(item.imagesJson); images = Array.isArray(parsed) ? parsed : [] } catch {}
+            try { const parsed = JSON.parse(item.videosJson || '[]'); videos = Array.isArray(parsed) ? parsed : [] } catch {}
+            const image = images[0] || null
             let amenities: string[] = []
-            try { const parsed = JSON.parse(item.amenitiesJson); amenities = Array.isArray(parsed) ? parsed.slice(0, 4) : [] } catch { amenities = [] }
+            try { const parsed = JSON.parse(item.amenitiesJson); amenities = Array.isArray(parsed) ? parsed.slice(0, 5) : [] } catch { amenities = [] }
             return <article className="resort-listing-card" key={item.id}>
-              <div className="resort-listing-image">{image ? <img src={image} alt={item.name} loading="lazy" /> : <div className="resort-image-placeholder"><VisualIcon name="building" size={38} /><span>SAHA-YAK STAYS</span></div>}<span className="resort-type-pill">{item.accommodationType}</span></div>
-              <div className="resort-listing-copy"><div className="resort-listing-location"><VisualIcon name="pin" size={14} /> {item.locality}, {item.city}</div><h3>{item.name}</h3><p>{item.description || 'A comfortable place to stay for your next getaway.'}</p>{amenities.length > 0 && <div className="resort-amenities">{amenities.map(amenity => <span key={amenity}>{amenity}</span>)}</div>}<div className="resort-unit-summary">{item.units.length} accommodation {item.units.length === 1 ? 'option' : 'options'}</div></div>
+              <div className="resort-listing-image">{image ? <img src={image} alt={item.name} loading="lazy" /> : <div className="resort-image-placeholder"><VisualIcon name="building" size={38} /><span>SAHA-YAK STAYS</span></div>}<span className="resort-type-pill">{item.accommodationType}</span></div>{images.length > 1 && <div className="resort-listing-gallery">{images.slice(1, 5).map((url, index) => <img key={url} src={url} alt={item.name + " photo " + (index + 2)} loading="lazy" />)}</div>}{videos[0] && <video className="resort-listing-video" src={videos[0]} controls preload="metadata" aria-label={item.name + " resort video"} /> }
+              <div className="resort-listing-copy"><div className="resort-listing-location"><VisualIcon name="pin" size={14} /> {item.locality}, {item.city}</div><h3>{item.name}</h3>{item.googleRating != null && <div className="resort-google-rating" aria-label={'Google rating ' + item.googleRating + ' out of 5'}>★ {item.googleRating.toFixed(1)} <span>Google · {item.googleReviewCount ?? 0} reviews</span></div>}<p>{item.description || 'A comfortable place to stay for your next getaway.'}</p>{amenities.length > 0 && <div className="resort-amenities">{amenities.map(amenity => <span key={amenity}>{amenity}</span>)}</div>}<div className="resort-unit-summary">{item.units.length} accommodation {item.units.length === 1 ? 'option' : 'options'}</div><div className="resort-card-links">{(item.latitude != null && item.longitude != null) || item.googlePlaceId ? <a href={item.googlePlaceId ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(item.name) + '&query_place_id=' + encodeURIComponent(item.googlePlaceId) : 'https://www.google.com/maps/search/?api=1&query=' + item.latitude + ',' + item.longitude} target="_blank" rel="noreferrer">View on Google Maps</a> : null}</div></div>
             </article>
           })}
         </div>}
-        {!loading && !error && items.length === 0 && <EmptyState title={kn ? 'ಇನ್ನೂ ವಾಸ್ತವ್ಯಗಳು ಲಭ್ಯವಿಲ್ಲ' : 'No stays listed here yet'} description={kn ? 'ಬೇರೆ ಸ್ಥಳ ಅಥವಾ ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Try another location or accommodation type. New resort and homestay listings will appear here after approval.'} actionLabel={kn ? 'ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ' : 'Clear filters'} onAction={() => { setSearch(''); setSearchInput(''); setType('') }} />}
+        {!loading && !error && visibleItems.length === 0 && <EmptyState title={waterActivitiesOnly ? (kn ? 'ಜಲ ಚಟುವಟಿಕೆಗಳಿರುವ ವಾಸ್ತವ್ಯಗಳು ಕಂಡುಬಂದಿಲ್ಲ' : 'No stays with listed water activities found') : (kn ? 'ಇನ್ನೂ ವಾಸ್ತವ್ಯಗಳು ಲಭ್ಯವಿಲ್ಲ' : 'No stays listed here yet')} description={waterActivitiesOnly ? (kn ? 'ಬೇರೆ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಎಲ್ಲಾ ವಾಸ್ತವ್ಯಗಳನ್ನು ನೋಡಿ.' : 'Try another location or show all stays. Activities appear only when a property lists them.') : (kn ? 'ಬೇರೆ ಸ್ಥಳ ಅಥವಾ ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Try another location or accommodation type. New resort and homestay listings will appear here after approval.')} actionLabel={waterActivitiesOnly ? (kn ? 'ಎಲ್ಲಾ ವಾಸ್ತವ್ಯಗಳನ್ನು ತೋರಿಸಿ' : 'Show all stays') : (kn ? 'ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ' : 'Clear filters')} onAction={() => { setSearch(''); setSearchInput(''); setType(''); setWaterActivitiesOnly(false) }} />}
       </section>
     </div>
   )

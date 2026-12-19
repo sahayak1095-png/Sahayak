@@ -16,6 +16,10 @@ public class ResortListing
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
     public string ImagesJson { get; set; } = "[]";
+    public string VideosJson { get; set; } = "[]";
+    [MaxLength(160)] public string GooglePlaceId { get; set; } = string.Empty;
+    public decimal? GoogleRating { get; set; }
+    public int? GoogleReviewCount { get; set; }
     public string AmenitiesJson { get; set; } = "[]";
     [MaxLength(20)] public string Status { get; set; } = "Pending";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
