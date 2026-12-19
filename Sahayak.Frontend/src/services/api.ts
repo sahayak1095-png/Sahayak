@@ -958,6 +958,11 @@ export const resortBookingsAPI = {
     if (!uploaded.ok) throw new Error('Payment screenshot upload failed.')
     return ticket.publicUrl
   },
+  cancel: async (id: number): Promise<ResortBooking> => {
+    const response = await fetch(`${API_BASE_URL}/resort-bookings/${id}/cancel`, { method: 'POST', headers: await authHeaders() })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to cancel resort booking.')
+    return response.json()
+  },
   getMine: async (): Promise<ResortBooking[]> => {
     const response = await fetch(`${API_BASE_URL}/resort-bookings/mine`, { headers: await authHeaders() })
     if (!response.ok) throw new Error('Unable to load your resort bookings.')
