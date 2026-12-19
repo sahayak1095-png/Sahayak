@@ -55,7 +55,7 @@ public class EventsController(SahayakContext db) : ControllerBase
     public async Task<IActionResult> AdminUpdate(int id, [FromBody] UpdateEventEnquiryDto dto)
     {
         if (!IsAdmin) return Forbid();
-        var allowed = new[] { "New", "Checking availability", "Available", "Not available", "Awaiting payment", "Booking confirmed", "Cancelled" };
+        var allowed = new[] { "New", "Checking availability", "Available", "Not available", "Awaiting payment", "Cancelled" };
         if (!allowed.Contains(dto.Status)) return BadRequest("Unsupported event enquiry status.");
         var row = await db.EventEnquiries.FindAsync(id);
         if (row == null) return NotFound();
