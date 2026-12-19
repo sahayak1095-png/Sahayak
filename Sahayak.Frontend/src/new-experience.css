@@ -5615,3 +5615,23 @@ img[loading="lazy"] {
   .resort-experience-strip { align-items: stretch; flex-direction: column; gap: 12px; margin: 14px 0 18px; padding: 14px; }
   .resort-experience-strip > button { width: 100%; }
 }
+
+/* Admin-managed Resorts & Stays */
+.admin-resorts-page{display:grid;gap:18px}
+.admin-resort-form{padding:20px;border:1px solid var(--line,#e5e7eb);border-radius:18px;background:var(--surface,#fff);display:grid;gap:16px}
+.admin-resort-form h4,.admin-resort-room-fields h4{margin:0;font-size:1rem}
+.admin-resort-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-resort-form-grid label,.admin-resort-media-fields label{display:grid;gap:6px;font-size:.84rem;font-weight:650;color:var(--text,#253044)}
+.admin-resort-form-grid label.wide{grid-column:1/-1}
+.admin-resort-form input:not([type=checkbox]):not([type=file]),.admin-resort-form select,.admin-resort-form textarea{width:100%;min-width:0;border:1px solid var(--line,#d9dee8);border-radius:10px;padding:10px 12px;background:var(--surface,#fff);color:var(--text,#253044);font:inherit}
+.admin-resort-media-fields{display:grid;gap:12px;padding:14px;border-radius:14px;background:var(--surface-muted,#f7f8fb)}
+.admin-resort-media-preview{display:flex;gap:10px;overflow:auto;flex-wrap:wrap}
+.admin-resort-media-preview img,.admin-resort-media-preview video{width:116px;height:84px;object-fit:cover;border-radius:10px;background:#111}
+.admin-resort-room-fields{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--line,#e5e7eb)}
+.admin-resort-publish{display:flex;align-items:center;gap:9px;font-weight:650}
+.admin-resort-form-actions{display:flex;gap:10px;flex-wrap:wrap}
+.admin-resort-list{display:grid;gap:10px}
+.admin-resort-thumb{width:76px;height:64px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--surface-muted,#f3f5f9);font-size:1.5rem;flex-shrink:0}
+.admin-resort-thumb img{width:100%;height:100%;object-fit:cover}
+.admin-resort-list .admin-account-controls{flex-wrap:wrap}
+@media(max-width:640px){.admin-resort-form{padding:14px}.admin-resort-form-grid{grid-template-columns:1fr}.admin-resort-form-grid label.wide{grid-column:auto}.admin-resort-list .dashboard-list-item{align-items:flex-start;flex-direction:column}.admin-resort-list .admin-account-controls{width:100%;justify-content:flex-start}}
