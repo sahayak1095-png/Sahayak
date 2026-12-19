@@ -24,13 +24,13 @@ public class ServiceRequestService : IServiceRequestService
 {
     private readonly SahayakContext _context;
     private readonly IEmailService _emailService;
-    private readonly IWhatsAppAdminNotifier _whatsapp;
+    private readonly IAdminNotifier _adminNotifier;
 
-    public ServiceRequestService(SahayakContext context, IEmailService emailService, IWhatsAppAdminNotifier whatsapp)
+    public ServiceRequestService(SahayakContext context, IEmailService emailService, IAdminNotifier adminNotifier)
     {
         _context = context;
         _emailService = emailService;
-        _whatsapp = whatsapp;
+        _adminNotifier = adminNotifier;
     }
 
     public async Task<ServiceRequestDto> CreateRequestAsync(CreateServiceRequestDto dto, string firebaseUid)
@@ -66,7 +66,7 @@ public class ServiceRequestService : IServiceRequestService
         await _context.SaveChangesAsync();
         _context.AdminNotifications.Add(new AdminNotification { Title = "New service booking", Message = $"{request.Name} requested {request.Category} in {request.Area}, {request.City}.", Type = "ServiceRequest", RelatedEntityId = request.Id, ReferenceId = request.ReferenceId, CreatedAt = DateTime.UtcNow });
         await _context.SaveChangesAsync();
-        await _whatsapp.SendAsync("New service booking", $"{request.Name} requested {request.Category} in {request.Area}, {request.City}.", request.ReferenceId);
+        await _adminNotifier.SendAsync("New service booking", $"{request.Name} requested {request.Category} in {request.Area}, {request.City}.", request.ReferenceId);
 
         var result = MapToDto(request);
 
@@ -177,7 +177,7 @@ public class ServiceRequestService : IServiceRequestService
         if (status == "Cancelled") {
             _context.AdminNotifications.Add(new AdminNotification { Title = "Service booking cancelled", Message = $"{request.ReferenceId} was cancelled.", Type = "ServiceRequest", RelatedEntityId = request.Id, ReferenceId = request.ReferenceId, CreatedAt = DateTime.UtcNow });
             await _context.SaveChangesAsync();
-            await _whatsapp.SendAsync("Service booking cancelled", $"{request.ReferenceId} was cancelled.", request.ReferenceId);
+            await _adminNotifier.SendAsync("Service booking cancelled", $"{request.ReferenceId} was cancelled.", request.ReferenceId);
         }
         return MapToDto(request);
     }
