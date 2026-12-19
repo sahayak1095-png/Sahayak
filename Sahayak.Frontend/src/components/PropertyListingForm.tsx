@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { marketplaceAPI, uploadPropertyImage, type CreatePropertyListingDTO } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
+import { isValidIndianMobile, isValidPinCode, isPositiveNumber } from '../services/formValidation'
 
 const propertyTypes = [
   { value: 'Agricultural land', icon: '🌿', kn: 'ಕೃಷಿ ಭೂಮಿ', en: 'Agricultural land' },
@@ -61,15 +62,15 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
       setMessage(kn ? 'ಆಸ್ತಿ ಪ್ರಕಾರ, ಮಾರಾಟ/ಬಾಡಿಗೆ ಮತ್ತು ಸರಿಯಾದ ಬೆಲೆ ಆಯ್ಕೆಮಾಡಿ.' : 'Choose a property type, sale or rent, and enter a valid expected price.')
       return false
     }
-    if (step === 1 && (!form.title.trim() || (form.landArea !== undefined && form.landArea <= 0))) {
+    if (step === 1 && (form.title.trim().length < 3 || (form.landArea !== undefined && !isPositiveNumber(form.landArea)))) {
       setMessage(kn ? 'ಶೀರ್ಷಿಕೆ ಮತ್ತು ವಿಸ್ತೀರ್ಣವನ್ನು ಪರಿಶೀಲಿಸಿ.' : 'Add a listing title and check the area value.')
       return false
     }
-    if (step === 2 && (!form.locality.trim() || !form.city.trim() || (form.pinCode && !/^\d{6}$/.test(form.pinCode)))) {
+    if (step === 2 && (!form.locality.trim() || !form.city.trim() || (form.pinCode && !isValidPinCode(form.pinCode)))) {
       setMessage(kn ? 'ಸ್ಥಳದ ವಿವರಗಳು ಮತ್ತು ಪಿನ್ ಕೋಡ್ ಪರಿಶೀಲಿಸಿ.' : 'Enter the locality and city. PIN code must contain 6 digits.')
       return false
     }
-    if (step === 3 && !/^\d{10}$/.test(form.contactPhone)) {
+    if (step === 3 && !isValidIndianMobile(form.contactPhone)) {
       setMessage(kn ? '10 ಅಂಕಿಯ ಸಂಪರ್ಕ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.' : 'Enter a valid 10-digit contact number.')
       return false
     }
@@ -146,7 +147,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
       {step === 1 && <div className="property-wizard-step">
         <span className="new-eyebrow"><i />02 · {kn ? 'ಆಸ್ತಿ ವಿವರಗಳು' : 'PROPERTY DETAILS'}</span>
         <h3>{kn ? 'ಖರೀದಿದಾರರಿಗೆ ಆಸ್ತಿಯನ್ನು ಪರಿಚಯಿಸಿ.' : 'Help people understand your property.'}</h3>
-        <label className="property-wizard-field"><span>{kn ? 'ಪಟ್ಟಿಯ ಶೀರ್ಷಿಕೆ' : 'Listing title'} *</span><input required maxLength={160} value={form.title} onChange={e => update('title', e.target.value)} placeholder={kn ? 'ಉದಾ. ಕುಮಟಾದಲ್ಲಿ ರಸ್ತೆ ಪಕ್ಕದ ಕೃಷಿ ಭೂಮಿ' : 'e.g. Road-facing agricultural land in Kumta'} /><small>{kn ? 'ಸ್ಪಷ್ಟವಾದ ಶೀರ್ಷಿಕೆ ಹೆಚ್ಚು ಗಮನ ಸೆಳೆಯುತ್ತದೆ.' : 'A clear title helps buyers understand the listing quickly.'}</small></label>
+        <label className="property-wizard-field"><span>{kn ? 'ಪಟ್ಟಿಯ ಶೀರ್ಷಿಕೆ' : 'Listing title'} *</span><input required minLength={3} maxLength={160} value={form.title} onChange={e => update('title', e.target.value)} placeholder={kn ? 'ಉದಾ. ಕುಮಟಾದಲ್ಲಿ ರಸ್ತೆ ಪಕ್ಕದ ಕೃಷಿ ಭೂಮಿ' : 'e.g. Road-facing agricultural land in Kumta'} /><small>{kn ? 'ಸ್ಪಷ್ಟವಾದ ಶೀರ್ಷಿಕೆ ಹೆಚ್ಚು ಗಮನ ಸೆಳೆಯುತ್ತದೆ.' : 'A clear title helps buyers understand the listing quickly.'}</small></label>
         <div className="property-area-inputs">
           <label className="property-wizard-field"><span>{kn ? 'ವಿಸ್ತೀರ್ಣ' : 'Property area'}</span><input type="number" min="0" step="0.001" value={form.landArea ?? ''} onChange={e => update('landArea', e.target.value ? Number(e.target.value) : undefined)} placeholder="e.g. 5" /></label>
           <label className="property-wizard-field"><span>{kn ? 'ಅಳತೆಯ ಘಟಕ' : 'Area unit'}</span><select value={form.landAreaUnit || 'gunta'} onChange={e => update('landAreaUnit', e.target.value)}><option value="gunta">Gunta</option><option value="acre">Acre</option><option value="sqft">Sq. ft.</option><option value="sqyd">Sq. yd.</option></select></label>
