@@ -296,6 +296,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
 
   const openMyBookings = () => {
     localStorage.setItem('sahayak-focus-resort-bookings', '1')
+    window.dispatchEvent(new Event('sahayak-focus-resort-bookings'))
     openWorkspace('Customer')
   }
 
