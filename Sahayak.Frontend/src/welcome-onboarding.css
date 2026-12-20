@@ -18,3 +18,39 @@
 .sahayak-personal-greeting > span:first-child { display:inline-grid; place-items:center; width:25px; height:25px; border-radius:9px; background:#e8f1ff; color:#2864bd; }
 .sahayak-personal-greeting small { flex-basis:100%; margin-left:32px; color:#66758b; font-size:11px; font-weight:500; }
 .sahayak-profile-greeting { margin:3px 0 5px !important; color:#245ca8; font-weight:650; }
+
+.sahayak-welcome-location-detect { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:40px; padding:8px 12px; border:1px solid #c9def2; border-radius:11px; background:#edf6ff; color:#155eaa; font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
+.sahayak-welcome-location-detect:hover:not(:disabled) { background:#e2f0ff; border-color:#8dbce8; }
+.sahayak-welcome-location-detect:disabled { opacity:.65; cursor:wait; }
+.sahayak-welcome-location-detect span { font-size:18px; line-height:1; }
+
+/* Premium animated welcome experience */
+.sahayak-welcome-backdrop { background:radial-gradient(ellipse at 15% 15%,rgba(37,133,230,.22),transparent 42%),radial-gradient(ellipse at 85% 85%,rgba(20,89,180,.2),transparent 44%),rgba(5,19,39,.76); animation:sahayak-welcome-backdrop-in .42s ease both; }
+.sahayak-welcome-card { isolation:isolate; border:1px solid rgba(255,255,255,.9); background:linear-gradient(145deg,#fff 0%,#f7fbff 52%,#edf5ff 100%); box-shadow:0 35px 100px rgba(0,18,48,.42),0 0 0 1px rgba(115,178,239,.18),0 0 48px rgba(53,137,225,.16); animation:sahayak-welcome-card-in .62s cubic-bezier(.2,.85,.25,1.12) both; }
+.sahayak-welcome-card::before { content:""; position:absolute; z-index:-1; inset:-2px; border-radius:inherit; padding:1px; background:linear-gradient(135deg,rgba(74,163,255,.85),rgba(255,255,255,.9) 38%,rgba(31,111,211,.5) 72%,rgba(127,196,255,.85)); -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0); -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none; }
+.sahayak-welcome-brand { animation:sahayak-welcome-rise .55s .12s both; }
+.sahayak-welcome-mark { position:relative; overflow:hidden; box-shadow:0 7px 18px rgba(8,91,177,.28); animation:sahayak-mark-float 3.5s ease-in-out infinite; }
+.sahayak-welcome-mark::after { content:""; position:absolute; inset:-60% auto -60% -45%; width:38%; transform:rotate(24deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); animation:sahayak-mark-shine 4.2s 1s ease-in-out infinite; }
+.sahayak-welcome-intro { animation:sahayak-welcome-rise .6s .2s both; }
+.sahayak-welcome-eyebrow { display:inline-flex; align-items:center; gap:7px; padding:6px 10px; border:1px solid #d6e9fb; border-radius:999px; background:rgba(231,243,255,.78); }
+.sahayak-welcome-eyebrow::before { content:""; width:6px; height:6px; border-radius:50%; background:#1685e8; box-shadow:0 0 0 4px rgba(22,133,232,.12); }
+.sahayak-welcome-intro h1 { background:linear-gradient(100deg,#102f55 8%,#126bc1 55%,#173d78 92%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.sahayak-welcome-card form { animation:sahayak-welcome-rise .65s .28s both; }
+.sahayak-welcome-field input { transition:border-color .2s,box-shadow .2s,transform .2s; }
+.sahayak-welcome-field input:focus { transform:translateY(-1px); }
+.sahayak-welcome-location-detect { position:relative; overflow:hidden; min-height:45px; border-color:#b7d7f5; background:linear-gradient(105deg,#eaf5ff,#f7fbff 52%,#e5f2ff); box-shadow:inset 0 1px rgba(255,255,255,.9),0 4px 12px rgba(23,105,184,.07); transition:transform .2s,box-shadow .2s,border-color .2s; }
+.sahayak-welcome-location-detect:hover:not(:disabled) { transform:translateY(-1px); border-color:#7eb6ed; box-shadow:0 7px 17px rgba(23,105,184,.13); }
+.sahayak-welcome-location-detect span { display:inline-grid; place-items:center; width:25px; height:25px; border-radius:8px; background:#d6eaff; color:#0868bd; }
+.sahayak-welcome-submit { position:relative; overflow:hidden; background:linear-gradient(105deg,#0878df,#0754b7 55%,#1684df); background-size:180% 100%; box-shadow:0 9px 22px rgba(13,91,177,.25); transition:transform .2s,box-shadow .2s,background-position .35s; }
+.sahayak-welcome-submit::after { content:""; position:absolute; inset:0 auto 0 -45%; width:35%; transform:skewX(-22deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent); transition:left .55s ease; }
+.sahayak-welcome-submit:hover { transform:translateY(-2px); background-position:100% 0; box-shadow:0 13px 28px rgba(13,91,177,.32); }
+.sahayak-welcome-submit:hover::after { left:120%; }
+.sahayak-welcome-submit:active { transform:translateY(0) scale(.99); }
+.sahayak-welcome-language button { transition:background .2s,color .2s,transform .2s; }
+.sahayak-welcome-language button.active { box-shadow:0 3px 10px rgba(22,70,117,.12); }
+@keyframes sahayak-welcome-backdrop-in { from { opacity:0; } to { opacity:1; } }
+@keyframes sahayak-welcome-card-in { 0% { opacity:0; transform:translateY(24px) scale(.94); filter:blur(8px); } 70% { opacity:1; filter:blur(0); } 100% { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+@keyframes sahayak-welcome-rise { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes sahayak-mark-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
+@keyframes sahayak-mark-shine { 0%,65%,100% { left:-45%; } 82% { left:125%; } }
+@media(prefers-reduced-motion:reduce) { .sahayak-welcome-backdrop,.sahayak-welcome-card,.sahayak-welcome-brand,.sahayak-welcome-intro,.sahayak-welcome-card form,.sahayak-welcome-mark { animation:none !important; } .sahayak-welcome-field input,.sahayak-welcome-location-detect,.sahayak-welcome-submit,.sahayak-welcome-language button { transition:none !important; } }

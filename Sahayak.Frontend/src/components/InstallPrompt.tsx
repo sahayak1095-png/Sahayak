@@ -10,6 +10,7 @@ export default function InstallPrompt() {
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null)
   const [installed, setInstalled] = useState(false)
   const [dismissed, setDismissed] = useState(() => localStorage.getItem('sahayak-install-dismissed') === 'true')
+  const [welcomeComplete, setWelcomeComplete] = useState(() => localStorage.getItem('sahayak-welcome-complete') === 'true')
 
   useEffect(() => {
     const prompt = (event: Event) => {
@@ -17,15 +18,18 @@ export default function InstallPrompt() {
       setInstallEvent(event as InstallEvent)
     }
     const done = () => { setInstalled(true); setInstallEvent(null) }
+    const welcomeDone = () => setWelcomeComplete(true)
     window.addEventListener('beforeinstallprompt', prompt)
     window.addEventListener('appinstalled', done)
+    window.addEventListener('sahayak-welcome-complete', welcomeDone)
     return () => {
       window.removeEventListener('beforeinstallprompt', prompt)
       window.removeEventListener('appinstalled', done)
+      window.removeEventListener('sahayak-welcome-complete', welcomeDone)
     }
   }, [])
 
-  if (!installEvent || installed || dismissed) return null
+  if (!installEvent || installed || dismissed || !welcomeComplete) return null
   const close = () => { localStorage.setItem('sahayak-install-dismissed', 'true'); setDismissed(true) }
 
   return createPortal(
