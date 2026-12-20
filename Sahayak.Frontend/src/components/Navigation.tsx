@@ -387,55 +387,37 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     }
 
     setGeoStatus('locating')
-    // Keep listening for a better high-accuracy GPS fix instead of accepting
-    // a single coarse Wi-Fi/cell estimate (which can be kilometres away).
-    // Android may need several seconds to warm up GPS, especially indoors.
-    const getBestFreshPosition = (): Promise<GeolocationPosition> => new Promise((resolve, reject) => {
-      let best: GeolocationPosition | null = null
-      let watchId: number | null = null
-      let settled = false
-      let timer = 0
-      const finish = (position?: GeolocationPosition, error?: GeolocationPositionError | Error) => {
-        if (settled) return
-        settled = true
-        window.clearTimeout(timer)
-        if (watchId !== null) navigator.geolocation.clearWatch(watchId)
-        if (position) resolve(position)
-        else reject(error || new Error('location-no-fix'))
-      }
-      const onPosition = (position: GeolocationPosition) => {
-        const { latitude, longitude, accuracy } = position.coords
-        if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy)) return
-        if (!best || accuracy < best.coords.accuracy) best = position
-        // A genuinely useful GPS fix can return immediately; otherwise keep
-        // collecting readings for up to 30 seconds and return the best one.
-        if (accuracy <= 50) finish(position)
-      }
-      const onError = (error: GeolocationPositionError) => {
-        if (error.code === 1) finish(undefined, error)
-        // A temporary timeout/unavailable reading should not stop watchPosition.
-      }
-      timer = window.setTimeout(() => {
-        if (best) finish(best)
-        else finish(undefined, new Error('location-no-fix'))
-      }, 30000)
+    // First request a quick cached/network-assisted fix so the picker responds
+    // promptly. If it is coarse, refine it with GPS without making the user wait
+    // through a long watch session.
+    const getBestFreshPosition = async (): Promise<GeolocationPosition> => {
+      const requestPosition = (options: PositionOptions) => new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, options)
+      })
+      let quickPosition: GeolocationPosition
       try {
-        watchId = navigator.geolocation.watchPosition(onPosition, onError, {
-          enableHighAccuracy: true,
-          timeout: 25000,
-          maximumAge: 0
+        quickPosition = await requestPosition({
+          enableHighAccuracy: false,
+          timeout: 6000,
+          maximumAge: 120000
         })
-        // Request an immediate fresh reading as well; watchPosition can take a
-        // moment to deliver its first callback on some Android WebViews.
-        navigator.geolocation.getCurrentPosition(onPosition, onError, {
-          enableHighAccuracy: true,
-          timeout: 25000,
-          maximumAge: 0
-        })
-      } catch (error) {
-        finish(undefined, error instanceof Error ? error : new Error('location-no-fix'))
+      } catch (quickError) {
+        if (quickError && typeof quickError === 'object' && 'code' in quickError && quickError.code === 1) throw quickError
+        return requestPosition({ enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 })
       }
-    })
+      if (quickPosition.coords.accuracy <= 100) return quickPosition
+      try {
+        const refinedPosition = await requestPosition({
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        })
+        return refinedPosition.coords.accuracy < quickPosition.coords.accuracy ? refinedPosition : quickPosition
+      } catch (refineError) {
+        if (refineError && typeof refineError === 'object' && 'code' in refineError && refineError.code === 1) throw refineError
+        return quickPosition
+      }
+    }
 
     void (async () => {
       try {
