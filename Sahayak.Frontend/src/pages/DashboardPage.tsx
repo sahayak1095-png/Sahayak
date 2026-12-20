@@ -5,6 +5,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import AdminManagementPage from './AdminManagementPage'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import MyResortBookingsPanel from '../components/MyResortBookingsPanel'
+import BookingTimeline from '../components/BookingTimeline'
 import { showToast } from '../services/uiFeedback'
 
 type Role = 'Customer' | 'Provider' | 'Buyer' | 'Seller' | 'Agent'
@@ -292,16 +293,17 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
             <div className="customer-table-wrap"><table className="customer-bookings-table">
               <thead><tr><th>Booking</th><th>Service</th><th>Location</th><th>Preferred schedule</th><th>Status & progress</th><th>Last update</th></tr></thead>
               <tbody>{customerBookings.map(item => {
-                const stages = ['New', 'Contacted', 'Assigned', 'In Progress', 'Completed']
-                const currentStage = stages.indexOf(item.status)
+                const stages = ['Request received', 'Contacted', 'Provider assigned', 'Work in progress', 'Completed']
+                const statusStage: Record<string, number> = { New: 0, Contacted: 1, Assigned: 2, 'In Progress': 3, Completed: 4 }
+                const currentStage = statusStage[item.status] ?? 0
                 const cancelled = item.status === 'Cancelled'
                 return <tr key={item.id}>
                   <td><b className="customer-table-reference">{item.referenceId}</b><small>Booked {new Date(item.submittedAt).toLocaleDateString('en-IN')}</small></td>
                   <td><b>{item.category}</b><small>{item.selectedServices.join(', ') || 'Service details pending'}</small></td>
                   <td>{[item.area, item.city].filter(Boolean).join(', ') || '—'}</td>
                   <td>{item.preferredDate ? new Date(item.preferredDate).toLocaleDateString('en-IN') : 'Flexible date'}<small>{item.preferredTime || 'Any time'}</small></td>
-                  <td><span className={'dashboard-status ' + item.status.toLowerCase().replace(/ /g, '-')}>{item.status}</span><small>{cancelled ? 'Booking cancelled' : currentStage >= 0 ? (currentStage + 1) + ' of ' + stages.length + ' steps' : 'Status update pending'}</small>
-                    {!cancelled && <div className="sy-service-progress" aria-label={`Progress: ${Math.max(0,currentStage)+1} of ${stages.length} stages`}><span style={{ width: `${Math.max(0,currentStage)/(stages.length-1)*100}%` }} /></div>}
+                  <td><span className={'dashboard-status ' + item.status.toLowerCase().replace(/ /g, '-')}>{item.status}</span>
+                    <BookingTimeline steps={stages} currentStep={currentStage} terminal={cancelled ? 'cancelled' : undefined} status={item.status} label={`Progress for booking ${item.referenceId}`} />
                   </td>
                   <td>{item.updatedAt ? new Date(item.updatedAt).toLocaleDateString('en-IN') : 'Awaiting update'}</td>
                 </tr>
