@@ -16,7 +16,7 @@ on:
       - '.github/workflows/validate-sahayak.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   frontend-build:
@@ -32,6 +32,15 @@ jobs:
       - name: Install dependencies
         working-directory: Sahayak.Frontend
         run: npm install --no-audit --no-fund
+      - name: Commit synchronized frontend lockfile
+        run: |
+          if ! git diff --quiet -- Sahayak.Frontend/package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add Sahayak.Frontend/package-lock.json
+            git commit -m "chore: synchronize frontend dependency lockfile"
+            git push
+          fi
       - name: Preserve synchronized dependency lockfile
         uses: actions/upload-artifact@v4
         with:
