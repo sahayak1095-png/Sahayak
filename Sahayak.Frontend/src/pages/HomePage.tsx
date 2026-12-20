@@ -33,7 +33,8 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
   const guestName = (localStorage.getItem('sahayak-guest-name') || '').trim()
   const [animatedCategoryCount, setAnimatedCategoryCount] = useState(0)
   const [liveUpdates, setLiveUpdates] = useState<LiveUpdate[]>([])
-  useEffect(() => { let active = true; liveUpdatesAPI.getPublished().then(rows => { if (active) setLiveUpdates(rows) }).catch(() => { if (active) setLiveUpdates([]) }); return () => { active = false } }, [])
+  const [liveUpdatesLoading, setLiveUpdatesLoading] = useState(true)
+  useEffect(() => { let active = true; liveUpdatesAPI.getPublished().then(rows => { if (active) setLiveUpdates(rows) }).catch(() => { if (active) setLiveUpdates([]) }).finally(() => { if (active) setLiveUpdatesLoading(false) }); return () => { active = false } }, [])
   useEffect(() => {
     const root = document.querySelector('.new-home')
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -215,13 +216,13 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
         <div className="land-buyer-cta-art"><VisualIcon name="home" size={42} /><span>LAND • INVEST • GROW</span></div>
         <div className="land-buyer-cta-copy"><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಜಮೀನನ್ನು ಹುಡುಕುತ್ತಿದ್ದೀರಾ?' : 'YOUR LAND SEARCH STARTS HERE'}</span><h2 id="land-buyer-title">{kn ? 'ಜಮೀನು ಅಥವಾ ಮನೆ ಖರೀದಿಸಲು ಬಯಸುತ್ತೀರಾ?' : 'Looking for Land or a Home?'}</h2><p>{kn ? 'ಜಮೀನು, ಮನೆ ಅಥವಾ ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ಅಗತ್ಯ ತಿಳಿಸಿ. ನಮ್ಮ ತಂಡ ಸಂಪರ್ಕಿಸುತ್ತದೆ.' : 'Tell us whether you need land, a house or an apartment. Our team will help you find a match.'}</p><button className="new-btn new-btn-primary" onClick={() => { setShowLandBuyerForm(true); setLandRequirementMessage(''); setLandRequirementError(''); setPropertyCategory('Agricultural land') }}>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ಸಲ್ಲಿಸಿ' : 'Submit Your Requirement'} <VisualIcon name="arrow" size={17} /></button></div>
       </section>
-      {liveUpdates.length > 0 && <section className="new-section live-updates-section" aria-labelledby="live-updates-title">
+      {(liveUpdatesLoading || liveUpdates.length > 0) && <section className="new-section live-updates-section" aria-labelledby="live-updates-title">
         <div className="new-section-heading">
           <span className="new-eyebrow"><i />{kn ? 'ಸಹಾಯಕದ ಇತ್ತೀಚಿನ ಸುದ್ದಿ' : 'WHAT’S HAPPENING ON SAHA-YAK'}</span>
           <h2 id="live-updates-title">{kn ? 'ಲೈವ್ ಅಪ್‌ಡೇಟ್ಸ್' : 'Live Updates'}</h2>
           <p>{kn ? 'ಹೊಸ ಪ್ರಕಟಣೆಗಳು, ಆಸ್ತಿ ಮಾಹಿತಿ ಮತ್ತು ವಿಶೇಷ ಆಫರ್‌ಗಳು.' : 'The latest announcements, property highlights and platform news.'}</p>
         </div>
-        <div className="live-updates-grid">
+        {liveUpdatesLoading ? <div className="sy-skeleton-grid sy-skeleton-grid--dashboard" role="status" aria-label="Loading live updates">{[1,2].map(value => <div className="sy-skeleton-card" key={value}><span className="sy-skeleton-block sy-skeleton-block--image"/><span className="sy-skeleton-block sy-skeleton-block--title"/><span className="sy-skeleton-block sy-skeleton-block--line"/><span className="sy-skeleton-block sy-skeleton-block--short"/></div>)}</div> : <div className="live-updates-grid">
           {liveUpdates.map(item => <article className="live-update-card" key={item.id}>
             {item.imageUrl && <LiveUpdateImage src={item.imageUrl} />}
             <div className="live-update-card-content">
@@ -230,7 +231,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
               {item.linkUrl && <a className="live-update-link" href={item.linkUrl} target="_blank" rel="noopener noreferrer">{kn ? 'ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ' : 'Learn more'} <span>→</span></a>}
             </div>
           </article>)}
-        </div>
+        </div>}
       </section>}
 
       <section className="new-section">
@@ -304,7 +305,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
           <label>Additional requirements<textarea name="notes" rows={3} maxLength={1500} placeholder="Road access, water, conversion potential, preferred surroundings…" /></label>
           <label className="land-buyer-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
           {landRequirementError && <p className="land-buyer-error" role="alert">{landRequirementError}</p>}
-          <button className="new-btn new-btn-primary land-buyer-submit" type="submit" disabled={submittingLandRequirement}>{submittingLandRequirement ? 'Sending your enquiry…' : 'Submit property enquiry'} <VisualIcon name="arrow" size={17} /></button>
+          <button className="new-btn new-btn-primary land-buyer-submit" type="submit" disabled={submittingLandRequirement} aria-busy={submittingLandRequirement}>{submittingLandRequirement ? 'Sending your enquiry…' : 'Submit property enquiry'} <VisualIcon name="arrow" size={17} /></button>
           <p className="land-buyer-privacy">{submittingLandRequirement ? 'Please keep this window open while we send your enquiry.' : 'Your contact details are shared only with the Saha-yak team to respond to this enquiry.'}</p>
         </form>}</section></div>, document.body)}
 
