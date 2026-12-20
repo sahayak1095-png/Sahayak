@@ -6907,21 +6907,6 @@ img[loading="lazy"] {
 .property-page .new-inner-section#property-results { padding-top: 20px; padding-bottom: 24px; }
 .property-page #property-results .new-results-heading { margin-bottom: 10px; }
 .property-page #property-results .new-results-heading h2 { margin: 3px 0 0; font-size: clamp(21px,2.3vw,28px); }
-.property-page .property-category-grid {
-  display: flex; gap: 7px; margin: 0 0 13px; padding: 0;
-  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-}
-.property-page .property-category-grid::-webkit-scrollbar { display:none; }
-.property-page .property-category-grid .property-type-card {
-  flex: 0 0 auto; min-height: 0; min-width: 142px; width: auto;
-  display: grid; grid-template-columns: 25px auto; align-items: center;
-  gap: 2px 7px; padding: 8px 10px; border-radius: 11px;
-}
-.property-page .property-category-grid .property-type-icon { width: 25px; height: 25px; grid-row: span 2; }
-.property-page .property-category-grid .property-type-icon svg { width: 16px; height: 16px; }
-.property-page .property-category-grid .property-type-card b { font-size: 10px; line-height: 1.2; }
-.property-page .property-category-grid .property-type-card small { display: none; }
-.property-page .property-category-grid .property-type-card em { display: none; }
 .property-page .property-favourites-toolbar { margin: 4px 0 9px; padding: 0; border: 0; background: transparent; }
 .property-page .property-favourites-toolbar button { min-height: 30px; padding: 4px 9px; font-size: 10px; }
 .property-page .property-listings-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-bottom: 12px; }
@@ -6984,8 +6969,7 @@ img[loading="lazy"] {
   .property-page .new-inner-section#property-results { padding: 14px 10px 20px; }
   .property-page #property-results .new-results-heading { margin-bottom: 7px; }
   .property-page #property-results .new-results-heading h2 { font-size: 20px; }
-  .property-page .property-category-grid { gap: 6px; margin-bottom: 9px; }
-  .property-page .property-category-grid .property-type-card { min-width: 125px; padding: 7px 8px; }
+    .property-page .property-category-grid .property-type-card { min-width: 125px; padding: 7px 8px; }
   .property-page .property-listings-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
   .property-page .property-listing-card { padding: 6px; gap: 4px; border-radius: 11px; }
   .property-page .property-listing-card .property-gallery { height: 94px; min-height: 94px; }
