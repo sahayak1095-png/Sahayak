@@ -46,7 +46,9 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const dashboardContentRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const focusBookings = () => {
-      window.requestAnimationFrame(() => document.getElementById('my-resort-bookings')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+      localStorage.setItem('sahayak-active-role', 'Customer')
+      localStorage.setItem('sahayak-focus-resort-bookings', '1')
+      setActiveRole('Customer')
     }
     window.addEventListener('sahayak-focus-resort-bookings', focusBookings)
     return () => window.removeEventListener('sahayak-focus-resort-bookings', focusBookings)
