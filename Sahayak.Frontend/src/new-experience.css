@@ -6317,3 +6317,35 @@ img[loading="lazy"] {
 @media (prefers-reduced-motion: reduce) {
   .sy-booking-skeleton i,.sy-booking-skeleton span,.sy-booking-skeleton b { animation: none; }
 }
+
+
+/* Customer booking notification centre */
+.customer-notifications { margin: 14px 0 18px; padding: 16px; border: 1px solid var(--line-soft); border-radius: 16px; background: var(--surface, #fff); }
+.customer-notifications-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.customer-notifications-kicker { color:var(--teal-bright); font-size:9px; font-weight:800; letter-spacing:.14em; }
+.customer-notifications-heading h3 { margin:4px 0; color:var(--teal); font-size:18px; }
+.customer-notifications-heading p { margin:0; color:var(--ink-faint); font-size:11px; }
+.customer-notification-trigger { display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:0 13px; border:1px solid var(--line); border-radius:11px; background:#fff; color:var(--teal); font:700 12px 'Work Sans',sans-serif; cursor:pointer; }
+.customer-notification-trigger > span { font-size:17px; }
+.customer-notification-trigger b { min-width:19px; height:19px; display:grid; place-items:center; padding:0 5px; border-radius:20px; background:#1d5b91; color:#fff; font-size:10px; }
+.customer-notification-list { margin-top:13px; overflow:hidden; border:1px solid var(--line-soft); border-radius:12px; background:#fff; }
+.customer-notification-list-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 13px; border-bottom:1px solid var(--line-soft); }
+.customer-notification-list-head strong { color:var(--teal); font-size:12px; }
+.customer-notification-list-head > div { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:9px; }
+.customer-notification-list-head small { color:var(--ink-faint); font-size:10px; }
+.customer-notification-list-head button,.customer-notification-item button { padding:4px 7px; border:0; background:transparent; color:var(--teal-bright); font:700 10px 'Work Sans',sans-serif; cursor:pointer; }
+.customer-notification-list-head button:disabled { opacity:.55; cursor:wait; }
+.customer-notification-item { display:flex; align-items:flex-start; gap:10px; padding:12px 13px; border-bottom:1px solid var(--line-soft); }
+.customer-notification-item:last-child { border-bottom:0; }
+.customer-notification-item.is-unread { background:#f3f7fb; }
+.customer-notification-dot { flex:0 0 7px; width:7px; height:7px; margin-top:5px; border-radius:50%; background:#2876b5; }
+.customer-notification-item.is-read .customer-notification-dot { background:#b8c4cf; }
+.customer-notification-item > div { flex:1; min-width:0; }
+.customer-notification-item b { color:var(--teal); font-size:12px; }
+.customer-notification-item p { margin:3px 0; color:var(--ink-soft); font-size:11px; }
+.customer-notification-item small { color:var(--ink-faint); font-size:10px; }
+.customer-notification-empty { padding:22px 14px; text-align:center; }
+.customer-notification-empty span { display:grid; width:30px; height:30px; margin:0 auto 7px; place-items:center; border-radius:50%; background:#eaf1f7; color:var(--teal); }
+.customer-notification-empty b { color:var(--teal); font-size:12px; }
+.customer-notification-empty p { margin:5px 0 0; color:var(--ink-faint); font-size:11px; }
+@media(max-width:600px) { .customer-notifications { padding:12px; } .customer-notification-list-head { align-items:flex-start; flex-direction:column; } .customer-notification-list-head > div { justify-content:flex-start; } .customer-notification-item { flex-wrap:wrap; } }
