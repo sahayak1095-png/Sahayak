@@ -121,7 +121,7 @@ The activity workflow is backed by the following API routes:
 
 ## Operational notes
 
-The pull request validation workflow builds both projects and reports npm dependency advisories so dependency maintenance can be reviewed before release.
+The pull request validation workflow builds both projects, reports npm dependency advisories, and preserves the synchronized frontend lockfile as a build artifact for review.
 
 - Keep database migrations in source control whenever EF Core models change.
 - Verify the relevant customer and administrator journeys in a preview environment before promoting a change to production.
