@@ -6265,3 +6265,75 @@ img[loading="lazy"] {
   .nav > .controls > .location-picker .location-trigger-copy strong { font-size: 12px; }
   .nav-contact-button { padding-inline: 8px; font-size: 11px; }
 }
+
+
+/* Shared customer booking timeline: compact, clear and mobile-safe. */
+.sy-progress-wrap { display: grid; gap: 8px; min-width: 0; margin-top: 8px; }
+.sy-progress-timeline {
+  display: grid;
+  grid-template-columns: repeat(var(--sy-progress-count, 5),minmax(0,1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sy-progress-timeline li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  color: #8795a5;
+  text-align: center;
+}
+.sy-progress-timeline li:not(:last-child):after {
+  position: absolute;
+  top: 12px;
+  left: calc(50% + 16px);
+  width: calc(100% - 28px);
+  height: 2px;
+  content: '';
+  background: #dce5ee;
+}
+.sy-progress-timeline li.is-done:not(:last-child):after { background: #4386c4; }
+.sy-progress-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #d5dee8;
+  border-radius: 50%;
+  background: #f3f6f9;
+  color: #728398;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.sy-progress-timeline li.is-done .sy-progress-node { border-color: #2363a6; background: #2363a6; color: #fff; }
+.sy-progress-timeline li.is-current .sy-progress-node { border: 2px solid #2363a6; background: #eaf3fc; color: #174f88; box-shadow: 0 0 0 3px rgba(35,99,166,.10); }
+.sy-progress-label { max-width: 100%; color: #64758a; font-size: 10px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.sy-progress-timeline li.is-current .sy-progress-label,
+.sy-progress-timeline li.is-done .sy-progress-label { color: #244c73; }
+.sy-progress-note { margin: 0; color: #637386; font-size: 11px; line-height: 1.45; }
+.sy-progress-terminal { margin: 0; color: #a33c38; font-size: 11px; font-weight: 750; }
+.sy-progress-wrap.is-cancelled .sy-progress-node,
+.sy-progress-wrap.is-rejected .sy-progress-node { border-color: #e2c4c2; background: #fbefee; color: #a33c38; }
+.sy-progress-wrap.is-cancelled .sy-progress-label,
+.sy-progress-wrap.is-rejected .sy-progress-label { color: #8a7776; }
+.customer-bookings-table .sy-progress-wrap { min-width: 170px; }
+.customer-bookings-table .sy-progress-label { font-size: 9px; }
+.activity-booking-list .sy-progress-wrap { margin-top: 10px; }
+.activity-booking-admin-note { margin: 0; color: #526579; font-size: 12px; }
+@media (max-width: 620px) {
+  .customer-bookings-table .sy-progress-wrap { min-width: 190px; }
+  .sy-progress-label { font-size: 9px; }
+  .sy-progress-timeline { gap: 2px; }
+  .sy-progress-node { width: 23px; height: 23px; }
+  .sy-progress-timeline li:not(:last-child):after { top: 11px; left: calc(50% + 14px); width: calc(100% - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sy-progress-node { box-shadow: none; }
+}
