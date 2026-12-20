@@ -38,3 +38,12 @@
 @media (prefers-reduced-motion: reduce) {
   .loading-skeleton-line,.sy-skeleton-block { animation: none; }
 }
+
+/* Shared, accessible progress feedback for asynchronous actions. */
+.sy-spinner{display:inline-block;width:15px;height:15px;flex:0 0 15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sy-spin .72s linear infinite;vertical-align:-2px}
+button[aria-busy="true"]{cursor:progress}
+button[aria-busy="true"]::before{content:"";display:inline-block;width:14px;height:14px;flex:0 0 14px;margin-right:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sy-spin .72s linear infinite;vertical-align:-2px}
+.sy-inline-loading{display:flex;align-items:center;gap:10px;min-height:42px;color:var(--muted,#667085)}
+.sy-inline-loading::before{content:"";width:17px;height:17px;flex:0 0 17px;border:2px solid rgba(37,99,235,.2);border-top-color:#2563eb;border-radius:50%;animation:sy-spin .72s linear infinite}
+@keyframes sy-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sy-spinner,button[aria-busy="true"]::before,.sy-inline-loading::before{animation-duration:1.8s}}
