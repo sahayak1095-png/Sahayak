@@ -30,6 +30,7 @@ function LiveUpdateImage({ src }: { src: string }) {
 export default function HomePage({ onNavigate, selectedLocation }: HomePageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
+  const guestName = (localStorage.getItem('sahayak-guest-name') || '').trim()
   const [animatedCategoryCount, setAnimatedCategoryCount] = useState(0)
   const [liveUpdates, setLiveUpdates] = useState<LiveUpdate[]>([])
   useEffect(() => { let active = true; liveUpdatesAPI.getPublished().then(rows => { if (active) setLiveUpdates(rows) }).catch(() => { if (active) setLiveUpdates([]) }); return () => { active = false } }, [])
@@ -182,6 +183,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
     <div className="new-home">
       <section className="new-hero">
         <div className="new-hero-copy">
+          {guestName && <div className="sahayak-personal-greeting"><span aria-hidden="true">✦</span><span>{kn ? `ನಮಸ್ಕಾರ, ${guestName}!` : `Hi, ${guestName}!`}</span><small>{kn ? 'ಸಹಾಯಕಕ್ಕೆ ಮತ್ತೆ ಸ್ವಾಗತ' : 'Welcome to your Saha-yak'}</small></div>}
           <span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಜೀವನಕ್ಕೆ ಸರಳ ಸಹಾಯ' : 'ONE PLATFORM. EVERYDAY LIFE, MADE EASIER.'}</span>
           <h1>{kn ? 'ನಿಮ್ಮ ದೈನಂದಿನ ಅಗತ್ಯಗಳಿಗೆ ಒಂದೇ ಸಹಾಯಕ.' : 'Your everyday needs. One Sahayak.'}</h1>
           <p>{kn ? 'ಮನೆ ಸೇವೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ, ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ ಅಥವಾ ಮಾರಾಟ ಮಾಡಿ — ಒಂದೇ ಖಾತೆಯಿಂದ.' : 'Book trusted everyday services and discover property opportunities — all from one account.'}</p>

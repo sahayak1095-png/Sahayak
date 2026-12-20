@@ -59,6 +59,7 @@ export default function MyBookingsCentre() {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
+  const guestName = (localStorage.getItem('sahayak-guest-name') || '').trim()
 
   const load = useCallback(async (quiet = false) => {
     if (quiet) setRefreshing(true); else setLoading(true)
@@ -105,7 +106,7 @@ export default function MyBookingsCentre() {
   })
 
   return <section className="customer-bookings-panel sy-my-bookings-centre" id="my-bookings-centre">
-    <div className="customer-bookings-heading"><div><span className="customer-section-kicker">YOUR SAHA-YAK ACTIVITY</span><h3>My bookings</h3><p>Services, stays, activities and property visits together in one place.</p></div><button type="button" className="customer-refresh-button" onClick={() => void load(true)} disabled={refreshing}><span className={refreshing ? 'is-spinning' : ''}>↻</span> {refreshing ? 'Updating…' : 'Refresh'}</button></div>
+    <div className="customer-bookings-heading"><div><span className="customer-section-kicker">YOUR SAHA-YAK ACTIVITY</span><h3>{guestName ? `Hello, ${guestName} 👋` : 'My bookings'}</h3><p>Services, stays, activities and property visits together in one place.</p></div><button type="button" className="customer-refresh-button" onClick={() => void load(true)} disabled={refreshing}><span className={refreshing ? 'is-spinning' : ''}>↻</span> {refreshing ? 'Updating…' : 'Refresh'}</button></div>
     <div className="sy-bookings-summary"><div><b>{rows.length}</b><span>Total bookings</span></div><div><b>{counts.Pending}</b><span>Pending</span></div><div><b>{counts.Completed}</b><span>Completed</span></div></div>
     <div className="sy-bookings-filters" role="group" aria-label="Filter bookings">
       {(['All', 'Upcoming', 'Pending', 'Completed', 'Cancelled'] as BookingFilter[]).map(value => <button type="button" key={value} className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}<span>{counts[value]}</span></button>)}

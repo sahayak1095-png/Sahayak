@@ -9,17 +9,14 @@ type InstallEvent = Event & {
 export default function InstallPrompt() {
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null)
   const [installed, setInstalled] = useState(false)
+  const [dismissed, setDismissed] = useState(() => localStorage.getItem('sahayak-install-dismissed') === 'true')
 
   useEffect(() => {
     const prompt = (event: Event) => {
       event.preventDefault()
       setInstallEvent(event as InstallEvent)
     }
-    const done = () => {
-      setInstalled(true)
-      setInstallEvent(null)
-    }
-
+    const done = () => { setInstalled(true); setInstallEvent(null) }
     window.addEventListener('beforeinstallprompt', prompt)
     window.addEventListener('appinstalled', done)
     return () => {
@@ -28,56 +25,24 @@ export default function InstallPrompt() {
     }
   }, [])
 
-  useEffect(() => {
-    if (!installEvent) return
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setInstallEvent(null)
-    }
-    window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [installEvent])
-
-  if (!installEvent || installed) return null
-
-  const close = () => setInstallEvent(null)
+  if (!installEvent || installed || dismissed) return null
+  const close = () => { localStorage.setItem('sahayak-install-dismissed', 'true'); setDismissed(true) }
 
   return createPortal(
-    <div className="install-prompt-backdrop" onClick={close}>
-      <section
-        className="install-prompt"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="install-prompt-title"
-        aria-describedby="install-prompt-description"
-        onClick={event => event.stopPropagation()}
-      >
-        <button
-          className="install-prompt-dismiss"
-          type="button"
-          aria-label="Close install dialog"
-          onClick={close}
-        >
-          ×
-        </button>
-        <div className="install-prompt-icon" aria-hidden="true">S</div>
-        <span className="install-prompt-eyebrow">SAHA-YAK APP</span>
-        <h2 id="install-prompt-title">Install Saha-yak</h2>
-        <p id="install-prompt-description">Add Saha-yak to your home screen for quicker access to services and properties.</p>
-        <button
-          className="install-prompt-action"
-          type="button"
-          onClick={async () => {
-            await installEvent.prompt()
-            const choice = await installEvent.userChoice
-            if (choice.outcome === 'accepted') setInstalled(true)
-            setInstallEvent(null)
-          }}
-        >
-          Install Saha-yak
-        </button>
-        <button className="install-prompt-later" type="button" onClick={close}>Maybe later</button>
-      </section>
-    </div>,
+    <aside className="sahayak-install-banner" aria-label="Install Saha-yak">
+      <div className="sahayak-install-banner-icon" aria-hidden="true">S</div>
+      <div className="sahayak-install-banner-copy">
+        <strong>Install Saha-yak</strong>
+        <span>Add it to your home screen for quick access.</span>
+      </div>
+      <button type="button" className="sahayak-install-banner-action" onClick={async () => {
+        await installEvent.prompt()
+        const choice = await installEvent.userChoice
+        if (choice.outcome === 'accepted') setInstalled(true)
+        close()
+      }}>Install</button>
+      <button type="button" className="sahayak-install-banner-close" aria-label="Maybe later" onClick={close}>×</button>
+    </aside>,
     document.body,
   )
 }

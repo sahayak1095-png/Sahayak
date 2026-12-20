@@ -15,9 +15,11 @@ import Footer from './components/Footer'
 import ToastHost from './components/ToastHost'
 import GlobalFormValidation from './components/GlobalFormValidation'
 import InstallPrompt from './components/InstallPrompt'
+import WelcomeSetup from './components/WelcomeSetup'
 import VisitorCheckInPopup from './components/VisitorCheckInPopup'
 import { subscribeToAuthState } from './services/firebaseAuth'
 import type { User } from 'firebase/auth'
+import './welcome-onboarding.css'
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
@@ -86,6 +88,7 @@ function App() {
         <ToastHost />
         <GlobalFormValidation />
         <InstallPrompt />
+        <WelcomeSetup selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <VisitorCheckInPopup />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <div className="development-status" role="region" aria-label="Saha-yak platform highlights">
