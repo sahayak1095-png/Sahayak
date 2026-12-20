@@ -44,7 +44,6 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [reloadKey, setReloadKey] = useState(0)
   const [loadError, setLoadError] = useState('')
   const [selectedListing, setSelectedListing] = useState<PropertyListing | null>(null)
-  const [mapListing, setMapListing] = useState<PropertyListing | null>(null)
   const [interestMode, setInterestMode] = useState<'enquiry' | 'visit'>('enquiry')
   const [interestName, setInterestName] = useState(getCurrentFirebaseUser()?.displayName || '')
   const [interestPhone, setInterestPhone] = useState(getCurrentFirebaseUser()?.phoneNumber?.replace(/\D/g, '').slice(-10) || '')
@@ -165,7 +164,6 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               </div>
               <strong className="property-listing-price"><span aria-hidden="true">₹</span>{Number(item.price).toLocaleString('en-IN')}</strong>
               <small className="property-listing-reference">{item.referenceId}</small>
-              <div className="property-map-actions"><button type="button" className="property-map-preview-button" onClick={() => setMapListing(item)}><VisualIcon name="pin" size={14} /> Map preview</button></div>
               <details className="property-card-details"><summary>View full details</summary><p>{item.description?.trim() || 'The seller has not added a detailed description yet.'}</p><small>Listing: {item.listingType === 'Rent' ? 'For rent / lease' : 'For sale'} · Reference: {item.referenceId}</small></details>
               <div className="property-card-actions">
                 <button type="button" className="new-btn new-btn-primary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('enquiry'); setInterestNotice('') }}>Send query</button>
@@ -175,19 +173,6 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           })}
           </div>}
         </>}
-        <Dialog open={!!mapListing} title={mapListing ? 'Property location preview' : 'Property location'} onClose={() => setMapListing(null)} className="property-map-dialog">
-          {mapListing && (() => {
-            // Keep public previews approximate; the exact owner address is only
-            // linked from My Bookings after the property visit is confirmed.
-            const mapPlace = [mapListing.locality, mapListing.city].filter(Boolean).join(', ')
-            const mapSearch = encodeURIComponent(mapPlace || mapListing.title)
-            return <div className="property-map-dialog-content">
-              <div><span className="new-eyebrow">PROPERTY LOCATION</span><h3>{mapListing.title}</h3><p>{mapPlace || 'The owner has not provided a location yet.'}</p></div>
-              {mapPlace ? <iframe title={'Approximate map preview for ' + mapListing.title} src={'https://maps.google.com/maps?q=' + mapSearch + '&output=embed'} loading="lazy" referrerPolicy="no-referrer-when-downgrade" /> : <div className="property-map-unavailable">Location details are not available for this listing yet.</div>}
-              {mapPlace && <small className="property-map-disclaimer">Approximate area preview only. Exact property directions become available in My Bookings after your visit is confirmed.</small>}
-            </div>
-          })()}
-        </Dialog>
         {selectedListing && <form className="dashboard-panel property-interest-panel" onSubmit={async event => {
           event.preventDefault()
           const user = getCurrentFirebaseUser()
