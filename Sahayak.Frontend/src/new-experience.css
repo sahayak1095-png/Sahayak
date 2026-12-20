@@ -6177,7 +6177,32 @@ img[loading="lazy"] {
     padding: 8px 9px !important;
     font-size: 12px !important;
   }
-  .nav > .controls > .location-picker,
+  /* Keep the location selector visible on its own compact row below menu/language. */
+  .nav > .controls {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    row-gap: 8px !important;
+  }
+  .nav-menu-language-group {
+    order: 1 !important;
+    margin-left: auto !important;
+  }
+  .nav > .controls > .location-picker {
+    display: flex !important;
+    order: 2 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  .nav > .controls > .location-picker > .location-trigger {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
   .nav > .controls > .nav-links {
     display: none !important;
   }
