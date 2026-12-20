@@ -49,7 +49,7 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
         <label className="sahayak-welcome-field"><span>{lang === 'kn' ? 'ನಿಮ್ಮ ಹೆಸರು' : 'What should we call you?'}</span><input autoFocus autoComplete="given-name" maxLength={80} value={name} onChange={event => setName(event.target.value)} placeholder={lang === 'kn' ? 'ನಿಮ್ಮ ಹೆಸರು ನಮೂದಿಸಿ' : 'Enter your name'} /></label>
         <div className="sahayak-welcome-field">
           <span>{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'Choose your location'}</span>
-          <input list="sahayak-welcome-locations" value={location} onChange={event => { setLocation(event.target.value); setLocationMessage('') }} placeholder={lang === 'kn' ? 'ನಗರ ಅಥವಾ ಪಟ್ಟಣವನ್ನು ನಮೂದಿಸಿ' : 'Or enter your city or town'} />
+          <input list="sahayak-welcome-locations" value={location} onChange={event => setLocation(event.target.value)} placeholder={lang === 'kn' ? 'ನಗರ ಅಥವಾ ಪಟ್ಟಣವನ್ನು ನಮೂದಿಸಿ' : 'Or enter your city or town'} />
           <datalist id="sahayak-welcome-locations"><option value="Bengaluru"/><option value="Honnavar"/><option value="Kumta"/><option value="Bhatkal"/><option value="Gokarna"/><option value="Karwar"/><option value="Mangaluru"/><option value="Udupi"/></datalist>
           <small>{lang === 'kn' ? 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ನಗರ ಅಥವಾ ಪಟ್ಟಣವನ್ನು ನಮೂದಿಸಿ.' : 'Enter your city or town. You can change it anytime.'}</small>
         </div>
