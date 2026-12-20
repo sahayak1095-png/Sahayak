@@ -3202,15 +3202,16 @@ footer {
 @media(prefers-reduced-motion:reduce){.account-dropdown,.account-menu-chevron{animation:none;transition:none}}
 
 
-/* Header alignment: keep account actions balanced across desktop and mobile */
+/* Header alignment: keep the primary navigation and utility controls balanced */
 .nav { gap: 18px; min-height: 76px; }
 .nav > .brand { flex: 0 0 auto; }
 .nav > .controls { flex: 1 1 auto; min-width: 0; gap: 10px; justify-content: flex-end; }
 .controls > .nav-links { flex: 0 1 auto; min-width: 0; gap: clamp(12px, 1.5vw, 24px); }
 .controls > .location-picker { flex: 0 1 190px; min-width: 0; }
-.controls > .account-menu-wrap,
 .controls > .language-picker { flex: 0 0 auto; margin-left: 0; }
-.controls > .account-menu-wrap { z-index: 90; }
+.nav-links:not(.open) .nav-profile-wrap { display: none; }
+.nav-links.open .nav-profile-wrap { display: flex; width: 100%; justify-content: flex-start; margin-top: 6px; }
+.nav-links.open .nav-profile-wrap .account-dropdown { z-index: 100; }
 .account-menu-trigger { white-space: nowrap; max-width: 190px; }
 .account-menu-trigger-copy { min-width: 0; }
 .account-menu-trigger-copy strong { display: block; }
@@ -3233,13 +3234,8 @@ footer {
   .nav > .controls { gap: 7px; flex: 1 1 auto; }
   .controls > .hamburger { flex: 0 0 38px; width: 38px; height: 38px; margin: 0; }
   .controls > .location-picker { display: none; }
-  .controls > .account-menu-wrap { order: 2; }
   .controls > .language-picker { order: 4; }
-  .account-menu-trigger { min-height: 38px; max-width: 112px; gap: 5px; padding: 3px 6px 3px 3px; border-radius: 12px; }
-  .account-menu-avatar { width: 28px; height: 28px; flex-basis: 28px; border-radius: 9px; }
-  .account-menu-trigger-copy strong { max-width: 54px; font-size: 10px; }
-  .account-menu-chevron { font-size: 14px; }
-  .account-dropdown { top: calc(100% + 8px); right: 0; position: absolute; width: min(320px, calc(100vw - 20px)); max-height: min(72dvh, 560px); }
+  .nav-links.open .account-dropdown { top: calc(100% + 8px); right: 0; position: absolute; width: min(320px, calc(100vw - 20px)); max-height: min(72dvh, 560px); }
   .language-picker { margin: 0; }
   .language-picker select { min-width: 0; width: 42px; height: 38px; padding: 0 4px; font-size: 0; border-radius: 11px; }
   .language-picker select option { font-size: 13px; }
@@ -3250,8 +3246,6 @@ footer {
   .brand-name { font-size: 17px; }
   .brand-sub { font-size: 9px; }
   .nav > .controls { gap: 5px; }
-  .account-menu-trigger { max-width: 94px; }
-  .account-menu-trigger-copy strong { max-width: 40px; }
 }
 
 
