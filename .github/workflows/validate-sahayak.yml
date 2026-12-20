@@ -9,7 +9,7 @@ on:
       - '.github/workflows/validate-sahayak.yml'
       - 'README.md'
   push:
-    branches: [main]
+    branches: [main, fix/frontend-dependency-security]
     paths:
       - 'Sahayak.Frontend/**'
       - 'Sahayak.Backend/**'
