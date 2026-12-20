@@ -90,20 +90,6 @@ function App() {
         <InstallPrompt />
         <WelcomeSetup selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
-        <div className="development-status" role="region" aria-label="Saha-yak platform highlights">
-          <div className="development-status-track">
-            <div className="development-status-group">
-              <span className="development-status-message"><span className="development-status-tag">SAHA-YAK</span><span className="development-status-spark" aria-hidden="true">✦</span> Discover useful local services around you.</span>
-              <span className="development-status-message"><span className="development-status-spark" aria-hidden="true">⌂</span> Explore properties and investment opportunities.</span>
-              <span className="development-status-message"><span className="development-status-spark" aria-hidden="true">↗</span> Connect with professionals and local communities.</span>
-            </div>
-            <div className="development-status-group" aria-hidden="true">
-              <span className="development-status-message"><span className="development-status-tag">SAHA-YAK</span><span className="development-status-spark">✦</span> Discover useful local services around you.</span>
-              <span className="development-status-message"><span className="development-status-spark">⌂</span> Explore properties and investment opportunities.</span>
-              <span className="development-status-message"><span className="development-status-spark">↗</span> Connect with professionals and local communities.</span>
-            </div>
-          </div>
-        </div>
         <main key={currentPage} className="app-page-transition">
           {currentPage !== 'home' && <div className="page-back-row"><button type="button" className="page-back-button" onClick={goBack} aria-label="Go back to previous page"><span aria-hidden="true">←</span><span>Back</span></button><button type="button" className="page-home-button" onClick={goHome} aria-label="Go directly to home page"><span aria-hidden="true">⌂</span><span>Home</span></button></div>}
           {currentPage === 'home' && <HomePage onNavigate={navigate} selectedLocation={selectedLocation} />}
