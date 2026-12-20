@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import Dialog from '../components/Dialog'
 import EmptyState from '../components/EmptyState'
-import LoadingSkeleton from '../components/LoadingSkeleton'
-import MediaImage from '../components/MediaImage'
+import BookingTimeline from '../components/BookingTimeline'
 import { activitiesAPI, type ActivityBooking, type ActivityListing } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 
@@ -86,14 +85,14 @@ export default function ActivitiesPage({ onNavigate }: Props) {
       <div className="resort-type-filters" aria-label="Filter activities">
         {categories.map(category => <button type="button" key={category} className={filter === category ? 'active' : ''} onClick={() => setFilter(category)}>{category}</button>)}
       </div>
-      {loading ? <LoadingSkeleton variant="cards" count={6} className="resort-listing-grid activity-listing-grid" /> : visible.length ? <div className="resort-listing-grid activity-listing-grid">
+      {loading ? <div className="resort-loading" role="status">Finding activities…</div> : visible.length ? <div className="resort-listing-grid activity-listing-grid">
         {visible.map(item => {
           const images = readList(item.imagesJson)
           const itemSlots = readList(item.slotsJson)
           const itemTimings = readList(item.timingsJson)
           return <article className="resort-listing-card activity-card" key={item.id}>
             <div className="resort-listing-image activity-image">
-              {images[0] ? <MediaImage src={images[0]} alt={item.name} fallbackLabel="SAHA-YAK EXPERIENCES" /> : <div className="resort-image-placeholder"><span>SAHA-YAK EXPERIENCES</span></div>}
+              {images[0] ? <img src={images[0]} alt={item.name} loading="lazy" /> : <div className="resort-image-placeholder"><span>SAHA-YAK EXPERIENCES</span></div>}
               <span className="resort-type-pill">{item.category}</span>
             </div>
             <div className="resort-listing-copy">
@@ -118,7 +117,15 @@ export default function ActivitiesPage({ onNavigate }: Props) {
       {bookings.length ? <div className="activity-booking-list">{bookings.map(booking => <article className="dashboard-list-item" key={booking.id}>
         <div><b>{booking.activity?.name || 'Activity booking'}</b><small>{booking.referenceId} · {new Date(booking.activityDate).toLocaleDateString('en-IN')} · {booking.slot}</small><small>{booking.participants} participant(s) · ₹{booking.totalAmount.toLocaleString('en-IN')}</small></div>
         <span className={'dashboard-status ' + booking.status.toLowerCase()}>{booking.status}</span>
-        {booking.adminNote && <p>{booking.adminNote}</p>}
+        <BookingTimeline
+          steps={['Request submitted', 'Slot reviewed', 'Booking confirmed']}
+          currentStep={booking.status === 'Confirmed' ? 2 : 0}
+          terminal={['Rejected', 'Cancelled'].includes(booking.status) ? (booking.status === 'Rejected' ? 'rejected' : 'cancelled') : undefined}
+          status={booking.status}
+          note={booking.adminNote}
+          label={`Progress for activity booking ${booking.referenceId}`}
+        />
+        {booking.adminNote && <p className="activity-booking-admin-note">Host note: {booking.adminNote}</p>}
       </article>)}</div> : <div className="dashboard-empty">You have not requested an activity booking yet.</div>}
     </Dialog>
     <Dialog open={!!selected} title={selected ? 'Book ' + selected.name : 'Book activity'} onClose={() => setSelected(null)} className="activity-booking-dialog">
