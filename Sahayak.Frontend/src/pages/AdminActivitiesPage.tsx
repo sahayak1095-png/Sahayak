@@ -34,7 +34,7 @@ export default function AdminActivitiesPage() {
   }, [])
   useEffect(() => { void load() }, [load])
 
-  const update = <K extends keyof SaveActivityInput>(key: K, value: SaveActivityInput[K]) => setForm(current => ({ ...current, [key]: value }))
+  const update = <K extends keyof SaveActivityInput,>(key: K, value: SaveActivityInput[K]) => setForm(current => ({ ...current, [key]: value }))
   const reset = () => { setForm(blank); setImages([]); setSlotText(''); setTimingText(''); setEditingId(undefined); setFormOpen(false); setError('') }
   const edit = (item: ActivityListing) => {
     const imageRows = parseList(item.imagesJson)
