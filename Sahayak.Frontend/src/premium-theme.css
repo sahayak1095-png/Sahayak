@@ -238,3 +238,41 @@ input[type="checkbox"],input[type="radio"] { accent-color: #C97832; }
 @media (max-width: 640px) {
   .property-page .elite-property-hero { background: linear-gradient(145deg, #102B46, #183D60); }
 }
+
+
+/* Property value / valuation panels: use the same blue treatment as the property journey. */
+.property-page .property-value,
+.property-page .property-value-card,
+.property-page .property-value-panel,
+.property-page .property-price,
+.property-page .property-price-card,
+.property-page .property-valuation,
+.property-page .property-valuation-card,
+.property-page [class*="property-value"],
+.property-page [class*="property-valuation"] {
+  border-color: rgba(57,127,191,.28);
+  background: linear-gradient(135deg, #EAF3FC 0%, #DCEBFA 100%);
+  color: #173D60;
+}
+.property-page .property-value :is(h1,h2,h3,h4,strong,b),
+.property-page .property-value-card :is(h1,h2,h3,h4,strong,b),
+.property-page .property-value-panel :is(h1,h2,h3,h4,strong,b),
+.property-page .property-price :is(h1,h2,h3,h4,strong,b),
+.property-page .property-price-card :is(h1,h2,h3,h4,strong,b),
+.property-page .property-valuation :is(h1,h2,h3,h4,strong,b),
+.property-page .property-valuation-card :is(h1,h2,h3,h4,strong,b),
+.property-page [class*="property-value"] :is(h1,h2,h3,h4,strong,b),
+.property-page [class*="property-valuation"] :is(h1,h2,h3,h4,strong,b) {
+  color: #174F80;
+}
+.property-page .property-value :is(small,label,p),
+.property-page .property-value-card :is(small,label,p),
+.property-page .property-value-panel :is(small,label,p),
+.property-page .property-price :is(small,label,p),
+.property-page .property-price-card :is(small,label,p),
+.property-page .property-valuation :is(small,label,p),
+.property-page .property-valuation-card :is(small,label,p),
+.property-page [class*="property-value"] :is(small,label,p),
+.property-page [class*="property-valuation"] :is(small,label,p) {
+  color: #315F89;
+}
