@@ -16,6 +16,7 @@ import ToastHost from './components/ToastHost'
 import GlobalFormValidation from './components/GlobalFormValidation'
 import InstallPrompt from './components/InstallPrompt'
 import WelcomeSetup from './components/WelcomeSetup'
+import SahayakLoading from './components/SahayakLoading'
 import { subscribeToAuthState } from './services/firebaseAuth'
 import type { User } from 'firebase/auth'
 import './welcome-onboarding.css'
@@ -112,7 +113,7 @@ function App() {
           {currentPage === 'resorts' && <ResortPage selectedLocation={selectedLocation} />}
           {currentPage === 'activities' && <ActivitiesPage onNavigate={navigate} />}
           {currentPage === 'events' && <EventsPage selectedLocation={selectedLocation} />}
-          {currentPage === 'onboarding' && <NewAccountPage onNavigate={navigate} />}
+          {currentPage === 'onboarding' && (authReady ? <NewAccountPage onNavigate={navigate} /> : <SahayakLoading variant="overlay" message="Preparing secure sign-in…" detail="Getting your Saha-yak account ready" />)}
           {currentPage === 'dashboard' && <DashboardPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'profile' && <ProfilePage onNavigate={navigate} />}
         </main>
