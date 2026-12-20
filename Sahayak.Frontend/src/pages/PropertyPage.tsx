@@ -6,6 +6,7 @@ import PropertyListingForm from '../components/PropertyListingForm'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import MediaImage from '../components/MediaImage'
+import Dialog from '../components/Dialog'
 import { showToast } from '../services/uiFeedback'
 
 interface PropertyPageProps { onNavigate: (page: string) => void; selectedLocation: string }
@@ -43,6 +44,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [reloadKey, setReloadKey] = useState(0)
   const [loadError, setLoadError] = useState('')
   const [selectedListing, setSelectedListing] = useState<PropertyListing | null>(null)
+  const [mapListing, setMapListing] = useState<PropertyListing | null>(null)
   const [interestMode, setInterestMode] = useState<'enquiry' | 'visit'>('enquiry')
   const [interestName, setInterestName] = useState(getCurrentFirebaseUser()?.displayName || '')
   const [interestPhone, setInterestPhone] = useState(getCurrentFirebaseUser()?.phoneNumber?.replace(/\D/g, '').slice(-10) || '')
@@ -155,19 +157,37 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
                 {photos.length > 0 ? <><MediaImage src={photos[activePhoto]} alt={item.title} fallbackLabel="Property photo unavailable" onError={() => setFailedImageUrls(current => current.includes(photos[activePhoto]) ? current : [...current, photos[activePhoto]])} />{photos.length > 1 && <div className="property-gallery-controls"><button type="button" aria-label="Previous photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + photos.length - 1) % photos.length }))}>‹</button><span>{activePhoto + 1}/{photos.length}</span><button type="button" aria-label="Next photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + 1) % photos.length }))}>›</button></div>}</> : <div className="property-gallery-placeholder" aria-label="Property image unavailable"><VisualIcon name="home" size={34} /><span>Property photo unavailable</span></div>}
                 <button type="button" className={`property-favourite-button ${favorites.includes(item.id) ? 'saved' : ''}`} aria-label={favorites.includes(item.id) ? 'Remove saved property' : 'Save property'} onClick={() => toggleFavorite(item.id)}>{favorites.includes(item.id) ? '♥' : '♡'}</button>
               </div>
-              <span className="property-type-icon"><VisualIcon name="home" size={24} /></span><b>{item.title}</b><small>{item.propertyType} · {item.locality}, {item.city}</small>
-              <strong>₹{Number(item.price).toLocaleString('en-IN')}</strong>
-              {item.landArea ? <small>{item.landArea} {item.landAreaUnit || ''}</small> : null}
-              <small>{item.referenceId}</small>
+              <b>{item.title}</b>
+              <div className="property-key-facts" aria-label="Property details">
+                <span><VisualIcon name={/land|farm|agri/i.test(item.propertyType) ? 'land' : /plot|commercial/i.test(item.propertyType) ? 'building' : 'home'} size={13} /><b>{item.propertyType}</b></span>
+                <span><VisualIcon name="pin" size={13} /><b>{[item.locality, item.city].filter(Boolean).join(', ') || 'Location not specified'}</b></span>
+                {item.landArea ? <span><VisualIcon name="land" size={13} /><b>{item.landArea} {item.landAreaUnit || ''}</b></span> : null}
+              </div>
+              <strong className="property-listing-price"><span aria-hidden="true">₹</span>{Number(item.price).toLocaleString('en-IN')}</strong>
+              <small className="property-listing-reference">{item.referenceId}</small>
+              <div className="property-map-actions"><button type="button" className="property-map-preview-button" onClick={() => setMapListing(item)}><VisualIcon name="pin" size={14} /> Map preview</button></div>
               <details className="property-card-details"><summary>View full details</summary><p>{item.description?.trim() || 'The seller has not added a detailed description yet.'}</p><small>Listing: {item.listingType === 'Rent' ? 'For rent / lease' : 'For sale'} · Reference: {item.referenceId}</small></details>
               <div className="property-card-actions">
-                <button type="button" className="new-btn new-btn-primary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('enquiry'); setInterestNotice('') }}>Send enquiry</button>
-                <button type="button" className="new-btn new-btn-secondary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('visit'); setInterestNotice('') }}>Request visit</button>
+                <button type="button" className="new-btn new-btn-primary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('enquiry'); setInterestNotice('') }}>Send query</button>
+                <button type="button" className="new-btn new-btn-secondary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('visit'); setInterestNotice('') }}>Book visit</button>
               </div>
             </article>
           })}
           </div>}
         </>}
+        <Dialog open={!!mapListing} title={mapListing ? 'Property location preview' : 'Property location'} onClose={() => setMapListing(null)} className="property-map-dialog">
+          {mapListing && (() => {
+            // Keep public previews approximate; the exact owner address is only
+            // linked from My Bookings after the property visit is confirmed.
+            const mapPlace = [mapListing.locality, mapListing.city].filter(Boolean).join(', ')
+            const mapSearch = encodeURIComponent(mapPlace || mapListing.title)
+            return <div className="property-map-dialog-content">
+              <div><span className="new-eyebrow">PROPERTY LOCATION</span><h3>{mapListing.title}</h3><p>{mapPlace || 'The owner has not provided a location yet.'}</p></div>
+              {mapPlace ? <iframe title={'Approximate map preview for ' + mapListing.title} src={'https://maps.google.com/maps?q=' + mapSearch + '&output=embed'} loading="lazy" referrerPolicy="no-referrer-when-downgrade" /> : <div className="property-map-unavailable">Location details are not available for this listing yet.</div>}
+              {mapPlace && <small className="property-map-disclaimer">Approximate area preview only. Exact property directions become available in My Bookings after your visit is confirmed.</small>}
+            </div>
+          })()}
+        </Dialog>
         {selectedListing && <form className="dashboard-panel property-interest-panel" onSubmit={async event => {
           event.preventDefault()
           const user = getCurrentFirebaseUser()
