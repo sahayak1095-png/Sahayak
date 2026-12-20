@@ -78,7 +78,7 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
         <label className="sahayak-welcome-field"><span>{lang === 'kn' ? 'ನಿಮ್ಮ ಹೆಸರು' : 'What should we call you?'}</span><input autoFocus autoComplete="given-name" maxLength={80} value={name} onChange={event => setName(event.target.value)} placeholder={lang === 'kn' ? 'ನಿಮ್ಮ ಹೆಸರು ನಮೂದಿಸಿ' : 'Enter your name'} /></label>
         <div className="sahayak-welcome-field">
           <span>{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'Choose your location'}</span>
-          <button type="button" className="sahayak-welcome-location-detect" onClick={detectLocation} disabled={detecting}>
+          <button type="button" className="sahayak-welcome-location-detect" onClick={detectLocation} disabled={detecting} aria-busy={detecting}>
             <span aria-hidden="true">⌖</span>{detecting ? (lang === 'kn' ? 'ಪತ್ತೆಹಚ್ಚಲಾಗುತ್ತಿದೆ…' : 'Detecting location…') : (lang === 'kn' ? 'ನನ್ನ ಪ್ರಸ್ತುತ ಸ್ಥಳ ಬಳಸಿ' : 'Use my current location')}
           </button>
           <input list="sahayak-welcome-locations" value={location} onChange={event => { setLocation(event.target.value); setLocationMessage('') }} placeholder={lang === 'kn' ? 'ನಗರ ಅಥವಾ ಪಟ್ಟಣವನ್ನು ನಮೂದಿಸಿ' : 'Or enter your city or town'} />
