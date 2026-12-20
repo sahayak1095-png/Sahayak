@@ -139,3 +139,102 @@ input[type="checkbox"],input[type="radio"] { accent-color: #C97832; }
   .nav { background: rgba(255,255,255,.98); }
   .new-bottom-cta { background: #172A3A; }
 }
+
+
+/* Property journey: align controls and surfaces with Saha-yak's blue UI.
+   Keep Elite's gold limited to its logo/wordmark so the brand identity remains. */
+.property-page {
+  --elite-gold: #4B8DCE;
+  --elite-gold-light: #DCEBFA;
+}
+.property-page .elite-property-hero {
+  background:
+    radial-gradient(ellipse at 78% 42%, rgba(64,132,198,.22), transparent 35%),
+    radial-gradient(ellipse at 8% 100%, rgba(39,91,145,.18), transparent 36%),
+    linear-gradient(118deg, #102B46 0%, #183D60 54%, #102B46 100%);
+}
+.property-page .elite-property-hero::before {
+  border-color: rgba(170,207,241,.24);
+}
+.property-page .elite-property-kicker,
+.property-page .elite-property-kicker::before,
+.property-page .elite-property-locations {
+  color: #A9CFF2;
+}
+.property-page .elite-property-kicker::before,
+.property-page .elite-property-categories i,
+.property-page .elite-property-locations i {
+  background: #78AEE0;
+}
+.property-page .elite-gold-button {
+  border-color: #2F6FAE;
+  background: linear-gradient(120deg, #397FBF, #245F99);
+  color: #fff;
+  box-shadow: 0 9px 25px rgba(13,45,77,.28);
+}
+.property-page .elite-gold-button:hover {
+  box-shadow: 0 14px 34px rgba(13,45,77,.38);
+}
+.property-page .elite-outline-button {
+  border-color: rgba(169,207,242,.58);
+  color: #E2F0FC;
+}
+.property-page .elite-outline-button:hover,
+.property-page .elite-outline-button.active {
+  border-color: #79B5EA;
+  background: rgba(75,141,206,.22);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(75,141,206,.16);
+}
+.property-page .property-search-panel {
+  border-color: rgba(45,105,160,.2);
+  box-shadow: 0 14px 34px rgba(23,55,84,.09);
+}
+.property-page .property-search-panel label > span {
+  color: #315F89;
+}
+.property-page .property-search-panel select:focus,
+.property-page .property-listing-form input:focus,
+.property-page .property-listing-form select:focus,
+.property-page .property-listing-form textarea:focus,
+.property-page .property-interest-panel input:focus,
+.property-page .property-interest-panel select:focus,
+.property-page .property-interest-panel textarea:focus {
+  border-color: #397FBF;
+  box-shadow: 0 0 0 3px rgba(57,127,191,.16);
+}
+.property-page .new-eyebrow,
+.property-page .new-text-link,
+.property-page .property-card-details summary,
+.property-page .property-no-category-results .new-eyebrow {
+  color: #28699F;
+}
+.property-page .property-category-grid > .property-type-card em {
+  color: #C9E2FA;
+}
+.property-page .property-no-category-results .property-empty-icon {
+  border-color: #D5E4F1;
+  background: #EAF3FA;
+  color: #28699F;
+}
+.property-page .property-search-panel .new-btn-primary,
+.property-page .property-card-actions .new-btn-primary,
+.property-page .property-empty-actions .new-btn-primary,
+.property-page .property-listing-form .new-btn-primary,
+.property-page .property-interest-panel .new-btn-primary {
+  background: linear-gradient(120deg, #397FBF, #245F99);
+  border-color: #245F99;
+  color: #fff;
+}
+.property-page .property-listing-form .property-choice.active,
+.property-page .property-listing-form .property-intent-choice button.active {
+  border-color: #397FBF;
+  background: #EAF3FA;
+  color: #173D60;
+}
+.property-page .property-listing-form .property-wizard-track > span {
+  background: #397FBF;
+}
+@media (max-width: 640px) {
+  .property-page .elite-property-hero { background: linear-gradient(145deg, #102B46, #183D60); }
+}
