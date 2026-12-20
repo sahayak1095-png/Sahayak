@@ -294,6 +294,12 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     handleNavigate('dashboard')
   }
 
+  const openMyBookings = () => {
+    localStorage.setItem('sahayak-focus-resort-bookings', '1')
+    window.dispatchEvent(new Event('sahayak-focus-resort-bookings'))
+    openWorkspace('Customer')
+  }
+
   const handleAccountSignOut = async () => {
     try {
       await signOutCurrentUser()
@@ -830,6 +836,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             {signedInUser ? <>
               <div className="account-dropdown-identity"><span className="account-menu-avatar large">{(signedInUser.displayName?.trim().charAt(0) || 'S').toUpperCase()}</span><span><strong>{signedInUser.displayName || (lang === 'kn' ? 'ಸಹಾಯಕ ಬಳಕೆದಾರ' : 'Saha-yak member')}</strong><small>{signedInUser.phoneNumber || signedInUser.email || ''}</small></span></div>
               <button role="menuitem" className="account-dropdown-item" onClick={() => handleNavigate('profile')}><span>◉</span><span><strong>{lang === 'kn' ? 'ನನ್ನ ಪ್ರೊಫೈಲ್' : 'My profile'}</strong><small>{lang === 'kn' ? 'ವಿವರಗಳು ಮತ್ತು ಪಾತ್ರಗಳನ್ನು ನಿರ್ವಹಿಸಿ' : 'Personal details and account roles'}</small></span></button>
+              {accountRoles.includes('Customer') && <button role="menuitem" className="account-dropdown-item" onClick={openMyBookings}><span>▤</span><span><strong>{lang === 'kn' ? 'ನನ್ನ ಬುಕ್ಕಿಂಗ್‌ಗಳು' : 'My bookings'}</strong><small>{lang === 'kn' ? 'ವಾಸ್ತವ್ಯ ವಿವರಗಳು ಮತ್ತು ಪಾವತಿ ಸ್ಥಿತಿ' : 'Stay details and payment confirmation'}</small></span></button>}
               <div className="account-dropdown-section">{lang === 'kn' ? 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗಳು' : 'YOUR WORKSPACES'}</div>
               {adminAccount ? <button role="menuitem" className="account-dropdown-item" onClick={() => openWorkspace()}><span>▦</span><span><strong>{lang === 'kn' ? 'ನಿರ್ವಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Admin dashboard'}</strong><small>{lang === 'kn' ? 'ನಿರ್ವಹಣೆ ಮತ್ತು ನಿಯಂತ್ರಣಗಳು' : 'Manage Saha-yak operations'}</small></span><b>→</b></button> : accountRoles.map(role => {
                 const details: Record<string, { label: string; icon: string; description: string }> = {
