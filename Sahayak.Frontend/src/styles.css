@@ -4247,3 +4247,9 @@ footer {
     padding: 8px 10px;
   }
 }
+
+
+/* Profile remains available from the dedicated mobile tab, not the header menu. */
+.nav-links .nav-profile-wrap {
+  display: none !important;
+}
