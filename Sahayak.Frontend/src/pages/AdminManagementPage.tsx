@@ -216,7 +216,7 @@ export default function AdminManagementPage() {
           <span className="admin-refresh-meta">{lastRefreshed ? `Updated ${lastRefreshed.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : 'Live workspace'}</span>
           <button className="new-btn new-btn-secondary admin-notification-shortcut" type="button" onClick={() => setSection('notifications')}>♢ Notifications {unreadNotifications > 0 && <b>{unreadNotifications}</b>}</button>
           <button className="admin-theme-toggle" type="button" aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={darkMode} onClick={() => setDarkMode(value => !value)}><span>{darkMode ? '☀️' : '◐'}</span><span>{darkMode ? 'Light' : 'Dark'}</span></button>
-          <button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh data'}</button>
+          <button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading} aria-busy={loading}>{loading ? 'Refreshing…' : '↻ Refresh data'}</button>
         </div>
       </div>
       <section className="admin-command-banner admin-command-banner-compact" aria-label="Admin workspace summary">
@@ -275,7 +275,7 @@ export default function AdminManagementPage() {
         </table></div>}
 
       </div> : section === 'overview' ? <>
-        {loading && <p className="dashboard-empty">Loading admin overview…</p>}
+        {loading && <div className="sy-inline-loading" role="status">Loading admin overview…</div>}
         <div className="admin-overview-intro">
           <div><h2>Operations overview</h2><p>A live snapshot of Saha-yak marketplace activity and items waiting for review.</p></div>
           <span className="admin-overview-updated">Refresh to get latest counts</span>
@@ -305,7 +305,7 @@ export default function AdminManagementPage() {
               {['All', 'Customer', 'Provider', 'Seller', 'Agent', 'Buyer'].map(role => <option key={role}>{role}</option>)}
             </select>
           </div>
-          {loading ? <p className="dashboard-empty">Loading registered users…</p> : visibleUsers.length ? <div className="admin-data-table-wrap"><table className="admin-data-table">
+          {loading ? <div className="sy-inline-loading" role="status">Loading registered users…</div> : visibleUsers.length ? <div className="admin-data-table-wrap"><table className="admin-data-table">
             <thead><tr><th>User</th><th>Mobile</th><th>Roles</th><th>Joined</th><th>Account</th></tr></thead>
             <tbody>{visibleUsers.map(user => <tr key={user.firebaseUid}>
               <td><b>{user.displayName || 'Unnamed user'}</b><small>UID: {user.firebaseUid.slice(0, 10)}…</small></td>
@@ -340,11 +340,11 @@ export default function AdminManagementPage() {
             </div></div>
           </div>
         </>}
-        {loading && <p className="dashboard-empty">Loading reports…</p>}
+        {loading && <div className="sy-inline-loading" role="status">Loading reports…</div>}
       </> : section === 'activity' ? <>
         <div className="dashboard-panel admin-accounts-panel">
           <div className="dashboard-panel-heading"><div><h3>Admin activity history</h3><p>Recent administrative actions recorded by Saha-yak.</p></div><span className="admin-overview-updated">{activityRows.length} event(s)</span></div>
-          {loading ? <p className="dashboard-empty">Loading activity history…</p> : activityRows.length ? <div className="admin-activity-list">{activityRows.map(item => <article className="admin-activity-item" key={item.id}>
+          {loading ? <div className="sy-inline-loading" role="status">Loading activity history…</div> : activityRows.length ? <div className="admin-activity-list">{activityRows.map(item => <article className="admin-activity-item" key={item.id}>
             <span className="admin-activity-dot" />
             <div><b>{item.action}</b><p>{item.summary}</p><small>{item.entityType} · {item.entityId} · Admin {item.actorFirebaseUid.slice(0, 9)}…</small></div>
             <time>{new Date(item.createdAt).toLocaleString('en-IN')}</time>
@@ -353,7 +353,7 @@ export default function AdminManagementPage() {
       </> : section === 'buyer-enquiries' ? <>
         <div className="dashboard-panel admin-accounts-panel">
           <div className="dashboard-panel-heading"><div><h3>Property buyer enquiries</h3><p>{buyerEnquiries.length} requirement(s) submitted through the public buyer form.</p></div><button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button></div>
-          {loading ? <p className="dashboard-empty">Loading buyer enquiries…</p> : buyerEnquiries.length ? <div className="dashboard-list">{buyerEnquiries.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
+          {loading ? <div className="sy-inline-loading" role="status">Loading buyer enquiries…</div> : buyerEnquiries.length ? <div className="dashboard-list">{buyerEnquiries.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
             <div className="admin-account-main"><span className="admin-account-avatar">⌂</span><div className="admin-account-info">
               <b>{item.name} <small>· {item.referenceId}</small></b>
               <small>Phone: <a href={'tel:' + item.phone}>{item.phone}</a>{item.whatsApp ? <> · WhatsApp: <a href={'https://wa.me/' + item.whatsApp.replace(/\D/g, '')} target="_blank" rel="noreferrer">{item.whatsApp}</a></> : null}</small>
@@ -399,7 +399,7 @@ export default function AdminManagementPage() {
       </div>
       <div className="dashboard-panel admin-accounts-panel">
         <div className="dashboard-panel-heading"><div><h3>{section === 'sellers' ? 'Seller accounts' : 'Service provider accounts'}</h3><p>{visibleRows.length} account(s) matching your filters</p></div></div>
-        {loading ? <p className="dashboard-empty">Loading marketplace accounts…</p> : visibleRows.length ? <div className="admin-data-table-wrap"><table className="admin-data-table">
+        {loading ? <div className="sy-inline-loading" role="status">Loading marketplace accounts…</div> : visibleRows.length ? <div className="admin-data-table-wrap"><table className="admin-data-table">
           <thead><tr><th>Account</th><th>Mobile</th><th>{section === 'sellers' ? 'Listings' : 'Service & coverage'}</th><th>Verification</th><th>Account status</th><th>Actions</th></tr></thead>
           <tbody>{visibleRows.map(renderRow)}</tbody>
         </table></div> : <div className="dashboard-empty"><span>🔎</span><b>No matching accounts</b><p>Try changing the search text or status filter.</p></div>}
