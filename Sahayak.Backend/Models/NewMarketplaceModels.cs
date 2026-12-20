@@ -89,6 +89,7 @@ public class PropertyVisit
     public DateTime PreferredDate { get; set; }
     [MaxLength(40)] public string PreferredTime { get; set; } = string.Empty;
     [MaxLength(20)] public string Status { get; set; } = "Requested";
+    [MaxLength(30)] public string PaymentStatus { get; set; } = "Payment Pending";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public PropertyListing? PropertyListing { get; set; }
 }

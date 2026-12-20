@@ -74,7 +74,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .Where(x => x.VisitorFirebaseUid == uid)
             .OrderByDescending(x => x.CreatedAt)
             .Take(100)
-            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.PreferredDate, x.PreferredTime, x.Status, x.CreatedAt })
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, MapAddress = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.Address : null, MapLocality = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.Locality : null, MapCity = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.City : null, MapPinCode = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.PinCode : null, x.CreatedAt })
             .ToListAsync();
         return Ok(rows);
     }
@@ -102,7 +102,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .Where(x => x.PropertyListing!.OwnerFirebaseUid == uid)
             .OrderByDescending(x => x.CreatedAt)
             .Take(100)
-            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.CreatedAt })
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, x.CreatedAt })
             .ToListAsync();
         return Ok(rows);
     }
@@ -146,7 +146,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .OrderByDescending(x => x.CreatedAt).Take(250)
             .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title,
                 PropertyReference = x.PropertyListing!.ReferenceId, OwnerFirebaseUid = x.PropertyListing!.OwnerFirebaseUid,
-                x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.CreatedAt })
+                x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, x.CreatedAt })
             .ToListAsync();
         return Ok(rows);
     }
@@ -162,6 +162,20 @@ public class DashboardController(SahayakContext db) : ControllerBase
         AddAdminActivity("Updated property enquiry", "PropertyEnquiry", id.ToString(), $"Property enquiry #{id} changed to {dto.Status}");
         await db.SaveChangesAsync();
         return Ok(new { item.Id, item.Status });
+    }
+
+    [HttpPut("admin/property-visits/{id:int}/payment-status")]
+    public async Task<IActionResult> UpdateAdminPropertyVisitPaymentStatus(int id, [FromBody] AdminPropertyActivityStatusDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (!new[] { "Payment Pending", "Payment Approved", "Payment Rejected" }.Contains(dto.Status))
+            return BadRequest("Unsupported property visit payment status.");
+        var item = await db.PropertyVisits.FindAsync(id);
+        if (item == null) return NotFound();
+        item.PaymentStatus = dto.Status;
+        AddAdminActivity("Updated property visit payment", "PropertyVisit", id.ToString(), $"Property visit #{id} payment changed to {dto.Status}");
+        await db.SaveChangesAsync();
+        return Ok(new { item.Id, item.PaymentStatus });
     }
 
     [HttpPut("admin/property-visits/{id:int}/status")]

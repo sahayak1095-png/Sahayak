@@ -433,7 +433,7 @@ export interface AdminPropertyEnquiry {
 }
 export interface AdminPropertyVisit {
   id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
-  ownerFirebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; status: string; createdAt: string;
+  ownerFirebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; status: string; paymentStatus: string; createdAt: string;
 }
 
 export interface AdminServiceCategory {
@@ -683,6 +683,11 @@ export interface DashboardPropertyActivity {
   name?: string;
   phone?: string;
   status: string;
+  paymentStatus?: string;
+  mapAddress?: string | null;
+  mapLocality?: string | null;
+  mapCity?: string | null;
+  mapPinCode?: string | null;
   createdAt: string;
   preferredDate?: string;
   preferredTime?: string;
@@ -743,6 +748,11 @@ export const dashboardAPI = {
     const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-enquiries/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
     if (!response.ok) throw new Error('Unable to update property enquiry.');
     return response.json() as Promise<{ id: number; status: string }>;
+  },
+  updateAdminPropertyVisitPaymentStatus: async (id: number, status: 'Payment Pending' | 'Payment Approved' | 'Payment Rejected') => {
+    const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/payment-status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
+    if (!response.ok) throw new Error('Unable to update property visit payment status.');
+    return response.json() as Promise<{ id: number; paymentStatus: string }>;
   },
   updateAdminPropertyVisitStatus: async (id: number, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
     const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
