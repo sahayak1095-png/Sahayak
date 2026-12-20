@@ -38,7 +38,7 @@ export default function ActivitiesPage({ onNavigate }: Props) {
   useEffect(() => { void load() }, [load])
 
   const loadMine = async () => {
-    if (!getCurrentFirebaseUser()) { onNavigate('onboarding'); return }
+    if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'activities'); onNavigate('onboarding'); return }
     setBookingLoading(true); setError('')
     try { setBookings(await activitiesAPI.getMine()); setShowMine(true) }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load your bookings.') }
@@ -52,7 +52,7 @@ export default function ActivitiesPage({ onNavigate }: Props) {
   const submitBooking = async (event: FormEvent) => {
     event.preventDefault()
     if (!selected) return
-    if (!getCurrentFirebaseUser()) { onNavigate('onboarding'); return }
+    if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'activities'); onNavigate('onboarding'); return }
     if (name.trim().length < 2 || !/^[6-9]\d{9}$/.test(phone.replace(/\D/g, '').slice(-10))) { setError('Enter your name and a valid 10-digit Indian mobile number.'); return }
     if (!date || date < localDate()) { setError('Choose today or a future activity date.'); return }
     if (!slot) { setError('Choose an available slot.'); return }
