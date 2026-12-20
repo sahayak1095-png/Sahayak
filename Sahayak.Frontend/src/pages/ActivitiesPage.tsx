@@ -4,6 +4,7 @@ import EmptyState from '../components/EmptyState'
 import BookingTimeline from '../components/BookingTimeline'
 import { activitiesAPI, type ActivityBooking, type ActivityListing } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
+import LoadingSkeleton from '../components/LoadingSkeleton'
 
 type Props = { onNavigate: (page: string) => void }
 const readList = (value: string): string[] => {
@@ -73,7 +74,7 @@ export default function ActivitiesPage({ onNavigate }: Props) {
         <h1>Make room for an adventure.</h1>
         <p>Discover local activities, water sports and guided experiences. Choose a date and slot, then our team will confirm your booking.</p>
         <div className="activity-hero-actions">
-          <button className="new-btn new-btn-primary" type="button" onClick={() => void loadMine()} disabled={bookingLoading}>{bookingLoading ? 'Loading…' : 'My activity bookings'}</button>
+          <button className="new-btn new-btn-primary" type="button" onClick={() => void loadMine()} disabled={bookingLoading} aria-busy={bookingLoading}>{bookingLoading ? 'Loading…' : 'My activity bookings'}</button>
           <span className="services-trust-line">Bookings are confirmed by the Saha-yak team.</span>
         </div>
       </div>
@@ -85,7 +86,7 @@ export default function ActivitiesPage({ onNavigate }: Props) {
       <div className="resort-type-filters" aria-label="Filter activities">
         {categories.map(category => <button type="button" key={category} className={filter === category ? 'active' : ''} onClick={() => setFilter(category)}>{category}</button>)}
       </div>
-      {loading ? <div className="resort-loading" role="status">Finding activities…</div> : visible.length ? <div className="resort-listing-grid activity-listing-grid">
+      {loading ? <LoadingSkeleton variant="cards" count={4} className="resort-listing-grid activity-listing-grid" /> : visible.length ? <div className="resort-listing-grid activity-listing-grid">
         {visible.map(item => {
           const images = readList(item.imagesJson)
           const itemSlots = readList(item.slotsJson)
@@ -137,7 +138,7 @@ export default function ActivitiesPage({ onNavigate }: Props) {
         <label>Available slot<select value={slot} onChange={event => setSlot(event.target.value)} required><option value="">Choose a slot</option>{slots.map(value => <option key={value}>{value}</option>)}</select></label>
         <label>Participants<input type="number" min={1} max={100} value={participants} onChange={event => setParticipants(Math.max(1, Math.min(100, Number(event.target.value))))} required/></label>
         <div className="resort-enquiry-wide activity-total"><b>Estimated total</b><strong>₹{(selected.pricePerPerson * participants).toLocaleString('en-IN')}</strong></div>
-        <div className="resort-enquiry-wide"><button className="new-btn new-btn-primary" type="submit" disabled={bookingLoading}>{bookingLoading ? 'Submitting…' : 'Submit booking request'}</button></div>
+        <div className="resort-enquiry-wide"><button className="new-btn new-btn-primary" type="submit" disabled={bookingLoading} aria-busy={bookingLoading}>{bookingLoading ? 'Submitting…' : 'Submit booking request'}</button></div>
         <small className="resort-enquiry-wide">Your request is pending until the admin confirms the slot and booking.</small>
       </form>}
     </Dialog>
