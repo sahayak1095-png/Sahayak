@@ -4,7 +4,8 @@ import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import AdminManagementPage from './AdminManagementPage'
 import LoadingSkeleton from '../components/LoadingSkeleton'
-import MyResortBookingsPanel from '../components/MyResortBookingsPanel'
+import MyBookingsCentre from '../components/MyBookingsCentre'
+import CustomerNotificationsPanel from '../components/CustomerNotificationsPanel'
 import { showToast } from '../services/uiFeedback'
 
 type Role = 'Customer' | 'Provider' | 'Buyer' | 'Seller' | 'Agent'
@@ -59,7 +60,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     const frame = window.requestAnimationFrame(() => {
       const root = dashboardContentRef.current
       const focusResortBookings = localStorage.getItem('sahayak-focus-resort-bookings') === '1'
-      const selector = focusResortBookings && activeRole === 'Customer' ? '#my-resort-bookings' : activeRole === 'Customer' ? '.customer-bookings-panel' : activeRole === 'Provider' ? '[data-dashboard-focus="provider-jobs"]' : '.dashboard-panel'
+      const selector = focusResortBookings && activeRole === 'Customer' ? '#my-bookings-centre' : activeRole === 'Customer' ? '.customer-bookings-panel' : activeRole === 'Provider' ? '[data-dashboard-focus="provider-jobs"]' : '.dashboard-panel'
       const target = root?.querySelector<HTMLElement>(selector)
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       if (focusResortBookings) localStorage.removeItem('sahayak-focus-resort-bookings')
@@ -263,11 +264,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
       </section> : current && <div className="dashboard-welcome"><span className="dashboard-welcome-icon">{activeRole === 'Provider' ? '🧰' : activeRole === 'Buyer' ? '🔎' : activeRole === 'Seller' ? '🏡' : '🤝'}</span><div><h2>{current.title}</h2><p>{current.intro}</p></div></div>}
 
       {activeRole === 'Customer' && <>
-        <section className="customer-stat-grid" aria-label="Booking summary">
-          <article className="customer-stat-card"><span className="customer-stat-icon customer-stat-icon-total">▤</span><div><small>Total bookings</small><strong>{serviceRequests.length}</strong><span>All your requests</span></div></article>
-          <article className="customer-stat-card"><span className="customer-stat-icon customer-stat-icon-active">◷</span><div><small>In progress</small><strong>{customerActiveCount}</strong><span>Requests being handled</span></div></article>
-          <article className="customer-stat-card"><span className="customer-stat-icon customer-stat-icon-done">✓</span><div><small>Completed</small><strong>{customerCompletedCount}</strong><span>Successfully finished</span></div></article>
-        </section>
         <section className="customer-shortcuts" aria-label="Quick actions">
           <button className="customer-shortcut-card customer-shortcut-service" onClick={() => onNavigate('request')}>
             <span className="customer-shortcut-symbol">✳</span><span className="customer-shortcut-copy"><b>Need a hand at home?</b><small>Tell us what needs fixing. We’ll help you take it from there.</small><strong>Start a service request <i>↗</i></strong></span>
@@ -276,39 +272,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
             <span className="customer-shortcut-symbol">⌖</span><span className="customer-shortcut-copy"><b>Services around you</b><small>Discover available help near <strong>{selectedLocation || 'your selected location'}</strong>.</small><strong>Explore local services <i>↗</i></strong></span>
           </button>
         </section>
-        <section className="customer-bookings-panel">
-          <div className="customer-bookings-heading">
-            <div><span className="customer-section-kicker">YOUR ACTIVITY</span><h3>Service bookings</h3><p>Stay in the loop from request to completion.</p></div>
-            <button className="customer-refresh-button" onClick={() => void refreshServiceRequests()} disabled={refreshingRequests}><span className={refreshingRequests ? 'is-spinning' : ''}>↻</span> {refreshingRequests ? 'Updating…' : 'Refresh'}</button>
-          </div>
-          <div className="customer-booking-toolbar">
-            <div className="customer-filter-tabs" role="group" aria-label="Filter bookings">
-              {(['All', 'Active', 'Completed', 'Cancelled'] as const).map(filter => <button key={filter} className={customerFilter === filter ? 'active' : ''} aria-pressed={customerFilter === filter} onClick={() => setCustomerFilter(filter)}>{filter}<span>{filter === 'All' ? serviceRequests.length : filter === 'Active' ? customerActiveCount : serviceRequests.filter(item => item.status === filter).length}</span></button>)}
-            </div>
-            <span className="customer-booking-count">{customerBookings.length} {customerBookings.length === 1 ? 'booking' : 'bookings'}</span>
-          </div>
-          {serviceRequests.length === 0 ? <div className="customer-empty-state"><span>✳</span><b>Your next task starts here</b><p>You haven’t booked a service yet. Find the help you need and we’ll keep every update here.</p><button className="customer-primary-action" onClick={() => onNavigate('request')}>Book your first service <span>↗</span></button></div> :
-          customerBookings.length === 0 ? <div className="customer-filter-empty"><b>No {customerFilter.toLowerCase()} bookings</b><span>Try another filter to see your service activity.</span></div> :
-            <div className="customer-table-wrap"><table className="customer-bookings-table">
-              <thead><tr><th>Booking</th><th>Service</th><th>Location</th><th>Preferred schedule</th><th>Status & progress</th><th>Last update</th></tr></thead>
-              <tbody>{customerBookings.map(item => {
-                const stages = ['New', 'Contacted', 'Assigned', 'In Progress', 'Completed']
-                const currentStage = stages.indexOf(item.status)
-                const cancelled = item.status === 'Cancelled'
-                return <tr key={item.id}>
-                  <td><b className="customer-table-reference">{item.referenceId}</b><small>Booked {new Date(item.submittedAt).toLocaleDateString('en-IN')}</small></td>
-                  <td><b>{item.category}</b><small>{item.selectedServices.join(', ') || 'Service details pending'}</small></td>
-                  <td>{[item.area, item.city].filter(Boolean).join(', ') || '—'}</td>
-                  <td>{item.preferredDate ? new Date(item.preferredDate).toLocaleDateString('en-IN') : 'Flexible date'}<small>{item.preferredTime || 'Any time'}</small></td>
-                  <td><span className={'dashboard-status ' + item.status.toLowerCase().replace(/ /g, '-')}>{item.status}</span><small>{cancelled ? 'Booking cancelled' : currentStage >= 0 ? (currentStage + 1) + ' of ' + stages.length + ' steps' : 'Status update pending'}</small>
-                    {!cancelled && <div className="sy-service-progress" aria-label={`Progress: ${Math.max(0,currentStage)+1} of ${stages.length} stages`}><span style={{ width: `${Math.max(0,currentStage)/(stages.length-1)*100}%` }} /></div>}
-                  </td>
-                  <td>{item.updatedAt ? new Date(item.updatedAt).toLocaleDateString('en-IN') : 'Awaiting update'}</td>
-                </tr>
-              })}</tbody>
-            </table></div>}
-        </section>
-        <MyResortBookingsPanel />
+        <CustomerNotificationsPanel />
+        <MyBookingsCentre />
       </>}
 
       {activeRole === 'Provider' && <>
