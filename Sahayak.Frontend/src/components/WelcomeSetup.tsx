@@ -33,7 +33,6 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
 
   return <div className="sahayak-welcome-backdrop">
     <section className="sahayak-welcome-card" role="dialog" aria-modal="true" aria-labelledby="sahayak-welcome-title">
-      <button type="button" className="sahayak-welcome-close" aria-label="Close welcome setup" onClick={() => { localStorage.setItem('sahayak-welcome-complete', 'true'); setOpen(false) }}>×</button>
       <div className="sahayak-welcome-brand"><span className="sahayak-welcome-mark">ಸ</span><span><strong>Saha-yak</strong><small>Discover · Connect · Grow</small></span></div>
       <div className="sahayak-welcome-intro"><span className="sahayak-welcome-eyebrow">YOUR LOCAL MARKETPLACE</span><h1 id="sahayak-welcome-title">{lang === 'kn' ? 'ಸಹಾಯಕಕ್ಕೆ ಸ್ವಾಗತ!' : 'Welcome to Saha-yak!'}</h1><p>{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳೀಯ ಸೇವೆಗಳು, ಆಸ್ತಿಗಳು ಮತ್ತು ಅನುಭವಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Discover services, properties and experiences near you.'}</p></div>
       <form onSubmit={submit}>
