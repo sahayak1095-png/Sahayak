@@ -18,3 +18,8 @@
 .sahayak-personal-greeting > span:first-child { display:inline-grid; place-items:center; width:25px; height:25px; border-radius:9px; background:#e8f1ff; color:#2864bd; }
 .sahayak-personal-greeting small { flex-basis:100%; margin-left:32px; color:#66758b; font-size:11px; font-weight:500; }
 .sahayak-profile-greeting { margin:3px 0 5px !important; color:#245ca8; font-weight:650; }
+
+.sahayak-welcome-location-detect { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:40px; padding:8px 12px; border:1px solid #c9def2; border-radius:11px; background:#edf6ff; color:#155eaa; font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
+.sahayak-welcome-location-detect:hover:not(:disabled) { background:#e2f0ff; border-color:#8dbce8; }
+.sahayak-welcome-location-detect:disabled { opacity:.65; cursor:wait; }
+.sahayak-welcome-location-detect span { font-size:18px; line-height:1; }
