@@ -37,12 +37,12 @@ function App() {
   }, [selectedLocation])
 
   useEffect(() => {
-    if (!authReady) return
+    if (!authReady || currentPage === 'onboarding') return
     const intendedPage = localStorage.getItem('sahayak-intended-page')
     if (!intendedPage) return
     localStorage.removeItem('sahayak-intended-page')
     setCurrentPage(firebaseUser ? intendedPage : 'onboarding')
-  }, [authReady, firebaseUser])
+  }, [authReady, firebaseUser, currentPage])
 
   const navigate = (page: string) => {
     if (page === currentPage) return
