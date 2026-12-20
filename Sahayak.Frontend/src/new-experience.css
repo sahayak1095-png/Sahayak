@@ -6658,3 +6658,43 @@ img[loading="lazy"] {
   .property-map-dialog-content { padding: 24px 14px 16px; }
   .property-map-dialog-content iframe { height: 42vh; min-height: 200px; }
 }
+
+
+/* Keep public property prices obscured and show key facts on one compact line. */
+.property-listing-card .property-listing-price {
+  filter: blur(5px);
+  user-select: none;
+  pointer-events: none;
+}
+.property-listing-card .property-key-facts {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 9px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.property-listing-card .property-key-facts > span {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 4px;
+  white-space: nowrap;
+}
+.property-listing-card .property-key-facts > span + span::before {
+  content: "·";
+  margin-right: 3px;
+  color: #9aa9b8;
+  font-weight: 800;
+}
+.property-listing-card .property-key-facts b {
+  max-width: 120px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.property-listing-card .property-key-facts svg { flex: 0 0 12px; }
+@media (max-width: 760px) {
+  .property-listing-card .property-key-facts { gap: 5px; }
+  .property-listing-card .property-key-facts b { max-width: 86px; font-size: 8px; }
+}
