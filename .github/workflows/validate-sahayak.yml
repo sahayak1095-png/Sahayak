@@ -31,6 +31,11 @@ jobs:
       - name: Install dependencies
         working-directory: Sahayak.Frontend
         run: npm install --no-audit --no-fund
+      - name: Report dependency advisories
+        working-directory: Sahayak.Frontend
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const report=require('./npm-audit.json'); console.log('Audit totals:', JSON.stringify(report.metadata?.vulnerabilities ?? {})); for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) console.log(name + ': ' + item.severity + '; direct=' + item.isDirect + '; fix=' + JSON.stringify(item.fixAvailable))"
       - name: Build
         working-directory: Sahayak.Frontend
         env:
