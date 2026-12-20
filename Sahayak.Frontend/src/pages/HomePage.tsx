@@ -91,18 +91,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
 
   const [showLandBuyerForm, setShowLandBuyerForm] = useState(false)
 
-  // Show the enquiry once for this rollout, including visitors who saw the previous version.
-  // If browser storage is blocked, still show the form rather than silently suppressing it.
-  useEffect(() => {
-    const seenKey = 'sahayak-property-enquiry-seen-v2'
-    try {
-      if (window.localStorage.getItem(seenKey) === '1') return
-      window.localStorage.setItem(seenKey, '1')
-    } catch {
-      // Continue: storage restrictions must not prevent the first-visit enquiry from appearing.
-    }
-    setShowLandBuyerForm(true)
-  }, [])
+  // Property enquiries open only when a visitor explicitly selects the homepage CTA.
   const [submittingLandRequirement, setSubmittingLandRequirement] = useState(false)
   const [landRequirementMessage, setLandRequirementMessage] = useState('')
   const [landRequirementError, setLandRequirementError] = useState('')
