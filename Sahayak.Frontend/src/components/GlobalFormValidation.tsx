@@ -13,11 +13,6 @@ function clearFieldError(field: HTMLInputElement | HTMLSelectElement | HTMLTextA
   else field.removeAttribute('aria-describedby')
 }
 
-function clearFormFeedback(form: HTMLFormElement) {
-  form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[data-validation-error-id]').forEach(clearFieldError)
-  form.querySelector(`. ${SUMMARY_CLASS}`)?.remove()
-}
-
 export default function GlobalFormValidation() {
   useEffect(() => {
     let nextId = 0
