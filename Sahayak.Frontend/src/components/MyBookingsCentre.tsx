@@ -48,8 +48,8 @@ function toRecords(services: ServiceRequest[], resorts: ResortBooking[], activit
       const confirmed = /confirm/i.test(item.status || '') && item.paymentStatus === 'Payment Approved'
       const exactAddress = property?.address?.trim()
       const fullAddress = [exactAddress, property?.locality, property?.city, property?.pinCode].filter(Boolean).join(', ')
-      const location = confirmed ? (exactAddress ? fullAddress : 'Visit confirmed · exact address not provided') : 'Shared after visit confirmation'
-      return { key: 'visit-' + item.id, reference: item.propertyReference, kind: 'Property visit' as const, title: item.propertyTitle, subtitle: 'Property visit request', date: item.preferredDate || item.createdAt, location, status: item.status, updatedAt: item.createdAt, mapDestination: confirmed && exactAddress ? fullAddress : undefined, detail: ['Property: ' + item.propertyTitle, 'Reference: ' + item.propertyReference, 'Visit status: ' + item.status, 'Payment status: ' + item.paymentStatus, 'Property address: ' + location, 'Requested date: ' + dateLabel(item.preferredDate), 'Preferred time: ' + (item.preferredTime || 'To be coordinated'), 'Message: ' + (item.message || 'None')], raw: item }
+      const location = confirmed ? (exactAddress ? fullAddress : 'Visit confirmed · exact address not provided') : 'Shared after payment approval and visit confirmation'
+      return { key: 'visit-' + item.id, reference: item.propertyReference, kind: 'Property visit' as const, title: item.propertyTitle, subtitle: 'Property visit · ' + (item.paymentStatus || 'Payment Pending'), date: item.preferredDate || item.createdAt, location, status: item.status, updatedAt: item.createdAt, mapDestination: confirmed && exactAddress ? fullAddress : undefined, detail: ['Property: ' + item.propertyTitle, 'Reference: ' + item.propertyReference, 'Visit status: ' + item.status, 'Payment status: ' + item.paymentStatus, 'Property address: ' + location, 'Requested date: ' + dateLabel(item.preferredDate), 'Preferred time: ' + (item.preferredTime || 'To be coordinated'), 'Message: ' + (item.message || 'None')], raw: item }
     })
   ]
 }
