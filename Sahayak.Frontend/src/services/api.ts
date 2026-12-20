@@ -1051,3 +1051,65 @@ export const eventEnquiriesAPI = {
     if (!response.ok) throw new Error(await response.text() || 'Unable to delete event enquiry.');
   }
 };
+
+
+export interface ActivityListing {
+  id: number; referenceId: string; hostName: string; name: string; category: string;
+  description: string; pickupLocation: string; timingsJson: string; slotsJson: string;
+  imagesJson: string; videoUrl: string; pricePerPerson: number; rating: number;
+  reviewCount: number; isPublished: boolean; createdAt: string; updatedAt: string;
+}
+export interface ActivityBooking {
+  id: number; referenceId: string; activityListingId: number; firebaseUid: string;
+  customerName: string; phone: string; activityDate: string; slot: string;
+  participants: number; totalAmount: number; status: string; adminNote: string;
+  createdAt: string; updatedAt: string; activity?: ActivityListing;
+}
+export interface SaveActivityInput {
+  hostName: string; name: string; category: string; description: string;
+  pickupLocation: string; timingsJson: string; slotsJson: string; imagesJson: string;
+  videoUrl: string; pricePerPerson: number; rating: number; reviewCount: number; isPublished: boolean;
+}
+export const activitiesAPI = {
+  browse: async (): Promise<ActivityListing[]> => {
+    const response = await fetch(`${API_BASE_URL}/activities`)
+    if (!response.ok) throw new Error('Unable to load activities.')
+    return response.json()
+  },
+  getAdmin: async (): Promise<ActivityListing[]> => {
+    const response = await fetch(`${API_BASE_URL}/activities/admin`, { headers: await authHeaders() })
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load activities.')
+    return response.json()
+  },
+  saveAdmin: async (data: SaveActivityInput, id?: number): Promise<ActivityListing> => {
+    const response = await fetch(`${API_BASE_URL}/activities/admin${id ? `/${id}` : ''}`, {
+      method: id ? 'PUT' : 'POST', headers: await authHeaders(), body: JSON.stringify(data)
+    })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to save activity.')
+    return response.json()
+  },
+  removeAdmin: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/activities/admin/${id}`, { method: 'DELETE', headers: await authHeaders() })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to delete activity.')
+  },
+  book: async (data: { activityListingId: number; customerName: string; phone: string; activityDate: string; slot: string; participants: number }): Promise<ActivityBooking> => {
+    const response = await fetch(`${API_BASE_URL}/activities/bookings`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to submit activity booking.')
+    return response.json()
+  },
+  getMine: async (): Promise<ActivityBooking[]> => {
+    const response = await fetch(`${API_BASE_URL}/activities/bookings/mine`, { headers: await authHeaders() })
+    if (!response.ok) throw new Error(response.status === 401 ? 'Please sign in to view your activity bookings.' : 'Unable to load your activity bookings.')
+    return response.json()
+  },
+  getAdminBookings: async (): Promise<ActivityBooking[]> => {
+    const response = await fetch(`${API_BASE_URL}/activities/bookings/admin`, { headers: await authHeaders() })
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load activity bookings.')
+    return response.json()
+  },
+  reviewAdminBooking: async (id: number, status: 'Pending' | 'Confirmed' | 'Rejected', adminNote = ''): Promise<ActivityBooking> => {
+    const response = await fetch(`${API_BASE_URL}/activities/bookings/admin/${id}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status, adminNote }) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update activity booking.')
+    return response.json()
+  }
+}

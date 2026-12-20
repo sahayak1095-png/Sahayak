@@ -3924,3 +3924,35 @@ footer {
 .resort-booking-content { min-width:0; }
 .resort-booking-content form label { min-width:0; display:grid; gap:7px; font-weight:700; color:#293948; }
 .resort-booking-content form input,.resort-booking-content form select { width:100%; min-width:0; min-height:46px; padding:10px 12px; border:1px solid #b9c2cb; border-radius:10px; background:#fff; color:#202e3b; }
+
+
+/* Activities catalogue and booking workflow */
+.activity-hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px}
+.activity-listing-grid .activity-card{min-width:0}
+.activity-image{height:220px;overflow:hidden;position:relative}
+.activity-image>img{width:100%;height:100%;object-fit:cover;display:block}
+.activity-detail-list{display:grid;gap:7px;margin:14px 0;color:var(--ink-soft);font-size:13px}
+.activity-detail-list span{display:flex;gap:8px;align-items:flex-start}
+.activity-detail-list b{min-width:66px;color:var(--ink)}
+.activity-video-link{display:inline-flex;margin:2px 0 10px;color:#2363a6;font-weight:700;text-decoration:none}
+.activity-booking-dialog .resort-enquiry-grid,.admin-activity-dialog .resort-enquiry-grid{gap:12px}
+.activity-booking-intro{grid-column:1/-1;margin:0;color:var(--ink-soft)}
+.activity-total{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.activity-total strong{font-size:20px;color:var(--teal)}
+.activity-booking-list{display:grid;gap:10px}
+.activity-booking-list .dashboard-list-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.admin-activity-thumb{width:72px;height:64px;object-fit:cover;border-radius:10px;flex:0 0 auto}
+.admin-activity-image-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.admin-activity-image-list>div{position:relative;width:92px;height:76px}
+.admin-activity-image-list img{width:100%;height:100%;object-fit:cover;border-radius:9px}
+.admin-activity-image-list button{position:absolute;right:3px;top:3px;border:0;border-radius:50%;width:24px;height:24px;background:#172a3a;color:#fff;cursor:pointer}
+.admin-activity-video-preview{display:block;width:min(100%,360px);max-height:200px;margin-top:8px;border-radius:10px;background:#111}
+.activity-publish-toggle{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}
+.activity-publish-toggle input{width:18px;height:18px;accent-color:#2363a6}
+.activity-form-actions{display:flex;justify-content:flex-end;gap:10px}
+@media(max-width:640px){
+  .activity-image{height:190px}
+  .activity-hero-actions{align-items:flex-start}
+  .admin-activity-thumb{width:58px;height:58px}
+  .activity-form-actions{position:sticky;bottom:0;padding:10px;background:var(--surface);z-index:2}
+}

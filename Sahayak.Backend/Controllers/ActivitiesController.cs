@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -26,10 +27,31 @@ public class ActivitiesController(SahayakContext db) : ControllerBase
         var activity = await db.ActivityListings.FirstOrDefaultAsync(x => x.Id == dto.ActivityListingId && x.IsPublished);
         if (activity == null) return NotFound("This activity is not currently available.");
         if (dto.ActivityDate.Date < DateTime.UtcNow.Date) return BadRequest("Choose a future activity date.");
+
+        List<string> configuredSlots;
+        try
+        {
+            configuredSlots = JsonSerializer.Deserialize<List<string>>(activity.SlotsJson ?? "[]") ?? [];
+        }
+        catch (JsonException)
+        {
+            return Conflict("The activity schedule is being updated. Please try again later.");
+        }
+        var requestedSlot = dto.Slot.Trim();
+        if (configuredSlots.Count == 0 || !configuredSlots.Any(slot =>
+            string.Equals(slot?.Trim(), requestedSlot, StringComparison.OrdinalIgnoreCase)))
+        {
+            return BadRequest("Choose one of the available slots shown for this activity.");
+        }
+        await using var transaction = await db.Database.BeginTransactionAsync();
         var booking = new ActivityBooking { ReferenceId = "ACT-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(), ActivityListingId = activity.Id, FirebaseUid = Uid, CustomerName = dto.CustomerName.Trim(), Phone = dto.Phone.Trim(), ActivityDate = DateTime.SpecifyKind(dto.ActivityDate.Date, DateTimeKind.Utc), Slot = dto.Slot.Trim(), Participants = dto.Participants, TotalAmount = activity.PricePerPerson * dto.Participants };
         db.ActivityBookings.Add(booking);
+        await db.SaveChangesAsync();
+
+        // Save the booking first so the notification can reference its real database ID.
         db.AdminNotifications.Add(new AdminNotification { Title = "New activity booking request", Message = $"{booking.ReferenceId}: {activity.Name}, {booking.Participants} participant(s), {booking.ActivityDate:dd MMM yyyy} {booking.Slot}", Type = "ActivityBooking", RelatedEntityId = booking.Id, ReferenceId = booking.ReferenceId, IsRead = false, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
         return Ok(booking);
     }
 

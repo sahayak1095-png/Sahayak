@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage'
 import ServicesPage from './pages/ServicesPage'
 import PropertyPage from './pages/PropertyPage'
 import ResortPage from './pages/ResortPage'
+import ActivitiesPage from './pages/ActivitiesPage'
 import EventsPage from './pages/EventsPage'
 import ServiceRequestPage from './pages/ServiceRequestPage'
 import NewAccountPage from './pages/NewAccountPage'
@@ -36,12 +37,12 @@ function App() {
   }, [selectedLocation])
 
   useEffect(() => {
-    if (!authReady) return
+    if (!authReady || currentPage === 'onboarding') return
     const intendedPage = localStorage.getItem('sahayak-intended-page')
     if (!intendedPage) return
     localStorage.removeItem('sahayak-intended-page')
     setCurrentPage(firebaseUser ? intendedPage : 'onboarding')
-  }, [authReady, firebaseUser])
+  }, [authReady, firebaseUser, currentPage])
 
   const navigate = (page: string) => {
     if (page === currentPage) return
@@ -106,6 +107,7 @@ function App() {
           {currentPage === 'request' && <ServiceRequestPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'property' && <PropertyPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'resorts' && <ResortPage selectedLocation={selectedLocation} />}
+          {currentPage === 'activities' && <ActivitiesPage onNavigate={navigate} />}
           {currentPage === 'events' && <EventsPage selectedLocation={selectedLocation} />}
           {currentPage === 'onboarding' && <NewAccountPage onNavigate={navigate} />}
           {currentPage === 'dashboard' && <DashboardPage onNavigate={navigate} selectedLocation={selectedLocation} />}
