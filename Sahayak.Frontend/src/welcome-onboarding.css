@@ -54,3 +54,40 @@
 @keyframes sahayak-mark-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
 @keyframes sahayak-mark-shine { 0%,65%,100% { left:-45%; } 82% { left:125%; } }
 @media(prefers-reduced-motion:reduce) { .sahayak-welcome-backdrop,.sahayak-welcome-card,.sahayak-welcome-brand,.sahayak-welcome-intro,.sahayak-welcome-card form,.sahayak-welcome-mark { animation:none !important; } .sahayak-welcome-field input,.sahayak-welcome-location-detect,.sahayak-welcome-submit,.sahayak-welcome-language button { transition:none !important; } }
+
+/* Compact first-visit welcome card: keep the full setup visible without feeling oversized. */
+.sahayak-welcome-backdrop { padding:12px; }
+.sahayak-welcome-card {
+  width:min(438px,100%);
+  max-height:min(88dvh,650px);
+  padding:20px 22px;
+  border-radius:22px;
+}
+.sahayak-welcome-brand { gap:9px; }
+.sahayak-welcome-mark { width:38px; height:38px; border-radius:12px; font-size:21px; }
+.sahayak-welcome-brand strong { font-size:18px; }
+.sahayak-welcome-intro { margin:13px 0 12px; }
+.sahayak-welcome-intro h1 { margin:5px 0 4px; font-size:clamp(23px,5vw,28px); }
+.sahayak-welcome-intro p { font-size:12px; line-height:1.4; }
+.sahayak-welcome-eyebrow { padding:5px 9px; font-size:8px; }
+.sahayak-welcome-card form { gap:10px; }
+.sahayak-welcome-field { gap:5px; font-size:11px; }
+.sahayak-welcome-field input { min-height:40px; padding:0 11px; border-radius:10px; font-size:13px; }
+.sahayak-welcome-location-detect { min-height:37px; padding:5px 9px; font-size:11px; }
+.sahayak-welcome-location-detect span { width:22px; height:22px; font-size:16px; }
+.sahayak-welcome-field small { font-size:9px; }
+.sahayak-welcome-language { font-size:11px; }
+.sahayak-welcome-language button { min-height:29px; padding:0 10px; font-size:10px; }
+.sahayak-welcome-submit { min-height:43px; border-radius:11px; font-size:14px; }
+.sahayak-welcome-note { font-size:9px; }
+@media(max-width:520px) {
+  .sahayak-welcome-backdrop { padding:10px; }
+  .sahayak-welcome-card { width:min(420px,100%); max-height:88dvh; padding:17px 16px; border-radius:19px; }
+  .sahayak-welcome-intro { margin:10px 0; }
+  .sahayak-welcome-card form { gap:9px; }
+}
+@media(max-height:700px) {
+  .sahayak-welcome-card { max-height:94dvh; padding-top:14px; padding-bottom:14px; }
+  .sahayak-welcome-intro { margin:8px 0; }
+  .sahayak-welcome-card form { gap:7px; }
+}
