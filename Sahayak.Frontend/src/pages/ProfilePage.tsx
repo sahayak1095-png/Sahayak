@@ -17,6 +17,7 @@ const roleOptions = [
 export default function ProfilePage({ onNavigate }: { onNavigate: (page: string) => void }) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
+  const guestName = (localStorage.getItem('sahayak-guest-name') || '').trim()
   const [profile, setProfile] = useState<AccountProfile | null>(null)
   const [name, setName] = useState('')
   const [address, setAddress] = useState<SavedAddress | null>(null)
@@ -124,7 +125,7 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
     <section className="new-inner-page">
       <div className="profile-shell">
         <div className="profile-heading">
-          <div><span className="profile-eyebrow">SAHAYAK ACCOUNT</span><h1>{kn ? 'ನನ್ನ ಪ್ರೊಫೈಲ್' : 'My Profile'}</h1><p>{kn ? 'ನಿಮ್ಮ ಖಾತೆ ಮತ್ತು ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ನಿರ್ವಹಿಸಿ.' : 'Manage your account, roles and contact details.'}</p></div>
+          <div><span className="profile-eyebrow">SAHAYAK ACCOUNT</span><h1>{kn ? 'ನನ್ನ ಪ್ರೊಫೈಲ್' : 'My Profile'}</h1>{guestName && <p className="sahayak-profile-greeting">{kn ? `ನಮಸ್ಕಾರ, ${profile?.displayName || guestName}!` : `Hello, ${profile?.displayName || guestName}!`}</p>}<p>{kn ? 'ನಿಮ್ಮ ಖಾತೆ ಮತ್ತು ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ನಿರ್ವಹಿಸಿ.' : 'Manage your account, roles and contact details.'}</p></div>
           <span className="profile-avatar">{(profile?.displayName || getCurrentFirebaseUser()?.phoneNumber || 'S').trim().charAt(0).toUpperCase()}</span>
         </div>
 
