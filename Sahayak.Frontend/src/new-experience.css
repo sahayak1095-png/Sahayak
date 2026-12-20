@@ -6265,3 +6265,114 @@ img[loading="lazy"] {
   .nav > .controls > .location-picker .location-trigger-copy strong { font-size: 12px; }
   .nav-contact-button { padding-inline: 8px; font-size: 11px; }
 }
+
+
+/* Consistent image loading, reveal and failure states across listings and galleries. */
+.sy-media-image {
+  display: block;
+  max-width: 100%;
+  background: linear-gradient(105deg,#e8eef5 8%,#f5f8fb 24%,#e8eef5 42%);
+  background-size: 220% 100%;
+  animation: sy-media-shimmer 1.35s ease-in-out infinite;
+  transition: opacity .22s ease, filter .22s ease;
+}
+.sy-media-image.is-loaded {
+  background: transparent;
+  animation: none;
+}
+.sy-media-image.is-loading { filter: saturate(.82); }
+.sy-media-fallback {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 7px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 132px;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(35,99,166,.10);
+  border-radius: inherit;
+  background: linear-gradient(145deg,#edf4fb,#f7f9fc);
+  color: #61758a;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .035em;
+}
+.sy-media-fallback-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: #e0ebf7;
+  color: #2363a6;
+  font-size: 19px;
+}
+.resort-gallery-main > .sy-media-image,
+.resort-gallery-main > .sy-media-fallback {
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  object-fit: cover;
+}
+.resort-listing-gallery button > .sy-media-image,
+.resort-listing-gallery button > .sy-media-fallback,
+.resort-gallery-filmstrip button > .sy-media-image,
+.resort-gallery-filmstrip button > .sy-media-fallback {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+.resort-gallery-viewer > .sy-media-image,
+.resort-gallery-viewer > .sy-media-fallback {
+  display: block;
+  width: 100%;
+  height: min(58dvh,560px);
+  min-height: 220px;
+  object-fit: contain;
+  border-radius: 12px;
+  background-color: #080d12;
+}
+.property-gallery > .sy-media-image,
+.property-gallery > .sy-media-fallback,
+.resort-listing-image > .sy-media-image,
+.resort-listing-image > .sy-media-fallback {
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  object-fit: cover;
+}
+.live-update-image.sy-media-image,
+.live-update-image.sy-media-fallback {
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+  object-fit: cover;
+}
+.resort-loading-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 16px;
+}
+.property-type-grid.sy-skeleton-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+@keyframes sy-media-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -120% 0; }
+}
+@media (max-width: 760px) {
+  .resort-loading-grid,
+  .property-type-grid.sy-skeleton-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+}
+@media (max-width: 420px) {
+  .resort-loading-grid,
+  .property-type-grid.sy-skeleton-grid { grid-template-columns: minmax(0,1fr); }
+  .resort-gallery-viewer > .sy-media-image,
+  .resort-gallery-viewer > .sy-media-fallback { height: 52dvh; min-height: 180px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sy-media-image { animation: none; transition: none; }
+}

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useLanguage } from '../contexts/LanguageContext'
 import { landBuyerRequirementsAPI, liveUpdatesAPI, type LiveUpdate } from '../services/api'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
+import MediaImage from '../components/MediaImage'
 
 interface HomePageProps {
   onNavigate: (page: string) => void
@@ -23,10 +24,7 @@ const serviceCategories: { icon: VisualIconName; title: string; kannada: string;
 ]
 
 function LiveUpdateImage({ src }: { src: string }) {
-  const [failed, setFailed] = useState(false)
-  useEffect(() => setFailed(false), [src])
-  if (failed) return <div className="live-update-image-fallback" role="img" aria-label="Image unavailable"><span>SAHA-YAK</span><small>Image unavailable</small></div>
-  return <img className="live-update-image" src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+  return <MediaImage className="live-update-image" src={src} alt="" fallbackLabel="SAHA-YAK" />
 }
 
 export default function HomePage({ onNavigate, selectedLocation }: HomePageProps) {

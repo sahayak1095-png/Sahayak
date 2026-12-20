@@ -4,6 +4,8 @@ import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import PropertyListingForm from '../components/PropertyListingForm'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
+import LoadingSkeleton from '../components/LoadingSkeleton'
+import MediaImage from '../components/MediaImage'
 import { showToast } from '../services/uiFeedback'
 
 interface PropertyPageProps { onNavigate: (page: string) => void; selectedLocation: string }
@@ -135,7 +137,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           {propertyCards.map(item => <button type="button" className="property-type-card" key={item.title} aria-label={`Explore ${item.title}`} onClick={() => { setType(item.filter); setFavoritesOnly(false); window.requestAnimationFrame(() => document.getElementById('property-listings-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }}><span className="property-type-icon"><VisualIcon name={item.icon} size={25} /></span><b>{kn ? (item.title === 'Agricultural land' ? 'ಕೃಷಿ ಭೂಮಿ' : item.title === 'Residential plots' ? 'ವಸತಿ ನಿವೇಶನ' : item.title === 'Houses & villas' ? 'ಮನೆಗಳು ಮತ್ತು ವಿಲ್ಲಾಗಳು' : 'ವಾಣಿಜ್ಯ ಆಸ್ತಿ') : item.title}</b><small>{item.sub}</small><em>{kn ? 'ಅನ್ವೇಷಿಸಿ' : 'Explore'} →</em></button>)}
         </div>
         <div id="property-listings-anchor" />
-        {loading && <div className="property-empty"><h3>{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…' : 'Loading property listings…'}</h3></div>}
+        {loading && <LoadingSkeleton variant="cards" count={4} className="property-type-grid property-listings-grid" />}
         {!loading && loadError && <div className="property-empty" role="alert"><h3>{loadError}</h3><button className="new-text-link" onClick={() => setReloadKey(current => current + 1)}>{kn ? 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ' : 'Try again'} →</button></div>}
         {!loading && !loadError && showingAllLocations && listings.length > 0 && <div className="property-empty property-location-fallback" role="status">
           <h3>{kn ? 'ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳದಲ್ಲಿ ಪಟ್ಟಿಗಳಿಲ್ಲ' : `No listings in ${location} yet`}</h3>
@@ -150,7 +152,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
             const activePhoto = photos.length ? (galleryIndex[item.id] || 0) % photos.length : 0
             return <article className="property-type-card property-listing-card" key={item.id}>
               <div className="property-gallery">
-                {photos.length > 0 ? <><img src={photos[activePhoto]} alt={item.title} loading="lazy" decoding="async" onError={() => setFailedImageUrls(current => current.includes(photos[activePhoto]) ? current : [...current, photos[activePhoto]])} />{photos.length > 1 && <div className="property-gallery-controls"><button type="button" aria-label="Previous photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + photos.length - 1) % photos.length }))}>‹</button><span>{activePhoto + 1}/{photos.length}</span><button type="button" aria-label="Next photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + 1) % photos.length }))}>›</button></div>}</> : <div className="property-gallery-placeholder" aria-label="Property image unavailable"><VisualIcon name="home" size={34} /><span>Property photo unavailable</span></div>}
+                {photos.length > 0 ? <><MediaImage src={photos[activePhoto]} alt={item.title} fallbackLabel="Property photo unavailable" onError={() => setFailedImageUrls(current => current.includes(photos[activePhoto]) ? current : [...current, photos[activePhoto]])} />{photos.length > 1 && <div className="property-gallery-controls"><button type="button" aria-label="Previous photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + photos.length - 1) % photos.length }))}>‹</button><span>{activePhoto + 1}/{photos.length}</span><button type="button" aria-label="Next photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + 1) % photos.length }))}>›</button></div>}</> : <div className="property-gallery-placeholder" aria-label="Property image unavailable"><VisualIcon name="home" size={34} /><span>Property photo unavailable</span></div>}
                 <button type="button" className={`property-favourite-button ${favorites.includes(item.id) ? 'saved' : ''}`} aria-label={favorites.includes(item.id) ? 'Remove saved property' : 'Save property'} onClick={() => toggleFavorite(item.id)}>{favorites.includes(item.id) ? '♥' : '♡'}</button>
               </div>
               <span className="property-type-icon"><VisualIcon name="home" size={24} /></span><b>{item.title}</b><small>{item.propertyType} · {item.locality}, {item.city}</small>
