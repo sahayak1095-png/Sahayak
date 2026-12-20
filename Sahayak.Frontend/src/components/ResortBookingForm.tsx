@@ -11,6 +11,7 @@ export default function ResortBookingForm({ item, autoOpenKey = 0 }: { item: Res
   const [payment,setPayment]=useState<{payeeName:string;upiId:string;qrImageUrl:string}|null>(null)
   const [busy,setBusy]=useState(false), [error,setError]=useState('')
   useEffect(() => { if (autoOpenKey > 0) setOpen(true) }, [autoOpenKey])
+  useEffect(() => { if (!open) return; const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown) }, [open])
   const unit=item.units.find(x=>x.id===unitId)||item.units[0]
   const nights=checkIn&&checkOut&&checkOut>checkIn?Math.round((new Date(checkOut).getTime()-new Date(checkIn).getTime())/86400000):0
   const total=useMemo(()=>unit&&nights>0?unit.basePricePerNight*nights*quantity:0,[unit,nights,quantity])
