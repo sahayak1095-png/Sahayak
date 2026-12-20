@@ -18,7 +18,8 @@ const getPreferredLocation = (address: Pick<SavedAccountAddress, 'neighbourhood'
 const MENU_OPTIONS = [
   { page: 'home', labelKey: 'nav.home' },
   { page: 'services', labelKey: 'nav.services' },
-  { page: 'property', labelKey: 'nav.property' }
+  { page: 'property', labelKey: 'nav.property' },
+  { page: 'activities', labelKey: 'nav.activities' }
 ]
 
 type GeoStatus = 'idle' | 'locating' | 'success' | 'error'
@@ -819,7 +820,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
               aria-current={currentPage === option.page ? 'page' : undefined}
               onClick={() => handleNavigate(option.page)}
             >
-              {t(option.labelKey)}
+              {option.page === 'activities' ? (lang === 'kn' ? 'ಚಟುವಟಿಕೆಗಳು' : 'Activities') : t(option.labelKey)}
             </button>
           ))}
 
