@@ -74,7 +74,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .Where(x => x.VisitorFirebaseUid == uid)
             .OrderByDescending(x => x.CreatedAt)
             .Take(100)
-            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, x.CreatedAt })
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, MapAddress = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.Address : null, MapLocality = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.Locality : null, MapCity = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.City : null, MapPinCode = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.PinCode : null, x.CreatedAt })
             .ToListAsync();
         return Ok(rows);
     }
