@@ -37,6 +37,7 @@ import './styles/visitor-checkin.css'
 import './mobile-layout-fixes.css'
 import './styles/visual-audit.css'
 import './premium-theme.css'
+import './skeleton-loading.css'
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
