@@ -6114,3 +6114,76 @@ img[loading="lazy"] {
 @media(max-width:600px) {
   .resort-confirmed-location .new-btn { width:100%; justify-content:center; text-align:center; }
 }
+
+
+/* Structural mobile header grouping: menu and language are adjacent siblings in one wrapper. */
+.nav-menu-language-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+.nav-menu-language-group > .hamburger,
+.nav-menu-language-group > .language-picker {
+  flex: 0 0 auto;
+  margin: 0 !important;
+}
+@media (max-width: 720px) {
+  .nav > .controls {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin-left: auto !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 0 !important;
+    column-gap: 0 !important;
+  }
+  .nav-menu-language-group {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    gap: 6px !important;
+    column-gap: 6px !important;
+    white-space: nowrap;
+  }
+  .nav-menu-language-group > .hamburger {
+    display: inline-flex !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    flex: 0 0 40px !important;
+    order: 0 !important;
+    margin: 0 !important;
+  }
+  .nav-menu-language-group > .language-picker {
+    display: inline-flex !important;
+    width: auto !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+    order: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .nav-menu-language-group > .language-picker select {
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    padding: 8px 9px !important;
+    font-size: 12px !important;
+  }
+  .nav > .controls > .location-picker,
+  .nav > .controls > .nav-links {
+    display: none !important;
+  }
+}
+@media (max-width: 380px) {
+  .nav-menu-language-group { gap: 4px !important; column-gap: 4px !important; }
+  .nav-menu-language-group > .hamburger { flex-basis: 38px !important; width: 38px !important; min-width: 38px !important; }
+  .nav-menu-language-group > .language-picker select { padding-inline: 7px !important; }
+}
