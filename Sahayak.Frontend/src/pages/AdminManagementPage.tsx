@@ -44,6 +44,13 @@ const adminNavigation: { title: string; items: { section: Section; label: string
 
 export default function AdminManagementPage() {
   const [section, setSection] = useState<Section>('overview')
+  const activeSectionLabel = adminNavigation.flatMap(group => group.items).find(item => item.section === section)?.label ?? 'Admin workspace'
+  useEffect(() => {
+    if (section === 'overview') return
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setSection('overview') }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [section])
   const workspaceContentRef = useRef<HTMLDivElement>(null)
   const hasEnteredAdminWorkspace = useRef(false)
 
@@ -239,7 +246,8 @@ export default function AdminManagementPage() {
           })}</div>
         </section>)}
       </nav>
-      <div className="admin-workspace-content" ref={workspaceContentRef}>
+      <div className={`admin-workspace-content${section !== 'overview' ? ' admin-workspace-content-modal' : ''}`} ref={workspaceContentRef}>
+      {section !== 'overview' && <div className="admin-section-modal-heading"><div><span>ADMIN WORKSPACE</span><h2>{activeSectionLabel}</h2></div><button type="button" className="admin-section-modal-close" aria-label="Close section" onClick={() => setSection('overview')}>× <span>Close</span></button></div>}
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       {section === 'notifications' ? <AdminNotificationsPanel onOpenRecord={(target) => setSection(target as Section)} /> : section === 'resort-payments' ? <AdminResortPaymentsPage /> : section === 'resorts' ? <AdminResortsPage /> : section === 'resort-enquiries' ? <AdminResortEnquiriesPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
         <div className="dashboard-panel-heading"><div><h3>Events & Venues enquiries</h3><p>Check the event date with the vendor, then mark availability and set the confirmed booking amount.</p></div><button className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div>
