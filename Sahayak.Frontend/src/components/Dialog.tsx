@@ -12,6 +12,8 @@ interface DialogProps {
 export default function Dialog({ open, title, onClose, children, className = '' }: DialogProps) {
   const dialogRef = useRef<HTMLElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
 
   useEffect(() => {
     if (!open) return
@@ -20,7 +22,7 @@ export default function Dialog({ open, title, onClose, children, className = '' 
     document.body.style.overflow = 'hidden'
     const focusTimer = window.setTimeout(() => dialogRef.current?.focus(), 0)
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); onClose(); return }
+      if (event.key === 'Escape') { event.preventDefault(); onCloseRef.current(); return }
       if (event.key !== 'Tab' || !dialogRef.current) return
       const controls = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
         'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
@@ -38,7 +40,7 @@ export default function Dialog({ open, title, onClose, children, className = '' 
       document.body.style.overflow = previousOverflow
       previousFocus.current?.focus()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
   return createPortal(
