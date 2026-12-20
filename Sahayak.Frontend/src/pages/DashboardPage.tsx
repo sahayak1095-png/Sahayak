@@ -300,7 +300,9 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
                   <td><b>{item.category}</b><small>{item.selectedServices.join(', ') || 'Service details pending'}</small></td>
                   <td>{[item.area, item.city].filter(Boolean).join(', ') || '—'}</td>
                   <td>{item.preferredDate ? new Date(item.preferredDate).toLocaleDateString('en-IN') : 'Flexible date'}<small>{item.preferredTime || 'Any time'}</small></td>
-                  <td><span className={'dashboard-status ' + item.status.toLowerCase().replace(/ /g, '-')}>{item.status}</span><small>{cancelled ? 'Booking cancelled' : currentStage >= 0 ? (currentStage + 1) + ' of ' + stages.length + ' steps' : 'Status update pending'}</small></td>
+                  <td><span className={'dashboard-status ' + item.status.toLowerCase().replace(/ /g, '-')}>{item.status}</span><small>{cancelled ? 'Booking cancelled' : currentStage >= 0 ? (currentStage + 1) + ' of ' + stages.length + ' steps' : 'Status update pending'}</small>
+                    {!cancelled && <div className="sy-service-progress" aria-label={`Progress: ${Math.max(0,currentStage)+1} of ${stages.length} stages`}><span style={{ width: `${Math.max(0,currentStage)/(stages.length-1)*100}%` }} /></div>}
+                  </td>
                   <td>{item.updatedAt ? new Date(item.updatedAt).toLocaleDateString('en-IN') : 'Awaiting update'}</td>
                 </tr>
               })}</tbody>

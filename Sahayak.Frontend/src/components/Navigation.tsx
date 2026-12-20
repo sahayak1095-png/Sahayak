@@ -910,6 +910,12 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       </div>
     </div>
     {isMobileViewport && locationPanel && createPortal(locationPanel, document.body)}
+    {isMobileViewport && <nav className="sy-mobile-tabbar" aria-label={lang === 'kn' ? 'ಕೆಳಗಿನ ನ್ಯಾವಿಗೇಶನ್' : 'Quick navigation'}>
+      <button type="button" className={currentPage === 'home' ? 'active' : ''} aria-current={currentPage === 'home' ? 'page' : undefined} onClick={() => handleNavigate('home')}><span aria-hidden="true">⌂</span><small>{lang === 'kn' ? 'ಮುಖಪುಟ' : 'Home'}</small></button>
+      <button type="button" className={['services','property','resorts','events'].includes(currentPage) ? 'active' : ''} aria-current={['services','property','resorts','events'].includes(currentPage) ? 'page' : undefined} onClick={() => handleNavigate('services')}><span aria-hidden="true">⌕</span><small>{lang === 'kn' ? 'ಅನ್ವೇಷಿಸಿ' : 'Explore'}</small></button>
+      <button type="button" className={['dashboard','request'].includes(currentPage) ? 'active' : ''} aria-current={['dashboard','request'].includes(currentPage) ? 'page' : undefined} onClick={() => signedInUser ? openMyBookings() : handleNavigate('onboarding')}><span aria-hidden="true">▤</span><small>{lang === 'kn' ? 'ಬುಕಿಂಗ್' : 'Bookings'}</small></button>
+      <button type="button" className={currentPage === 'profile' ? 'active' : ''} aria-current={currentPage === 'profile' ? 'page' : undefined} onClick={() => handleNavigate(signedInUser ? 'profile' : 'onboarding')}><span aria-hidden="true">◉</span><small>{lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}</small></button>
+    </nav>}
     </>
   )
 }

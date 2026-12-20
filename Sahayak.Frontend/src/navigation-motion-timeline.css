@@ -1,0 +1,37 @@
+/* Premium mobile tab bar, booking progress and subtle interaction polish */
+.sy-mobile-tabbar { display:none; }
+.sy-booking-timeline { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; list-style:none; padding:14px 4px 10px; margin:12px 0; border-top:1px solid var(--line-soft,rgba(23,42,58,.08)); }
+.sy-booking-timeline li { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; color:var(--ink-faint,#73808a); }
+.sy-booking-timeline li:not(:last-child)::after { content:''; position:absolute; top:12px; left:calc(50% + 16px); width:calc(100% - 26px); height:2px; background:rgba(23,42,58,.12); }
+.sy-booking-timeline li.done:not(:last-child)::after { background:#E58B42; }
+.sy-timeline-dot { position:relative; z-index:1; display:grid; place-items:center; width:25px; height:25px; border-radius:50%; border:1px solid rgba(23,42,58,.2); background:#fff; color:var(--ink-soft,#53616d); font-size:11px; font-weight:700; }
+.sy-booking-timeline li.done .sy-timeline-dot { border-color:#E58B42; background:#E58B42; color:#172A3A; }
+.sy-booking-timeline li.needs-action .sy-timeline-dot { border-color:#C65D35; color:#C65D35; }
+.sy-booking-timeline li small { font-size:10px; line-height:1.25; overflow-wrap:anywhere; }
+.sy-service-progress { width:100%; max-width:108px; height:4px; margin-top:7px; border-radius:99px; background:rgba(23,42,58,.10); overflow:hidden; }
+.sy-service-progress span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#E58B42,#D97735); transition:width .35s ease; }
+.sy-motion-card { animation:sy-card-enter .38s cubic-bezier(.2,.72,.25,1) both; }
+.sy-motion-card:nth-child(2) { animation-delay:45ms; }
+.sy-motion-card:nth-child(3) { animation-delay:90ms; }
+.dashboard-card,.dashboard-list-item,.resort-listing-card,.new-category-card { transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+@media (hover:hover) {
+ .dashboard-card:hover,.dashboard-list-item:hover,.resort-listing-card:hover,.new-category-card:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(23,42,58,.08); border-color:rgba(229,139,66,.34); }
+}
+@keyframes sy-card-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@media (max-width:640px) {
+ .sy-mobile-tabbar { position:fixed; z-index:1100; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; padding:7px 8px calc(7px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.97); border-top:1px solid rgba(23,42,58,.12); box-shadow:0 -8px 26px rgba(23,42,58,.08); backdrop-filter:blur(16px); }
+ .sy-mobile-tabbar button { min-width:0; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; border-radius:12px; background:transparent; color:#66727c; font:inherit; }
+ .sy-mobile-tabbar button > span { font-size:20px; line-height:1; }
+ .sy-mobile-tabbar button small { font-size:10px; font-weight:600; line-height:1.15; }
+ .sy-mobile-tabbar button.active { color:#172A3A; background:#F7F0E7; }
+ .sy-mobile-tabbar button.active > span { color:#B96727; }
+ body { padding-bottom:calc(66px + env(safe-area-inset-bottom)); }
+ .sy-booking-timeline { gap:2px; padding-left:0; padding-right:0; }
+ .sy-booking-timeline li small { font-size:9px; }
+ .sy-booking-timeline li:not(:last-child)::after { left:calc(50% + 14px); width:calc(100% - 22px); }
+}
+@media (prefers-reduced-motion:reduce) {
+ .sy-motion-card { animation:none !important; }
+ .dashboard-card,.dashboard-list-item,.resort-listing-card,.new-category-card,.sy-service-progress span { transition:none !important; }
+ .dashboard-card:hover,.dashboard-list-item:hover,.resort-listing-card:hover,.new-category-card:hover { transform:none !important; }
+}
