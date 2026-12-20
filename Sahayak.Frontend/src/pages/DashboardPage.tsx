@@ -48,9 +48,11 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     if (!activeRole) return
     const frame = window.requestAnimationFrame(() => {
       const root = dashboardContentRef.current
-      const selector = activeRole === 'Customer' ? '.customer-bookings-panel' : activeRole === 'Provider' ? '[data-dashboard-focus="provider-jobs"]' : '.dashboard-panel'
+      const focusResortBookings = localStorage.getItem('sahayak-focus-resort-bookings') === '1'
+      const selector = focusResortBookings && activeRole === 'Customer' ? '#my-resort-bookings' : activeRole === 'Customer' ? '.customer-bookings-panel' : activeRole === 'Provider' ? '[data-dashboard-focus="provider-jobs"]' : '.dashboard-panel'
       const target = root?.querySelector<HTMLElement>(selector)
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      if (focusResortBookings) localStorage.removeItem('sahayak-focus-resort-bookings')
     })
     return () => window.cancelAnimationFrame(frame)
   }, [activeRole])
