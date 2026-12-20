@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { resortsAPI, type AdminResortInput, type ResortListing } from '../services/api'
 import { isPositiveNumber } from '../services/formValidation'
+import Dialog from '../components/Dialog'
 
 const blank: AdminResortInput = {
   name: '', accommodationType: 'Resort', description: '', city: '', locality: '',
@@ -11,6 +12,7 @@ export default function AdminResortsPage() {
   const [items, setItems] = useState<ResortListing[]>([])
   const [form, setForm] = useState<AdminResortInput>(blank)
   const [editingId, setEditingId] = useState<number | undefined>()
+  const [formOpen, setFormOpen] = useState(false)
   const [amenityText, setAmenityText] = useState('')
   const [roomName, setRoomName] = useState('')
   const [roomType, setRoomType] = useState('Deluxe Room')
@@ -30,7 +32,7 @@ export default function AdminResortsPage() {
   useEffect(() => { void load() }, [load])
 
   const update = <K extends keyof AdminResortInput>(key: K, value: AdminResortInput[K]) => setForm(current => ({ ...current, [key]: value }))
-  const reset = () => { setForm(blank); setEditingId(undefined); setAmenityText(''); setRoomName(''); setRoomPrice('') }
+  const reset = () => { setForm(blank); setEditingId(undefined); setAmenityText(''); setRoomName(''); setRoomPrice(''); setFormOpen(false) }
 
   const addMedia = async (files: FileList | null, kind: 'image' | 'video') => {
     if (!files?.length) return
@@ -57,7 +59,7 @@ export default function AdminResortsPage() {
       googleRating: item.googleRating ?? undefined, googleReviewCount: item.googleReviewCount ?? undefined, advancePercentage: item.advancePercentage ?? 0,
       imageUrls: images, videoUrls: videos, amenities, publish: item.status === 'Published'
     })
-    setAmenityText(amenities.join(', ')); setEditingId(item.id); setError(''); setNotice('')
+    setAmenityText(amenities.join(', ')); setEditingId(item.id); setError(''); setNotice(''); setFormOpen(true)
   }
 
 
@@ -116,7 +118,7 @@ export default function AdminResortsPage() {
         })
       }
       setNotice(editingId ? 'Resort updated.' : 'Resort added to the directory.')
-      reset(); await load()
+      reset(); setFormOpen(false); await load()
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to save resort.') }
     finally { setBusy(false) }
   }
@@ -130,10 +132,10 @@ export default function AdminResortsPage() {
   }
 
   return <section className="admin-resorts-page">
-    <div className="dashboard-panel-heading"><div><h3>Resort directory</h3><p>Only resorts published by Admin appear in customer discovery.</p></div><button type="button" className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div>
+    <div className="dashboard-panel-heading"><div><h3>Resort directory</h3><p>Only resorts published by Admin appear in customer discovery.</p></div><div className="admin-actions"><button type="button" className="new-btn new-btn-primary" onClick={() => { reset(); setFormOpen(true) }}>Add resort</button><button type="button" className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div></div>
     {error && <div className="dashboard-alert" role="alert">{error}</div>}
     {notice && <div className="dashboard-success" role="status">{notice}</div>}
-    <form className="admin-resort-form" onSubmit={save}>
+    <Dialog open={formOpen} title={editingId ? "Edit resort" : "Add a resort"} onClose={() => setFormOpen(false)} className="admin-resort-dialog"><form className="admin-resort-form" onSubmit={save}>
       <h4>{editingId ? 'Edit resort' : 'Add a resort'}</h4>
       <div className="admin-resort-form-grid">
         <label>Resort / stay name<input required maxLength={160} value={form.name} onChange={e => update('name', e.target.value)} /></label>
@@ -169,7 +171,7 @@ export default function AdminResortsPage() {
       </div>
       <label className="admin-resort-publish"><input type="checkbox" checked={form.publish} onChange={e => update('publish', e.target.checked)} /> Publish this resort for customers</label>
       <div className="admin-resort-form-actions"><button className="new-btn new-btn-primary" type="submit" disabled={busy || !!uploading}>{busy ? 'Saving…' : editingId ? 'Save changes' : 'Add resort'}</button>{editingId && <button className="new-btn new-btn-secondary" type="button" onClick={reset}>Cancel edit</button>}</div>
-    </form>
+    </form></Dialog>
     <div className="dashboard-list admin-resort-list">{items.map(item => <article className="dashboard-list-item" key={item.id}>
       <div className="admin-account-main"><div className="admin-resort-thumb">{(() => { try { const xs = JSON.parse(item.imagesJson); return xs[0] ? <img src={xs[0]} alt="" /> : '🏨' } catch { return '🏨' } })()}</div><div className="admin-account-info"><b>{item.name}</b><small>{item.referenceId} · {item.accommodationType} · {item.locality}, {item.city}</small><small>{item.units?.length || 0} room option(s) · {item.status}</small>{item.googleRating != null && <small>Google: ★ {item.googleRating} ({item.googleReviewCount ?? 0} reviews)</small>}</div></div>
       <div className="admin-account-controls"><span className={'dashboard-status ' + (item.status || '').toLowerCase()}>{item.status}</span><button className="new-btn new-btn-secondary" type="button" onClick={() => edit(item)}>Edit</button><button className="new-btn new-btn-secondary" type="button" disabled={busy} onClick={() => void remove(item)}>Delete</button></div>

@@ -3,6 +3,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import VisualIcon from '../components/VisualIcon'
 import EmptyState from '../components/EmptyState'
 import ResortBookingForm from '../components/ResortBookingForm'
+import Dialog from '../components/Dialog'
 import { eventEnquiriesAPI, resortsAPI, type ResortListing } from '../services/api'
 import { isValidIndianMobile, isValidDateRange, isPositiveNumber, getLocalDateString } from '../services/formValidation'
 
@@ -88,7 +89,8 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
           <span className="new-result-count">{visibleItems.length} {kn ? 'ಸ್ಥಳಗಳು' : 'stays'}</span>
         </div>
         <button type="button" className="general-enquiry-banner" aria-expanded={generalEnquiryOpen} onClick={() => setGeneralEnquiryOpen(value => !value)}><span><strong>Looking for any kind of stay?</strong><small>Tell us your destination, dates and budget. We'll help find a suitable resort, homestay, beach stay, cottage, tent or villa.</small></span><b>{generalEnquiryOpen ? 'Close enquiry −' : 'Send a stay enquiry →'}</b></button>
-        {generalEnquiryOpen && <section className="resort-enquiry-panel general-stay-enquiry"><h3>Find a stay that suits your trip</h3><p>This enquiry is for any stay on Saha-yak, not a specific property.</p>
+        <Dialog open={generalEnquiryOpen} title="Find a stay that suits your trip" onClose={() => setGeneralEnquiryOpen(false)} className="resort-enquiry-panel general-stay-enquiry">
+          <section><h3>Find a stay that suits your trip</h3><p>This enquiry is for any stay on Saha-yak, not a specific property.</p>
           {generalEnquiryMessage && <div className="resort-enquiry-success" role="status">{generalEnquiryMessage}</div>}
           {generalEnquiryError && <div className="resort-error" role="alert">{generalEnquiryError}</div>}
           <form className="resort-enquiry-grid" onSubmit={async event => {
@@ -140,7 +142,8 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
             <label>Budget (₹, optional)<input name="budget" type="number" min="1" max="100000000" step="1"/></label>
             <label className="resort-enquiry-wide">Additional requirements<textarea name="details" rows={3} maxLength={1500}/></label>
             <div className="resort-enquiry-wide"><button className="new-btn new-btn-primary" type="submit" disabled={generalEnquiryBusy}>{generalEnquiryBusy?'Submitting…':'Submit stay enquiry →'}</button></div>
-          </form></section>}
+          </form></section>
+        </Dialog>
         <div className="resort-type-filters" aria-label="Accommodation type">
           {accommodationTypes.map(option => <button key={option.value} type="button" className={type === option.value ? 'active' : ''} onClick={() => setType(option.value)}>{kn && option.value === '' ? 'ಎಲ್ಲಾ ವಾಸ್ತವ್ಯಗಳು' : option.label}</button>)}
         </div>

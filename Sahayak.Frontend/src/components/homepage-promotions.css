@@ -8,13 +8,13 @@
   overflow: hidden;
   border: 1px solid rgba(18, 63, 58, .09);
   border-radius: 23px;
-  background: linear-gradient(115deg, #eaf4ee 0%, #f5f8f2 58%, #fff8e9 100%);
+  background: linear-gradient(115deg, #eaeff4 0%, #f2f5f8 58%, #fff8e9 100%);
   box-shadow: 0 14px 36px rgba(18, 63, 58, .07);
   transition: background .35s ease;
 }
 .homepage-promo--property {
   --promo-accent: #9a6520;
-  background: linear-gradient(115deg, #fbf0df 0%, #fff8ee 58%, #edf4ed 100%);
+  background: linear-gradient(115deg, #fbf0df 0%, #fff8ee 58%, #edf1f4 100%);
 }
 .homepage-promo--community {
   --promo-accent: #46658a;
@@ -55,7 +55,7 @@
 .homepage-promo-copy p {
   max-width: 550px;
   margin: 0;
-  color: var(--ink-soft, #53645f);
+  color: var(--ink-soft, #535c64);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -96,7 +96,7 @@
 .homepage-promo-spark-one { top: 12px; right: 22%; }
 .homepage-promo-spark-two { bottom: 10px; left: 20%; font-size: 19px; }
 .homepage-promo-controls { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
-.homepage-promo-count { color: var(--ink-faint, #77847f); font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.homepage-promo-count { color: var(--ink-faint, #777e84); font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .homepage-promo-dots { display: flex; align-items: center; gap: 6px; }
 .homepage-promo-dots button {
   width: 7px; height: 7px; padding: 0; border: 0; border-radius: 20px;
