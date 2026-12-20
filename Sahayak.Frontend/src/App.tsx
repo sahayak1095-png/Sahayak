@@ -19,6 +19,7 @@ import WelcomeSetup from './components/WelcomeSetup'
 import VisitorCheckInPopup from './components/VisitorCheckInPopup'
 import { subscribeToAuthState } from './services/firebaseAuth'
 import type { User } from 'firebase/auth'
+import './welcome-onboarding.css'
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
