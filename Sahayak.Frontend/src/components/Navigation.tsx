@@ -387,36 +387,41 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     }
 
     setGeoStatus('locating')
-    // First request a quick cached/network-assisted fix so the picker responds
-    // promptly. If it is coarse, refine it with GPS without making the user wait
-    // through a long watch session.
+    // Get a fast initial fix, then take up to two fresh high-accuracy GPS
+    // readings. Keep the reading with the smallest reported error radius and
+    // stop early once the device reports a location within 25 metres.
     const getBestFreshPosition = async (): Promise<GeolocationPosition> => {
       const requestPosition = (options: PositionOptions) => new Promise<GeolocationPosition>((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(resolve, reject, options)
       })
-      let quickPosition: GeolocationPosition
+      let bestPosition: GeolocationPosition
       try {
-        quickPosition = await requestPosition({
+        bestPosition = await requestPosition({
           enableHighAccuracy: false,
           timeout: 6000,
           maximumAge: 120000
         })
       } catch (quickError) {
         if (quickError && typeof quickError === 'object' && 'code' in quickError && quickError.code === 1) throw quickError
-        return requestPosition({ enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 })
+        bestPosition = await requestPosition({ enableHighAccuracy: true, timeout: 10000, maximumAge: 0 })
       }
-      if (quickPosition.coords.accuracy <= 100) return quickPosition
-      try {
-        const refinedPosition = await requestPosition({
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 0
-        })
-        return refinedPosition.coords.accuracy < quickPosition.coords.accuracy ? refinedPosition : quickPosition
-      } catch (refineError) {
-        if (refineError && typeof refineError === 'object' && 'code' in refineError && refineError.code === 1) throw refineError
-        return quickPosition
+      if (bestPosition.coords.accuracy <= 25) return bestPosition
+
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          const refinedPosition = await requestPosition({
+            enableHighAccuracy: true,
+            timeout: 9000,
+            maximumAge: 0
+          })
+          if (refinedPosition.coords.accuracy < bestPosition.coords.accuracy) bestPosition = refinedPosition
+          if (bestPosition.coords.accuracy <= 25) break
+        } catch (refineError) {
+          if (refineError && typeof refineError === 'object' && 'code' in refineError && refineError.code === 1) throw refineError
+          break
+        }
       }
+      return bestPosition
     }
 
     void (async () => {
@@ -455,8 +460,8 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         setGeoStatus('success')
         setGeoMessage(!result
           ? (lang === 'kn' ? 'GPS ಸ್ಥಳ ಸಿಕ್ಕಿದೆ, ಆದರೆ ವಿಳಾಸ ಪಡೆಯಲಾಗಲಿಲ್ಲ. ನಕ್ಷೆಯ ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'GPS coordinates were detected, but the address lookup is unavailable. Review the map pin and confirm it.')
-          : accuracy > 50
-            ? (lang === 'kn' ? `GPS ನಿಖರತೆ ಇನ್ನೂ ಕಡಿಮೆ (±${Math.round(accuracy)} ಮೀ). ಉತ್ತಮ ಸ್ಥಳಕ್ಕಾಗಿ ಹೊರಗೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಸರಿಪಡಿಸಿ.` : `GPS accuracy is still low (±${Math.round(accuracy)} m). Try outdoors for a better fix or adjust the pin on the map.`)
+          : accuracy > 25
+            ? (lang === 'kn' ? `GPS ನಿಖರತೆ ಇನ್ನೂ ಕಡಿಮೆ (±${Math.round(accuracy)} ಮೀ). ಉತ್ತಮ ಸ್ಥಳಕ್ಕಾಗಿ ಹೊರಗೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಸರಿಪಡಿಸಿ.` : `GPS accuracy is ±${Math.round(accuracy)} m. For a tighter location, try outdoors or fine-tune the pin on the map.`)
             : (lang === 'kn' ? 'ನಿಮ್ಮ ಪೂರ್ಣ ವಿಳಾಸ ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ. ಪಿನ್ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Your full address is shown below. Review the pin and confirm your location.'))
       } catch (error) {
         setGeoStatus('error')
