@@ -1,0 +1,40 @@
+/* Saha-yak shared skeleton loading states */
+.sy-skeleton-list,
+.sy-skeleton-grid { width: 100%; }
+.sy-skeleton-list { display: grid; gap: 12px; }
+.loading-skeleton-card,
+.loading-skeleton-list { display: grid; gap: 12px; }
+.loading-skeleton-card { padding: 18px; border: 1px solid var(--line, rgba(23,42,58,.12)); border-radius: 16px; background: var(--surface, #fff); }
+.loading-skeleton-line,
+.sy-skeleton-block {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(23,42,58,.055) 0%, rgba(23,42,58,.10) 45%, rgba(23,42,58,.055) 100%);
+  background-size: 220% 100%;
+  animation: sy-skeleton-shimmer 1.35s ease-in-out infinite;
+}
+.loading-skeleton-line { height: 12px; width: 100%; }
+.loading-skeleton-line:nth-child(2n) { width: 82%; }
+.loading-skeleton-line:nth-child(3n) { width: 64%; }
+.sy-skeleton-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.sy-skeleton-grid--dashboard { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.sy-skeleton-card { min-width: 0; display: grid; gap: 11px; padding: 14px; border: 1px solid var(--line, rgba(23,42,58,.12)); border-radius: 16px; background: var(--surface,#fff); }
+.sy-skeleton-block--image { height: 132px; border-radius: 11px; }
+.sy-skeleton-block--title { height: 17px; width: 68%; }
+.sy-skeleton-block--line { height: 11px; width: 100%; }
+.sy-skeleton-block--short { height: 11px; width: 43%; }
+@keyframes sy-skeleton-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -120% 0; } }
+@media (max-width: 700px) {
+  .sy-skeleton-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .sy-skeleton-grid--dashboard { grid-template-columns: 1fr; }
+  .sy-skeleton-card { padding: 11px; }
+  .sy-skeleton-block--image { height: 104px; }
+}
+@media (max-width: 380px) {
+  .sy-skeleton-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-skeleton-line,.sy-skeleton-block { animation: none; }
+}
