@@ -117,6 +117,16 @@ export default function AdminPropertyManagementPage() {
     finally { setBusyId(null) }
   }
 
+  const updateVisitPayment = async (item: AdminPropertyVisit, paymentStatus: 'Payment Pending' | 'Payment Approved' | 'Payment Rejected') => {
+    setBusyId(item.id); setError(''); setNotice('')
+    try {
+      await dashboardAPI.updateAdminPropertyVisitPaymentStatus(item.id, paymentStatus)
+      setVisits(current => current.map(x => x.id === item.id ? { ...x, paymentStatus } : x))
+      setNotice(`Payment for visit ${item.propertyReference} updated to ${paymentStatus}.`)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update visit payment.') }
+    finally { setBusyId(null) }
+  }
+
   const updateVisit = async (item: AdminPropertyVisit, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
     setBusyId(item.id); setError(''); setNotice('')
     try {
@@ -177,8 +187,8 @@ export default function AdminPropertyManagementPage() {
     </> : tab === 'visits' ? <>
       <div className="dashboard-panel-heading"><div><h3>Property visit requests</h3><p>Coordinate requested visits with property owners and customers.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading visit requests…</p> : visits.length ? <div className="dashboard-list">{visits.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
-        <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>Preferred: {new Date(item.preferredDate).toLocaleDateString('en-IN')} · {item.preferredTime}</small><small>Requested {new Date(item.createdAt).toLocaleString('en-IN')}</small></div>
-        <div className="admin-account-controls"><select aria-label={`Visit status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateVisit(item, e.target.value as 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled')}>{['Requested', 'Confirmed', 'Completed', 'Cancelled'].map(x => <option key={x}>{x}</option>)}</select><button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id || item.status === 'Confirmed' || item.status === 'Completed'} onClick={() => void removeVisit(item)}>Delete</button></div>
+        <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>Preferred: {new Date(item.preferredDate).toLocaleDateString('en-IN')} · {item.preferredTime}</small><small>Requested {new Date(item.createdAt).toLocaleString('en-IN')}</small><small>Payment: <b>{item.paymentStatus || 'Payment Pending'}</b></small></div>
+        <div className="admin-account-controls"><select aria-label={`Payment status ${item.id}`} value={item.paymentStatus || 'Payment Pending'} disabled={busyId === item.id} onChange={e => void updateVisitPayment(item, e.target.value as 'Payment Pending' | 'Payment Approved' | 'Payment Rejected')}>{['Payment Pending', 'Payment Approved', 'Payment Rejected'].map(x => <option key={x}>{x}</option>)}</select><select aria-label={`Visit status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateVisit(item, e.target.value as 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled')}>{['Requested', 'Confirmed', 'Completed', 'Cancelled'].map(x => <option key={x}>{x}</option>)}</select><button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id || item.status === 'Confirmed' || item.status === 'Completed'} onClick={() => void removeVisit(item)}>Delete</button></div>
       </article>)}</div> : <div className="dashboard-empty"><b>No property visits requested yet</b><p>Visit requests will appear here.</p></div>}
     </> : <>
       <div className="dashboard-panel-heading"><div><h3>Property buyer enquiries</h3><p>Public land, house and apartment enquiries submitted from the home page. No OTP or login required.</p></div></div>
