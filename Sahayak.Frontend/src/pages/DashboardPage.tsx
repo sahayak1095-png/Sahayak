@@ -5,6 +5,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import AdminManagementPage from './AdminManagementPage'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import MyBookingsCentre from '../components/MyBookingsCentre'
+import CustomerNotificationsPanel from '../components/CustomerNotificationsPanel'
 import { showToast } from '../services/uiFeedback'
 
 type Role = 'Customer' | 'Provider' | 'Buyer' | 'Seller' | 'Agent'
@@ -271,6 +272,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
             <span className="customer-shortcut-symbol">⌖</span><span className="customer-shortcut-copy"><b>Services around you</b><small>Discover available help near <strong>{selectedLocation || 'your selected location'}</strong>.</small><strong>Explore local services <i>↗</i></strong></span>
           </button>
         </section>
+        <CustomerNotificationsPanel />
         <MyBookingsCentre />
       </>}
 
