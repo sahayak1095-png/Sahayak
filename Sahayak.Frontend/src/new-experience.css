@@ -1607,7 +1607,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: #2b6ea6; }
 :root {
   --sy-forest:#173d63;
   --sy-forest-2:#1b3b5b;
-  #sy-blue:#2b6ea6;
+  --sy-blue:#2b6ea6;
   --sy-mint:#eaeff3;
   --sy-cream:#f7f7f1;
   --sy-gold:#efb34d;
@@ -1638,7 +1638,7 @@ main { min-height:62vh; }
 .brand-name { color:var(--sy-forest); letter-spacing:-.055em; }
 .brand-sub { color:#848b92; }
 .nav-links button,.nav-links a { border-radius:11px; }
-.nav-links button:hover,.nav-links a:hover { background:#edf1f5; color:var(#sy-blue); }
+.nav-links button:hover,.nav-links a:hover { background:#edf1f5; color:var(--sy-blue); }
 .nav-links button.active,.nav-links a.active { background:#eaeff3; color:var(--sy-forest); }
 .location-trigger,.language-picker select {
   border:1px solid var(--sy-line)!important; border-radius:13px!important;
@@ -1663,7 +1663,7 @@ main { min-height:62vh; }
 /* Consistent page titles and section rhythm */
 .new-inner-page { min-height:68vh; }
 .new-inner-section,.new-section { scroll-margin-top:100px; }
-.new-eyebrow { color:var(#sy-blue); }
+.new-eyebrow { color:var(--sy-blue); }
 .new-eyebrow i { background:var(--sy-gold); }
 .new-section-heading h2,.new-results-heading h2,
 .dashboard-heading h1,.profile-heading h1,.admin-shell h1,.admin-management-shell h1 {
@@ -1705,7 +1705,7 @@ main { min-height:62vh; }
   border:1px solid #dce2e7; background:#fff; color:var(--sy-forest);
 }
 input,select,textarea {
-  accent-color:var(#sy-blue);
+  accent-color:var(--sy-blue);
 }
 input:not([type=checkbox]):not([type=radio]),select,textarea {
   border-color:#dce2e7; border-radius:12px;
@@ -1722,7 +1722,7 @@ input:focus,select:focus,textarea:focus {
   border-color:#a9bacb; box-shadow:var(--sy-shadow-hover); transform:translateY(-2px);
 }
 .module-card h3,.new-category-card b,.new-service-copy b,.property-type-card b { color:var(--sy-forest); }
-.module-icon,.new-category-icon { background:#edf1f5; color:var(#sy-blue); }
+.module-icon,.new-category-icon { background:#edf1f5; color:var(--sy-blue); }
 .module-services { background:linear-gradient(145deg,#eaeff4,#fff 78%); }
 .module-property { background:linear-gradient(145deg,#fbf0df,#fff 78%); }
 .new-category-card,.new-service-card,.property-type-card { border-radius:17px; background:#fff; }
@@ -1845,7 +1845,7 @@ input:focus,select:focus,textarea:focus {
 .admin-account-info small { color:var(--sy-muted); }
 .admin-account-actions { display:flex; flex-wrap:wrap; gap:7px; }
 .admin-activity-item { border-bottom:1px solid #edeff1; }
-.admin-activity-dot { background:var(#sy-blue); box-shadow:0 0 0 4px #eaeff3; }
+.admin-activity-dot { background:var(--sy-blue); box-shadow:0 0 0 4px #eaeff3; }
 
 /* Account creation and sign-in */
 .account-page { min-height:75vh; padding:36px 18px 80px; background:
@@ -1860,11 +1860,11 @@ input:focus,select:focus,textarea:focus {
 .account-card,.reg-card,.account-summary {
   border:1px solid var(--sy-line); border-radius:20px; background:#fff; box-shadow:var(--sy-shadow);
 }
-.account-eyebrow,.account-label { color:var(#sy-blue); }
+.account-eyebrow,.account-label { color:var(--sy-blue); }
 .account-role-grid { gap:11px; }
 .account-role-group { border:1px solid var(--sy-line); border-radius:15px; background:#fafbfc; }
 .account-role-group:has(input:checked) { border-color:#8aa0b6; background:#f0f4f7; }
-.account-choice-icon { background:#eaeff3; color:var(#sy-blue); border-radius:13px; }
+.account-choice-icon { background:#eaeff3; color:var(--sy-blue); border-radius:13px; }
 .account-input,.account-otp-input { min-height:48px; border:1px solid var(--sy-line); border-radius:12px; background:#fafbfc; }
 .account-progress { background:#e8ebee; border-radius:999px; overflow:hidden; }
 .account-progress>span { background:linear-gradient(90deg,#2b6ea6,#efb34d); }
@@ -1883,7 +1883,7 @@ input:focus,select:focus,textarea:focus {
 .new-empty-state,.property-empty,.dashboard-empty {
   border:1px dashed #d4dbe2; border-radius:19px; background:#f9fbfd;
 }
-.empty-state-illustration { color:var(#sy-blue); }
+.empty-state-illustration { color:var(--sy-blue); }
 .app-toast,.toast,.notification-panel,.install-prompt {
   border:1px solid var(--sy-line); border-radius:15px; box-shadow:var(--sy-shadow);
 }
