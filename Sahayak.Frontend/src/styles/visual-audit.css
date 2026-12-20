@@ -261,3 +261,17 @@ body:has(.sahayak-modal-backdrop){overflow:hidden}
 .sahayak-modal .resort-enquiry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .sahayak-modal .resort-enquiry-grid>label{min-width:0}
 @media(max-width:560px){.sahayak-modal .resort-enquiry-grid{grid-template-columns:minmax(0,1fr)}.sahayak-modal .form-actions :where(button),.sahayak-modal :where(form>button[type="submit"]){width:100%}}
+
+
+/* Responsive sizing for the reusable admin and customer dialogs. */
+.sahayak-modal.events-enquiry-panel{width:min(920px,calc(100vw - 40px));max-height:min(88dvh,900px);overflow:auto}
+.sahayak-modal.admin-resort-dialog{width:min(960px,calc(100vw - 40px));max-height:min(90dvh,940px);overflow:auto}
+.sahayak-modal .admin-resort-form{margin:0;min-width:0}
+.sahayak-modal .admin-resort-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sahayak-modal .admin-resort-form-grid>*{min-width:0}
+.sahayak-modal :where(input[type=file]){max-width:100%;padding:8px}
+@media(max-width:640px){
+ .sahayak-modal.events-enquiry-panel,.sahayak-modal.admin-resort-dialog{width:100%;max-height:calc(100dvh - 16px)}
+ .sahayak-modal .admin-resort-form-grid{grid-template-columns:minmax(0,1fr)}
+ .sahayak-modal .admin-resort-form-actions{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));padding:12px 0 calc(10px + env(safe-area-inset-bottom));background:#fff}
+}
