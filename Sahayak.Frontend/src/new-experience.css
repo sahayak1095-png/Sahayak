@@ -6831,3 +6831,47 @@ img[loading="lazy"] {
 @media(max-width:640px) { .property-listings-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; } .property-listing-card .property-gallery { height:132px; min-height:132px; } }
 @media(max-width:360px) { .property-listings-grid { grid-template-columns:1fr; } .property-listing-card .property-gallery { height:165px; min-height:165px; } }
 @media(prefers-reduced-motion:reduce) { .property-listing-card { transition:none; } .property-listing-card:hover { transform:none; } }
+
+
+/* Compact Contact Us dialog: reduce height and keep the feedback form scannable. */
+.sahayak-contact-dialog {
+  width: min(100%, 470px);
+  max-height: min(88dvh, 700px);
+  padding: 19px 20px 16px;
+  border-radius: 18px;
+}
+.sahayak-contact-eyebrow { margin-bottom: 4px; font-size: 10px; }
+.sahayak-contact-dialog h2 { margin-bottom: 5px; font-size: clamp(20px, 3.5vw, 24px); }
+.sahayak-contact-intro { margin-bottom: 11px; font-size: 12px; line-height: 1.4; }
+.sahayak-contact-methods { gap: 8px; }
+.sahayak-contact-methods a { gap: 8px; padding: 9px 10px; border-radius: 11px; }
+.sahayak-contact-methods a > span:first-child { width: 31px; height: 31px; flex-basis: 31px; font-size: 16px; }
+.sahayak-contact-methods strong { font-size: 13px; }
+.sahayak-contact-divider { margin: 12px 0 9px; font-size: 9px; }
+.sahayak-feedback-form { gap: 8px 10px; }
+.sahayak-feedback-form label { gap: 4px; font-size: 11px; }
+.sahayak-feedback-form input,.sahayak-feedback-form select,.sahayak-feedback-form textarea {
+  min-height: 36px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.sahayak-feedback-form textarea { min-height: 62px; }
+.sahayak-feedback-submit { min-height: 39px; border-radius: 9px; font-size: 12px; }
+.sahayak-contact-note { margin-top: 7px; font-size: 10px; }
+.sahayak-contact-close { top: 9px; right: 9px; width: 32px; height: 32px; font-size: 22px; }
+@media (max-width: 420px) {
+  .sahayak-contact-dialog { width: 100%; max-height: 90dvh; padding: 17px 13px 13px; border-radius: 15px; }
+  .sahayak-contact-methods { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .sahayak-contact-methods a { padding: 8px; }
+  .sahayak-contact-methods a > span:first-child { width: 28px; height: 28px; flex-basis: 28px; }
+  .sahayak-feedback-form { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .sahayak-feedback-form label:nth-child(3),.sahayak-feedback-form label:nth-child(4),.sahayak-feedback-form .sahayak-feedback-submit { grid-column: 1/-1; }
+}
+@media (max-height: 700px) {
+  .sahayak-contact-dialog { max-height: 94dvh; padding-top: 14px; padding-bottom: 12px; }
+  .sahayak-contact-intro { margin-bottom: 8px; }
+  .sahayak-contact-divider { margin: 8px 0 6px; }
+  .sahayak-feedback-form { gap: 6px 9px; }
+  .sahayak-feedback-form textarea { min-height: 48px; }
+}
