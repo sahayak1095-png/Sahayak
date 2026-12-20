@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import Dialog from '../components/Dialog'
 import EmptyState from '../components/EmptyState'
+import BookingTimeline from '../components/BookingTimeline'
 import { activitiesAPI, type ActivityBooking, type ActivityListing } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 
@@ -116,7 +117,15 @@ export default function ActivitiesPage({ onNavigate }: Props) {
       {bookings.length ? <div className="activity-booking-list">{bookings.map(booking => <article className="dashboard-list-item" key={booking.id}>
         <div><b>{booking.activity?.name || 'Activity booking'}</b><small>{booking.referenceId} · {new Date(booking.activityDate).toLocaleDateString('en-IN')} · {booking.slot}</small><small>{booking.participants} participant(s) · ₹{booking.totalAmount.toLocaleString('en-IN')}</small></div>
         <span className={'dashboard-status ' + booking.status.toLowerCase()}>{booking.status}</span>
-        {booking.adminNote && <p>{booking.adminNote}</p>}
+        <BookingTimeline
+          steps={['Request submitted', 'Slot reviewed', 'Booking confirmed']}
+          currentStep={booking.status === 'Confirmed' ? 2 : 0}
+          terminal={['Rejected', 'Cancelled'].includes(booking.status) ? (booking.status === 'Rejected' ? 'rejected' : 'cancelled') : undefined}
+          status={booking.status}
+          note={booking.adminNote}
+          label={`Progress for activity booking ${booking.referenceId}`}
+        />
+        {booking.adminNote && <p className="activity-booking-admin-note">Host note: {booking.adminNote}</p>}
       </article>)}</div> : <div className="dashboard-empty">You have not requested an activity booking yet.</div>}
     </Dialog>
     <Dialog open={!!selected} title={selected ? 'Book ' + selected.name : 'Book activity'} onClose={() => setSelected(null)} className="activity-booking-dialog">
