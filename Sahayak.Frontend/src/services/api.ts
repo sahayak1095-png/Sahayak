@@ -683,7 +683,7 @@ export interface DashboardPropertyActivity {
   name?: string;
   phone?: string;
   status: string;
-  paymentStatus: string;
+  paymentStatus?: string;
   createdAt: string;
   preferredDate?: string;
   preferredTime?: string;
