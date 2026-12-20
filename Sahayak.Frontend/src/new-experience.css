@@ -6050,3 +6050,46 @@ img[loading="lazy"] {
   .profile-shell { width: calc(100% - 20px); }
   .account-page { padding-left: 9px; padding-right: 9px; }
 }
+
+
+/* Resort booking and photo dialogs: render above page cards without clipping. */
+.resort-booking-dialog,
+.resort-gallery-dialog-shell {
+  width: min(760px, calc(100vw - 32px));
+  max-width: 760px;
+  max-height: min(90dvh, 900px);
+  margin: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}
+.resort-booking-dialog {
+  padding: 24px;
+  background: var(--surface, #fff);
+}
+.resort-booking-dialog .resort-booking-content { margin: 0; padding: 0; background: transparent; }
+.resort-booking-dialog .resort-enquiry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.resort-gallery-dialog-shell { padding: 18px; background: #101820; color: #fff; }
+.resort-gallery-dialog-shell > .sahayak-modal-close { z-index: 3; color: #fff; background: rgba(255,255,255,.14); }
+.resort-gallery-dialog { display: grid; gap: 14px; min-width: 0; }
+.resort-gallery-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 44px; }
+.resort-gallery-toolbar strong { min-width: 0; overflow-wrap: anywhere; }
+.resort-gallery-toolbar span { flex: 0 0 auto; color: rgba(255,255,255,.72); font-variant-numeric: tabular-nums; }
+.resort-gallery-viewer { display: grid; grid-template-columns: 42px minmax(0,1fr) 42px; align-items: center; gap: 8px; min-height: 220px; }
+.resort-gallery-viewer > img { display: block; width: 100%; height: min(58dvh, 560px); min-height: 220px; object-fit: contain; border-radius: 12px; background: #080d12; }
+.resort-gallery-viewer > button { width: 42px; height: 48px; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; background: rgba(255,255,255,.1); color: #fff; font-size: 30px; line-height: 1; cursor: pointer; }
+.resort-gallery-viewer > button:disabled { opacity: .3; cursor: not-allowed; }
+.resort-gallery-filmstrip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; overscroll-behavior-x: contain; }
+.resort-gallery-filmstrip button { flex: 0 0 76px; width: 76px; height: 62px; padding: 2px; border: 2px solid transparent; border-radius: 9px; background: transparent; overflow: hidden; }
+.resort-gallery-filmstrip button.active { border-color: #69a8e5; }
+.resort-gallery-filmstrip img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+@media (max-width: 600px) {
+  .resort-booking-dialog, .resort-gallery-dialog-shell { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); padding: 18px 14px; border-radius: 16px; }
+  .resort-booking-dialog .resort-enquiry-grid { grid-template-columns: minmax(0,1fr); }
+  .resort-gallery-viewer { grid-template-columns: 34px minmax(0,1fr) 34px; gap: 5px; min-height: 180px; }
+  .resort-gallery-viewer > button { width: 34px; height: 42px; font-size: 25px; }
+  .resort-gallery-viewer > img { height: 52dvh; min-height: 180px; }
+  .resort-gallery-filmstrip button { flex-basis: 66px; width: 66px; height: 56px; }
+}
