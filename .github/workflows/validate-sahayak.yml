@@ -32,6 +32,12 @@ jobs:
       - name: Install dependencies
         working-directory: Sahayak.Frontend
         run: npm install --no-audit --no-fund
+      - name: Preserve synchronized dependency lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-package-lock
+          path: Sahayak.Frontend/package-lock.json
+          if-no-files-found: error
       - name: Report dependency advisories
         working-directory: Sahayak.Frontend
         run: |
