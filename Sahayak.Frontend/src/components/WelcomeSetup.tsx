@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { useLanguage } from '../contexts/LanguageContext'
 
 type Props = { selectedLocation: string; onLocationChange: (location: string) => void }
@@ -13,6 +14,13 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
   const [locationMessage, setLocationMessage] = useState('')
 
   useEffect(() => { setLocation(selectedLocation) }, [selectedLocation])
+
+  useEffect(() => {
+    if (!open) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previousOverflow }
+  }, [open])
   if (!open) return null
 
   const detectLocation = () => {
@@ -70,7 +78,7 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
     setOpen(false)
   }
 
-  return <div className="sahayak-welcome-backdrop">
+  return createPortal(<div className="sahayak-welcome-backdrop">
     <section className="sahayak-welcome-card" role="dialog" aria-modal="true" aria-labelledby="sahayak-welcome-title">
       <div className="sahayak-welcome-brand"><span className="sahayak-welcome-mark">ಸ</span><span><strong>Saha-yak</strong><small>Discover · Connect · Grow</small></span></div>
       <div className="sahayak-welcome-intro"><span className="sahayak-welcome-eyebrow">YOUR LOCAL MARKETPLACE</span><h1 id="sahayak-welcome-title">{lang === 'kn' ? 'ಸಹಾಯಕಕ್ಕೆ ಸ್ವಾಗತ!' : 'Welcome to Saha-yak!'}</h1><p>{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳೀಯ ಸೇವೆಗಳು, ಆಸ್ತಿಗಳು ಮತ್ತು ಅನುಭವಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Discover services, properties and experiences near you.'}</p></div>
@@ -91,5 +99,5 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
         <p className="sahayak-welcome-note">{lang === 'kn' ? 'ನಂತರವೂ ನಿಮ್ಮ ಆಯ್ಕೆಗಳನ್ನು ಬದಲಾಯಿಸಬಹುದು.' : 'You can change these preferences anytime.'}</p>
       </form>
     </section>
-  </div>
+  </div>, document.body)
 }
