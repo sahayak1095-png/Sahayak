@@ -8,7 +8,7 @@ function clearFieldError(field: HTMLInputElement | HTMLSelectElement | HTMLTextA
   if (id) document.getElementById(id)?.remove()
   delete field.dataset.validationErrorId
   field.removeAttribute('aria-invalid')
-  const describedBy = (field.getAttribute('aria-describedby') || '').split(/\\s+/).filter(Boolean).filter(value => value !== id)
+  const describedBy = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean).filter(value => value !== id)
   if (describedBy.length) field.setAttribute('aria-describedby', describedBy.join(' '))
   else field.removeAttribute('aria-describedby')
 }
@@ -34,7 +34,7 @@ export default function GlobalFormValidation() {
       error.textContent = field.validationMessage || 'Please check this field.'
       field.dataset.validationErrorId = id
       field.setAttribute('aria-invalid', 'true')
-      const describedBy = (field.getAttribute('aria-describedby') || '').split(/\\s+/).filter(Boolean)
+      const describedBy = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean)
       field.setAttribute('aria-describedby', [...describedBy, id].join(' '))
       field.insertAdjacentElement('afterend', error)
 
