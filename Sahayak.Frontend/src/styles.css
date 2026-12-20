@@ -4214,3 +4214,15 @@ footer {
     text-align: left;
   }
 }
+
+
+/* Keep the mobile menu and language selector visually grouped. */
+@media (max-width: 720px) {
+  .nav .controls > .hamburger,
+  .nav .controls > .language-picker {
+    margin-left: 0;
+  }
+  .nav .controls {
+    column-gap: 6px;
+  }
+}
