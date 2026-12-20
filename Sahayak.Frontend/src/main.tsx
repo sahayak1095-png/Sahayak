@@ -38,6 +38,7 @@ import './mobile-layout-fixes.css'
 import './styles/visual-audit.css'
 import './premium-theme.css'
 import './skeleton-loading.css'
+import './navigation-motion-timeline.css'
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
