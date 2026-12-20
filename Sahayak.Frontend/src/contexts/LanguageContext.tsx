@@ -79,7 +79,11 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | undefined>(undefined)
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>('en')
+  const [lang, setLangState] = useState<Lang>(() => localStorage.getItem('sahayak-language') === 'kn' ? 'kn' : 'en')
+  const setLang = (next: Lang) => {
+    localStorage.setItem('sahayak-language', next)
+    setLangState(next)
+  }
 
   const t = (key: string) => {
     const entry = translations[key]
