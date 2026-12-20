@@ -238,3 +238,88 @@ input[type="checkbox"],input[type="radio"] { accent-color: #C97832; }
 @media (max-width: 640px) {
   .property-page .elite-property-hero { background: linear-gradient(145deg, #102B46, #183D60); }
 }
+
+
+/* Admin workspace sections open as focused, scrollable dialogs. */
+.admin-workspace-layout { align-items: start; }
+.admin-workspace-content-modal {
+  position: fixed;
+  z-index: 1200;
+  inset: 5vh max(16px, calc((100vw - 1120px) / 2));
+  width: auto;
+  max-width: 1120px;
+  max-height: 90vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  border: 1px solid var(--line, #dce4ec);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  box-shadow: 0 0 0 100vmax rgba(10, 25, 45, .58), 0 24px 80px rgba(10, 25, 45, .28);
+  animation: adminSectionDialogIn .18s ease-out;
+}
+.admin-section-modal-heading {
+  position: sticky;
+  z-index: 5;
+  top: -20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: -20px -20px 18px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--line, #dce4ec);
+  border-radius: 18px 18px 0 0;
+  background: var(--surface, #fff);
+}
+.admin-section-modal-heading>div { min-width: 0; }
+.admin-section-modal-heading>div>span {
+  color: #2563a6;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.admin-section-modal-heading h2 {
+  margin: 3px 0 0;
+  color: var(--ink, #172b45);
+  font-size: clamp(18px, 2.4vw, 23px);
+  line-height: 1.25;
+}
+.admin-section-modal-close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid var(--line, #dce4ec);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  color: var(--ink, #172b45);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin-section-modal-close:first-letter { font-size: 20px; }
+.admin-workspace-content-modal .dashboard-panel { margin-bottom: 14px; }
+.admin-workspace-content-modal .admin-data-table-wrap { max-width: 100%; }
+@keyframes adminSectionDialogIn {
+  from { opacity: 0; transform: translateY(10px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 640px) {
+  .admin-workspace-content-modal {
+    inset: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+    max-height: none;
+    padding: 13px;
+    border-radius: 15px;
+  }
+  .admin-section-modal-heading {
+    top: -13px;
+    margin: -13px -13px 13px;
+    padding: 12px 13px;
+    border-radius: 15px 15px 0 0;
+  }
+  .admin-section-modal-close { min-height: 36px; padding: 6px 9px; }
+}
