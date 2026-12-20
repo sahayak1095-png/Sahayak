@@ -227,7 +227,7 @@
 
 
 /* Reusable popup form shell for all form entry points. */
-.sahayak-modal-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:20px;background:rgba(9,24,20,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.sahayak-modal-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:20px;background:rgba(9, 17, 24,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .sahayak-modal{position:relative;width:min(720px,calc(100vw - 40px));max-width:100%;max-height:min(88dvh,900px);overflow:auto;overscroll-behavior:contain;padding:clamp(18px,3vw,30px);border:1px solid rgba(15,61,57,.2);border-radius:20px;background:#fff;color:#171d23;box-shadow:0 24px 80px rgba(0,0,0,.28);text-align:left}
 .sahayak-modal-close{position:sticky;top:0;float:right;z-index:2;display:inline-grid;place-items:center;width:40px;height:40px;margin:-8px -8px 4px 12px;border:1px solid #c8cfd5;border-radius:50%;background:#f5f7f8;color:#16293b;font-size:26px;line-height:1;cursor:pointer}
 .sahayak-modal :where(h1,h2,h3,h4){max-width:calc(100% - 44px);line-height:1.25;overflow-wrap:anywhere}
@@ -254,7 +254,7 @@ body:has(.sahayak-modal-backdrop){overflow:hidden}
 :where(button,a,input,select,textarea,[role="button"]):focus-visible{outline:3px solid #164e86;outline-offset:3px}
 .sahayak-modal{isolation:isolate}
 .sahayak-modal :where(input,select,textarea){box-sizing:border-box;border:1px solid #b9c1c9;border-radius:10px;padding:10px 12px;background:#fff;color:#171d23;transition:border-color .16s ease,box-shadow .16s ease}
-.sahayak-modal :where(input,select,textarea):focus{border-color:#164e86;box-shadow:0 0 0 3px rgba(22,134,107,.13);outline:0}
+.sahayak-modal :where(input,select,textarea):focus{border-color:#164e86;box-shadow:0 0 0 3px rgba(22, 78, 134,.13);outline:0}
 .sahayak-modal :where(input,select,textarea):disabled{background:#eef0f2;color:#646c73;cursor:not-allowed}
 .sahayak-modal :where(button[type="submit"],.new-btn-primary){font-weight:650;letter-spacing:.01em}
 .sahayak-modal .resort-booking-summary{display:grid;gap:8px;margin:16px 0;padding:14px;border:1px solid #d6dde4;border-radius:14px;background:#f5f8fa}
