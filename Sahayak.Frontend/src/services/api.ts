@@ -684,6 +684,10 @@ export interface DashboardPropertyActivity {
   phone?: string;
   status: string;
   paymentStatus?: string;
+  mapAddress?: string | null;
+  mapLocality?: string | null;
+  mapCity?: string | null;
+  mapPinCode?: string | null;
   createdAt: string;
   preferredDate?: string;
   preferredTime?: string;
