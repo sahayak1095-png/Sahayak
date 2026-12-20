@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import Dialog from '../components/Dialog'
 import EmptyState from '../components/EmptyState'
+import LoadingSkeleton from '../components/LoadingSkeleton'
+import MediaImage from '../components/MediaImage'
 import { activitiesAPI, type ActivityBooking, type ActivityListing } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 
@@ -84,14 +86,14 @@ export default function ActivitiesPage({ onNavigate }: Props) {
       <div className="resort-type-filters" aria-label="Filter activities">
         {categories.map(category => <button type="button" key={category} className={filter === category ? 'active' : ''} onClick={() => setFilter(category)}>{category}</button>)}
       </div>
-      {loading ? <div className="resort-loading" role="status">Finding activities…</div> : visible.length ? <div className="resort-listing-grid activity-listing-grid">
+      {loading ? <LoadingSkeleton variant="cards" count={6} className="resort-listing-grid activity-listing-grid" /> : visible.length ? <div className="resort-listing-grid activity-listing-grid">
         {visible.map(item => {
           const images = readList(item.imagesJson)
           const itemSlots = readList(item.slotsJson)
           const itemTimings = readList(item.timingsJson)
           return <article className="resort-listing-card activity-card" key={item.id}>
             <div className="resort-listing-image activity-image">
-              {images[0] ? <img src={images[0]} alt={item.name} loading="lazy" /> : <div className="resort-image-placeholder"><span>SAHA-YAK EXPERIENCES</span></div>}
+              {images[0] ? <MediaImage src={images[0]} alt={item.name} fallbackLabel="SAHA-YAK EXPERIENCES" /> : <div className="resort-image-placeholder"><span>SAHA-YAK EXPERIENCES</span></div>}
               <span className="resort-type-pill">{item.category}</span>
             </div>
             <div className="resort-listing-copy">
