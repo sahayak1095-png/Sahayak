@@ -13,6 +13,7 @@ import DashboardPage from './pages/DashboardPage'
 import ProfilePage from './pages/ProfilePage'
 import Footer from './components/Footer'
 import ToastHost from './components/ToastHost'
+import GlobalFormValidation from './components/GlobalFormValidation'
 import InstallPrompt from './components/InstallPrompt'
 import VisitorCheckInPopup from './components/VisitorCheckInPopup'
 import { subscribeToAuthState } from './services/firebaseAuth'
@@ -83,6 +84,7 @@ function App() {
     <LanguageProvider>
       <div className="app page-transition">
         <ToastHost />
+        <GlobalFormValidation />
         <InstallPrompt />
         <VisitorCheckInPopup />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
