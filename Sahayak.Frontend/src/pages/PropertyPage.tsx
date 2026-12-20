@@ -161,8 +161,8 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               <small>{item.referenceId}</small>
               <details className="property-card-details"><summary>View full details</summary><p>{item.description?.trim() || 'The seller has not added a detailed description yet.'}</p><small>Listing: {item.listingType === 'Rent' ? 'For rent / lease' : 'For sale'} · Reference: {item.referenceId}</small></details>
               <div className="property-card-actions">
-                <button type="button" className="new-btn new-btn-primary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('enquiry'); setInterestNotice('') }}>Send enquiry</button>
-                <button type="button" className="new-btn new-btn-secondary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('visit'); setInterestNotice('') }}>Request visit</button>
+                <button type="button" className="new-btn new-btn-primary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('enquiry'); setInterestNotice('') }}>Send query</button>
+                <button type="button" className="new-btn new-btn-secondary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('visit'); setInterestNotice('') }}>Book visit</button>
               </div>
             </article>
           })}
