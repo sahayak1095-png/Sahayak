@@ -86,6 +86,11 @@ export default function MyBookingsCentre() {
   }, [])
 
   useEffect(() => { void load() }, [load])
+  useEffect(() => {
+    const refresh = () => { void load(true) }
+    window.addEventListener('sahayak-refresh-bookings', refresh)
+    return () => window.removeEventListener('sahayak-refresh-bookings', refresh)
+  }, [load])
 
   const counts = useMemo(() => ({
     All: rows.length,
