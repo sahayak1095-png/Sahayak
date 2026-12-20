@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Dialog from './Dialog'
-import { activitiesAPI, dashboardAPI, marketplaceAPI, requestsAPI, resortBookingsAPI, resortsAPI, type ActivityBooking, type DashboardPropertyActivity, type PropertyListing, type ResortBooking, type ResortListing, type ServiceRequest } from '../services/api'
+import { activitiesAPI, dashboardAPI, requestsAPI, resortBookingsAPI, resortsAPI, type ActivityBooking, type DashboardPropertyActivity, type ResortBooking, type ResortListing, type ServiceRequest } from '../services/api'
 
 type BookingKind = 'Service' | 'Resort' | 'Activity' | 'Property visit'
 type BookingFilter = 'All' | 'Upcoming' | 'Pending' | 'Completed' | 'Cancelled'
@@ -38,18 +38,16 @@ function statusLabel(row: BookingRecord) {
   return row.status || 'Pending'
 }
 
-function toRecords(services: ServiceRequest[], resorts: ResortBooking[], activities: ActivityBooking[], visits: DashboardPropertyActivity[], directory: ResortListing[], propertyDirectory: PropertyListing[]): BookingRecord[] {
+function toRecords(services: ServiceRequest[], resorts: ResortBooking[], activities: ActivityBooking[], visits: DashboardPropertyActivity[], directory: ResortListing[]): BookingRecord[] {
   return [
     ...services.map(item => ({ key: 'service-' + item.id, reference: item.referenceId, kind: 'Service' as const, title: item.category, subtitle: item.selectedServices.join(', ') || 'Service request', date: item.preferredDate || item.submittedAt, location: [item.area, item.city].filter(Boolean).join(', '), status: item.status, updatedAt: item.updatedAt || item.submittedAt, detail: ['Services: ' + (item.selectedServices.join(', ') || 'Not specified'), 'Address: ' + [item.floor, item.building, item.street, item.area, item.city, item.pinCode].filter(Boolean).join(', '), 'Preferred time: ' + (item.preferredTime || 'Any time'), 'Notes: ' + (item.notes || 'None')], raw: item })),
     ...resorts.map(item => { const listing = directory.find(value => value.id === item.resortListingId); const confirmed = item.bookingStatus === 'Confirmed' || item.paymentStatus === 'Payment Confirmed'; const address = [listing?.address, listing?.locality, listing?.city].filter(Boolean).join(', '); const location = confirmed && address ? address : confirmed ? 'Location details unavailable' : 'Shared after payment confirmation'; return { key: 'resort-' + item.id, reference: item.referenceId, kind: 'Resort' as const, title: item.resortName, subtitle: item.unitName + ' · ' + item.nights + ' night(s) · ' + item.quantity + ' unit(s)', date: item.checkIn, location, amount: item.totalAmount, status: item.bookingStatus, updatedAt: item.updatedAt || item.createdAt, detail: ['Resort address: ' + location, 'Check-in: ' + dateLabel(item.checkIn), 'Check-out: ' + dateLabel(item.checkOut), 'Guests: ' + item.adults + ' adults · ' + item.children + ' children', 'Total: ' + money(item.totalAmount), 'Advance: ' + money(item.advanceAmount), 'Balance: ' + money(item.balanceAmount), 'Payment: ' + item.paymentStatus, 'Saha-yak note: ' + (item.adminNote || 'No additional note')], raw: item } }),
     ...activities.map(item => ({ key: 'activity-' + item.id, reference: item.referenceId, kind: 'Activity' as const, title: item.activity?.name || 'Activity booking', subtitle: item.slot + ' · ' + item.participants + ' participant(s)', date: item.activityDate, location: item.activity?.pickupLocation || 'Pickup details shared by host', amount: item.totalAmount, status: item.status, updatedAt: item.updatedAt || item.createdAt, detail: ['Date: ' + dateLabel(item.activityDate), 'Slot: ' + item.slot, 'Participants: ' + item.participants, 'Total: ' + money(item.totalAmount), 'Host: ' + (item.activity?.hostName || 'Saha-yak activity host'), 'Host note: ' + (item.adminNote || 'No additional note')], raw: item })),
     ...visits.map(item => {
-      const property = propertyDirectory.find(value => value.id === item.propertyListingId)
-      const confirmed = /confirm/i.test(item.status || '') && item.paymentStatus === 'Payment Approved'
-      const exactAddress = property?.address?.trim()
-      const fullAddress = [exactAddress, property?.locality, property?.city, property?.pinCode].filter(Boolean).join(', ')
-      const location = confirmed ? (exactAddress ? fullAddress : 'Visit confirmed · exact address not provided') : 'Shared after payment approval and visit confirmation'
-      return { key: 'visit-' + item.id, reference: item.propertyReference, kind: 'Property visit' as const, title: item.propertyTitle, subtitle: 'Property visit · ' + (item.paymentStatus || 'Payment Pending'), date: item.preferredDate || item.createdAt, location, status: item.status, updatedAt: item.createdAt, mapDestination: confirmed && exactAddress ? fullAddress : undefined, detail: ['Property: ' + item.propertyTitle, 'Reference: ' + item.propertyReference, 'Visit status: ' + item.status, 'Payment status: ' + item.paymentStatus, 'Property address: ' + location, 'Requested date: ' + dateLabel(item.preferredDate), 'Preferred time: ' + (item.preferredTime || 'To be coordinated'), 'Message: ' + (item.message || 'None')], raw: item }
+      const confirmed = /confirm/i.test(item.status || '') && item.paymentStatus === 'Payment Approved' && !!item.mapAddress?.trim()
+      const fullAddress = [item.mapAddress, item.mapLocality, item.mapCity, item.mapPinCode].filter(Boolean).join(', ')
+      const location = confirmed ? fullAddress : 'Shared after payment approval and visit confirmation'
+      return { key: 'visit-' + item.id, reference: item.propertyReference, kind: 'Property visit' as const, title: item.propertyTitle, subtitle: 'Property visit · ' + (item.paymentStatus || 'Payment Pending'), date: item.preferredDate || item.createdAt, location, status: item.status, updatedAt: item.createdAt, mapDestination: confirmed ? fullAddress : undefined, detail: ['Property: ' + item.propertyTitle, 'Reference: ' + item.propertyReference, 'Visit status: ' + item.status, 'Payment status: ' + item.paymentStatus, 'Property address: ' + location, 'Requested date: ' + dateLabel(item.preferredDate), 'Preferred time: ' + (item.preferredTime || 'To be coordinated'), 'Message: ' + (item.message || 'None')], raw: item }
     })
   ]
 }
@@ -69,18 +67,16 @@ export default function MyBookingsCentre() {
       resortBookingsAPI.getMine(),
       activitiesAPI.getMine(),
       dashboardAPI.getMyPropertyVisits(),
-      resortsAPI.browse(),
-      marketplaceAPI.getProperties({ city: 'All locations', type: 'All properties' })
+      resortsAPI.browse()
     ])
-    const labels = ['Service bookings', 'Resort bookings', 'Activity bookings', 'Property visits', 'Resort directory', 'Property directory']
+    const labels = ['Service bookings', 'Resort bookings', 'Activity bookings', 'Property visits', 'Resort directory']
     const failures = results.flatMap((result, index) => result.status === 'rejected' ? [labels[index] + ': ' + (result.reason instanceof Error ? result.reason.message : 'Unable to load')] : [])
     const services = results[0].status === 'fulfilled' ? results[0].value as ServiceRequest[] : []
     const resorts = results[1].status === 'fulfilled' ? results[1].value as ResortBooking[] : []
     const activities = results[2].status === 'fulfilled' ? results[2].value as ActivityBooking[] : []
     const visits = results[3].status === 'fulfilled' ? results[3].value as DashboardPropertyActivity[] : []
     const directory = results[4].status === 'fulfilled' ? results[4].value as ResortListing[] : []
-    const propertyDirectory = results[5].status === 'fulfilled' ? results[5].value as PropertyListing[] : []
-    setRows(toRecords(services, resorts, activities, visits, directory, propertyDirectory).sort((a, b) => new Date(b.updatedAt || b.date).getTime() - new Date(a.updatedAt || a.date).getTime()))
+    setRows(toRecords(services, resorts, activities, visits, directory).sort((a, b) => new Date(b.updatedAt || b.date).getTime() - new Date(a.updatedAt || a.date).getTime()))
     setErrors(failures)
     setLoading(false); setRefreshing(false)
   }, [])
