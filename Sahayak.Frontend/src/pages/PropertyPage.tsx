@@ -6,7 +6,6 @@ import PropertyListingForm from '../components/PropertyListingForm'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import MediaImage from '../components/MediaImage'
-import Dialog from '../components/Dialog'
 import { showToast } from '../services/uiFeedback'
 
 interface PropertyPageProps { onNavigate: (page: string) => void; selectedLocation: string }
