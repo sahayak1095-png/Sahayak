@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { resortBookingsAPI, type ResortBooking, type ResortPaymentSettings } from '../services/api'
+import BookingTimeline from './BookingTimeline'
 
 const money = (value: number) => '₹' + value.toLocaleString('en-IN', { maximumFractionDigits: 2 })
 const date = (value: string) => new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -76,16 +77,13 @@ export default function MyResortBookingsPanel() {
             <div><small>Advance {row.advancePercentageSnapshot}%</small><b>{money(row.advanceAmount)}</b></div>
             <div><small>Balance</small><b>{money(row.balanceAmount)}</b></div>
           </div>
-          <ol className={`sy-booking-timeline ${row.bookingStatus === 'Cancelled' ? 'is-cancelled' : ''}`} aria-label="Booking progress">
-            {[
-              { label: 'Booking', done: true },
-              { label: 'Advance payment', done: Boolean(row.upiTransactionReference) || confirmed || row.paymentStatus === 'Payment Verification Pending' },
-              { label: 'Payment review', done: confirmed },
-              { label: 'Confirmed', done: confirmed }
-            ].map((step, index) => <li key={step.label} className={step.done ? 'done' : index === 2 && row.paymentStatus === 'Payment Rejected' ? 'needs-action' : ''}>
-              <span className="sy-timeline-dot" aria-hidden="true">{step.done ? '✓' : index + 1}</span><small>{step.label}</small>
-            </li>)}
-          </ol>
+          <BookingTimeline
+            steps={['Booking requested', 'Advance submitted', 'Payment verified', 'Booking confirmed']}
+            currentStep={confirmed ? 3 : row.paymentStatus === 'Payment Verification Pending' || Boolean(row.upiTransactionReference) ? 1 : 0}
+            terminal={row.bookingStatus === 'Cancelled' ? 'cancelled' : row.paymentStatus === 'Payment Rejected' ? 'rejected' : undefined}
+            status={row.bookingStatus === 'Cancelled' ? 'This booking was cancelled.' : row.paymentStatus === 'Payment Rejected' ? 'Payment was not verified. Please review the note and resubmit.' : undefined}
+            label={`Progress for resort booking ${row.referenceId}`}
+          />
           <div className="resort-my-booking-status-note" role="status">{confirmed ? 'Your payment has been verified by Saha-yak. Your booking is confirmed.' : row.paymentStatus === 'Payment Verification Pending' ? 'Payment received for verification. Please wait while our team checks it.' : row.paymentStatus === 'Payment Rejected' ? 'Payment could not be verified. Review the note below and contact our team if you need help.' : row.bookingStatus === 'Cancelled' ? 'This booking was cancelled.' : 'Complete the advance payment steps below to request confirmation.'}</div>
           {row.adminNote && <p className="resort-my-booking-admin-note"><b>Note from Saha-yak:</b> {row.adminNote}</p>}
           {row.upiTransactionReference && <p className="resort-my-booking-reference"><small>UPI transaction reference:</small> {row.upiTransactionReference}</p>}
