@@ -47,7 +47,6 @@ export default function ActivitiesPage({ onNavigate }: Props) {
   const categories = useMemo(() => ['All', ...Array.from(new Set(items.map(item => item.category).filter(Boolean)))], [items])
   const visible = filter === 'All' ? items : items.filter(item => item.category === filter)
   const slots = selected ? readList(selected.slotsJson) : []
-  const timings = selected ? readList(selected.timingsJson) : []
 
   const submitBooking = async (event: FormEvent) => {
     event.preventDefault()
