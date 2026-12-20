@@ -6093,3 +6093,24 @@ img[loading="lazy"] {
   .resort-gallery-viewer > img { height: 52dvh; min-height: 180px; }
   .resort-gallery-filmstrip button { flex-basis: 66px; width: 66px; height: 56px; }
 }
+
+
+/* Show resort address and map access only after payment has been confirmed. */
+.resort-confirmed-note { margin: 10px 0; color: #175c3b; font-weight: 700; }
+.resort-confirmed-location {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid rgba(57,127,191,.28);
+  border-radius: 14px;
+  background: linear-gradient(135deg,#edf6ff,#e0efff);
+  color: #173d60;
+}
+.resort-confirmed-location strong { display:block; color:#174f80; font-size:16px; }
+.resort-confirmed-location p { margin:6px 0 2px; line-height:1.5; overflow-wrap:anywhere; }
+.resort-confirmed-location small { color:#315f89; }
+.resort-confirmed-location .new-btn { justify-self:start; text-decoration:none; }
+@media(max-width:600px) {
+  .resort-confirmed-location .new-btn { width:100%; justify-content:center; text-align:center; }
+}
