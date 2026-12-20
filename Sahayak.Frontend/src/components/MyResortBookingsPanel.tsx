@@ -82,7 +82,7 @@ export default function MyResortBookingsPanel() {
               { label: 'Advance payment', done: Boolean(row.upiTransactionReference) || confirmed || row.paymentStatus === 'Payment Verification Pending' },
               { label: 'Payment review', done: confirmed },
               { label: 'Confirmed', done: confirmed }
-            ].map((step, index) => <li key={step.label} className={step.done ? 'done' : index === 1 && row.paymentStatus === 'Payment Rejected' ? 'needs-action' : ''}>
+            ].map((step, index) => <li key={step.label} className={step.done ? 'done' : index === 2 && row.paymentStatus === 'Payment Rejected' ? 'needs-action' : ''}>
               <span className="sy-timeline-dot" aria-hidden="true">{step.done ? '✓' : index + 1}</span><small>{step.label}</small>
             </li>)}
           </ol>
