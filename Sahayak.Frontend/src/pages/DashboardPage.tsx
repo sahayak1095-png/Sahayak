@@ -23,7 +23,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const kn = lang === 'kn'
   const [profile, setProfile] = useState<{ displayName: string; phone: string; roles: string[] } | null>(null)
   const [properties, setProperties] = useState<PropertyListing[]>([])
-  const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([])
   const [providerJobs, setProviderJobs] = useState<ServiceRequest[]>([])
   const [providerAvailable, setProviderAvailable] = useState(true)
   const [refreshingProviderJobs, setRefreshingProviderJobs] = useState(false)
@@ -101,10 +100,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     if (!profile || !activeRole) return
     const loadWorkspace = async () => {
       try {
-        if (activeRole === 'Customer') {
-          const rows = await requestsAPI.getMine()
-          if (active) setServiceRequests(rows)
-        } else if (activeRole === 'Provider') {
+        if (activeRole === 'Provider') {
           const [provider, jobs] = await Promise.all([
             dashboardAPI.getProviderProfile().catch(() => null),
             requestsAPI.getProviderMine()
@@ -145,17 +141,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
 
   const roles = useMemo(() => (profile?.roles || []).filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller', 'Agent'].includes(role)), [profile])
   useEffect(() => { if (message) showToast(message, 'success') }, [message])
-  const refreshServiceRequests = async () => {
-    setError('')
-    try {
-      const rows = await requestsAPI.getMine()
-      setServiceRequests(rows)
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to refresh your bookings.')
-    } finally {
-    }
-  }
-
   const refreshProviderJobs = async () => {
     setRefreshingProviderJobs(true)
     setError('')
@@ -213,7 +198,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     const startY = touchStartY.current
     touchStartY.current = null
     if (startY === null || endY - startY < 75 || window.scrollY > 0) return
-    if (activeRole === 'Customer') void refreshServiceRequests()
+    if (activeRole === 'Customer') window.dispatchEvent(new Event('sahayak-refresh-bookings'))
     else if (activeRole === 'Provider') void refreshProviderJobs()
   }
   if (isAdmin) return <AdminManagementPage />
