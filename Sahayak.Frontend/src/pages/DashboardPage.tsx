@@ -45,6 +45,14 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const touchStartY = useRef<number | null>(null)
   const dashboardContentRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    const focusBookings = () => {
+      window.requestAnimationFrame(() => document.getElementById('my-resort-bookings')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    }
+    window.addEventListener('sahayak-focus-resort-bookings', focusBookings)
+    return () => window.removeEventListener('sahayak-focus-resort-bookings', focusBookings)
+  }, [])
+
+  useEffect(() => {
     if (!activeRole) return
     const frame = window.requestAnimationFrame(() => {
       const root = dashboardContentRef.current
