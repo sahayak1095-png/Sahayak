@@ -64,7 +64,7 @@ Configure these Firebase client settings in the frontend environment:
 - `VITE_FIREBASE_PROJECT_ID`
 - `VITE_FIREBASE_APP_ID`
 
-Then run:
+Then run the install command to synchronize the local dependency tree with the checked-in package manifest:
 
 ```bash
 cd Sahayak.Frontend
