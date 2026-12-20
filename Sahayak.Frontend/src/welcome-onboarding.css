@@ -91,3 +91,28 @@
   .sahayak-welcome-intro { margin:8px 0; }
   .sahayak-welcome-card form { gap:7px; }
 }
+
+/* Keep the first-visit welcome dialog centred in the viewport, independent of page scroll. */
+.sahayak-welcome-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  place-items: center;
+}
+.sahayak-welcome-card {
+  width: min(438px, 100%);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-height: 620px) {
+  .sahayak-welcome-backdrop { place-items: start center; }
+  .sahayak-welcome-card { margin-block: 12px; }
+}
