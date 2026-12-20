@@ -12,7 +12,7 @@ interface BookingTimelineProps {
 export default function BookingTimeline({ steps, currentStep, status, terminal, note, label = 'Booking progress' }: BookingTimelineProps) {
   const safeStep = Math.max(0, Math.min(currentStep, steps.length - 1))
   return <div className={`sy-progress-wrap ${terminal ? `is-${terminal}` : ''}`}>
-    <ol className="sy-progress-timeline" aria-label={label}>
+    <ol className="sy-progress-timeline" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label={label}>
       {steps.map((step, index) => {
         const done = !terminal && index < safeStep
         const active = !terminal && index === safeStep
