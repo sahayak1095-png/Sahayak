@@ -102,7 +102,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .Where(x => x.PropertyListing!.OwnerFirebaseUid == uid)
             .OrderByDescending(x => x.CreatedAt)
             .Take(100)
-            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.CreatedAt })
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, x.CreatedAt })
             .ToListAsync();
         return Ok(rows);
     }
@@ -146,7 +146,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .OrderByDescending(x => x.CreatedAt).Take(250)
             .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title,
                 PropertyReference = x.PropertyListing!.ReferenceId, OwnerFirebaseUid = x.PropertyListing!.OwnerFirebaseUid,
-                x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.CreatedAt })
+                x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, x.CreatedAt })
             .ToListAsync();
         return Ok(rows);
     }
