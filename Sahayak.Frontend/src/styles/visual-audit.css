@@ -248,3 +248,16 @@ body:has(.sahayak-modal-backdrop){overflow:hidden}
 :where(.dashboard-grid,.admin-dashboard-grid,.customer-dashboard-grid,.services-grid,.resort-listing-grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 :where(.form-actions,.card-actions,.dashboard-actions,.admin-actions){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 @media(max-width:640px){.sahayak-modal-backdrop{align-items:end;padding:8px}.sahayak-modal{width:100%;max-height:calc(100dvh - 16px);padding:18px 14px calc(18px + env(safe-area-inset-bottom));border-radius:18px 18px 12px 12px}.sahayak-modal-close{width:38px;height:38px}.sahayak-modal :where(h1,h2,h3,h4){font-size:clamp(18px,5vw,23px)}:where(.field-row,.field-row.three,.events-enquiry-form,.land-buyer-form-grid,.general-stay-enquiry .resort-enquiry-grid){grid-template-columns:minmax(0,1fr)}:where(.dashboard-panel-heading,.admin-panel-heading,.card-heading,.section-heading){align-items:stretch}:where(.dashboard-panel-heading button,.admin-panel-heading button){width:100%}:where(.stat-count){font-size:24px}}
+
+
+/* Modern interaction polish: visible keyboard focus, clear field states and dialog actions. */
+:where(button,a,input,select,textarea,[role="button"]):focus-visible{outline:3px solid #16866b;outline-offset:3px}
+.sahayak-modal{isolation:isolate}
+.sahayak-modal :where(input,select,textarea){box-sizing:border-box;border:1px solid #b9c9c0;border-radius:10px;padding:10px 12px;background:#fff;color:#17231e;transition:border-color .16s ease,box-shadow .16s ease}
+.sahayak-modal :where(input,select,textarea):focus{border-color:#16866b;box-shadow:0 0 0 3px rgba(22,134,107,.13);outline:0}
+.sahayak-modal :where(input,select,textarea):disabled{background:#eef2ef;color:#64736c;cursor:not-allowed}
+.sahayak-modal :where(button[type="submit"],.new-btn-primary){font-weight:650;letter-spacing:.01em}
+.sahayak-modal .resort-booking-summary{display:grid;gap:8px;margin:16px 0;padding:14px;border:1px solid #d6e4dc;border-radius:14px;background:#f5faf7}
+.sahayak-modal .resort-enquiry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sahayak-modal .resort-enquiry-grid>label{min-width:0}
+@media(max-width:560px){.sahayak-modal .resort-enquiry-grid{grid-template-columns:minmax(0,1fr)}.sahayak-modal .form-actions :where(button),.sahayak-modal :where(form>button[type="submit"]){width:100%}}
