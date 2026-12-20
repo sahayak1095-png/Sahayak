@@ -276,3 +276,351 @@ input[type="checkbox"],input[type="radio"] { accent-color: #C97832; }
 .property-page [class*="property-valuation"] :is(small,label,p) {
   color: #315F89;
 }
+
+
+/* Reconciled compact listing card styles from PR #226. */
+
+
+/* Compact listing cards: property, resort and activity discovery.
+   Keep key information and primary actions visible while reducing card height. */
+.property-page .property-listings-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.property-page .property-listing-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 0 12px;
+  border-radius: 15px;
+}
+.property-page .property-listing-card .property-gallery {
+  height: 148px;
+  flex: 0 0 148px;
+}
+.property-page .property-listing-card > .property-type-icon {
+  display: none;
+}
+.property-page .property-listing-card > b {
+  display: block;
+  margin: 11px 13px 3px;
+  font-size: 15px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.property-page .property-listing-card > small,
+.property-page .property-listing-card > strong {
+  margin-left: 13px;
+  margin-right: 13px;
+}
+.property-page .property-listing-card > small {
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.property-page .property-listing-card > strong {
+  margin-top: 6px;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.property-page .property-listing-card .property-card-details {
+  margin: 7px 13px 0;
+  font-size: 11px;
+}
+.property-page .property-listing-card .property-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: auto 13px 0;
+  padding-top: 10px;
+}
+.property-page .property-listing-card .property-card-actions .new-btn {
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 9px;
+  font-size: 11px;
+  white-space: normal;
+}
+.resort-page .resort-listing-grid,
+.activity-page .activity-listing-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+.resort-page .resort-listing-card,
+.activity-page .resort-listing-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 15px;
+}
+.resort-page .resort-listing-image,
+.activity-page .resort-listing-image {
+  height: 148px;
+  flex: 0 0 148px;
+}
+.resort-page .resort-listing-copy,
+.activity-page .resort-listing-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  gap: 7px;
+  padding: 12px;
+}
+.resort-page .resort-listing-copy h3,
+.activity-page .resort-listing-copy h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.resort-page .resort-listing-copy p,
+.activity-page .resort-listing-copy p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  -webkit-line-clamp: 2;
+}
+.resort-page .resort-listing-location,
+.activity-page .resort-listing-location {
+  font-size: 10px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.resort-page .resort-google-rating,
+.activity-page .resort-google-rating {
+  font-size: 11px;
+}
+.resort-page .resort-amenities {
+  gap: 5px;
+  margin-top: 0;
+}
+.resort-page .resort-amenities span {
+  padding: 4px 7px;
+  font-size: 9px;
+}
+.resort-page .resort-unit-summary,
+.activity-page .resort-unit-summary {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 11px;
+}
+.resort-page .resort-card-actions {
+  display: grid;
+  gap: 7px;
+  margin-top: 0;
+  padding: 0 12px 12px;
+}
+.resort-page .resort-card-links {
+  font-size: 11px;
+}
+.resort-page .resort-listing-gallery {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 6px 10px 0;
+}
+.resort-page .resort-listing-gallery button {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 34px;
+}
+.resort-page .resort-listing-video {
+  width: calc(100% - 20px);
+  max-height: 100px;
+  margin: 7px 10px 0;
+  border-radius: 9px;
+}
+.activity-page .activity-detail-list {
+  gap: 5px;
+  margin: 2px 0;
+  font-size: 10px;
+  line-height: 1.35;
+}
+.activity-page .activity-detail-list span {
+  gap: 6px;
+}
+.activity-page .activity-detail-list b {
+  min-width: 48px;
+}
+.activity-page .activity-video-link {
+  margin: 0;
+  font-size: 11px;
+}
+.activity-page .activity-card .new-btn {
+  width: 100%;
+  min-height: 38px;
+  justify-content: center;
+  margin-top: 8px;
+  padding: 8px 10px;
+  font-size: 11px;
+}
+@media (max-width: 980px) {
+  .property-page .property-listings-grid,
+  .resort-page .resort-listing-grid,
+  .activity-page .activity-listing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .property-page .property-listings-grid,
+  .resort-page .resort-listing-grid,
+  .activity-page .activity-listing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .property-page .property-listing-card .property-gallery,
+  .resort-page .resort-listing-image,
+  .activity-page .resort-listing-image {
+    height: 116px;
+    flex-basis: 116px;
+  }
+  .property-page .property-listing-card > b {
+    margin: 8px 9px 3px;
+    font-size: 13px;
+  }
+  .property-page .property-listing-card > small,
+  .property-page .property-listing-card > strong {
+    margin-left: 9px;
+    margin-right: 9px;
+  }
+  .property-page .property-listing-card > strong {
+    font-size: 14px;
+  }
+  .property-page .property-listing-card .property-card-actions {
+    grid-template-columns: 1fr;
+    margin-left: 9px;
+    margin-right: 9px;
+    gap: 6px;
+  }
+  .property-page .property-listing-card .property-card-actions .new-btn {
+    min-height: 34px;
+    font-size: 10px;
+  }
+  .property-page .property-listing-card .property-card-details {
+    margin-left: 9px;
+    margin-right: 9px;
+  }
+  .resort-page .resort-listing-copy,
+  .activity-page .resort-listing-copy {
+    gap: 5px;
+    padding: 9px;
+  }
+  .resort-page .resort-listing-copy h3,
+  .activity-page .resort-listing-copy h3 {
+    font-size: 13px;
+  }
+  .resort-page .resort-listing-copy p,
+  .activity-page .resort-listing-copy p {
+    font-size: 10px;
+    -webkit-line-clamp: 2;
+  }
+  .resort-page .resort-card-actions {
+    padding: 0 9px 9px;
+  }
+  .resort-page .resort-card-actions .new-btn,
+  .activity-page .activity-card .new-btn {
+    min-height: 34px;
+    padding: 7px 8px;
+    font-size: 10px;
+  }
+  .resort-page .resort-listing-gallery {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+@media (max-width: 360px) {
+  .property-page .property-listings-grid,
+  .resort-page .resort-listing-grid,
+  .activity-page .activity-listing-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Reconciled admin section dialog styles from PR #227. */
+
+
+/* Admin workspace sections open as focused, scrollable dialogs. */
+.admin-workspace-layout { align-items: start; }
+.admin-workspace-content-modal {
+  position: fixed;
+  z-index: 1200;
+  inset: 5vh max(16px, calc((100vw - 1120px) / 2));
+  width: auto;
+  max-width: 1120px;
+  max-height: 90vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  border: 1px solid var(--line, #dce4ec);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  box-shadow: 0 0 0 100vmax rgba(10, 25, 45, .58), 0 24px 80px rgba(10, 25, 45, .28);
+  animation: adminSectionDialogIn .18s ease-out;
+}
+.admin-section-modal-heading {
+  position: sticky;
+  z-index: 5;
+  top: -20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: -20px -20px 18px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--line, #dce4ec);
+  border-radius: 18px 18px 0 0;
+  background: var(--surface, #fff);
+}
+.admin-section-modal-heading>div { min-width: 0; }
+.admin-section-modal-heading>div>span {
+  color: #2563a6;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.admin-section-modal-heading h2 {
+  margin: 3px 0 0;
+  color: var(--ink, #172b45);
+  font-size: clamp(18px, 2.4vw, 23px);
+  line-height: 1.25;
+}
+.admin-section-modal-close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid var(--line, #dce4ec);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  color: var(--ink, #172b45);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin-section-modal-close:first-letter { font-size: 20px; }
+.admin-workspace-content-modal .dashboard-panel { margin-bottom: 14px; }
+.admin-workspace-content-modal .admin-data-table-wrap { max-width: 100%; }
+@keyframes adminSectionDialogIn {
+  from { opacity: 0; transform: translateY(10px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 640px) {
+  .admin-workspace-content-modal {
+    inset: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+    max-height: none;
+    padding: 13px;
+    border-radius: 15px;
+  }
+  .admin-section-modal-heading {
+    top: -13px;
+    margin: -13px -13px 13px;
+    padding: 12px 13px;
+    border-radius: 15px 15px 0 0;
+  }
+  .admin-section-modal-close { min-height: 36px; padding: 6px 9px; }
+}
