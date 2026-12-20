@@ -30,7 +30,7 @@ jobs:
           cache-dependency-path: Sahayak.Frontend/package-lock.json
       - name: Install dependencies
         working-directory: Sahayak.Frontend
-        run: npm ci
+        run: npm install --no-audit --no-fund
       - name: Build
         working-directory: Sahayak.Frontend
         env:
