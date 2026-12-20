@@ -4105,3 +4105,112 @@ footer {
     flex: 0 1 auto;
   }
 }
+
+
+/* Header alignment v2: keep every header control on one consistent axis. */
+.nav {
+  display: flex;
+  align-items: center;
+}
+.nav > .brand {
+  align-self: center;
+  min-width: max-content;
+}
+.nav > .controls {
+  display: flex;
+  align-items: center;
+  align-self: center;
+}
+.controls > .nav-links {
+  display: flex;
+  align-items: center;
+}
+.controls > .nav-links > .navlink,
+.controls > .nav-links > .nav-profile-wrap,
+.controls > .location-picker,
+.controls > .language-picker,
+.controls > .hamburger {
+  align-self: center;
+}
+.controls > .nav-links > .navlink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.controls > .nav-links:not(.open) .nav-profile-wrap {
+  display: flex;
+  align-items: center;
+}
+.controls > .location-picker,
+.controls > .language-picker {
+  display: flex;
+  align-items: center;
+}
+.location-trigger,
+.account-menu-trigger,
+.language-picker select {
+  box-sizing: border-box;
+  min-height: 40px;
+}
+.account-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (min-width: 721px) {
+  .nav {
+    flex-wrap: nowrap;
+  }
+  .nav > .controls {
+    flex-wrap: nowrap;
+    min-height: 44px;
+  }
+  .controls > .nav-links {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+  }
+  .controls > .nav-links.open {
+    position: static;
+    flex-direction: row;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .controls > .nav-links.open .nav-profile-wrap {
+    width: auto;
+    margin-top: 0;
+  }
+}
+@media (max-width: 720px) {
+  .nav {
+    align-items: center;
+  }
+  .nav > .brand,
+  .nav > .controls {
+    align-self: center;
+  }
+  .controls > .hamburger,
+  .controls > .language-picker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    flex-shrink: 0;
+  }
+  .controls > .nav-links.open {
+    align-items: stretch;
+  }
+  .controls > .nav-links.open > .navlink,
+  .controls > .nav-links.open > .nav-profile-wrap {
+    align-self: stretch;
+  }
+  .controls > .nav-links.open > .navlink {
+    justify-content: flex-start;
+    min-height: 44px;
+    text-align: left;
+  }
+}
