@@ -224,7 +224,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
             : <button type="button" className="new-btn new-btn-ghost" onClick={back}>← {kn ? 'ಹಿಂದೆ' : 'Back'}</button>}
           {step < 3
             ? <button type="button" className="new-btn new-btn-primary" onClick={next}>{kn ? 'ಮುಂದುವರಿಸಿ' : 'Continue'} →</button>
-            : <button type="submit" className="new-btn new-btn-primary" disabled={saving}>{saving ? (kn ? 'ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ…' : 'Sending…') : (kn ? 'ವಿನಂತಿ ಸಲ್ಲಿಸಿ' : 'Confirm request')} →</button>}
+            : <button type="submit" className="new-btn new-btn-primary" disabled={saving} aria-busy={saving}>{saving ? (kn ? 'ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ…' : 'Sending…') : (kn ? 'ವಿನಂತಿ ಸಲ್ಲಿಸಿ' : 'Confirm request')} →</button>}
         </div>
       </form>
     </div>

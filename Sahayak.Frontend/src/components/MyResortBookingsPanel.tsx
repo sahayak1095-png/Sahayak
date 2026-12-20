@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { resortBookingsAPI, type ResortBooking, type ResortPaymentSettings } from '../services/api'
 import BookingTimeline from './BookingTimeline'
+import LoadingSkeleton from './LoadingSkeleton'
 
 const money = (value: number) => '₹' + value.toLocaleString('en-IN', { maximumFractionDigits: 2 })
 const date = (value: string) => new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -56,10 +57,10 @@ export default function MyResortBookingsPanel() {
   }
 
   return <section className="customer-bookings-panel resort-my-bookings" id="my-resort-bookings">
-    <div className="customer-bookings-heading"><div><span className="customer-section-kicker">YOUR STAYS</span><h3>My resort bookings</h3><p>See your stay details, payment status and confirmation here. This section refreshes automatically.</p></div><button type="button" className="customer-refresh-button" onClick={() => void load()}>↻ Refresh</button></div>
+    <div className="customer-bookings-heading"><div><span className="customer-section-kicker">YOUR STAYS</span><h3>My resort bookings</h3><p>See your stay details, payment status and confirmation here. This section refreshes automatically.</p></div><button type="button" className="customer-refresh-button" onClick={() => void load()} disabled={loading} aria-busy={loading}>↻ Refresh</button></div>
     {error && <div className="dashboard-alert" role="alert">{error}</div>}
     {notice && <div className="dashboard-success" role="status" aria-live="polite">{notice}</div>}
-    {loading ? <div className="dashboard-empty">Loading your stay bookings…</div> : rows.length ? <div className="resort-my-bookings-list">
+    {loading ? <LoadingSkeleton rows={3} card /> : rows.length ? <div className="resort-my-bookings-list">
       {rows.map(row => {
         const canPay = ['Awaiting Payment', 'Payment Rejected'].includes(row.bookingStatus)
         const canCancel = row.bookingStatus === 'Awaiting Payment' && !row.upiTransactionReference
@@ -93,9 +94,9 @@ export default function MyResortBookingsPanel() {
             {payment?.qrImageUrl ? <img className="resort-payment-qr" src={payment.qrImageUrl} alt="Saha-yak UPI QR code" /> : <div className="dashboard-alert">Payment QR is not configured yet. Please contact Saha-yak.</div>}
             {payment?.upiId && <p><b>UPI ID:</b> {payment.upiId} · <b>Payee:</b> {payment.payeeName}</p>}
             <label>UPI transaction reference<input aria-label={'UPI reference for ' + row.referenceId} placeholder="Enter the UPI reference from your payment app" minLength={6} maxLength={100} pattern="[A-Za-z0-9-]{6,100}" value={references[row.id] || ''} onChange={event => setReferences(value => ({ ...value, [row.id]: event.target.value }))} /></label>
-            <button type="button" className="new-btn new-btn-primary" disabled={busyId === row.id || !(references[row.id] || '').trim() || !payment?.qrImageUrl} onClick={() => void submitPayment(row)}>{busyId === row.id ? 'Submitting…' : row.paymentStatus === 'Payment Rejected' ? 'Resubmit payment for verification' : 'I have paid – submit for verification'}</button>
+            <button type="button" className="new-btn new-btn-primary" disabled={busyId === row.id || !(references[row.id] || '').trim() || !payment?.qrImageUrl} aria-busy={busyId === row.id} onClick={() => void submitPayment(row)}>{busyId === row.id ? 'Submitting…' : row.paymentStatus === 'Payment Rejected' ? 'Resubmit payment for verification' : 'I have paid – submit for verification'}</button>
           </div>}
-          {canCancel && <button type="button" className="new-btn new-btn-secondary" disabled={busyId === row.id} onClick={() => void cancel(row)}>Cancel booking</button>}
+          {canCancel && <button type="button" className="new-btn new-btn-secondary" disabled={busyId === row.id} aria-busy={busyId === row.id} onClick={() => void cancel(row)}>Cancel booking</button>}
         </article>
       })}
     </div> : <div className="dashboard-empty">You have no resort bookings yet. Browse Stays, choose a property and select View booking options to make a booking.</div>}

@@ -80,7 +80,7 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
         <label>Estimated budget (₹)<input name="budget" type="number" min="1" max="100000000" placeholder="Optional" /></label>
         <label className="events-form-wide">Requirements / details<textarea name="details" required rows={4} maxLength={2000} placeholder="Tell us about the venue, theme, shoot requirements, package or other details…" /></label>
         <div className="events-form-wide events-payment-note"><b>Note</b><p>Submitting this enquiry does not confirm your booking. Our team will contact you after checking availability.</p></div>
-        <div className="events-form-wide"><button className="new-btn new-btn-primary" type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Submit event enquiry'} <span>→</span></button></div>
+        <div className="events-form-wide"><button className="new-btn new-btn-primary" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'Submitting…' : 'Submit event enquiry'} <span>→</span></button></div>
       </form>
       </section>
     </Dialog>
