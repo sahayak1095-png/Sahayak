@@ -5,7 +5,7 @@
   --audit-focus: rgba(29, 114, 104, .24);
   --audit-danger: #b42318;
   --audit-danger-bg: #fff1f0;
-  --audit-muted: #52615b;
+  --audit-muted: #525a61;
 }
 
 /* Grid/flex children must be allowed to shrink instead of pushing the viewport wider. */
@@ -45,20 +45,20 @@
   select, textarea) {
   min-width: 0;
   max-width: 100%;
-  border: 1px solid #b8c9c1;
+  border: 1px solid #b8c1c9;
   border-radius: 10px;
   background-color: #fff;
-  color: #17231e;
+  color: #171d23;
   caret-color: #0f6b5c;
 }
 
 :where(input, select, textarea)::placeholder {
-  color: #68766f;
+  color: #686f76;
   opacity: 1;
 }
 
 :where(input, select, textarea):hover:not(:disabled):not([aria-invalid="true"]) {
-  border-color: #78998a;
+  border-color: #788999;
 }
 
 :where(input, select, textarea):focus-visible,
@@ -203,7 +203,7 @@
   .dashboard-table-wrap, .table-container, .overflow-table,
   .resort-type-filters, .category-menu, .service-header-row) {
   scrollbar-width: thin;
-  scrollbar-color: #91aaa0 #edf2ef;
+  scrollbar-color: #919eaa #edf0f2;
 }
 :where(.table-responsive, .table-wrap, .data-table-wrap,
   .dashboard-table-wrap, .table-container, .overflow-table,
@@ -216,20 +216,20 @@
   .dashboard-table-wrap, .table-container, .overflow-table,
   .resort-type-filters, .category-menu, .service-header-row)::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: #91aaa0;
+  background: #919eaa;
 }
 :where(.table-responsive, .table-wrap, .data-table-wrap,
   .dashboard-table-wrap, .table-container, .overflow-table,
   .resort-type-filters, .category-menu, .service-header-row)::-webkit-scrollbar-track {
   border-radius: 999px;
-  background: #edf2ef;
+  background: #edf0f2;
 }
 
 
 /* Reusable popup form shell for all form entry points. */
 .sahayak-modal-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:20px;background:rgba(9,24,20,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.sahayak-modal{position:relative;width:min(720px,calc(100vw - 40px));max-width:100%;max-height:min(88dvh,900px);overflow:auto;overscroll-behavior:contain;padding:clamp(18px,3vw,30px);border:1px solid rgba(15,61,57,.2);border-radius:20px;background:#fff;color:#17231e;box-shadow:0 24px 80px rgba(0,0,0,.28);text-align:left}
-.sahayak-modal-close{position:sticky;top:0;float:right;z-index:2;display:inline-grid;place-items:center;width:40px;height:40px;margin:-8px -8px 4px 12px;border:1px solid #c8d5ce;border-radius:50%;background:#f5f8f6;color:#163b33;font-size:26px;line-height:1;cursor:pointer}
+.sahayak-modal{position:relative;width:min(720px,calc(100vw - 40px));max-width:100%;max-height:min(88dvh,900px);overflow:auto;overscroll-behavior:contain;padding:clamp(18px,3vw,30px);border:1px solid rgba(15,61,57,.2);border-radius:20px;background:#fff;color:#171d23;box-shadow:0 24px 80px rgba(0,0,0,.28);text-align:left}
+.sahayak-modal-close{position:sticky;top:0;float:right;z-index:2;display:inline-grid;place-items:center;width:40px;height:40px;margin:-8px -8px 4px 12px;border:1px solid #c8cfd5;border-radius:50%;background:#f5f7f8;color:#16293b;font-size:26px;line-height:1;cursor:pointer}
 .sahayak-modal :where(h1,h2,h3,h4){max-width:calc(100% - 44px);line-height:1.25;overflow-wrap:anywhere}
 .sahayak-modal :where(form,label){min-width:0}
 .sahayak-modal :where(input,select,textarea){width:100%;min-height:44px}
@@ -251,13 +251,13 @@ body:has(.sahayak-modal-backdrop){overflow:hidden}
 
 
 /* Modern interaction polish: visible keyboard focus, clear field states and dialog actions. */
-:where(button,a,input,select,textarea,[role="button"]):focus-visible{outline:3px solid #16866b;outline-offset:3px}
+:where(button,a,input,select,textarea,[role="button"]):focus-visible{outline:3px solid #164e86;outline-offset:3px}
 .sahayak-modal{isolation:isolate}
-.sahayak-modal :where(input,select,textarea){box-sizing:border-box;border:1px solid #b9c9c0;border-radius:10px;padding:10px 12px;background:#fff;color:#17231e;transition:border-color .16s ease,box-shadow .16s ease}
-.sahayak-modal :where(input,select,textarea):focus{border-color:#16866b;box-shadow:0 0 0 3px rgba(22,134,107,.13);outline:0}
-.sahayak-modal :where(input,select,textarea):disabled{background:#eef2ef;color:#64736c;cursor:not-allowed}
+.sahayak-modal :where(input,select,textarea){box-sizing:border-box;border:1px solid #b9c1c9;border-radius:10px;padding:10px 12px;background:#fff;color:#171d23;transition:border-color .16s ease,box-shadow .16s ease}
+.sahayak-modal :where(input,select,textarea):focus{border-color:#164e86;box-shadow:0 0 0 3px rgba(22,134,107,.13);outline:0}
+.sahayak-modal :where(input,select,textarea):disabled{background:#eef0f2;color:#646c73;cursor:not-allowed}
 .sahayak-modal :where(button[type="submit"],.new-btn-primary){font-weight:650;letter-spacing:.01em}
-.sahayak-modal .resort-booking-summary{display:grid;gap:8px;margin:16px 0;padding:14px;border:1px solid #d6e4dc;border-radius:14px;background:#f5faf7}
+.sahayak-modal .resort-booking-summary{display:grid;gap:8px;margin:16px 0;padding:14px;border:1px solid #d6dde4;border-radius:14px;background:#f5f8fa}
 .sahayak-modal .resort-enquiry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .sahayak-modal .resort-enquiry-grid>label{min-width:0}
 @media(max-width:560px){.sahayak-modal .resort-enquiry-grid{grid-template-columns:minmax(0,1fr)}.sahayak-modal .form-actions :where(button),.sahayak-modal :where(form>button[type="submit"]){width:100%}}
