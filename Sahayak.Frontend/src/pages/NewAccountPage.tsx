@@ -129,7 +129,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const [step, setStep] = useState(0)
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
-  const [name, setName] = useState('')
+  const [name, setName] = useState(() => localStorage.getItem('sahayak-guest-name') || '')
   const [roles, setRoles] = useState<RoleKey[]>([])
   const [error, setError] = useState('')
   const [isBusy, setIsBusy] = useState(false)
