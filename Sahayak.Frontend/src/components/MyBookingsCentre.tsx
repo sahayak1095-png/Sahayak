@@ -60,7 +60,8 @@ export default function MyBookingsCentre() {
       requestsAPI.getMine(),
       resortBookingsAPI.getMine(),
       activitiesAPI.getMine(),
-      dashboardAPI.getMyPropertyVisits()
+      dashboardAPI.getMyPropertyVisits(),
+      resortsAPI.browse()
     ])
     const labels = ['Service bookings', 'Resort bookings', 'Activity bookings', 'Property visits', 'Resort directory']
     const failures = results.flatMap((result, index) => result.status === 'rejected' ? [labels[index] + ': ' + (result.reason instanceof Error ? result.reason.message : 'Unable to load')] : [])
@@ -68,7 +69,8 @@ export default function MyBookingsCentre() {
     const resorts = results[1].status === 'fulfilled' ? results[1].value as ResortBooking[] : []
     const activities = results[2].status === 'fulfilled' ? results[2].value as ActivityBooking[] : []
     const visits = results[3].status === 'fulfilled' ? results[3].value as DashboardPropertyActivity[] : []
-    setRows(toRecords(services, resorts, activities, visits).sort((a, b) => new Date(b.updatedAt || b.date).getTime() - new Date(a.updatedAt || a.date).getTime()))
+    const directory = results[4].status === 'fulfilled' ? results[4].value as ResortListing[] : []
+    setRows(toRecords(services, resorts, activities, visits, directory).sort((a, b) => new Date(b.updatedAt || b.date).getTime() - new Date(a.updatedAt || a.date).getTime()))
     setErrors(failures)
     setLoading(false); setRefreshing(false)
   }, [])
