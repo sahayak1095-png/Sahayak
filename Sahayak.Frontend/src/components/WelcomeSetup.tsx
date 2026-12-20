@@ -27,6 +27,7 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
     }
     localStorage.setItem('sahayak-guest-name', cleanName)
     localStorage.setItem('sahayak-welcome-complete', 'true')
+    window.dispatchEvent(new Event('sahayak-welcome-complete'))
     onLocationChange(cleanLocation)
     setOpen(false)
   }
