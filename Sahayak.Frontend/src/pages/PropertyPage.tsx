@@ -177,14 +177,14 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
         </>}
         <Dialog open={!!mapListing} title={mapListing ? 'Property location preview' : 'Property location'} onClose={() => setMapListing(null)} className="property-map-dialog">
           {mapListing && (() => {
-            const mapPlace = [mapListing.address, mapListing.locality, mapListing.city, mapListing.pinCode].filter(Boolean).join(', ')
+            // Keep public previews approximate; the exact owner address is only
+            // linked from My Bookings after the property visit is confirmed.
+            const mapPlace = [mapListing.locality, mapListing.city].filter(Boolean).join(', ')
             const mapSearch = encodeURIComponent(mapPlace || mapListing.title)
-            const directionsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + mapSearch
             return <div className="property-map-dialog-content">
               <div><span className="new-eyebrow">PROPERTY LOCATION</span><h3>{mapListing.title}</h3><p>{mapPlace || 'The owner has not provided a location yet.'}</p></div>
-              {mapPlace ? <iframe title={'Map preview for ' + mapListing.title} src={'https://maps.google.com/maps?q=' + mapSearch + '&output=embed'} loading="lazy" referrerPolicy="no-referrer-when-downgrade" /> : <div className="property-map-unavailable">Location details are not available for this listing yet.</div>}
-              {mapPlace && <a className="new-btn new-btn-primary" href={directionsUrl} target="_blank" rel="noreferrer">Get directions <VisualIcon name="arrow" size={15} /></a>}
-              {!mapListing.address && mapPlace && <small className="property-map-disclaimer">This is an approximate preview using the listed locality and city, not an exact property pin.</small>}
+              {mapPlace ? <iframe title={'Approximate map preview for ' + mapListing.title} src={'https://maps.google.com/maps?q=' + mapSearch + '&output=embed'} loading="lazy" referrerPolicy="no-referrer-when-downgrade" /> : <div className="property-map-unavailable">Location details are not available for this listing yet.</div>}
+              {mapPlace && <small className="property-map-disclaimer">Approximate area preview only. Exact property directions become available in My Bookings after your visit is confirmed.</small>}
             </div>
           })()}
         </Dialog>
