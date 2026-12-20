@@ -28,13 +28,11 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [providerAvailable, setProviderAvailable] = useState(true)
   const [refreshingProviderJobs, setRefreshingProviderJobs] = useState(false)
   const [busyJobId, setBusyJobId] = useState<number | null>(null)
-  const [refreshingRequests, setRefreshingRequests] = useState(false)
   const [propertyEnquiries, setPropertyEnquiries] = useState<DashboardPropertyActivity[]>([])
   const [propertyVisits, setPropertyVisits] = useState<DashboardPropertyActivity[]>([])
   const [providerVerification, setProviderVerification] = useState('Pending')
   const [providerStatus, setProviderStatus] = useState('Active')
   const [activeRole, setActiveRole] = useState<Role | ''>(() => localStorage.getItem('sahayak-active-role') as Role | '' || '')
-  const [customerFilter, setCustomerFilter] = useState<'All' | 'Active' | 'Completed' | 'Cancelled'>('All')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -146,16 +144,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   }, [profile, activeRole])
 
   const roles = useMemo(() => (profile?.roles || []).filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller', 'Agent'].includes(role)), [profile])
-  const customerBookings = useMemo(() => serviceRequests.filter(item => {
-    if (customerFilter === 'All') return true
-    if (customerFilter === 'Active') return !['Completed', 'Cancelled'].includes(item.status)
-    return item.status === customerFilter
-  }), [serviceRequests, customerFilter])
-  const customerActiveCount = serviceRequests.filter(item => !['Completed', 'Cancelled'].includes(item.status)).length
-  const customerCompletedCount = serviceRequests.filter(item => item.status === 'Completed').length
   useEffect(() => { if (message) showToast(message, 'success') }, [message])
   const refreshServiceRequests = async () => {
-    setRefreshingRequests(true)
     setError('')
     try {
       const rows = await requestsAPI.getMine()
@@ -163,7 +153,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to refresh your bookings.')
     } finally {
-      setRefreshingRequests(false)
     }
   }
 
