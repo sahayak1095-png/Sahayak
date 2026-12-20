@@ -185,6 +185,11 @@ const reverseGeocode = async (latitude: number, longitude: number): Promise<{ ad
 
 export default function Navigation({ currentPage, onPageChange, selectedLocation, onLocationChange }: NavigationProps) {
   const { lang, setLang, t } = useLanguage()
+  const [contactOpen, setContactOpen] = useState(false)
+  const [feedbackName, setFeedbackName] = useState('')
+  const [feedbackPhone, setFeedbackPhone] = useState('')
+  const [feedbackTopic, setFeedbackTopic] = useState('General feedback')
+  const [feedbackMessage, setFeedbackMessage] = useState('')
   const [navOpen, setNavOpen] = useState(false)
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const accountMenuRef = useRef<HTMLDivElement>(null)
@@ -788,6 +793,20 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             <small className="location-coverage">{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಎಲ್ಲಿಂದಲಾದರೂ ಆಯ್ಕೆಮಾಡಬಹುದು. ಸೇವೆ ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಪ್ರದೇಶವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'You can select a location anywhere. Service and property availability depends on the area.'}</small>
           </div> : null
 
+  const submitFeedback = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const message = [
+      'Saha-yak feedback',
+      'Name: ' + feedbackName.trim(),
+      feedbackPhone.trim() ? 'Phone: ' + feedbackPhone.trim() : '',
+      'Topic: ' + feedbackTopic,
+      'Message: ' + feedbackMessage.trim()
+    ].filter(Boolean).join('\n')
+    window.open('https://wa.me/918884721366?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer')
+    setContactOpen(false)
+    setFeedbackMessage('')
+  }
+
   return (
     <>
     <div className="nav">
@@ -908,8 +927,35 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             <small className="location-coverage">{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಎಲ್ಲಿಂದಲಾದರೂ ಆಯ್ಕೆಮಾಡಬಹುದು. ಸೇವೆ ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಪ್ರದೇಶವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'You can select a location anywhere. Service and property availability depends on the area.'}</small>
           </div>}
         </div>
+        <button type="button" className="nav-contact-button" onClick={() => setContactOpen(true)}>
+          <span aria-hidden="true">✉</span><span>{lang === 'kn' ? 'ಸಂಪರ್ಕಿಸಿ' : 'Contact Us'}</span>
+        </button>
       </div>
     </div>
+    {contactOpen && createPortal(
+      <div className="sahayak-contact-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setContactOpen(false) }}>
+        <section className="sahayak-contact-dialog" role="dialog" aria-modal="true" aria-labelledby="sahayak-contact-title">
+          <button type="button" className="sahayak-contact-close" aria-label={lang === 'kn' ? 'ಮುಚ್ಚಿ' : 'Close'} onClick={() => setContactOpen(false)}>×</button>
+          <p className="sahayak-contact-eyebrow">{lang === 'kn' ? 'ನಾವು ಸಹಾಯ ಮಾಡಲು ಇಲ್ಲಿದ್ದೇವೆ' : 'WE ARE HERE TO HELP'}</p>
+          <h2 id="sahayak-contact-title">{lang === 'kn' ? 'Saha-yak ಅನ್ನು ಸಂಪರ್ಕಿಸಿ' : 'Contact Saha-yak'}</h2>
+          <p className="sahayak-contact-intro">{lang === 'kn' ? 'ಸೇವೆಗಳು, ಆಸ್ತಿ, ರೆಸಾರ್ಟ್ ಬುಕ್ಕಿಂಗ್‌ಗಳು ಅಥವಾ ಚಟುವಟಿಕೆಗಳ ಕುರಿತು ಸಹಾಯ ಬೇಕೇ? ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಅಭಿಪ್ರಾಯ ಹಂಚಿಕೊಳ್ಳಿ.' : 'Need help with services, properties, resort bookings or activities? Reach our team or share your feedback.'}</p>
+          <div className="sahayak-contact-methods">
+            <a href="tel:+918884721366"><span aria-hidden="true">☎</span><span><small>{lang === 'kn' ? 'ಕರೆ ಮಾಡಿ' : 'Call us'}</small><strong>8884721366</strong></span></a>
+            <a href="https://wa.me/918884721366" target="_blank" rel="noreferrer"><span aria-hidden="true">◉</span><span><small>WhatsApp</small><strong>{lang === 'kn' ? 'ಚಾಟ್ ಪ್ರಾರಂಭಿಸಿ' : 'Start a chat'}</strong></span></a>
+          </div>
+          <div className="sahayak-contact-divider"><span>{lang === 'kn' ? 'ಅಥವಾ ಪ್ರತಿಕ್ರಿಯೆ ಕಳುಹಿಸಿ' : 'OR SEND FEEDBACK'}</span></div>
+          <form className="sahayak-feedback-form" onSubmit={submitFeedback}>
+            <label>{lang === 'kn' ? 'ನಿಮ್ಮ ಹೆಸರು' : 'Your name'}<input value={feedbackName} onChange={event => setFeedbackName(event.target.value)} placeholder={lang === 'kn' ? 'ಹೆಸರು' : 'Enter your name'} required maxLength={80} /></label>
+            <label>{lang === 'kn' ? 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)' : 'Mobile number (optional)'}<input type="tel" value={feedbackPhone} onChange={event => setFeedbackPhone(event.target.value)} placeholder="Your phone number" maxLength={20} /></label>
+            <label>{lang === 'kn' ? 'ವಿಷಯ' : 'Feedback topic'}<select value={feedbackTopic} onChange={event => setFeedbackTopic(event.target.value)}><option>General feedback</option><option>Booking support</option><option>Property enquiry</option><option>Resort or activity</option><option>Website issue</option><option>Suggestion</option></select></label>
+            <label>{lang === 'kn' ? 'ನಿಮ್ಮ ಸಂದೇಶ' : 'Your feedback'}<textarea value={feedbackMessage} onChange={event => setFeedbackMessage(event.target.value)} placeholder={lang === 'kn' ? 'ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ಇಲ್ಲಿ ಬರೆಯಿರಿ…' : 'Tell us how we can improve…'} rows={4} required maxLength={1500} /></label>
+            <button type="submit" className="sahayak-feedback-submit">{lang === 'kn' ? 'WhatsApp ಮೂಲಕ ಕಳುಹಿಸಿ' : 'Send feedback on WhatsApp'} <span aria-hidden="true">→</span></button>
+          </form>
+          <small className="sahayak-contact-note">{lang === 'kn' ? 'ನಿಮ್ಮ ಸಂದೇಶವನ್ನು WhatsApp ನಲ್ಲಿ ತೆರೆಯಲಾಗುತ್ತದೆ; ಕಳುಹಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಬಹುದು.' : 'Your feedback opens in WhatsApp so you can review it before sending.'}</small>
+        </section>
+      </div>,
+      document.body
+    )}
     {isMobileViewport && locationPanel && createPortal(locationPanel, document.body)}
     {isMobileViewport && createPortal(
       <nav className="sy-mobile-tabbar" aria-label={lang === 'kn' ? 'ಕೆಳಗಿನ ನ್ಯಾವಿಗೇಶನ್' : 'Quick navigation'}>
