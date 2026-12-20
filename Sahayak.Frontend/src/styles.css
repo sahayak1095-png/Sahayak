@@ -2,9 +2,9 @@
   --bg: #F7F5EF;
   --surface: #FFFFFF;
   --glass: rgba(255, 255, 255, 0.62);
-  --ink: #161A18;
-  --ink-soft: #5B655F;
-  --ink-faint: #626D67;
+  --ink: #16181a;
+  --ink-soft: #5b6065;
+  --ink-faint: #62686d;
   --teal: #0F3D39;
   --teal-bright: #1D7268;
   --marigold: #F2A93B;
@@ -430,7 +430,7 @@ h3,
   background: radial-gradient(circle at top left, rgba(242, 169, 59, 0.16), transparent 24%),
     radial-gradient(circle at 12% 40%, rgba(29, 114, 104, 0.16), transparent 28%),
     radial-gradient(circle at 92% 14%, rgba(239, 111, 83, 0.16), transparent 26%),
-    linear-gradient(140deg, #fbf7f0 0%, #eef1eb 44%, #ffffff 100%);
+    linear-gradient(140deg, #fbf7f0 0%, #ebeef1 44%, #ffffff 100%);
 }
 
 .hero h1 {
@@ -1143,7 +1143,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #60e6a7;
+  background: #60a3e6;
 }
 
 .hero-panel .panel-body {
@@ -1336,7 +1336,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #5FD3A0;
+  background: #5f99d3;
   display: inline-block;
   margin-right: 6px;
   animation: pulse 1.6s ease-in-out infinite;
@@ -1792,7 +1792,7 @@ footer, .contentinfo { text-align: center; padding: 48px 0 80px; color: var(--in
   transform: translateY(-5px);
   box-shadow: var(--shadow-tight);
   border-color: var(--teal-bright);
-  background: linear-gradient(180deg, #f7faf8, #f0faf6);
+  background: linear-gradient(180deg, #f7f9fa, #f0f5fa);
 }
 
 .cat-card.active {
@@ -2894,7 +2894,7 @@ footer {
 .services-redesigned { }
 
 .services-hero {
-  background: linear-gradient(135deg, #fbf7f0 0%, #eef1eb 50%, #ffffff 100%);
+  background: linear-gradient(135deg, #fbf7f0 0%, #ebeef1 50%, #ffffff 100%);
   padding: 48px 28px;
   margin-bottom: 24px;
 }
@@ -2969,7 +2969,7 @@ footer {
   background:
     radial-gradient(circle at 12% 10%, rgba(242,169,59,.18), transparent 25%),
     radial-gradient(circle at 90% 80%, rgba(29,114,104,.15), transparent 28%),
-    linear-gradient(135deg, #fbf8f1 0%, #edf2ed 55%, #fff 100%);
+    linear-gradient(135deg, #fbf8f1 0%, #edf0f2 55%, #fff 100%);
 }
 .account-hero-glow {
   position: absolute; width: 520px; height: 520px; border-radius: 50%;
@@ -3000,7 +3000,7 @@ footer {
   border-radius: 26px; padding: 30px; box-shadow: 0 28px 80px rgba(15,61,57,.12);
 }
 .account-progress-head { display: flex; justify-content: space-between; color: var(--ink-faint); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
-.account-progress { height: 5px; background: #edf0eb; border-radius: 99px; overflow: hidden; margin: 11px 0 30px; }
+.account-progress { height: 5px; background: #ebeef0; border-radius: 99px; overflow: hidden; margin: 11px 0 30px; }
 .account-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--teal-bright), var(--marigold)); transition: width .25s ease; }
 .account-step-icon {
   display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px;
@@ -3011,14 +3011,14 @@ footer {
 .account-label { display: block; margin: 16px 0 7px; color: var(--ink); font-size: 12px; font-weight: 700; }
 .account-input, .account-phone-field {
   width: 100%; min-height: 49px; border: 1px solid rgba(15,61,57,.16); border-radius: 12px;
-  background: #fbfcfa; color: var(--ink); font: inherit; font-size: 14px; padding: 12px 14px;
+  background: #fafbfc; color: var(--ink); font: inherit; font-size: 14px; padding: 12px 14px;
   outline: none; transition: border-color .16s, box-shadow .16s;
 }
 .account-input:focus, .account-phone-field:focus-within { border-color: var(--teal-bright); box-shadow: 0 0 0 3px rgba(29,114,104,.09); }
 .account-phone-field { display: flex; align-items: center; gap: 12px; padding: 0 14px; }
 .account-phone-field > span { color: var(--teal); font-weight: 800; border-right: 1px solid var(--line); padding-right: 12px; }
 .account-phone-field input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; font: inherit; color: var(--ink); }
-.account-phone-field input::placeholder, .account-input::placeholder { color: #a0aaa4; }
+.account-phone-field input::placeholder, .account-input::placeholder { color: #a0a5aa; }
 .account-otp-input { max-width: 230px; letter-spacing: .32em; font-size: 20px; font-weight: 800; }
 .account-demo-note { margin-top: 16px; padding: 12px 14px; border-radius: 11px; background: #fff8e9; color: #86601d; font-size: 11px; line-height: 1.55; }
 .account-module-grid, .account-role-grid { display: grid; gap: 12px; }
@@ -3033,7 +3033,7 @@ footer {
 .account-choice-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .account-choice-copy strong { color: var(--teal); font-size: 14px; }
 .account-choice-copy small { color: var(--ink-soft); font-size: 11px; line-height: 1.5; }
-.account-choice-check { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; background: #f0f2ed; color: var(--teal); font-weight: 800; }
+.account-choice-check { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; background: #edf0f2; color: var(--teal); font-weight: 800; }
 .account-choice.is-selected .account-choice-check { background: var(--teal); color: #fff; }
 .account-selection-note { margin: 14px 0 0 !important; color: var(--teal) !important; font-weight: 700; }
 .account-role-group { margin-top: 22px; }
@@ -3095,7 +3095,7 @@ footer {
 
 /* Confirm detected/manual locations on an interactive map */
 .location-map-wrap { margin: 12px 0 14px; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 14px; background: #f3f5ef; }
-.location-map { width: 100%; height: 220px; z-index: 0; background: #e8eee8; }
+.location-map { width: 100%; height: 220px; z-index: 0; background: #e8ebee; }
 .location-map-wrap > small { display: block; padding: 9px 11px; color: var(--ink-soft); font-size: 11px; line-height: 1.45; }
 .sahayak-map-pin { background: transparent; border: 0; }
 .sahayak-map-pin span { display: block; width: 22px; height: 22px; margin: 4px; border: 4px solid #fff; border-radius: 50% 50% 50% 0; background: #1d7268; box-shadow: 0 2px 9px rgba(0,0,0,.35); transform: rotate(-45deg); }
@@ -3110,13 +3110,13 @@ footer {
 
 
 /* Public land-buyer enquiry */
-.land-buyer-cta{max-width:1160px;margin:34px auto 42px;padding:30px;display:grid;grid-template-columns:minmax(180px,.72fr) 1.6fr;gap:28px;align-items:center;border:1px solid rgba(242,169,59,.28);border-radius:24px;background:radial-gradient(circle at 10% 20%,rgba(242,169,59,.22),transparent 38%),linear-gradient(120deg,#103e39,#1b665d);color:#fff;box-shadow:0 18px 42px rgba(15,61,57,.15);overflow:hidden}.land-buyer-cta-art{min-height:170px;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f2c36e}.land-buyer-cta-art span{font-size:10px;letter-spacing:.2em;font-weight:800}.land-buyer-cta-copy .new-eyebrow{color:#f4cf83}.land-buyer-cta-copy h2{color:#fff;font-size:clamp(26px,3vw,38px);margin:8px 0}.land-buyer-cta-copy p{color:rgba(255,255,255,.78);max-width:62ch;margin:0 0 18px}.land-buyer-cta-copy .new-btn-primary{background:linear-gradient(120deg,#f2c36e,#ef9c55);color:#173f39}.land-buyer-modal-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(9,27,25,.68);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:16px;animation:landBuyerFade .18s ease}.land-buyer-modal{width:min(100%,680px);max-height:min(92vh,850px);overflow:auto;background:#fff;border-radius:22px;padding:24px;box-shadow:0 28px 90px rgba(0,0,0,.28);animation:landBuyerRise .22s ease}.land-buyer-modal-head{display:flex;justify-content:space-between;gap:18px;margin-bottom:18px}.land-buyer-modal-head h2{margin:6px 0 2px;font-size:26px}.land-buyer-modal-head p{margin:0;color:var(--ink-soft);font-size:13px}.land-buyer-close{width:38px;height:38px;flex:0 0 auto;border:1px solid var(--line);border-radius:50%;background:#f7f8f5;color:var(--teal);font-size:25px;line-height:1;cursor:pointer}.land-buyer-form{display:grid;gap:13px}.land-buyer-form label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--teal)}.land-buyer-form label small{font-weight:500;color:var(--ink-faint)}.land-buyer-form input,.land-buyer-form select,.land-buyer-form textarea{width:100%;min-width:0;border:1px solid #dce5df;border-radius:10px;padding:11px 12px;background:#fbfcfa;color:var(--ink);font:inherit;font-size:14px}.land-buyer-form textarea{resize:vertical}.land-buyer-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.land-buyer-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}.land-buyer-submit{width:100%;justify-content:center}.land-buyer-privacy{margin:0;text-align:center;font-size:11px;color:var(--ink-faint)}.land-buyer-error{margin:0;color:#b42318;font-size:13px}.land-buyer-success{padding:28px 12px;text-align:center}.land-buyer-success b{font-size:22px;color:var(--teal)}.land-buyer-success p{color:var(--ink-soft)}@keyframes landBuyerFade{from{opacity:0}to{opacity:1}}@keyframes landBuyerRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@media(max-width:720px){.land-buyer-cta{margin:24px 14px 32px;padding:20px;grid-template-columns:1fr;gap:16px}.land-buyer-cta-art{min-height:100px;flex-direction:row}.land-buyer-modal{padding:18px 15px;border-radius:18px}.land-buyer-form-grid{grid-template-columns:1fr}.land-buyer-modal-head h2{font-size:22px}}@media(prefers-reduced-motion:reduce){.land-buyer-modal-backdrop,.land-buyer-modal{animation:none}}
+.land-buyer-cta{max-width:1160px;margin:34px auto 42px;padding:30px;display:grid;grid-template-columns:minmax(180px,.72fr) 1.6fr;gap:28px;align-items:center;border:1px solid rgba(242,169,59,.28);border-radius:24px;background:radial-gradient(circle at 10% 20%,rgba(242,169,59,.22),transparent 38%),linear-gradient(120deg,#103e39,#1b665d);color:#fff;box-shadow:0 18px 42px rgba(15,61,57,.15);overflow:hidden}.land-buyer-cta-art{min-height:170px;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f2c36e}.land-buyer-cta-art span{font-size:10px;letter-spacing:.2em;font-weight:800}.land-buyer-cta-copy .new-eyebrow{color:#f4cf83}.land-buyer-cta-copy h2{color:#fff;font-size:clamp(26px,3vw,38px);margin:8px 0}.land-buyer-cta-copy p{color:rgba(255,255,255,.78);max-width:62ch;margin:0 0 18px}.land-buyer-cta-copy .new-btn-primary{background:linear-gradient(120deg,#f2c36e,#ef9c55);color:#173f39}.land-buyer-modal-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(9,27,25,.68);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:16px;animation:landBuyerFade .18s ease}.land-buyer-modal{width:min(100%,680px);max-height:min(92vh,850px);overflow:auto;background:#fff;border-radius:22px;padding:24px;box-shadow:0 28px 90px rgba(0,0,0,.28);animation:landBuyerRise .22s ease}.land-buyer-modal-head{display:flex;justify-content:space-between;gap:18px;margin-bottom:18px}.land-buyer-modal-head h2{margin:6px 0 2px;font-size:26px}.land-buyer-modal-head p{margin:0;color:var(--ink-soft);font-size:13px}.land-buyer-close{width:38px;height:38px;flex:0 0 auto;border:1px solid var(--line);border-radius:50%;background:#f7f8f5;color:var(--teal);font-size:25px;line-height:1;cursor:pointer}.land-buyer-form{display:grid;gap:13px}.land-buyer-form label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--teal)}.land-buyer-form label small{font-weight:500;color:var(--ink-faint)}.land-buyer-form input,.land-buyer-form select,.land-buyer-form textarea{width:100%;min-width:0;border:1px solid #dce1e5;border-radius:10px;padding:11px 12px;background:#fafbfc;color:var(--ink);font:inherit;font-size:14px}.land-buyer-form textarea{resize:vertical}.land-buyer-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.land-buyer-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}.land-buyer-submit{width:100%;justify-content:center}.land-buyer-privacy{margin:0;text-align:center;font-size:11px;color:var(--ink-faint)}.land-buyer-error{margin:0;color:#b42318;font-size:13px}.land-buyer-success{padding:28px 12px;text-align:center}.land-buyer-success b{font-size:22px;color:var(--teal)}.land-buyer-success p{color:var(--ink-soft)}@keyframes landBuyerFade{from{opacity:0}to{opacity:1}}@keyframes landBuyerRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@media(max-width:720px){.land-buyer-cta{margin:24px 14px 32px;padding:20px;grid-template-columns:1fr;gap:16px}.land-buyer-cta-art{min-height:100px;flex-direction:row}.land-buyer-modal{padding:18px 15px;border-radius:18px}.land-buyer-form-grid{grid-template-columns:1fr}.land-buyer-modal-head h2{font-size:22px}}@media(prefers-reduced-motion:reduce){.land-buyer-modal-backdrop,.land-buyer-modal{animation:none}}
 
 
 /* Colourful property enquiry form with clear progress and accessible feedback. */
 .land-buyer-modal {
   border: 1px solid rgba(243, 190, 104, .55);
-  background: linear-gradient(160deg, #ffffff 0%, #f5fbf8 100%);
+  background: linear-gradient(160deg, #ffffff 0%, #f5f8fb 100%);
 }
 .land-buyer-modal-head {
   margin: -24px -24px 18px;
@@ -3132,14 +3132,14 @@ footer {
 .land-buyer-form label { color: #174d43; }
 .land-buyer-form input:focus, .land-buyer-form select:focus, .land-buyer-form textarea:focus {
   outline: 3px solid rgba(37, 151, 126, .17);
-  border-color: #26977e;
+  border-color: #265f97;
   background: #fff;
 }
 .land-buyer-form-grid { align-items: end; }
 .land-buyer-submit { background: linear-gradient(110deg, #f2c36e 0%, #f39b5b 52%, #ee806c 100%); color: #173f39; box-shadow: 0 8px 18px rgba(222, 139, 83, .22); }
 .land-buyer-submit:disabled { opacity: .72; cursor: wait; filter: saturate(.75); }
-.land-buyer-success { border: 1px solid #bce5d3; border-radius: 16px; background: linear-gradient(135deg, #e8faf1, #fff8e9); }
-.land-buyer-success b { color: #13734f; }
+.land-buyer-success { border: 1px solid #bcd1e5; border-radius: 16px; background: linear-gradient(135deg, #e8f1fa, #fff8e9); }
+.land-buyer-success b { color: #134373; }
 .land-buyer-error { padding: 11px 13px; border: 1px solid #f3c1ba; border-radius: 11px; background: #fff1ef; color: #a52b20; }
 @media (max-width: 720px) {
   .land-buyer-modal-head { margin: -18px -15px 16px; padding: 18px 15px 15px; border-radius: 18px 18px 12px 12px; }
@@ -3168,35 +3168,35 @@ footer {
 
 /* Role-aware profile dropdown */
 .account-menu-wrap{position:relative;display:flex;align-items:center;z-index:80}
-.account-menu-trigger{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 10px 5px 6px;border:1px solid rgba(24,75,57,.13);border-radius:14px;background:#fff;color:#173f35;cursor:pointer;transition:border-color .18s,box-shadow .18s,background .18s}
-.account-menu-trigger:hover,.account-menu-trigger.is-open{border-color:#77ad91;background:#f6fbf7;box-shadow:0 5px 16px rgba(21,72,53,.08)}
+.account-menu-trigger{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 10px 5px 6px;border:1px solid rgba(24,75,57,.13);border-radius:14px;background:#fff;color:#172b3f;cursor:pointer;transition:border-color .18s,box-shadow .18s,background .18s}
+.account-menu-trigger:hover,.account-menu-trigger.is-open{border-color:#7792ad;background:#f6f9fb;box-shadow:0 5px 16px rgba(21,72,53,.08)}
 .account-menu-avatar{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:11px;background:linear-gradient(145deg,#17685c,#123f3a);color:#fff;font-size:14px;font-weight:800}
 .account-menu-avatar.large{width:40px;height:40px;flex-basis:40px;border-radius:13px}
 .account-menu-trigger-copy{display:grid;gap:2px;text-align:left}
-.account-menu-trigger-copy small{font-size:8px;letter-spacing:.12em;font-weight:800;color:#819188}
+.account-menu-trigger-copy small{font-size:8px;letter-spacing:.12em;font-weight:800;color:#818991}
 .account-menu-trigger-copy strong{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
-.account-menu-chevron{font-size:17px;color:#668075;transition:transform .18s}
+.account-menu-chevron{font-size:17px;color:#667380;transition:transform .18s}
 .account-menu-trigger.is-open .account-menu-chevron{transform:rotate(180deg)}
-.account-dropdown{position:absolute;top:calc(100% + 11px);right:0;width:min(330px,calc(100vw - 24px));max-height:min(72vh,590px);overflow:auto;padding:10px;border:1px solid #e1eae3;border-radius:19px;background:#fff;box-shadow:0 20px 55px rgba(15,49,36,.2);color:#183e32;animation:accountDropdownIn .18s ease-out}
-.account-dropdown-identity{display:flex;align-items:center;gap:11px;padding:10px 9px 13px;border-bottom:1px solid #edf2ee}
+.account-dropdown{position:absolute;top:calc(100% + 11px);right:0;width:min(330px,calc(100vw - 24px));max-height:min(72vh,590px);overflow:auto;padding:10px;border:1px solid #e1e6ea;border-radius:19px;background:#fff;box-shadow:0 20px 55px rgba(15,49,36,.2);color:#182b3e;animation:accountDropdownIn .18s ease-out}
+.account-dropdown-identity{display:flex;align-items:center;gap:11px;padding:10px 9px 13px;border-bottom:1px solid #edf0f2}
 .account-dropdown-identity>span:last-child{display:grid;gap:3px;min-width:0}
 .account-dropdown-identity strong{font-size:13px;overflow-wrap:anywhere}
-.account-dropdown-identity small{font-size:11px;color:#77877e}
-.account-dropdown-section{padding:14px 9px 6px;font-size:9px;letter-spacing:.13em;font-weight:850;color:#8b9a91}
-.account-dropdown-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 9px;border:0;border-radius:12px;background:transparent;color:#23483b;text-align:left;cursor:pointer}
-.account-dropdown-item:hover{background:#f1f7f2}
-.account-dropdown-item>span:first-child{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:#edf6ef;color:#247052;font-size:17px;font-weight:800}
+.account-dropdown-identity small{font-size:11px;color:#777f87}
+.account-dropdown-section{padding:14px 9px 6px;font-size:9px;letter-spacing:.13em;font-weight:850;color:#8b939a}
+.account-dropdown-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 9px;border:0;border-radius:12px;background:transparent;color:#233648;text-align:left;cursor:pointer}
+.account-dropdown-item:hover{background:#f1f4f7}
+.account-dropdown-item>span:first-child{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:#edf2f6;color:#244a70;font-size:17px;font-weight:800}
 .account-dropdown-item>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
 .account-dropdown-item strong{font-size:12px}
-.account-dropdown-item small{font-size:10px;line-height:1.35;color:#78877e}
-.account-dropdown-item>b{color:#739181}
-.account-dropdown-divider{height:1px;margin:7px 3px;background:#edf1ed}
+.account-dropdown-item small{font-size:10px;line-height:1.35;color:#788087}
+.account-dropdown-item>b{color:#738291}
+.account-dropdown-divider{height:1px;margin:7px 3px;background:#edeff1}
 .account-dropdown-item.danger{color:#a33b34}
 .account-dropdown-item.danger>span:first-child{background:#fff0ee;color:#b23b32}
 .account-dropdown-welcome{padding:13px 11px 15px}
 .account-dropdown-welcome strong{font-size:15px}
-.account-dropdown-welcome p{margin:6px 0 0;color:#718078;font-size:12px;line-height:1.5}
-.account-dropdown-login{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;border:0;border-radius:12px;background:linear-gradient(110deg,#123f3a,#247763);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.account-dropdown-welcome p{margin:6px 0 0;color:#717980;font-size:12px;line-height:1.5}
+.account-dropdown-login{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;border:0;border-radius:12px;background:linear-gradient(110deg,#123f3a,#244e77);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
 @keyframes accountDropdownIn{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:640px){.account-menu-trigger{min-height:40px;padding:4px 7px 4px 4px;gap:6px}.account-menu-avatar{width:30px;height:30px;flex-basis:30px}.account-menu-trigger-copy small{display:none}.account-menu-trigger-copy strong{max-width:70px;font-size:11px}.account-dropdown{position:fixed;top:72px;right:10px;width:min(330px,calc(100vw - 20px));max-height:calc(100dvh - 90px)}}
 @media(prefers-reduced-motion:reduce){.account-dropdown,.account-menu-chevron{animation:none;transition:none}}
@@ -3256,11 +3256,11 @@ footer {
 
 
 /* Consistent close control for account dropdown */
-.account-dropdown-topbar{display:flex;align-items:center;justify-content:space-between;padding:3px 5px 8px 9px;border-bottom:1px solid #edf2ee;margin-bottom:4px}
-.account-dropdown-topbar strong{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#839187}
-.account-dropdown-topbar button{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:9px;background:#f1f5f2;color:#456354;font-size:22px;line-height:1;cursor:pointer}
-.account-dropdown-topbar button:hover{background:#e5efe8;color:#173f35}
-.account-dropdown-topbar button:focus-visible{outline:2px solid #4b9b73;outline-offset:2px}
+.account-dropdown-topbar{display:flex;align-items:center;justify-content:space-between;padding:3px 5px 8px 9px;border-bottom:1px solid #edf0f2;margin-bottom:4px}
+.account-dropdown-topbar strong{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#838a91}
+.account-dropdown-topbar button{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:9px;background:#f1f3f5;color:#455463;font-size:22px;line-height:1;cursor:pointer}
+.account-dropdown-topbar button:hover{background:#e5eaef;color:#172b3f}
+.account-dropdown-topbar button:focus-visible{outline:2px solid #4b739b;outline-offset:2px}
 
 
 /* Saha-yak: visibly colourful animated global header */
@@ -3270,12 +3270,12 @@ footer {
   overflow: visible;
   background: linear-gradient(
     112deg,
-    #a8ead5 0%,
+    #a8c9ea 0%,
     #a9d9f5 22%,
     #d3bdf6 45%,
     #f4c1d3 68%,
     #f8d69b 86%,
-    #a8ead5 100%
+    #a8c9ea 100%
   );
   background-size: 320% 320%;
   animation: sahayak-header-flow 9s ease-in-out infinite;
@@ -3444,7 +3444,7 @@ footer {
   overflow: hidden;
   min-height: 390px;
   border-radius: 26px;
-  background: linear-gradient(135deg, #153c35, #b08b4d 55%, #203d35);
+  background: linear-gradient(135deg, #153c35, #b08b4d 55%, #202f3d);
   box-shadow: 0 24px 60px rgba(15, 35, 30, .24);
 }
 .elite-property-video-media {
@@ -3491,7 +3491,7 @@ footer {
 }
 
 /* Header refinement: greener brand palette, left-anchored logo, Profile in the main nav row. */
-.nav { background: linear-gradient(112deg, #103f38 0%, #145747 38%, #176b59 72%, #1b7863 100%); background-size: 220% 220%; border-bottom: 1px solid rgba(8,48,39,.35); box-shadow: 0 10px 30px rgba(12,61,48,.18); }
+.nav { background: linear-gradient(112deg, #103f38 0%, #143657 38%, #17416b 72%, #1b4a78 100%); background-size: 220% 220%; border-bottom: 1px solid rgba(8,48,39,.35); box-shadow: 0 10px 30px rgba(12,61,48,.18); }
 .nav::before { background: radial-gradient(circle at 12% 15%, rgba(150,226,186,.18), transparent 28%), radial-gradient(circle at 78% 85%, rgba(220,245,225,.12), transparent 32%), linear-gradient(100deg, transparent 28%, rgba(255,255,255,.10) 48%, transparent 68%); }
 .nav > .brand { flex: 0 0 auto; width: max-content; max-width: 100%; justify-content: flex-start; align-self: center; justify-self: start; margin: 0 auto 0 0; padding: 0; text-align: left; }
 .nav > .brand .brand-mark { flex: 0 0 40px; }
@@ -3519,7 +3519,7 @@ footer {
 
 /* Final header correction: hard-left brand alignment and a plain, static background. */
 .nav {
-  background: #145747 !important;
+  background: #143657 !important;
   background-image: none !important;
   background-size: auto !important;
   animation: none !important;
@@ -3574,17 +3574,17 @@ footer {
 }
 .location-panel > p { margin: 3px 0 8px; line-height: 1.35; }
 .location-search-form { margin: 10px 0 8px; }
-.location-search-form label { display: block; margin: 0 0 6px; color: #315b48; font-size: 12px; font-weight: 700; }
+.location-search-form label { display: block; margin: 0 0 6px; color: #31465b; font-size: 12px; font-weight: 700; }
 .location-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
-.location-search-row input { min-width: 0; width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #d8e5dd; border-radius: 10px; background: #fff; color: #203d30; font: inherit; font-size: 13px; }
-.location-search-row input:focus { outline: 2px solid rgba(19, 139, 94, .2); border-color: #16895f; }
-.location-search-row button { min-width: 68px; padding: 8px 12px; border: 0; border-radius: 10px; background: #087c55; color: #fff; font-size: 12px; font-weight: 700; }
+.location-search-row input { min-width: 0; width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #d8dfe5; border-radius: 10px; background: #fff; color: #202f3d; font: inherit; font-size: 13px; }
+.location-search-row input:focus { outline: 2px solid rgba(19, 139, 94, .2); border-color: #165089; }
+.location-search-row button { min-width: 68px; padding: 8px 12px; border: 0; border-radius: 10px; background: #08427c; color: #fff; font-size: 12px; font-weight: 700; }
 .location-search-row button:disabled { opacity: .6; cursor: wait; }
 .location-search-message { margin: 5px 0 8px !important; color: #9b5b26; font-size: 11px; }
 .location-search-results { display: grid; gap: 4px; max-height: 190px; margin: 5px 0 9px; overflow-y: auto; }
-.location-search-results button { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 7px; align-items: start; width: 100%; padding: 9px; border: 1px solid #e5eee8; border-radius: 9px; background: #fff; color: #355b49; text-align: left; font-size: 11px; line-height: 1.4; cursor: pointer; }
-.location-search-results button:hover, .location-search-results button:focus-visible { border-color: #82b99d; background: #f3faf6; outline: none; }
-.location-search-results button > span:first-child { color: #16895f; font-size: 15px; }
+.location-search-results button { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 7px; align-items: start; width: 100%; padding: 9px; border: 1px solid #e5eaee; border-radius: 9px; background: #fff; color: #35485b; text-align: left; font-size: 11px; line-height: 1.4; cursor: pointer; }
+.location-search-results button:hover, .location-search-results button:focus-visible { border-color: #829eb9; background: #f3f7fa; outline: none; }
+.location-search-results button > span:first-child { color: #165089; font-size: 15px; }
 .location-panel .location-gps-button { min-height: 38px; margin: 5px 0 7px; padding: 8px 10px; }
 .location-panel .location-address-review { gap: 5px; margin: 7px 0; padding: 9px; }
 .location-panel .location-address-review p { line-height: 1.35; }
@@ -3683,10 +3683,10 @@ footer {
   gap: 8px;
   min-height: 38px;
   padding: 8px 15px;
-  border: 1px solid #d8e6de;
+  border: 1px solid #d8dfe6;
   border-radius: 999px;
   background: #fff;
-  color: #145747;
+  color: #143657;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -3695,7 +3695,7 @@ footer {
   transition: background .18s ease, border-color .18s ease, transform .18s ease;
 }
 .page-back-button > span:first-child { font-size: 18px; line-height: 1; }
-.page-back-button:hover { background: #eff8f2; border-color: #9fc8b2; transform: translateX(-2px); }
+.page-back-button:hover { background: #eff4f8; border-color: #9fb4c8; transform: translateX(-2px); }
 .page-back-button:focus-visible { outline: 3px solid rgba(22, 137, 95, .25); outline-offset: 2px; }
 @media (max-width: 640px) {
   .page-back-row { width: calc(100% - 24px); margin-top: 10px; }
@@ -3710,10 +3710,10 @@ footer {
   gap: 7px;
   min-height: 38px;
   padding: 8px 15px;
-  border: 1px solid #c8e3d3;
+  border: 1px solid #c8d6e3;
   border-radius: 999px;
-  background: #eaf6ef;
-  color: #145747;
+  background: #eaf0f6;
+  color: #143657;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -3721,7 +3721,7 @@ footer {
   transition: background .18s ease, border-color .18s ease, transform .18s ease;
 }
 .page-home-button > span:first-child { font-size: 18px; line-height: 1; }
-.page-home-button:hover { background: #d9efe2; border-color: #8fbea4; transform: translateY(-1px); }
+.page-home-button:hover { background: #d9e4ef; border-color: #8fa7be; transform: translateY(-1px); }
 .page-home-button:focus-visible { outline: 3px solid rgba(22, 137, 95, .25); outline-offset: 2px; }
 @media (max-width: 640px) {
   .page-home-button { min-height: 36px; padding: 7px 13px; }
@@ -3729,8 +3729,8 @@ footer {
 
 
 /* Resorts & stays */
-.module-stays { background: linear-gradient(145deg, #eef5ee, #fffaf0); }
-.resort-page-hero { background: linear-gradient(120deg, #e8f1e9 0%, #f7f3e8 54%, #fff 100%); }
+.module-stays { background: linear-gradient(145deg, #eef2f5, #fffaf0); }
+.resort-page-hero { background: linear-gradient(120deg, #e8edf1 0%, #f7f3e8 54%, #fff 100%); }
 .resort-hero-art { min-height: 280px; border-radius: 24px; background: linear-gradient(180deg, rgba(9,42,36,.04), rgba(9,42,36,.42)), url('https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80') center/cover; display:flex; align-items:flex-end; padding:22px; color:#fff; font-size:12px; font-weight:800; letter-spacing:.16em; box-shadow:var(--shadow-soft); }
 .resort-search-form { display:flex; gap:10px; align-items:center; max-width:700px; margin:24px 0 16px; }
 .resort-search-form .new-search { flex:1; min-width:0; }
@@ -3739,7 +3739,7 @@ footer {
 .resort-type-filters button.active { background:var(--teal); color:#fff; border-color:var(--teal); }
 .resort-listing-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
 .resort-listing-card { overflow:hidden; border:1px solid var(--line); border-radius:20px; background:#fff; box-shadow:0 8px 24px rgba(15,61,57,.06); }
-.resort-listing-image { height:190px; position:relative; overflow:hidden; background:#e9eee8; }
+.resort-listing-image { height:190px; position:relative; overflow:hidden; background:#e8ebee; }
 .resort-listing-image img { width:100%; height:100%; object-fit:cover; display:block; }
 .resort-image-placeholder { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--teal-bright); }
 .resort-image-placeholder span { font-size:10px; font-weight:800; letter-spacing:.16em; }
@@ -3749,7 +3749,7 @@ footer {
 .resort-listing-copy h3 { margin:7px 0 5px; font-size:19px; }
 .resort-listing-copy p { color:var(--ink-soft); font-size:13px; margin:0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 .resort-amenities { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
-.resort-amenities span { background:#f1f5f1; color:#47625a; border-radius:999px; padding:5px 8px; font-size:10px; }
+.resort-amenities span { background:#f1f3f5; color:#475562; border-radius:999px; padding:5px 8px; font-size:10px; }
 .resort-unit-summary { border-top:1px solid var(--line-soft); margin-top:14px; padding-top:11px; color:var(--ink-soft); font-size:12px; font-weight:600; }
 .resort-loading,.resort-error { padding:20px; border-radius:14px; background:#fff; color:var(--ink-soft); }
 .resort-error { color:#a33; }
@@ -3775,7 +3775,7 @@ footer {
 .events-enquiry-form input,.events-enquiry-form select,.events-enquiry-form textarea { width:100%; min-width:0; box-sizing:border-box; border:1px solid var(--line); border-radius:10px; padding:11px 12px; background:#fff; color:var(--ink); font:inherit; font-size:13px; }
 .events-enquiry-form input:focus,.events-enquiry-form select:focus,.events-enquiry-form textarea:focus { outline:2px solid rgba(20,120,85,.18); border-color:var(--teal-bright); }
 .events-form-wide { grid-column:1/-1; }
-.events-payment-note { padding:14px; border-radius:12px; background:#f4f8f4; color:var(--ink); }
+.events-payment-note { padding:14px; border-radius:12px; background:#f4f6f8; color:var(--ink); }
 .events-payment-note p { margin:5px 0 0; color:var(--ink-soft); font-size:12px; line-height:1.55; }
 @media(max-width:900px) { .events-service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:620px) { .events-service-grid { grid-template-columns:1fr 1fr; gap:9px; width:calc(100% - 24px); } .events-service-card { padding:14px; } .events-service-card h2 { font-size:14px; } .events-service-card p { font-size:11px; } .events-enquiry-panel { width:calc(100% - 24px); padding:16px; } .events-enquiry-form { grid-template-columns:1fr; gap:12px; } .events-form-wide { grid-column:auto; } }
@@ -3847,12 +3847,12 @@ footer {
   gap: 18px; padding: 20px 24px; margin: 20px 0; text-align: left;
   border: 1px solid rgba(34, 139, 112, .28); border-radius: 18px;
   background: linear-gradient(115deg, rgba(225, 247, 239, .96), rgba(239, 246, 255, .96));
-  color: #173b32; cursor: pointer; box-shadow: 0 8px 24px rgba(20, 65, 55, .07);
+  color: #17293b; cursor: pointer; box-shadow: 0 8px 24px rgba(20, 65, 55, .07);
 }
 .general-enquiry-banner span { display: grid; gap: 6px; min-width: 0; }
 .general-enquiry-banner strong { font-size: 1.12rem; }
-.general-enquiry-banner small { color: #45645c; line-height: 1.5; }
-.general-enquiry-banner > b { flex: 0 0 auto; color: #087653; }
+.general-enquiry-banner small { color: #455564; line-height: 1.5; }
+.general-enquiry-banner > b { flex: 0 0 auto; color: #083f76; }
 .general-stay-enquiry { margin: 12px 0 24px; }
 .general-stay-enquiry .resort-enquiry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .general-stay-enquiry label { min-width: 0; display: grid; gap: 6px; }
@@ -3869,14 +3869,14 @@ footer {
 .resort-gallery-main img { width:100%; height:100%; object-fit:cover; display:block; }
 .resort-gallery-count { position:absolute; right:12px; bottom:12px; background:rgba(10,35,30,.82); color:#fff; border-radius:999px; padding:7px 11px; font-size:12px; font-weight:700; }
 .resort-listing-gallery { display:flex; gap:8px; padding:10px 12px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; background:#fff; }
-.resort-listing-gallery button { flex:0 0 112px; width:112px; height:82px; padding:0; border:2px solid transparent; border-radius:12px; overflow:hidden; background:#edf2ef; cursor:pointer; }
+.resort-listing-gallery button { flex:0 0 112px; width:112px; height:82px; padding:0; border:2px solid transparent; border-radius:12px; overflow:hidden; background:#edf0f2; cursor:pointer; }
 .resort-listing-gallery button.active,.resort-listing-gallery button:focus-visible { border-color:var(--teal-bright); outline:2px solid rgba(30,120,100,.18); }
 .resort-listing-gallery img { width:100%; height:100%; object-fit:cover; display:block; }
 .resort-gallery-lightbox { position:fixed; z-index:10000; inset:0; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(5,18,16,.94); }
 .resort-gallery-dialog { width:min(100%,1100px); max-height:94dvh; display:flex; flex-direction:column; gap:12px; color:#fff; }
 .resort-gallery-toolbar { display:flex; align-items:center; gap:14px; min-width:0; }
 .resort-gallery-toolbar strong { flex:1; overflow-wrap:anywhere; }
-.resort-gallery-toolbar span { color:#d4e2dd; white-space:nowrap; }
+.resort-gallery-toolbar span { color:#d4dbe2; white-space:nowrap; }
 .resort-gallery-toolbar button { width:42px; height:42px; border:1px solid #ffffff55; border-radius:50%; color:#fff; background:#ffffff18; font-size:28px; }
 .resort-gallery-viewer { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:8px; min-height:0; }
 .resort-gallery-viewer img { width:100%; height:min(68dvh,720px); object-fit:contain; }
@@ -3887,28 +3887,28 @@ footer {
 .resort-gallery-filmstrip button.active { border-color:#fff; }
 .resort-gallery-filmstrip img { width:100%; height:100%; object-fit:cover; }
 .resort-my-bookings-list { display:grid; gap:14px; }
-.resort-my-booking-card { padding:18px; border:1px solid #dce8e2; border-radius:18px; background:#fff; box-shadow:0 8px 24px rgba(24,62,48,.06); min-width:0; }
+.resort-my-booking-card { padding:18px; border:1px solid #dce2e8; border-radius:18px; background:#fff; box-shadow:0 8px 24px rgba(24,62,48,.06); min-width:0; }
 .resort-my-booking-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .resort-my-booking-top > div { display:grid; gap:4px; min-width:0; }
 .resort-my-booking-top > div > strong { overflow-wrap:anywhere; color:var(--teal); }
 .resort-my-booking-status { border-radius:999px; padding:7px 11px; font-size:12px; font-weight:800; background:#fff2d8; color:#805000; }
-.resort-my-booking-status.confirmed { background:#e1f5e9; color:#17623b; }
+.resort-my-booking-status.confirmed { background:#e1ebf5; color:#173d62; }
 .resort-my-booking-status.cancelled,.resort-my-booking-status.rejected { background:#fde9e7; color:#9a3028; }
-.resort-my-booking-card h4 { margin:14px 0 3px; font-size:20px; color:#183c32; }
-.resort-my-booking-unit { margin:0 0 14px; color:#65756f; }
-.resort-my-booking-details,.resort-my-booking-payment { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; padding:14px 0; border-top:1px solid #e8eeea; }
+.resort-my-booking-card h4 { margin:14px 0 3px; font-size:20px; color:#182a3c; }
+.resort-my-booking-unit { margin:0 0 14px; color:#656d75; }
+.resort-my-booking-details,.resort-my-booking-payment { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; padding:14px 0; border-top:1px solid #e8ebee; }
 .resort-my-booking-payment { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .resort-my-booking-details div,.resort-my-booking-payment div { display:grid; gap:5px; min-width:0; }
-.resort-my-booking-details small,.resort-my-booking-payment small { color:#687872; font-size:12px; }
-.resort-my-booking-details b,.resort-my-booking-payment b { color:#243d35; overflow-wrap:anywhere; }
-.resort-my-booking-status-note { border-radius:12px; padding:12px 14px; background:#f0f6f2; color:#365b4c; font-size:14px; line-height:1.5; }
+.resort-my-booking-details small,.resort-my-booking-payment small { color:#687078; font-size:12px; }
+.resort-my-booking-details b,.resort-my-booking-payment b { color:#24313d; overflow-wrap:anywhere; }
+.resort-my-booking-status-note { border-radius:12px; padding:12px 14px; background:#f0f3f6; color:#36495b; font-size:14px; line-height:1.5; }
 .resort-my-booking-admin-note { color:#8b4a19; background:#fff6e8; border-radius:10px; padding:10px 12px; overflow-wrap:anywhere; }
 .resort-my-booking-reference { overflow-wrap:anywhere; }
-.resort-customer-payment { display:grid; gap:10px; margin-top:14px; padding:16px; border:1px solid #dce8e2; border-radius:14px; background:#f8fbf9; }
+.resort-customer-payment { display:grid; gap:10px; margin-top:14px; padding:16px; border:1px solid #dce2e8; border-radius:14px; background:#f8fafb; }
 .resort-customer-payment h5 { margin:0; font-size:16px; }
 .resort-customer-payment p { margin:0; line-height:1.5; overflow-wrap:anywhere; }
-.resort-customer-payment label { display:grid; gap:7px; font-weight:700; color:#29483d; }
-.resort-customer-payment input { width:100%; min-width:0; min-height:46px; padding:10px 12px; border:1px solid #b9cbc1; border-radius:10px; background:#fff; color:#203b31; }
+.resort-customer-payment label { display:grid; gap:7px; font-weight:700; color:#293948; }
+.resort-customer-payment input { width:100%; min-width:0; min-height:46px; padding:10px 12px; border:1px solid #b9c2cb; border-radius:10px; background:#fff; color:#202e3b; }
 @media(max-width:640px) {
  .resort-gallery-lightbox { padding:8px; }
  .resort-gallery-viewer { grid-template-columns:34px minmax(0,1fr) 34px; gap:4px; }
@@ -3920,7 +3920,7 @@ footer {
  .resort-my-booking-payment { grid-template-columns:1fr; gap:9px; }
 }
 
-.resort-booking-form-intro { margin:0 0 14px; padding:12px 14px; border-radius:12px; background:#eff7f2; color:#365b4c; font-size:13px; line-height:1.55; }
+.resort-booking-form-intro { margin:0 0 14px; padding:12px 14px; border-radius:12px; background:#eff3f7; color:#36495b; font-size:13px; line-height:1.55; }
 .resort-booking-content { min-width:0; }
-.resort-booking-content form label { min-width:0; display:grid; gap:7px; font-weight:700; color:#29483d; }
-.resort-booking-content form input,.resort-booking-content form select { width:100%; min-width:0; min-height:46px; padding:10px 12px; border:1px solid #b9cbc1; border-radius:10px; background:#fff; color:#203b31; }
+.resort-booking-content form label { min-width:0; display:grid; gap:7px; font-weight:700; color:#293948; }
+.resort-booking-content form input,.resort-booking-content form select { width:100%; min-width:0; min-height:46px; padding:10px 12px; border:1px solid #b9c2cb; border-radius:10px; background:#fff; color:#202e3b; }
