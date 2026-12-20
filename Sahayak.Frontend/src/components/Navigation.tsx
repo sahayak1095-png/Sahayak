@@ -800,6 +800,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       </button>
 
       <div className="controls">
+        <div className="nav-menu-language-group">
         <button
           ref={hamburgerRef}
           className={`hamburger ${navOpen ? 'open' : ''}`}
@@ -811,6 +812,13 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           <span className="menu-icon" aria-hidden="true">{navOpen ? '×' : '☰'}</span>
           <span className="menu-label">{t('nav.menu')}</span>
         </button>
+        <div className="language-picker">
+          <select value={lang} onChange={event => setLang(event.target.value as 'en' | 'kn')} aria-label="Select language">
+            <option value="en">English</option>
+            <option value="kn">ಕನ್ನಡ</option>
+          </select>
+        </div>
+        </div>
 
         <nav ref={navMenuRef} className={`nav-links ${navOpen ? 'open' : ''}`} id="main-nav" aria-label={lang === 'kn' ? 'ಮುಖ್ಯ ನ್ಯಾವಿಗೇಶನ್' : 'Main navigation'}>
           {MENU_OPTIONS.map(option => (
@@ -899,12 +907,6 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             </div>}
             <small className="location-coverage">{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಎಲ್ಲಿಂದಲಾದರೂ ಆಯ್ಕೆಮಾಡಬಹುದು. ಸೇವೆ ಮತ್ತು ಆಸ್ತಿ ಲಭ್ಯತೆ ಪ್ರದೇಶವನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ.' : 'You can select a location anywhere. Service and property availability depends on the area.'}</small>
           </div>}
-        </div>
-        <div className="language-picker">
-          <select value={lang} onChange={event => setLang(event.target.value as 'en' | 'kn')} aria-label="Select language">
-            <option value="en">English</option>
-            <option value="kn">ಕನ್ನಡ</option>
-          </select>
         </div>
       </div>
     </div>
