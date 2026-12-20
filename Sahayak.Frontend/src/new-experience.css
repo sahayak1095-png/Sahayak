@@ -6949,3 +6949,31 @@ img[loading="lazy"] {
   .property-page .property-listing-card,.property-page .elite-property-photo-layer { animation: none !important; transition: none !important; }
 }
 
+
+
+/* Compact footer: keep brand, platform highlights and legal text together. */
+.sahayak-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 12px clamp(16px, 3vw, 36px);
+  margin-top: 12px;
+  border-top: 1px solid rgba(23, 61, 99, .12);
+  background: #f7f9fb;
+  color: var(--ink-soft);
+}
+.sahayak-footer-brand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 9px; }
+.sahayak-footer-brand strong { color: var(--teal); font-size: 13px; font-weight: 800; }
+.sahayak-footer-brand span { font-size: 11px; line-height: 1.35; }
+.sahayak-footer-highlights { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.sahayak-footer-highlights span { color: var(--ink-soft); font-size: 10px; line-height: 1.4; white-space: nowrap; }
+.sahayak-copyright { color: var(--ink-faint); font-size: 9px; line-height: 1.35; }
+@media (max-width: 640px) {
+  .sahayak-footer { justify-content: flex-start; gap: 6px 12px; padding: 10px 14px; margin-top: 8px; }
+  .sahayak-footer-brand { width: 100%; }
+  .sahayak-footer-highlights { gap: 4px 10px; }
+  .sahayak-footer-highlights span { font-size: 9px; white-space: normal; }
+  .sahayak-copyright { width: 100%; margin-top: 1px; }
+}
