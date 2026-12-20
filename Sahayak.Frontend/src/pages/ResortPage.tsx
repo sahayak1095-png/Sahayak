@@ -170,13 +170,13 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
         </div>}
         {!loading && !error && visibleItems.length === 0 && <EmptyState title={waterActivitiesOnly ? (kn ? 'ಜಲ ಚಟುವಟಿಕೆಗಳಿರುವ ವಾಸ್ತವ್ಯಗಳು ಕಂಡುಬಂದಿಲ್ಲ' : 'No stays with listed water activities found') : (kn ? 'ಇನ್ನೂ ವಾಸ್ತವ್ಯಗಳು ಲಭ್ಯವಿಲ್ಲ' : 'No stays listed here yet')} description={waterActivitiesOnly ? (kn ? 'ಬೇರೆ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಎಲ್ಲಾ ವಾಸ್ತವ್ಯಗಳನ್ನು ನೋಡಿ.' : 'Try another location or show all stays. Activities appear only when a property lists them.') : (kn ? 'ಬೇರೆ ಸ್ಥಳ ಅಥವಾ ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Try another location or accommodation type. New resort and homestay listings will appear here after approval.')} actionLabel={waterActivitiesOnly ? (kn ? 'ಎಲ್ಲಾ ವಾಸ್ತವ್ಯಗಳನ್ನು ತೋರಿಸಿ' : 'Show all stays') : (kn ? 'ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ' : 'Clear filters')} onAction={() => { setSearch(''); setSearchInput(''); setType(''); setWaterActivitiesOnly(false) }} />}
       </section>
-      {gallery && <div className="resort-gallery-lightbox" role="dialog" aria-modal="true" aria-label={gallery.name + " photo gallery"} onClick={() => setGallery(null)}>
-        <div className="resort-gallery-dialog" onClick={event => event.stopPropagation()}>
-          <div className="resort-gallery-toolbar"><strong>{gallery.name}</strong><span>{gallery.index + 1} / {gallery.images.length}</span><button type="button" onClick={() => setGallery(null)} aria-label="Close gallery">×</button></div>
-          <div className="resort-gallery-viewer"><button type="button" aria-label="Previous photo" disabled={gallery.index === 0} onClick={() => setGallery(value => value ? { ...value, index: Math.max(0, value.index - 1) } : value)}>‹</button><img src={gallery.images[gallery.index]} alt={gallery.name + " photo " + (gallery.index + 1)} /><button type="button" aria-label="Next photo" disabled={gallery.index >= gallery.images.length - 1} onClick={() => setGallery(value => value ? { ...value, index: Math.min(value.images.length - 1, value.index + 1) } : value)}>›</button></div>
-          <div className="resort-gallery-filmstrip">{gallery.images.map((url, index) => <button type="button" key={url + index} className={index === gallery.index ? "active" : ""} onClick={() => setGallery(value => value ? { ...value, index } : value)} aria-label={"Show photo " + (index + 1)}><img src={url} alt="" /></button>)}</div>
+      {gallery && <Dialog open={!!gallery} title={`Photo gallery: ${gallery.name}`} onClose={() => setGallery(null)} className="resort-gallery-dialog-shell">
+        <div className="resort-gallery-dialog">
+          <div className="resort-gallery-toolbar"><strong>{gallery.name}</strong><span>{gallery.index + 1} / {gallery.images.length}</span></div>
+          <div className="resort-gallery-viewer"><button type="button" aria-label="Previous photo" disabled={gallery.index === 0} onClick={() => setGallery(value => value ? { ...value, index: Math.max(0, value.index - 1) } : value)}>‹</button><img src={gallery.images[gallery.index]} alt={gallery.name + " photo " + (gallery.index + 1)} decoding="async" draggable={false} /><button type="button" aria-label="Next photo" disabled={gallery.index >= gallery.images.length - 1} onClick={() => setGallery(value => value ? { ...value, index: Math.min(value.images.length - 1, value.index + 1) } : value)}>›</button></div>
+          <div className="resort-gallery-filmstrip">{gallery.images.map((url, index) => <button type="button" key={url + index} className={index === gallery.index ? "active" : ""} onClick={() => setGallery(value => value ? { ...value, index } : value)} aria-label={"Show photo " + (index + 1)}><img src={url} alt="" loading="lazy" decoding="async" draggable={false} /></button>)}</div>
         </div>
-      </div>}
+      </Dialog>}
     </div>
   )
 }
