@@ -4398,3 +4398,53 @@ footer {
     white-space: normal;
   }
 }
+
+
+/* Definitive mobile header layout: no phantom grid columns between menu and language. */
+@media (max-width: 720px) {
+  .nav > .controls {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin-left: auto !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    column-gap: 6px !important;
+  }
+  .nav > .controls > .hamburger {
+    display: inline-flex !important;
+    order: 1 !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    margin: 0 !important;
+  }
+  .nav > .controls > .language-picker {
+    display: inline-flex !important;
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  .nav > .controls > .language-picker select {
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    padding: 8px 9px !important;
+    font-size: 12px !important;
+  }
+  .nav > .controls > .location-picker,
+  .nav > .controls > .nav-links {
+    display: none !important;
+  }
+}
+@media (max-width: 380px) {
+  .nav > .controls { gap: 4px !important; column-gap: 4px !important; }
+  .nav > .controls > .hamburger { flex-basis: 38px !important; width: 38px !important; min-width: 38px !important; }
+  .nav > .controls > .language-picker select { padding-inline: 7px !important; }
+}
