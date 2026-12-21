@@ -7,6 +7,7 @@ import PropertyPage from './pages/PropertyPage'
 import ResortPage from './pages/ResortPage'
 import ActivitiesPage from './pages/ActivitiesPage'
 import EventsPage from './pages/EventsPage'
+import PlacesPage from './pages/PlacesPage'
 import ServiceRequestPage from './pages/ServiceRequestPage'
 import NewAccountPage from './pages/NewAccountPage'
 import DashboardPage from './pages/DashboardPage'
@@ -99,6 +100,7 @@ function App() {
           {currentPage === 'resorts' && <ResortPage selectedLocation={selectedLocation} onNavigate={navigate} />}
           {currentPage === 'activities' && <ActivitiesPage onNavigate={navigate} />}
           {currentPage === 'events' && <EventsPage selectedLocation={selectedLocation} />}
+          {currentPage === 'places' && <PlacesPage selectedLocation={selectedLocation} />}
           {currentPage === 'onboarding' && (authReady ? <NewAccountPage onNavigate={navigate} /> : <SahayakLoading variant="overlay" message="Preparing secure sign-in…" detail="Getting your Saha-yak account ready" />)}
           {currentPage === 'dashboard' && <DashboardPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'profile' && <ProfilePage onNavigate={navigate} />}

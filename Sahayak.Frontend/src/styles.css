@@ -4569,3 +4569,32 @@ footer {
 .admin-resort-existing-unit small{color:var(--text-secondary,#64748b);font-size:12px}
 .admin-resort-existing-unit>div{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:520px){.admin-resort-existing-unit{align-items:flex-start;flex-direction:column}.admin-resort-existing-unit>div{width:100%}.admin-resort-existing-unit button{flex:1}}
+
+/* Homepage tourism discovery */
+.sy-explore-section { margin-top: 8px; }
+.sy-explore-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.sy-explore-card { min-width:0; display:flex; align-items:center; gap:16px; text-align:left; padding:20px; border:1px solid var(--line); border-radius:20px; background:var(--surface); color:var(--ink); cursor:pointer; box-shadow:0 8px 24px rgba(15,61,57,.055); transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+.sy-explore-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-tight); border-color:rgba(29,114,104,.35); }
+.sy-explore-art { width:66px; height:66px; flex:0 0 66px; display:grid; place-items:center; border-radius:17px; font-size:32px; background:rgba(29,114,104,.09); }
+.sy-explore-water .sy-explore-art { background:rgba(59,155,190,.13); }
+.sy-explore-stays .sy-explore-art { background:rgba(242,169,59,.16); }
+.sy-explore-events .sy-explore-art { background:rgba(239,111,83,.12); }
+.sy-explore-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:3px; }
+.sy-explore-copy small { color:var(--teal-bright); font-size:10px; font-weight:800; letter-spacing:.1em; }
+.sy-explore-copy strong { color:var(--teal); font-size:18px; line-height:1.25; }
+.sy-explore-copy span { color:var(--ink-soft); font-size:13px; line-height:1.45; }
+.sy-explore-card > b { color:var(--teal-bright); font-size:22px; }
+.sy-places-page { width:min(1120px,calc(100% - 40px)); margin:34px auto 64px; }
+.sy-places-hero { padding:34px; border-radius:24px; background:linear-gradient(125deg,#0f3d39,#1d7268); color:#fff; }
+.sy-places-hero .new-eyebrow,.sy-places-hero h1,.sy-places-hero p,.sy-places-hero small { color:#fff; }
+.sy-places-hero h1 { margin:12px 0; font-size:clamp(30px,5vw,46px); }
+.sy-places-hero p { max-width:620px; margin:0 0 14px; opacity:.9; }
+.sy-places-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:22px; }
+.sy-place-card { display:flex; flex-direction:column; min-height:220px; padding:20px; border:1px solid var(--line); border-radius:18px; background:var(--surface); }
+.sy-place-card-top { display:flex; justify-content:space-between; color:var(--teal-bright); font-size:12px; font-weight:700; }
+.sy-place-card h2 { margin:14px 0 2px; font-size:20px; }
+.sy-place-card > small { color:var(--ink-faint); }
+.sy-place-card p { flex:1; color:var(--ink-soft); font-size:14px; }
+.sy-place-card a { color:var(--teal-bright); font-weight:700; text-decoration:none; }
+@media(max-width:700px) { .sy-explore-grid { grid-template-columns:1fr; gap:11px; } .sy-explore-card { padding:15px; gap:12px; } .sy-explore-art { width:54px; height:54px; flex-basis:54px; font-size:27px; } .sy-explore-copy strong { font-size:16px; } .sy-places-page { width:min(100% - 28px,1120px); margin-top:20px; } .sy-places-hero { padding:24px 20px; } .sy-places-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; } .sy-place-card { min-height:225px; padding:15px; } .sy-place-card h2 { font-size:17px; } }
+@media(max-width:420px) { .sy-places-grid { grid-template-columns:1fr; } .sy-place-card { min-height:0; } }
