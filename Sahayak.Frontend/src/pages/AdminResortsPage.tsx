@@ -60,7 +60,7 @@ export default function AdminResortsPage() {
       googleRating: item.googleRating ?? undefined, googleReviewCount: item.googleReviewCount ?? undefined, advancePercentage: item.advancePercentage ?? 0,
       imageUrls: images, videoUrls: videos, amenities, customerVisibleFields: (() => { try { return JSON.parse(item.customerVisibleFieldsJson || '[]') } catch { return [] } })(), publish: item.status === 'Published'
     })
-    setAmenityText(amenities.join(', ')); setEditingId(item.id); setError(''); setNotice(''); setFormOpen(true)
+    setAmenityText(amenities.join(', ')); setEditingUnitId(undefined); setRoomName(''); setRoomPrice(''); setEditingId(item.id); setError(''); setNotice(''); setFormOpen(true)
   }
 
 
