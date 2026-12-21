@@ -99,8 +99,6 @@ export default function ActivitiesPage({ onNavigate }: Props) {
             <div className="activity-gallery">
               <div className="resort-listing-image activity-image">
                 {images.length ? <MediaImage src={images[Math.min(galleryIndexes[item.id] || 0, images.length - 1)]} alt={`${item.name} photo ${Math.min(galleryIndexes[item.id] || 0, images.length - 1) + 1}`} className="activity-card-thumbnail" fallbackLabel="Activity photo unavailable" /> : <div className="resort-image-placeholder"><span>SAHA-YAK EXPERIENCES</span></div>}
-                <span className="resort-type-pill">{parseCategories(item.category).join(' · ')}</span>
-                {images.length > 1 && <span className="activity-photo-count">{Math.min(galleryIndexes[item.id] || 0, images.length - 1) + 1} / {images.length} photos</span>}
               </div>
               {images.length > 1 && <div className="activity-gallery-thumbnails" aria-label={`${item.name} photos`}>
                 {images.map((image, index) => <button type="button" key={`${image}-${index}`} className={(galleryIndexes[item.id] || 0) === index ? 'active' : ''} onClick={() => setGalleryIndexes(current => ({ ...current, [item.id]: index }))} aria-label={`Show photo ${index + 1}`} aria-pressed={(galleryIndexes[item.id] || 0) === index}>
