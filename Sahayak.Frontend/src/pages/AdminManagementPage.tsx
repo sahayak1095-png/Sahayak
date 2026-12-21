@@ -44,13 +44,23 @@ const adminNavigation: { title: string; items: { section: Section; label: string
 
 export default function AdminManagementPage() {
   const [section, setSection] = useState<Section>('overview')
+  const adminShellRef = useRef<HTMLDivElement>(null)
+  const returnToOverview = useCallback(() => {
+    setSection('overview')
+    window.requestAnimationFrame(() => {
+      const shell = adminShellRef.current
+      if (!shell) return
+      const top = shell.getBoundingClientRect().top + window.scrollY - 12
+      window.scrollTo({ top: Math.max(0, top), behavior: 'instant' })
+    })
+  }, [])
   const activeSectionLabel = adminNavigation.flatMap(group => group.items).find(item => item.section === section)?.label ?? 'Admin workspace'
   useEffect(() => {
     if (section === 'overview') return
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setSection('overview') }
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') returnToOverview() }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [section])
+  }, [section, returnToOverview])
   const workspaceContentRef = useRef<HTMLDivElement>(null)
   const [showScrollTop, setShowScrollTop] = useState(false)
 
@@ -201,7 +211,7 @@ export default function AdminManagementPage() {
   }
 
   return <section className="new-inner-page">
-    <div className={`dashboard-shell admin-management-shell${darkMode ? " admin-theme-dark" : ""}`}>
+    <div ref={adminShellRef} className={`dashboard-shell admin-management-shell${darkMode ? " admin-theme-dark" : ""}`}>
       <div className="dashboard-heading admin-topbar">
         <div><span className="new-eyebrow"><i />SAHAYAK ADMINISTRATION</span><h1>Admin workspace</h1><p>One place to oversee marketplace activity and daily operations.</p></div>
         <div className="admin-heading-actions">
@@ -239,7 +249,7 @@ export default function AdminManagementPage() {
         </section>)}
       </nav>
       <div className={`admin-workspace-content${section !== 'overview' ? ' admin-workspace-content-modal' : ''}`} ref={workspaceContentRef}>
-      {section !== 'overview' && <div className="admin-section-modal-heading"><div><span>ADMIN WORKSPACE</span><h2>{activeSectionLabel}</h2></div><button type="button" className="admin-section-modal-close" aria-label="Back to admin overview" onClick={() => setSection('overview')}>← <span>Back to overview</span></button></div>}
+      {section !== 'overview' && <div className="admin-section-modal-heading"><div><span>ADMIN WORKSPACE</span><h2>{activeSectionLabel}</h2></div><button type="button" className="admin-section-modal-close" aria-label="Back to admin overview" onClick={returnToOverview}>← <span>Back to overview</span></button></div>}
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       {section === 'notifications' ? <AdminNotificationsPanel onOpenRecord={(target) => setSection(target as Section)} /> : section === 'resort-payments' ? <AdminResortPaymentsPage /> : section === 'resorts' ? <AdminResortsPage /> : section === 'resort-enquiries' ? <AdminResortEnquiriesPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
         <div className="dashboard-panel-heading"><div><h3>Events & Venues enquiries</h3><p>Check the event date with the vendor, then mark availability and set the confirmed booking amount.</p></div><button className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div>
