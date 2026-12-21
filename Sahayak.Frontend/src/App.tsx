@@ -15,6 +15,7 @@ import ProfilePage from './pages/ProfilePage'
 import Footer from './components/Footer'
 import ToastHost from './components/ToastHost'
 import GlobalFormValidation from './components/GlobalFormValidation'
+import GlobalKeyboardSupport from './components/GlobalKeyboardSupport'
 import InstallPrompt from './components/InstallPrompt'
 import WelcomeSetup from './components/WelcomeSetup'
 import SahayakLoading from './components/SahayakLoading'
@@ -97,6 +98,7 @@ function App() {
       <div className="app page-transition">
         <ToastHost />
         <GlobalFormValidation />
+        <GlobalKeyboardSupport />
         <InstallPrompt />
         <WelcomeSetup selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
