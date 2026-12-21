@@ -96,7 +96,7 @@ function App() {
           {currentPage === 'services' && <ServicesPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'request' && <ServiceRequestPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'property' && <PropertyPage onNavigate={navigate} selectedLocation={selectedLocation} />}
-          {currentPage === 'resorts' && <ResortPage selectedLocation={selectedLocation} />}
+          {currentPage === 'resorts' && <ResortPage selectedLocation={selectedLocation} onNavigate={navigate} />}
           {currentPage === 'activities' && <ActivitiesPage onNavigate={navigate} />}
           {currentPage === 'events' && <EventsPage selectedLocation={selectedLocation} />}
           {currentPage === 'onboarding' && (authReady ? <NewAccountPage onNavigate={navigate} /> : <SahayakLoading variant="overlay" message="Preparing secure sign-in…" detail="Getting your Saha-yak account ready" />)}
