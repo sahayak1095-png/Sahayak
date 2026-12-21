@@ -142,6 +142,15 @@ export const landBuyerRequirementsAPI = {
     const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/moderation`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) })
     if (!response.ok) throw new Error(await response.text() || 'Unable to update resort approval status.')
   },
+  updateAdminUnit: async (id: number, unitId: number, data: { name: string; unitType: string; description: string; maxGuests: number; totalUnits: number; basePricePerNight: number; imageUrls: string[] }) => {
+    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/units/${unitId}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update accommodation.')
+    return response.json()
+  },
+  removeAdminUnit: async (id: number, unitId: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/units/${unitId}`, { method: 'DELETE', headers: await authHeaders() })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to delete accommodation.')
+  },
   removeAdmin: async (id: number): Promise<void> => {
     const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin/${id}`, { method: 'DELETE', headers: await authHeaders() });
     if (!response.ok) throw new Error(await response.text() || 'Unable to delete buyer enquiry.');
