@@ -18,6 +18,7 @@ export default function ResortOwnerSubmission() {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const formElement = event.currentTarget
     const data = new FormData(event.currentTarget)
     const imageUrls = images.split(/[\n,]/).map(value => value.trim()).filter(value => /^https?:\/\//i.test(value))
     const amenityList = amenities.split(',').map(value => value.trim()).filter(Boolean)
@@ -42,7 +43,7 @@ export default function ResortOwnerSubmission() {
         })
       }
       setSuccess('Your resort details were submitted for admin verification. Reference: ' + listing.referenceId)
-      ;(event.currentTarget as HTMLFormElement).reset()
+      formElement.reset()
       setImages(''); setAmenities(''); setRoomPrice('')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to submit resort details.')
