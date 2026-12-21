@@ -4590,13 +4590,20 @@ footer {
 .sy-places-hero h1 { margin:12px 0; font-size:clamp(30px,5vw,46px); }
 .sy-places-hero p { max-width:620px; margin:0 0 14px; opacity:.9; }
 .sy-places-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:22px; }
-.sy-place-card { display:flex; flex-direction:column; min-height:220px; padding:20px; border:1px solid var(--line); border-radius:18px; background:var(--surface); }
-.sy-place-card-top { display:flex; justify-content:space-between; color:var(--teal-bright); font-size:12px; font-weight:700; }
-.sy-place-card h2 { margin:14px 0 2px; font-size:20px; }
-.sy-place-card > small { color:var(--ink-faint); }
-.sy-place-card p { flex:1; color:var(--ink-soft); font-size:14px; }
-.sy-place-card a { color:var(--teal-bright); font-weight:700; text-decoration:none; }
-@media(max-width:700px) { .sy-explore-grid { grid-template-columns:1fr; gap:11px; } .sy-explore-card { padding:15px; gap:12px; } .sy-explore-art { width:54px; height:54px; flex-basis:54px; font-size:27px; } .sy-explore-copy strong { font-size:16px; } .sy-places-page { width:min(100% - 28px,1120px); margin-top:20px; } .sy-places-hero { padding:24px 20px; } .sy-places-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; } .sy-place-card { min-height:225px; padding:15px; } .sy-place-card h2 { font-size:17px; } }
+.sy-place-card { display:flex; flex-direction:column; overflow:hidden; min-height:0; padding:0; border:1px solid var(--line); border-radius:18px; background:var(--surface); }
+.sy-place-photo-wrap { position:relative; width:100%; aspect-ratio:16/10; overflow:hidden; background:var(--surface-soft); }
+.sy-place-photo { display:block; width:100%; height:100%; object-fit:cover; }
+.sy-place-photo-type { position:absolute; left:12px; bottom:12px; padding:6px 10px; border-radius:999px; background:rgba(8,35,32,.82); color:#fff; font-size:11px; font-weight:800; }
+.sy-place-card-content { display:flex; flex:1; flex-direction:column; align-items:flex-start; padding:17px; }
+.sy-place-card h2 { margin:0 0 3px; font-size:20px; line-height:1.25; }
+.sy-place-card-content > small { color:var(--ink-faint); }
+.sy-place-card p { color:var(--ink-soft); font-size:14px; line-height:1.55; }
+.sy-place-famous { width:100%; margin:2px 0 12px; padding:11px 12px; border-radius:12px; background:var(--surface-soft); }
+.sy-place-famous strong { color:var(--teal-bright); font-size:12px; }
+.sy-place-famous p { margin:5px 0 0; font-size:13px; line-height:1.45; }
+.sy-place-photo-credit { margin:0 0 12px; font-size:10px; }
+.sy-place-card a { margin-top:auto; color:var(--teal-bright); font-weight:700; text-decoration:none; }
+@media(max-width:700px) { .sy-explore-grid { grid-template-columns:1fr; gap:11px; } .sy-explore-card { padding:15px; gap:12px; } .sy-explore-art { width:54px; height:54px; flex-basis:54px; font-size:27px; } .sy-explore-copy strong { font-size:16px; } .sy-places-page { width:min(100% - 28px,1120px); margin-top:20px; } .sy-places-hero { padding:24px 20px; } .sy-places-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; } .sy-place-card { min-height:0; padding:0; } .sy-place-card h2 { font-size:17px; } .sy-place-card-content { padding:13px; } .sy-place-photo-type { left:9px; bottom:9px; } }
 @media(max-width:420px) { .sy-places-grid { grid-template-columns:1fr; } .sy-place-card { min-height:0; } }
 
 
