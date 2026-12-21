@@ -4448,3 +4448,24 @@ footer {
   .nav > .controls > .hamburger { flex-basis: 38px !important; width: 38px !important; min-width: 38px !important; }
   .nav > .controls > .language-picker select { padding-inline: 7px !important; }
 }
+
+
+/* Activity listings: show the complete published description and wrap long details. */
+.activity-listing-grid .resort-listing-copy p {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: initial;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.activity-listing-grid .activity-detail-list span {
+  min-width: 0;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.activity-listing-grid .activity-detail-list span b {
+  flex: 0 0 66px;
+}
