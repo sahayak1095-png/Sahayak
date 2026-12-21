@@ -4517,3 +4517,36 @@ footer {
   .activity-listing-grid .activity-image { height: 190px; min-height: 190px; }
   .activity-listing-grid .activity-detail-row { grid-template-columns: 62px minmax(0, 1fr); }
 }
+
+
+/* Activity gallery: let customers browse every photo attached by the host. */
+.activity-listing-grid .activity-gallery { min-width: 0; }
+.activity-listing-grid .activity-image { position: relative; }
+.activity-listing-grid .activity-photo-count {
+  position: absolute; right: 10px; bottom: 10px; z-index: 2;
+  padding: 5px 9px; border-radius: 999px; background: rgba(15, 27, 38, .78);
+  color: #fff; font-size: 11px; font-weight: 700;
+}
+.activity-listing-grid .activity-gallery-thumbnails {
+  display: flex; gap: 7px; padding: 8px 10px 0; overflow-x: auto;
+  scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+}
+.activity-listing-grid .activity-gallery-thumbnails button {
+  flex: 0 0 68px; width: 68px; height: 52px; padding: 0; overflow: hidden;
+  border: 2px solid transparent; border-radius: 8px; background: #edf0f2; cursor: pointer;
+}
+.activity-listing-grid .activity-gallery-thumbnails button.active { border-color: var(--teal-bright, #168b83); }
+.activity-listing-grid .activity-gallery-thumbnails img,
+.activity-listing-grid .activity-gallery-thumbnails .sy-media-image,
+.activity-listing-grid .activity-gallery-thumbnails .sy-media-fallback {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+}
+.activity-listing-grid .resort-listing-copy .activity-description {
+  display: block; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere;
+  line-height: 1.55; max-height: 10.85em;
+}
+.activity-listing-grid .resort-listing-copy .activity-description.expanded { max-height: none; }
+.activity-listing-grid .activity-description-toggle {
+  display: inline-flex; margin-top: 5px; padding: 0; border: 0; background: transparent;
+  color: var(--teal-bright, #168b83); font-size: 12px; font-weight: 700; cursor: pointer;
+}
