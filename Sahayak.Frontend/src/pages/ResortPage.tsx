@@ -9,7 +9,7 @@ import MediaImage from '../components/MediaImage'
 import { eventEnquiriesAPI, resortsAPI, type ResortListing } from '../services/api'
 import { isValidIndianMobile, isValidDateRange, isPositiveNumber, getLocalDateString } from '../services/formValidation'
 
-interface ResortPageProps { selectedLocation: string }
+interface ResortPageProps { selectedLocation: string; onNavigate: (page: string) => void }
 
 const accommodationTypes = [
   { value: '', label: 'All stays' },
@@ -22,13 +22,12 @@ const accommodationTypes = [
 ]
 
 
-export default function ResortPage({ selectedLocation }: ResortPageProps) {
+export default function ResortPage({ selectedLocation, onNavigate }: ResortPageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [type, setType] = useState('')
-  const [waterActivitiesOnly, setWaterActivitiesOnly] = useState(false)
   const [items, setItems] = useState<ResortListing[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -57,12 +56,7 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
     return () => { active = false }
   }, [type, search])
 
-  const visibleItems = waterActivitiesOnly ? items.filter(item => {
-    try {
-      const amenities = JSON.parse(item.amenitiesJson)
-      return Array.isArray(amenities) && amenities.some(value => /water|kayak|boating|jet.?ski|surf|snorkel|scuba|banana boat|paddle.?board|rafting|water.?sport|swimming/i.test(String(value)))
-    } catch { return false }
-  }) : items
+  const visibleItems = items
 
   const submitSearch = (event: FormEvent) => {
     event.preventDefault()
@@ -85,9 +79,22 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
         <div className="resort-hero-art" aria-hidden="true"><span>STAY A LITTLE LONGER</span></div>
       </section>
 
-      <section className="new-inner-section resort-results-section">
+      <section aria-label="Explore water activities and resorts" style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:14,width:'min(1180px, calc(100% - 28px))',margin:'20px auto 8px'}}>
+        <button type="button" className="resort-experience-strip" onClick={() => onNavigate('activities')} style={{display:'flex',alignItems:'center',gap:12,minWidth:0,textAlign:'left',cursor:'pointer'}}>
+          <span className="resort-experience-icon"><VisualIcon name="droplet" size={24} /></span>
+          <span style={{display:'grid',gap:4,minWidth:0,flex:1}}><strong>{kn ? 'ಜಲ ಚಟುವಟಿಕೆಗಳು' : 'Water Activities'}</strong><small>{kn ? 'ಬೋಟ್ ರೈಡ್, ಡಾಲ್ಫಿನ್ ವೀಕ್ಷಣೆ, ಕಯಾಕಿಂಗ್ ಮತ್ತು ಇನ್ನಷ್ಟು' : 'Boat rides, dolphin watching, kayaking and more'}</small></span>
+          <b aria-hidden="true">→</b>
+        </button>
+        <button type="button" className="resort-experience-strip" onClick={() => document.getElementById('resort-stays-listings')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} style={{display:'flex',alignItems:'center',gap:12,minWidth:0,textAlign:'left',cursor:'pointer'}}>
+          <span className="resort-experience-icon"><VisualIcon name="building" size={24} /></span>
+          <span style={{display:'grid',gap:4,minWidth:0,flex:1}}><strong>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು ಮತ್ತು ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</strong><small>{kn ? 'ರೆಸಾರ್ಟ್, ಹೋಂಸ್ಟೇ, ಕಾಟೇಜ್ ಮತ್ತು ವಿಲ್ಲಾಗಳು' : 'Resorts, homestays, cottages and villas'}</small></span>
+          <b aria-hidden="true">↓</b>
+        </button>
+      </section>
+
+      <section id="resort-stays-listings" className="new-inner-section resort-results-section" style={{scrollMarginTop:100}}>
         <div className="new-results-heading">
-          <div><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ವಾಸ್ತವ್ಯವನ್ನು ಆರಿಸಿ' : 'EXPLORE ACCOMMODATION'}</span><h2>{kn ? 'ನಿಮ್ಮ ಪ್ರಯಾಣಕ್ಕೆ ಸರಿಯಾದ ಸ್ಥಳ' : 'A stay that fits your trip.'}</h2></div>
+          <div><span className="new-eyebrow"><i />{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು ಮತ್ತು ವಾಸ್ತವ್ಯಗಳು' : 'RESORTS & STAYS'}</span><h2>{kn ? 'ನಿಮ್ಮ ಪ್ರಯಾಣಕ್ಕೆ ಸರಿಯಾದ ಸ್ಥಳ' : 'Find your perfect stay.'}</h2></div>
           <span className="new-result-count">{visibleItems.length} {kn ? 'ಸ್ಥಳಗಳು' : 'stays'}</span>
         </div>
         <button type="button" className="general-enquiry-banner" aria-expanded={generalEnquiryOpen} onClick={() => setGeneralEnquiryOpen(value => !value)}><span><strong>Looking for any kind of stay?</strong><small>Tell us your destination, dates and budget. We'll help find a suitable resort, homestay, beach stay, cottage, tent or villa.</small></span><b>{generalEnquiryOpen ? 'Close enquiry −' : 'Send a stay enquiry →'}</b></button>
@@ -149,10 +156,7 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
         <div className="resort-type-filters" aria-label="Accommodation type">
           {accommodationTypes.map(option => <button key={option.value} type="button" className={type === option.value ? 'active' : ''} onClick={() => setType(option.value)}>{kn && option.value === '' ? 'ಎಲ್ಲಾ ವಾಸ್ತವ್ಯಗಳು' : option.label}</button>)}
         </div>
-        <div className="resort-experience-strip">
-          <div className="resort-experience-copy"><span className="resort-experience-icon"><VisualIcon name="droplet" size={22} /></span><div><strong>{kn ? 'ಜಲ ಚಟುವಟಿಕೆಗಳಿರುವ ವಾಸ್ತವ್ಯಗಳು' : 'Stays with water activities'}</strong><p>{kn ? 'ಕಯಾಕಿಂಗ್, ಬೋಟಿಂಗ್, ಜೆಟ್ ಸ್ಕೀ, ಸರ್ಫಿಂಗ್, ಸ್ನಾರ್ಕೆಲಿಂಗ್ ಮತ್ತು ಇತರೆ ಅನುಭವಗಳು — ಲಭ್ಯತೆ ಸ್ಥಳದ ಮೇಲೆ ಅವಲಂಬಿತ.' : 'Explore kayaking, boating, jet skiing, surfing, snorkelling, scuba diving and more — where offered by the property.'}</p></div></div>
-          <button type="button" className={waterActivitiesOnly ? 'active' : ''} aria-pressed={waterActivitiesOnly} onClick={() => setWaterActivitiesOnly(value => !value)}>{waterActivitiesOnly ? (kn ? 'ಎಲ್ಲಾ ವಾಸ್ತವ್ಯಗಳನ್ನು ತೋರಿಸಿ' : 'Show all stays') : (kn ? 'ಜಲ ಚಟುವಟಿಕೆಗಳನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ' : 'Explore water activities')}</button>
-        </div>
+
         {loading && <LoadingSkeleton variant="cards" count={6} className="resort-listing-grid resort-loading-grid" />}
         {!loading && error && <div className="resort-error" role="alert">{error}</div>}
         {!loading && !error && visibleItems.length > 0 && <div className="resort-listing-grid">
@@ -170,7 +174,7 @@ export default function ResortPage({ selectedLocation }: ResortPageProps) {
             </article>
           })}
         </div>}
-        {!loading && !error && visibleItems.length === 0 && <EmptyState title={waterActivitiesOnly ? (kn ? 'ಜಲ ಚಟುವಟಿಕೆಗಳಿರುವ ವಾಸ್ತವ್ಯಗಳು ಕಂಡುಬಂದಿಲ್ಲ' : 'No stays with listed water activities found') : (kn ? 'ಇನ್ನೂ ವಾಸ್ತವ್ಯಗಳು ಲಭ್ಯವಿಲ್ಲ' : 'No stays listed here yet')} description={waterActivitiesOnly ? (kn ? 'ಬೇರೆ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಎಲ್ಲಾ ವಾಸ್ತವ್ಯಗಳನ್ನು ನೋಡಿ.' : 'Try another location or show all stays. Activities appear only when a property lists them.') : (kn ? 'ಬೇರೆ ಸ್ಥಳ ಅಥವಾ ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Try another location or accommodation type. New resort and homestay listings will appear here after approval.')} actionLabel={waterActivitiesOnly ? (kn ? 'ಎಲ್ಲಾ ವಾಸ್ತವ್ಯಗಳನ್ನು ತೋರಿಸಿ' : 'Show all stays') : (kn ? 'ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ' : 'Clear filters')} onAction={() => { setSearch(''); setSearchInput(''); setType(''); setWaterActivitiesOnly(false) }} />}
+        {!loading && !error && visibleItems.length === 0 && <EmptyState title={kn ? 'ಇನ್ನೂ ವಾಸ್ತವ್ಯಗಳು ಲಭ್ಯವಿಲ್ಲ' : 'No stays listed here yet'} description={kn ? 'ಬೇರೆ ಸ್ಥಳ ಅಥವಾ ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Try another location or accommodation type. New resort and homestay listings will appear here after approval.'} actionLabel={kn ? 'ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ' : 'Clear filters'} onAction={() => { setSearch(''); setSearchInput(''); setType('') }} />}
       </section>
       {gallery && <Dialog open={!!gallery} title={`Photo gallery: ${gallery.name}`} onClose={() => setGallery(null)} className="resort-gallery-dialog-shell">
         <div className="resort-gallery-dialog">
