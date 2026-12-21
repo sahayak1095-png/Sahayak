@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { LanguageProvider } from './contexts/LanguageContext'
 import Navigation from './components/Navigation'
+import AnnouncementTicker from './components/AnnouncementTicker'
 import HomePage from './pages/HomePage'
 import ServicesPage from './pages/ServicesPage'
 import PropertyPage from './pages/PropertyPage'
@@ -15,6 +16,7 @@ import ProfilePage from './pages/ProfilePage'
 import Footer from './components/Footer'
 import ToastHost from './components/ToastHost'
 import GlobalFormValidation from './components/GlobalFormValidation'
+import GlobalKeyboardSupport from './components/GlobalKeyboardSupport'
 import InstallPrompt from './components/InstallPrompt'
 import WelcomeSetup from './components/WelcomeSetup'
 import SahayakLoading from './components/SahayakLoading'
@@ -24,7 +26,7 @@ import './welcome-onboarding.css'
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
-  const [, setPageHistory] = useState<string[]>([])
+  const [pageHistory, setPageHistory] = useState<string[]>([])
   const [selectedLocation, setSelectedLocation] = useState(() => localStorage.getItem('sahayak-location') || 'Bengaluru')
   const [authReady, setAuthReady] = useState(false)
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null)
@@ -48,6 +50,17 @@ function App() {
     setCurrentPage(firebaseUser ? intendedPage : 'onboarding')
   }, [authReady, firebaseUser, currentPage])
 
+  useEffect(() => {
+    if (!window.history.state?.sahayakPage) window.history.replaceState({ sahayakPage: currentPage }, '')
+    const onPopState = (event: PopStateEvent) => {
+      const page = event.state?.sahayakPage
+      setCurrentPage(typeof page === 'string' ? page : 'home')
+      setPageHistory(history => history.slice(0, -1))
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
   const navigate = (page: string) => {
     if (page === currentPage) return
     if (['request', 'dashboard'].includes(page)) {
@@ -58,25 +71,25 @@ function App() {
       if (!firebaseUser) {
         localStorage.setItem('sahayak-intended-page', page)
         setPageHistory(history => [...history, currentPage])
+        window.history.pushState({ sahayakPage: 'onboarding' }, '')
         setCurrentPage('onboarding')
         return
       }
     }
     setPageHistory(history => [...history, currentPage])
+    window.history.pushState({ sahayakPage: page }, '')
     setCurrentPage(page)
   }
 
   const goHome = () => {
     setPageHistory([])
+    window.history.pushState({ sahayakPage: 'home' }, '')
     setCurrentPage('home')
   }
 
   const goBack = () => {
-    setPageHistory(history => {
-      const previousPage = history[history.length - 1] || 'home'
-      setCurrentPage(previousPage)
-      return history.slice(0, -1)
-    })
+    if (pageHistory.length > 0) window.history.back()
+    else goHome()
   }
 
   useEffect(() => {
@@ -88,9 +101,11 @@ function App() {
       <div className="app page-transition">
         <ToastHost />
         <GlobalFormValidation />
+        <GlobalKeyboardSupport />
         <InstallPrompt />
         <WelcomeSetup selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
+        <AnnouncementTicker page={currentPage} />
         <main key={currentPage} className="app-page-transition">
           {currentPage !== 'home' && <div className="page-back-row"><button type="button" className="page-back-button" onClick={goBack} aria-label="Go back to previous page"><span aria-hidden="true">←</span><span>Back</span></button><button type="button" className="page-home-button" onClick={goHome} aria-label="Go directly to home page"><span aria-hidden="true">⌂</span><span>Home</span></button></div>}
           {currentPage === 'home' && <HomePage onNavigate={navigate} selectedLocation={selectedLocation} />}
