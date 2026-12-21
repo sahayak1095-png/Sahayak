@@ -138,6 +138,19 @@ export const landBuyerRequirementsAPI = {
     });
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to update enquiry status.');
   },
+  moderateAdmin: async (id: number, status: 'Published' | 'Rejected' | 'NeedsChanges'): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/moderation`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update resort approval status.')
+  },
+  updateAdminUnit: async (id: number, unitId: number, data: { name: string; unitType: string; description: string; maxGuests: number; totalUnits: number; basePricePerNight: number; imageUrls: string[] }) => {
+    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/units/${unitId}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update accommodation.')
+    return response.json()
+  },
+  removeAdminUnit: async (id: number, unitId: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/units/${unitId}`, { method: 'DELETE', headers: await authHeaders() })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to delete accommodation.')
+  },
   removeAdmin: async (id: number): Promise<void> => {
     const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin/${id}`, { method: 'DELETE', headers: await authHeaders() });
     if (!response.ok) throw new Error(await response.text() || 'Unable to delete buyer enquiry.');
@@ -863,14 +876,14 @@ export interface ResortListing {
   id: number; referenceId: string; name: string; accommodationType: string;
   description: string; city: string; locality: string; address: string;
   latitude?: number | null; longitude?: number | null; imagesJson: string; videosJson: string;
-  amenitiesJson: string; googlePlaceId?: string; googleRating?: number | null;
+  amenitiesJson: string; customerVisibleFieldsJson?: string; googlePlaceId?: string; googleRating?: number | null;
   googleReviewCount?: number | null; advancePercentage: number; status?: string; units: ResortAccommodationUnit[];
 }
 export interface AdminResortInput {
   name: string; accommodationType: string; description: string; city: string; locality: string;
   address: string; latitude?: number; longitude?: number; googlePlaceId?: string;
   googleRating?: number; googleReviewCount?: number; advancePercentage: number; imageUrls: string[]; videoUrls: string[];
-  amenities: string[]; publish: boolean;
+  amenities: string[]; customerVisibleFields: string[]; publish: boolean;
 }
 export const resortsAPI = {
   browse: async (filters: { city?: string; type?: string; search?: string } = {}): Promise<ResortListing[]> => {
@@ -880,6 +893,25 @@ export const resortsAPI = {
     if (filters.search) params.set('search', filters.search)
     const response = await fetch(`${API_BASE_URL}/resorts?${params.toString()}`)
     if (!response.ok) throw new Error('Unable to load resorts and stays.')
+    return response.json()
+  },
+  submitOwner: async (data: { name: string; accommodationType: string; description: string; city: string; locality: string; address: string; imageUrls: string[]; amenities: string[]; advancePercentage: number }): Promise<{ id: number; referenceId: string; status: string }> => {
+    const response = await fetch(`${API_BASE_URL}/resorts`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to submit resort for review.')
+    return response.json()
+  },
+  uploadOwnerMedia: async (file: File): Promise<string> => {
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size <= 0 || file.size > 8 * 1024 * 1024) throw new Error('Use JPG, PNG or WebP photos up to 8 MB.')
+    const ticketResponse = await fetch(`${API_BASE_URL}/storage/resort-media/upload-url`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size }) })
+    if (!ticketResponse.ok) throw new Error(await ticketResponse.text() || 'Unable to prepare photo upload.')
+    const ticket = await ticketResponse.json() as { uploadUrl: string; publicUrl: string; requiredHeaders: { contentType: string } }
+    const uploaded = await fetch(ticket.uploadUrl, { method: 'PUT', headers: { 'Content-Type': ticket.requiredHeaders.contentType }, body: file })
+    if (!uploaded.ok) throw new Error('Photo upload failed.')
+    return ticket.publicUrl
+  },
+  addOwnerUnit: async (id: number, data: { name: string; unitType: string; description: string; maxGuests: number; totalUnits: number; basePricePerNight: number; imageUrls: string[] }) => {
+    const response = await fetch(`${API_BASE_URL}/resorts/${id}/units`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to add room details.')
     return response.json()
   },
   getAdmin: async (): Promise<ResortListing[]> => {

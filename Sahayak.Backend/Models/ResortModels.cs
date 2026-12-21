@@ -22,6 +22,7 @@ public class ResortListing
     public int? GoogleReviewCount { get; set; }
     public string AmenitiesJson { get; set; } = "[]";
     [Range(typeof(decimal), "0", "100")] public decimal AdvancePercentage { get; set; } = 0m;
+    public string CustomerVisibleFieldsJson { get; set; } = "[\"name\",\"description\",\"location\",\"photos\",\"videos\",\"amenities\",\"roomTypes\",\"pricing\",\"advancePolicy\",\"googleRating\"]";
     [MaxLength(20)] public string Status { get; set; } = "Pending";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

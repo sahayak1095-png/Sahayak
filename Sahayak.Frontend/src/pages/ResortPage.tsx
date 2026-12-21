@@ -6,6 +6,7 @@ import ResortBookingForm from '../components/ResortBookingForm'
 import Dialog from '../components/Dialog'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import MediaImage from '../components/MediaImage'
+import ResortOwnerSubmission from '../components/ResortOwnerSubmission'
 import { eventEnquiriesAPI, resortsAPI, type ResortListing } from '../services/api'
 import { isValidIndianMobile, isValidDateRange, isPositiveNumber, getLocalDateString } from '../services/formValidation'
 
@@ -78,6 +79,8 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
         </div>
         <div className="resort-hero-art" aria-hidden="true"><span>STAY A LITTLE LONGER</span></div>
       </section>
+
+      <ResortOwnerSubmission onNavigate={onNavigate} />
 
       <section aria-label="Explore water activities and resorts" style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:14,width:'min(1180px, calc(100% - 28px))',margin:'20px auto 8px'}}>
         <button type="button" className="resort-experience-strip" onClick={() => onNavigate('activities')} style={{display:'flex',alignItems:'center',gap:12,minWidth:0,textAlign:'left',cursor:'pointer'}}>
@@ -164,13 +167,24 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
             let images: string[] = []; let videos: string[] = []
             try { const parsed = JSON.parse(item.imagesJson); images = Array.isArray(parsed) ? parsed : [] } catch {}
             try { const parsed = JSON.parse(item.videosJson || '[]'); videos = Array.isArray(parsed) ? parsed : [] } catch {}
-            const image = images[0] || null
+            let visibleFields: string[] = []
+            try { const parsed = JSON.parse(item.customerVisibleFieldsJson || '[]'); visibleFields = Array.isArray(parsed) ? parsed : [] } catch {}
+            const showPhotos = visibleFields.includes('photos')
+            const showVideos = visibleFields.includes('videos')
+            const showLocation = visibleFields.includes('location')
+            const showDescription = visibleFields.includes('description')
+            const showAmenities = visibleFields.includes('amenities')
+            const showRating = visibleFields.includes('googleRating')
+            const showRoomTypes = visibleFields.includes('roomTypes')
+            const showPricing = visibleFields.includes('pricing')
+            const showAdvancePolicy = visibleFields.includes('advancePolicy')
+            const image = showPhotos ? images[0] || null : null
             let amenities: string[] = []
             try { const parsed = JSON.parse(item.amenitiesJson); amenities = Array.isArray(parsed) ? parsed.slice(0, 5) : [] } catch { amenities = [] }
             return <article className="resort-listing-card" key={item.id} tabIndex={0} style={{ cursor: 'pointer' }} aria-label={`${item.name}. Click to open booking options.`} onClick={event => { if ((event.target as HTMLElement).closest('a, button, input, select, textarea, video, form, label')) return; openResortBooking(item.id) }} onKeyDown={event => { if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) { event.preventDefault(); openResortBooking(item.id) } }}>
-              <div className="resort-listing-image">{image ? <button type="button" className="resort-gallery-main" onClick={() => setGallery({ name: item.name, images, index: 0 })} aria-label={"View photos of " + item.name}><MediaImage src={image} alt={item.name} fallbackLabel="SAHA-YAK STAYS" /><span className="resort-gallery-count">View all {images.length} photos</span></button> : <div className="resort-image-placeholder"><VisualIcon name="building" size={38} /><span>SAHA-YAK STAYS</span></div>}<span className="resort-type-pill">{item.accommodationType}</span></div>{images.length > 1 && <div className="resort-listing-gallery" aria-label={item.name + " photos"}>{images.map((url, index) => <button type="button" key={url + index} className={index === 0 ? "active" : ""} onClick={() => setGallery({ name: item.name, images, index })} aria-label={"View photo " + (index + 1) + " of " + images.length}><MediaImage src={url} alt={item.name + " photo " + (index + 1)} fallbackLabel="Photo unavailable" /></button>)}</div>}{videos[0] && <video className="resort-listing-video" src={videos[0]} controls preload="metadata" aria-label={item.name + " resort video"} /> }
-              <div className="resort-listing-copy"><div className="resort-listing-location"><VisualIcon name="pin" size={14} /> {item.locality}, {item.city}</div><h3>{item.name}</h3>{item.googleRating != null && <div className="resort-google-rating" aria-label={'Google rating ' + item.googleRating + ' out of 5'}>★ {item.googleRating.toFixed(1)} <span>Google · {item.googleReviewCount ?? 0} reviews</span></div>}<p>{item.description || 'A comfortable place to stay for your next getaway.'}</p>{amenities.length > 0 && <div className="resort-amenities">{amenities.map(amenity => <span key={amenity}>{amenity}</span>)}</div>}<div className="resort-unit-summary">{item.units.length} accommodation {item.units.length === 1 ? 'option' : 'options'}</div><div className="resort-card-links">{(item.latitude != null && item.longitude != null) || item.googlePlaceId ? <a href={item.googlePlaceId ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(item.name) + '&query_place_id=' + encodeURIComponent(item.googlePlaceId) : 'https://www.google.com/maps/search/?api=1&query=' + item.latitude + ',' + item.longitude} target="_blank" rel="noreferrer">View on Google Maps</a> : null}</div></div>
-              <div className="resort-card-actions"><ResortBookingForm item={item} autoOpenKey={bookingResortId === item.id ? bookingOpenRequest : 0} /></div>
+              <div className="resort-listing-image">{image ? <button type="button" className="resort-gallery-main" onClick={() => setGallery({ name: item.name, images, index: 0 })} aria-label={"View photos of " + item.name}><MediaImage src={image} alt={item.name} fallbackLabel="SAHA-YAK STAYS" /><span className="resort-gallery-count">View all {images.length} photos</span></button> : <div className="resort-image-placeholder"><VisualIcon name="building" size={38} /><span>SAHA-YAK STAYS</span></div>}<span className="resort-type-pill">{item.accommodationType}</span></div>{showPhotos && images.length > 1 && <div className="resort-listing-gallery" aria-label={item.name + " photos"}>{images.map((url, index) => <button type="button" key={url + index} className={index === 0 ? "active" : ""} onClick={() => setGallery({ name: item.name, images, index })} aria-label={"View photo " + (index + 1) + " of " + images.length}><MediaImage src={url} alt={item.name + " photo " + (index + 1)} fallbackLabel="Photo unavailable" /></button>)}</div>}{showVideos && videos[0] && <video className="resort-listing-video" src={videos[0]} controls preload="metadata" aria-label={item.name + " resort video"} /> }
+              <div className="resort-listing-copy">{showLocation && <div className="resort-listing-location"><VisualIcon name="pin" size={14} /> {item.locality}, {item.city}</div>}<h3>{item.name}</h3>{showRating && item.googleRating != null && <div className="resort-google-rating" aria-label={'Google rating ' + item.googleRating + ' out of 5'}>★ {item.googleRating.toFixed(1)} <span>Google · {item.googleReviewCount ?? 0} reviews</span></div>}{showDescription && <p>{item.description || 'A comfortable place to stay for your next getaway.'}</p>}{showAmenities && amenities.length > 0 && <div className="resort-amenities">{amenities.map(amenity => <span key={amenity}>{amenity}</span>)}</div>}{showRoomTypes && <div className="resort-unit-summary">{item.units.length} accommodation {item.units.length === 1 ? 'option' : 'options'}</div>}<div className="resort-card-links">{showLocation && ((item.latitude != null && item.longitude != null) || item.googlePlaceId) ? <a href={item.googlePlaceId ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(item.name) + '&query_place_id=' + encodeURIComponent(item.googlePlaceId) : 'https://www.google.com/maps/search/?api=1&query=' + item.latitude + ',' + item.longitude} target="_blank" rel="noreferrer">View on Google Maps</a> : null}</div></div>
+              {showRoomTypes && showPricing && showAdvancePolicy && <div className="resort-card-actions"><ResortBookingForm item={item} autoOpenKey={bookingResortId === item.id ? bookingOpenRequest : 0} /></div>}
             </article>
           })}
         </div>}

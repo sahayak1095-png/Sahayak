@@ -26,30 +26,22 @@ public class ResortsController(SahayakContext db) : ControllerBase
             var term = search.Trim().ToLower();
             query = query.Where(x => x.Name.ToLower().Contains(term) || x.City.ToLower().Contains(term) || x.Locality.ToLower().Contains(term));
         }
-        var rows = await query.OrderByDescending(x => x.CreatedAt).Take(100)
-            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AmenitiesJson, x.AdvancePercentage,
-                Units = x.Units.Where(u => u.Status == "Active").Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson }).ToList() })
-            .ToListAsync();
-        return Ok(rows);
+        var rows = await query.Include(x => x.Units).OrderByDescending(x => x.CreatedAt).Take(100).ToListAsync();
+        return Ok(rows.Select(ToCustomerView));
     }
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Details(int id)
     {
-        var resort = await db.ResortListings.AsNoTracking()
-            .Where(x => x.Id == id && x.Status == "Published")
-            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AmenitiesJson, x.AdvancePercentage,
-                Units = x.Units.Where(u => u.Status == "Active").Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson }).ToList() })
-            .SingleOrDefaultAsync();
-        return resort == null ? NotFound() : Ok(resort);
+        var resort = await db.ResortListings.AsNoTracking().Include(x => x.Units)
+            .SingleOrDefaultAsync(x => x.Id == id && x.Status == "Published");
+        return resort == null ? NotFound() : Ok(ToCustomerView(resort));
     }
 
     [Authorize]
     [HttpGet("mine")]
     public async Task<IActionResult> Mine()
     {
-        return Forbid();
-#pragma warning disable CS0162
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var rows = await db.ResortListings.AsNoTracking().Where(x => x.OwnerFirebaseUid == uid)
@@ -64,14 +56,9 @@ public class ResortsController(SahayakContext db) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateResortListingDto dto)
     {
-        return Forbid();
-#pragma warning disable CS0162
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
-        var owner = await db.MarketplaceUsers.Include(x => x.Roles).SingleOrDefaultAsync(x => x.FirebaseUid == uid);
-        if (owner == null || !owner.Roles.Any(x => x.Role == "Seller" || x.Role == "Agent")) return Forbid();
-        if (owner.SellerVerificationStatus != "Verified" || owner.SellerStatus != "Active")
-            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Your Seller or Agent account must be verified and active before submitting a resort listing." });
+        // Any signed-in owner may submit a listing; publication is controlled by admin verification.
         if (!ValidAccommodationType(dto.AccommodationType)) return BadRequest("Choose Resort, Homestay, Beach Stay, Cottage, Tent or Villa.");
         if (dto.ImageUrls.Count > 20 || dto.Amenities.Count > 40) return BadRequest("A listing can include up to 20 photos and 40 amenities.");
         var listing = new ResortListing
@@ -82,7 +69,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
             Address = dto.Address?.Trim() ?? "", Latitude = dto.Latitude, Longitude = dto.Longitude,
             ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls),
             AmenitiesJson = System.Text.Json.JsonSerializer.Serialize(dto.Amenities),
-            Status = "Pending"
+            AdvancePercentage = dto.AdvancePercentage, Status = "Pending", CustomerVisibleFieldsJson = "[]"
         };
         db.ResortListings.Add(listing);
         await db.SaveChangesAsync();
@@ -93,8 +80,6 @@ public class ResortsController(SahayakContext db) : ControllerBase
     [HttpPost("{id:int}/units")]
     public async Task<IActionResult> AddUnit(int id, [FromBody] CreateResortUnitDto dto)
     {
-        return Forbid();
-#pragma warning disable CS0162
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var listing = await db.ResortListings.SingleOrDefaultAsync(x => x.Id == id && x.OwnerFirebaseUid == uid);
@@ -121,7 +106,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
         var query = db.ResortListings.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(status) && status != "All") query = query.Where(x => x.Status == status);
         var rows = await query.OrderByDescending(x => x.CreatedAt).Take(200)
-            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.AmenitiesJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AdvancePercentage, x.Status, x.CreatedAt, x.UpdatedAt, Units = x.Units.Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson, u.Status }).ToList() })
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.AmenitiesJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AdvancePercentage, x.CustomerVisibleFieldsJson, x.Status, x.CreatedAt, x.UpdatedAt, Units = x.Units.Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson, u.Status }).ToList() })
             .ToListAsync();
         return Ok(rows);
     }
@@ -135,6 +120,11 @@ public class ResortsController(SahayakContext db) : ControllerBase
             return BadRequest("Unsupported resort moderation status.");
         var listing = await db.ResortListings.FindAsync(id);
         if (listing == null) return NotFound();
+        if (dto.Status == "Published")
+        {
+            var visibleFields = System.Text.Json.JsonSerializer.Deserialize<List<string>>(listing.CustomerVisibleFieldsJson ?? "[]") ?? new List<string>();
+            if (visibleFields.Count == 0) return BadRequest("Choose customer-visible details in Edit resort before publishing this listing.");
+        }
         listing.Status = dto.Status;
         listing.UpdatedAt = DateTime.UtcNow;
         db.AdminActivityLogs.Add(new AdminActivityLog
@@ -166,7 +156,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
             VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.VideoUrls),
             AmenitiesJson = System.Text.Json.JsonSerializer.Serialize(dto.Amenities),
             GooglePlaceId = dto.GooglePlaceId?.Trim() ?? "", GoogleRating = dto.GoogleRating,
-            GoogleReviewCount = dto.GoogleReviewCount, AdvancePercentage = dto.AdvancePercentage, Status = dto.Publish ? "Published" : "Draft"
+            GoogleReviewCount = dto.GoogleReviewCount, AdvancePercentage = dto.AdvancePercentage, CustomerVisibleFieldsJson = System.Text.Json.JsonSerializer.Serialize(dto.CustomerVisibleFields), Status = dto.Publish ? "Published" : "Draft"
         };
         db.ResortListings.Add(listing);
         await db.SaveChangesAsync();
@@ -190,7 +180,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
         listing.VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.VideoUrls);
         listing.AmenitiesJson = System.Text.Json.JsonSerializer.Serialize(dto.Amenities);
         listing.GooglePlaceId = dto.GooglePlaceId?.Trim() ?? ""; listing.GoogleRating = dto.GoogleRating;
-        listing.GoogleReviewCount = dto.GoogleReviewCount; listing.AdvancePercentage = dto.AdvancePercentage; listing.Status = dto.Publish ? "Published" : "Draft";
+        listing.GoogleReviewCount = dto.GoogleReviewCount; listing.AdvancePercentage = dto.AdvancePercentage; listing.CustomerVisibleFieldsJson = System.Text.Json.JsonSerializer.Serialize(dto.CustomerVisibleFields); listing.Status = dto.Publish ? "Published" : "Draft";
         listing.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         return Ok(new { listing.Id, listing.ReferenceId, listing.Status, listing.UpdatedAt });
@@ -216,6 +206,35 @@ public class ResortsController(SahayakContext db) : ControllerBase
     }
 
     [Authorize]
+    [HttpPut("admin/{id:int}/units/{unitId:int}")]
+    public async Task<IActionResult> AdminUpdateUnit(int id, int unitId, [FromBody] CreateResortUnitDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (dto.ImageUrls.Count > 12) return BadRequest("A room or unit can include up to 12 photos.");
+        var unit = await db.ResortAccommodationUnits.SingleOrDefaultAsync(x => x.Id == unitId && x.ResortListingId == id);
+        if (unit == null) return NotFound();
+        unit.Name = dto.Name.Trim(); unit.UnitType = dto.UnitType.Trim();
+        unit.Description = dto.Description?.Trim() ?? ""; unit.MaxGuests = dto.MaxGuests;
+        unit.TotalUnits = dto.TotalUnits; unit.BasePricePerNight = dto.BasePricePerNight;
+        unit.ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls);
+        unit.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return Ok(new { unit.Id, unit.ResortListingId, unit.Name, unit.UnitType, unit.BasePricePerNight, unit.Status });
+    }
+
+    [Authorize]
+    [HttpDelete("admin/{id:int}/units/{unitId:int}")]
+    public async Task<IActionResult> AdminDeleteUnit(int id, int unitId)
+    {
+        if (!IsAdmin) return Forbid();
+        var unit = await db.ResortAccommodationUnits.SingleOrDefaultAsync(x => x.Id == unitId && x.ResortListingId == id);
+        if (unit == null) return NotFound();
+        db.ResortAccommodationUnits.Remove(unit);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [Authorize]
     [HttpDelete("admin/{id:int}")]
     public async Task<IActionResult> AdminDelete(int id)
     {
@@ -225,6 +244,55 @@ public class ResortsController(SahayakContext db) : ControllerBase
         db.ResortListings.Remove(listing);
         await db.SaveChangesAsync();
         return NoContent();
+    }
+
+    private static PublicResortListingDto ToCustomerView(ResortListing listing)
+    {
+        var fields = System.Text.Json.JsonSerializer.Deserialize<HashSet<string>>(listing.CustomerVisibleFieldsJson ?? "[]") ?? new HashSet<string>();
+        bool show(string field) => fields.Contains(field);
+        return new PublicResortListingDto
+        {
+            Id = listing.Id, ReferenceId = listing.ReferenceId, Name = listing.Name, AccommodationType = listing.AccommodationType,
+            Description = show("description") ? listing.Description : "",
+            City = show("location") ? listing.City : "", Locality = show("location") ? listing.Locality : "",
+            Address = show("location") ? listing.Address : "", Latitude = show("location") ? listing.Latitude : null,
+            Longitude = show("location") ? listing.Longitude : null,
+            ImagesJson = show("photos") ? listing.ImagesJson : "[]",
+            VideosJson = show("videos") ? listing.VideosJson : "[]",
+            GooglePlaceId = show("location") ? listing.GooglePlaceId : "",
+            GoogleRating = show("googleRating") ? listing.GoogleRating : null,
+            GoogleReviewCount = show("googleRating") ? listing.GoogleReviewCount : null,
+            AmenitiesJson = show("amenities") ? listing.AmenitiesJson : "[]",
+            AdvancePercentage = show("advancePolicy") ? listing.AdvancePercentage : 0m,
+            CustomerVisibleFieldsJson = listing.CustomerVisibleFieldsJson,
+            Units = show("roomTypes") ? listing.Units.Where(u => u.Status == "Active").Select(u => new PublicResortUnitDto
+            {
+                Id = u.Id, Name = u.Name, UnitType = u.UnitType, Description = u.Description,
+                MaxGuests = u.MaxGuests, TotalUnits = u.TotalUnits,
+                BasePricePerNight = show("pricing") ? u.BasePricePerNight : 0m,
+                ImagesJson = show("photos") ? u.ImagesJson : "[]"
+            }).ToList() : new List<PublicResortUnitDto>()
+        };
+    }
+
+    private sealed class PublicResortListingDto
+    {
+        public int Id { get; set; } public string ReferenceId { get; set; } = "";
+        public string Name { get; set; } = ""; public string AccommodationType { get; set; } = "";
+        public string Description { get; set; } = ""; public string City { get; set; } = "";
+        public string Locality { get; set; } = ""; public string Address { get; set; } = "";
+        public double? Latitude { get; set; } public double? Longitude { get; set; }
+        public string ImagesJson { get; set; } = "[]"; public string VideosJson { get; set; } = "[]";
+        public string GooglePlaceId { get; set; } = ""; public decimal? GoogleRating { get; set; }
+        public int? GoogleReviewCount { get; set; } public string AmenitiesJson { get; set; } = "[]";
+        public decimal AdvancePercentage { get; set; } public string CustomerVisibleFieldsJson { get; set; } = "[]";
+        public List<PublicResortUnitDto> Units { get; set; } = new();
+    }
+    private sealed class PublicResortUnitDto
+    {
+        public int Id { get; set; } public string Name { get; set; } = ""; public string UnitType { get; set; } = "";
+        public string Description { get; set; } = ""; public int MaxGuests { get; set; }
+        public int TotalUnits { get; set; } public decimal BasePricePerNight { get; set; } public string ImagesJson { get; set; } = "[]";
     }
 
     private static bool ValidAccommodationType(string value) =>
@@ -243,6 +311,7 @@ public class CreateResortListingDto
     public double? Longitude { get; set; }
     public List<string> ImageUrls { get; set; } = new();
     public List<string> Amenities { get; set; } = new();
+    [Range(typeof(decimal), "0", "100")] public decimal AdvancePercentage { get; set; } = 0m;
 }
 
 public class CreateResortUnitDto
@@ -275,5 +344,6 @@ public class AdminResortDto
     public List<string> ImageUrls { get; set; } = new();
     public List<string> VideoUrls { get; set; } = new();
     public List<string> Amenities { get; set; } = new();
+    public List<string> CustomerVisibleFields { get; set; } = new() { "name", "description", "location", "photos", "amenities", "roomTypes", "pricing", "advancePolicy" };
     public bool Publish { get; set; }
 }

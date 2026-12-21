@@ -5,7 +5,7 @@ import Dialog from '../components/Dialog'
 
 const blank: AdminResortInput = {
   name: '', accommodationType: 'Resort', description: '', city: '', locality: '',
-  address: '', advancePercentage: 0, imageUrls: [], videoUrls: [], amenities: [], publish: false
+  address: '', advancePercentage: 0, imageUrls: [], videoUrls: [], amenities: [], customerVisibleFields: ['name','description','location','photos','videos','amenities','roomTypes','pricing','advancePolicy','googleRating'], publish: false
 }
 
 export default function AdminResortsPage() {
@@ -15,6 +15,7 @@ export default function AdminResortsPage() {
   const [formOpen, setFormOpen] = useState(false)
   const [amenityText, setAmenityText] = useState('')
   const [roomName, setRoomName] = useState('')
+  const [editingUnitId, setEditingUnitId] = useState<number | undefined>()
   const [roomType, setRoomType] = useState('Deluxe Room')
   const [roomPrice, setRoomPrice] = useState('')
   const [roomCount, setRoomCount] = useState('1')
@@ -32,7 +33,7 @@ export default function AdminResortsPage() {
   useEffect(() => { void load() }, [load])
 
   const update = <K extends keyof AdminResortInput>(key: K, value: AdminResortInput[K]) => setForm(current => ({ ...current, [key]: value }))
-  const reset = () => { setForm(blank); setEditingId(undefined); setAmenityText(''); setRoomName(''); setRoomPrice(''); setFormOpen(false) }
+  const reset = () => { setForm(blank); setEditingId(undefined); setAmenityText(''); setRoomName(''); setRoomPrice(''); setEditingUnitId(undefined); setFormOpen(false) }
 
   const addMedia = async (files: FileList | null, kind: 'image' | 'video') => {
     if (!files?.length) return
@@ -57,9 +58,9 @@ export default function AdminResortsPage() {
       city: item.city, locality: item.locality, address: item.address, latitude: item.latitude ?? undefined,
       longitude: item.longitude ?? undefined, googlePlaceId: item.googlePlaceId || '',
       googleRating: item.googleRating ?? undefined, googleReviewCount: item.googleReviewCount ?? undefined, advancePercentage: item.advancePercentage ?? 0,
-      imageUrls: images, videoUrls: videos, amenities, publish: item.status === 'Published'
+      imageUrls: images, videoUrls: videos, amenities, customerVisibleFields: (() => { try { return JSON.parse(item.customerVisibleFieldsJson || '[]') } catch { return [] } })(), publish: item.status === 'Published'
     })
-    setAmenityText(amenities.join(', ')); setEditingId(item.id); setError(''); setNotice(''); setFormOpen(true)
+    setAmenityText(amenities.join(', ')); setEditingUnitId(undefined); setRoomName(''); setRoomPrice(''); setEditingId(item.id); setError(''); setNotice(''); setFormOpen(true)
   }
 
 
@@ -105,21 +106,38 @@ export default function AdminResortsPage() {
     if (form.googleRating != null && (!Number.isFinite(form.googleRating) || form.googleRating < 0 || form.googleRating > 5)) { setError('Google rating must be between 0 and 5.'); return }
     if (form.googleReviewCount != null && (!Number.isInteger(form.googleReviewCount) || form.googleReviewCount < 0)) { setError('Google review count must be a whole number of 0 or more.'); return }
     if (!Number.isFinite(form.advancePercentage) || form.advancePercentage < 0 || form.advancePercentage > 100) { setError('Advance payment percentage must be between 0 and 100.'); return }
-    const hasRoomDetails = !!roomName.trim() || !!roomPrice || !!roomCount || !!roomGuests
+    const hasRoomDetails = !!roomName.trim() || !!roomPrice
     if (hasRoomDetails && (roomName.trim().length < 2 || !isPositiveNumber(roomPrice) || !Number.isInteger(Number(roomCount)) || !isPositiveNumber(roomCount) || !Number.isInteger(Number(roomGuests)) || !isPositiveNumber(roomGuests))) { setError('For an accommodation option, enter a name, positive nightly price, whole-number unit count and maximum guests.'); return }
     setBusy(true); setError(''); setNotice('')
     try {
       const payload = { ...form, amenities: amenityText.split(',').map(x => x.trim()).filter(Boolean) }
       const saved = await resortsAPI.saveAdmin(payload, editingId)
       if (roomName.trim() && roomPrice) {
-        await resortsAPI.addAdminUnit(saved.id, {
+        const unitPayload = {
           name: roomName.trim(), unitType: roomType, description: '', maxGuests: Number(roomGuests) || 2,
           totalUnits: Number(roomCount) || 1, basePricePerNight: Number(roomPrice), imageUrls: []
-        })
+        }
+        if (editingUnitId) await resortsAPI.updateAdminUnit(saved.id, editingUnitId, unitPayload)
+        else await resortsAPI.addAdminUnit(saved.id, unitPayload)
       }
       setNotice(editingId ? 'Resort updated.' : 'Resort added to the directory.')
       reset(); setFormOpen(false); await load()
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to save resort.') }
+    finally { setBusy(false) }
+  }
+
+  const moderate = async (item: ResortListing, status: 'Published' | 'Rejected' | 'NeedsChanges') => {
+    if (status === 'Published') {
+      let fields: string[] = []
+      try { const parsed = JSON.parse(item.customerVisibleFieldsJson || '[]'); fields = Array.isArray(parsed) ? parsed : [] } catch {}
+      if (!fields.length) { edit(item); setError('Choose the details customers can see, then save with Publish enabled.'); return }
+    }
+    setBusy(true); setError(''); setNotice('')
+    try {
+      await resortsAPI.moderateAdmin(item.id, status)
+      setNotice(status === 'Published' ? item.name + ' approved and published.' : status === 'Rejected' ? item.name + ' rejected.' : 'Changes requested for ' + item.name + '.')
+      await load()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update approval status.') }
     finally { setBusy(false) }
   }
 
@@ -151,6 +169,7 @@ export default function AdminResortsPage() {
         <label>Google review count<input type="number" min="0" value={form.googleReviewCount ?? ''} onChange={e => update('googleReviewCount', e.target.value === '' ? undefined : Number(e.target.value))} /></label>
         <label>Advance payment (%)<input type="number" min="0" max="100" step="0.5" value={form.advancePercentage} onChange={e => update('advancePercentage', Number(e.target.value))} /><small>Set separately for this stay. Set 0 to disable online booking.</small></label>
         <label className="wide">Description<textarea rows={4} maxLength={3000} value={form.description} onChange={e => update('description', e.target.value)} /></label>
+        <fieldset className="wide admin-resort-visibility"><legend>Customer visibility – select what customers can see</legend>{[{value:'description',label:'Description'},{value:'location',label:'Address and location'},{value:'photos',label:'Photos'},{value:'videos',label:'Videos'},{value:'amenities',label:'Facilities and activities'},{value:'roomTypes',label:'Room types and descriptions'},{value:'pricing',label:'Room pricing'},{value:'advancePolicy',label:'Advance payment policy'},{value:'googleRating',label:'Google rating'}].map(option => <label key={option.value}><input type="checkbox" checked={form.customerVisibleFields.includes(option.value)} onChange={event => update('customerVisibleFields', event.target.checked ? [...form.customerVisibleFields, option.value] : form.customerVisibleFields.filter(value => value !== option.value))}/>{option.label}</label>)}</fieldset>
         <label className="wide">Facilities & activities (comma separated)<input value={amenityText} onChange={e => setAmenityText(e.target.value)} placeholder="Pool, restaurant, kayaking, boating..." /></label>
       </div>
       <div className="admin-resort-media-fields">
@@ -160,7 +179,9 @@ export default function AdminResortsPage() {
         <div className="admin-resort-media-preview">{form.imageUrls.map(url => <img key={url} src={url} alt="Resort upload" />)}{form.videoUrls.map(url => <video key={url} src={url} controls />)}</div>
       </div>
       <div className="admin-resort-room-fields">
-        <h4>Add an accommodation option {editingId ? '' : '(can also be added after saving)'}</h4>
+        {editingId && (items.find(item => item.id === editingId)?.units || []).length > 0 && <div className="admin-resort-existing-units"><h4>Existing room options</h4>{(items.find(item => item.id === editingId)?.units || []).map(unit => <div className="admin-resort-existing-unit" key={unit.id}><span><b>{unit.name}</b><small>{unit.unitType} · ₹{unit.basePricePerNight.toLocaleString('en-IN')} / night · {unit.totalUnits} unit(s)</small></span><div><button type="button" className="new-btn new-btn-secondary" onClick={() => { setEditingUnitId(unit.id); setRoomName(unit.name); setRoomType(unit.unitType); setRoomPrice(String(unit.basePricePerNight)); setRoomCount(String(unit.totalUnits)); setRoomGuests(String(unit.maxGuests)) }}>Edit</button><button type="button" className="new-btn new-btn-secondary" disabled={busy} onClick={async () => { if (!window.confirm('Delete ' + unit.name + '?')) return; setBusy(true); try { await resortsAPI.removeAdminUnit(editingId, unit.id); await load(); setNotice('Accommodation option deleted.') } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete accommodation.') } finally { setBusy(false) } }}>Delete</button></div></div>)}</div>}
+        <h4>{editingUnitId ? 'Edit accommodation option' : 'Add an accommodation option'} {editingId ? '' : '(can also be added after saving)'}</h4>
+        <button type="button" className="new-btn new-btn-secondary" onClick={() => { setEditingUnitId(undefined); setRoomName(''); setRoomPrice(''); setRoomCount('1'); setRoomGuests('2'); setRoomType('Deluxe Room') }}>Clear room editor</button>
         <div className="admin-resort-form-grid">
           <label>Room / unit name<input value={roomName} onChange={e => setRoomName(e.target.value)} placeholder="Deluxe Sea View Room" /></label>
           <label>Room type<select value={roomType} onChange={e => setRoomType(e.target.value)}>{['Standard Room','Deluxe Room','Suite','Dormitory','Cottage','Villa','Tent','Family Room'].map(x => <option key={x}>{x}</option>)}</select></label>
@@ -174,7 +195,7 @@ export default function AdminResortsPage() {
     </form></Dialog>
     <div className="dashboard-list admin-resort-list">{items.map(item => <article className="dashboard-list-item" key={item.id}>
       <div className="admin-account-main"><div className="admin-resort-thumb">{(() => { try { const xs = JSON.parse(item.imagesJson); return xs[0] ? <img src={xs[0]} alt="" /> : '🏨' } catch { return '🏨' } })()}</div><div className="admin-account-info"><b>{item.name}</b><small>{item.referenceId} · {item.accommodationType} · {item.locality}, {item.city}</small><small>{item.units?.length || 0} room option(s) · {item.status}</small>{item.googleRating != null && <small>Google: ★ {item.googleRating} ({item.googleReviewCount ?? 0} reviews)</small>}</div></div>
-      <div className="admin-account-controls"><span className={'dashboard-status ' + (item.status || '').toLowerCase()}>{item.status}</span><button className="new-btn new-btn-secondary" type="button" onClick={() => edit(item)}>Edit</button><button className="new-btn new-btn-secondary" type="button" disabled={busy} onClick={() => void remove(item)}>Delete</button></div>
+      <div className="admin-account-controls"><span className={'dashboard-status ' + (item.status || '').toLowerCase()}>{item.status}</span>{item.status !== 'Published' && <button className="new-btn new-btn-primary" type="button" disabled={busy} onClick={() => void moderate(item, 'Published')}>Approve & publish</button>}{item.status === 'Pending' && <button className="new-btn new-btn-secondary" type="button" disabled={busy} onClick={() => void moderate(item, 'NeedsChanges')}>Request changes</button>}{item.status !== 'Rejected' && item.status !== 'Published' && <button className="new-btn new-btn-secondary" type="button" disabled={busy} onClick={() => void moderate(item, 'Rejected')}>Reject</button>}<button className="new-btn new-btn-secondary" type="button" onClick={() => edit(item)}>Edit</button><button className="new-btn new-btn-secondary" type="button" disabled={busy} onClick={() => void remove(item)}>Delete</button></div>
     </article>)}</div>
     {!items.length && <div className="dashboard-empty">No resorts have been added yet. Add the first resort above.</div>}
     <p className="dashboard-note">Images: JPG/PNG/WebP up to 8 MB each. Videos: MP4/WebM up to 100 MB each. Google place lookup uses the Google Maps JavaScript Places library. Enable Places API (New) for the configured Maps key in Google Cloud.</p>

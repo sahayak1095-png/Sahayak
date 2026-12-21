@@ -344,6 +344,7 @@ namespace Sahayak.Backend.Migrations
                     b.Property<string>("AccommodationType").IsRequired().HasMaxLength(24).HasColumnType("character varying(24)");
                     b.Property<string>("AmenitiesJson").IsRequired().HasColumnType("text");
                     b.Property<decimal>("AdvancePercentage").HasPrecision(5, 2).HasColumnType("numeric(5,2)");
+                    b.Property<string>("CustomerVisibleFieldsJson").IsRequired().HasColumnType("text");
                     b.Property<string>("City").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
                     b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
                     b.Property<string>("Description").IsRequired().HasMaxLength(3000).HasColumnType("character varying(3000)");
