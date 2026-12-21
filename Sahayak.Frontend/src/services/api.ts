@@ -138,6 +138,10 @@ export const landBuyerRequirementsAPI = {
     });
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to update enquiry status.');
   },
+  moderateAdmin: async (id: number, status: 'Published' | 'Rejected' | 'NeedsChanges'): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/moderation`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update resort approval status.')
+  },
   removeAdmin: async (id: number): Promise<void> => {
     const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin/${id}`, { method: 'DELETE', headers: await authHeaders() });
     if (!response.ok) throw new Error(await response.text() || 'Unable to delete buyer enquiry.');
