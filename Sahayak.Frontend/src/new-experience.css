@@ -7402,3 +7402,37 @@ img[loading="lazy"] {
   .sahayak-compact-footer .sahayak-footer-highlights { font-size: 8px; }
   .sahayak-compact-footer .sahayak-copyright { font-size: 7px; }
 }
+
+/* Admin page: keep native page scrolling responsive on touch devices. */
+html:has(.admin-management-shell) { scroll-behavior: auto; }
+.admin-management-shell,
+.admin-management-shell * { scroll-behavior: auto; }
+.admin-management-shell { touch-action: pan-y; }
+.admin-management-shell .admin-workspace-layout,
+.admin-management-shell .admin-workspace-content { min-height: 0; overflow: visible; }
+.admin-management-shell .admin-navigation { align-self: start; }
+.admin-management-shell .admin-scroll-top {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(82px, calc(env(safe-area-inset-bottom) + 70px));
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 46px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  background: #173d63;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(16,43,68,.22);
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media(max-width:640px) {
+  .admin-management-shell .admin-scroll-top { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); min-height: 40px; }
+}
