@@ -8,6 +8,7 @@ export default function ResortOwnerSubmission() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [images, setImages] = useState('')
+  const [uploading, setUploading] = useState(false)
   const [amenities, setAmenities] = useState('')
   const [advance, setAdvance] = useState('30')
   const [roomName, setRoomName] = useState('Deluxe Room')
@@ -15,6 +16,18 @@ export default function ResortOwnerSubmission() {
   const [roomPrice, setRoomPrice] = useState('')
   const [roomCount, setRoomCount] = useState('1')
   const [maxGuests, setMaxGuests] = useState('2')
+
+  const uploadPhotos = async (files: FileList | null) => {
+    if (!files?.length) return
+    setUploading(true); setError('')
+    try {
+      const urls: string[] = []
+      for (const file of Array.from(files)) urls.push(await resortsAPI.uploadOwnerMedia(file))
+      setImages(current => [current, ...urls].filter(Boolean).join('\\n'))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to upload resort photos.')
+    } finally { setUploading(false) }
+  }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -66,7 +79,8 @@ export default function ResortOwnerSubmission() {
           <label className="wide">Full address<input name="address" maxLength={500}/></label>
           <label className="wide">Description<textarea name="description" rows={3} maxLength={3000}/></label>
           <label className="wide">Facilities and activities<input value={amenities} onChange={event => setAmenities(event.target.value)} placeholder="Pool, restaurant, parking, kayaking"/></label>
-          <label className="wide">Photo URLs (one per line, optional)<textarea value={images} onChange={event => setImages(event.target.value)} rows={3} placeholder="https://..."/></label>
+          <label className="wide">Upload resort photos (JPG, PNG or WebP, up to 8 MB each)<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploading} onChange={event => { void uploadPhotos(event.target.files); event.currentTarget.value = '' }}/>{uploading && <small>Uploading photos…</small>}</label>
+          <label className="wide">Photo URLs (one per line, optional)<textarea value={images} onChange={event => setImages(event.target.value)} rows={3} placeholder="Uploaded photo links will appear here."/></label>
           <label>Advance payment (%)<input type="number" min="0" max="100" value={advance} onChange={event => setAdvance(event.target.value)}/></label>
         </div>
         <div className="admin-resort-room-fields">
