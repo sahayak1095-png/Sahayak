@@ -7362,3 +7362,43 @@ img[loading="lazy"] {
   .sahayak-compact-footer .sahayak-footer-tagline { font-size: 9px; }
   .sahayak-compact-footer .sahayak-copyright { font-size: 8px; }
 }
+
+
+/* Minimal shared footer: keep platform highlights out of the header and avoid page-height waste. */
+.sahayak-compact-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px 10px;
+  padding: 7px 10px !important;
+  margin-top: 5px !important;
+  border-top: 1px solid rgba(23, 61, 99, .10);
+  text-align: center;
+}
+.sahayak-compact-footer .sahayak-footer-brand {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  margin: 0;
+}
+.sahayak-compact-footer .sahayak-footer-brand strong { font-size: 10px; font-weight: 800; }
+.sahayak-compact-footer .sahayak-footer-brand span,
+.sahayak-compact-footer .sahayak-footer-highlights {
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.2;
+}
+.sahayak-compact-footer .sahayak-copyright {
+  display: block;
+  margin: 0 !important;
+  font-size: 8px;
+  line-height: 1.2;
+}
+@media (max-width: 640px) {
+  .sahayak-compact-footer { gap: 2px 7px; padding: 6px 8px !important; margin-top: 4px !important; }
+  .sahayak-compact-footer .sahayak-footer-brand span,
+  .sahayak-compact-footer .sahayak-footer-highlights { font-size: 8px; }
+  .sahayak-compact-footer .sahayak-copyright { font-size: 7px; }
+}
