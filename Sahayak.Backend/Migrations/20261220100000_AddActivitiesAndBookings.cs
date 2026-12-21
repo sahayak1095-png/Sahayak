@@ -18,7 +18,7 @@ public partial class AddActivitiesAndBookings : Migration
             ReferenceId = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
             HostName = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: false),
             Name = table.Column<string>(type: "character varying(160)", maxLength: 160, nullable: false),
-            Category = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+            Category = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
             Description = table.Column<string>(type: "character varying(2500)", maxLength: 2500, nullable: false),
             PickupLocation = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: false),
             TimingsJson = table.Column<string>(type: "text", nullable: false),
