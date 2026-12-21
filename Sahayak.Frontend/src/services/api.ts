@@ -887,6 +887,11 @@ export const resortsAPI = {
     if (!response.ok) throw new Error(await response.text() || 'Unable to submit resort for review.')
     return response.json()
   },
+  addOwnerUnit: async (id: number, data: { name: string; unitType: string; description: string; maxGuests: number; totalUnits: number; basePricePerNight: number; imageUrls: string[] }) => {
+    const response = await fetch(`${API_BASE_URL}/resorts/${id}/units`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to add room details.')
+    return response.json()
+  },
   getAdmin: async (): Promise<ResortListing[]> => {
     const response = await fetch(`${API_BASE_URL}/resorts/admin`, { headers: await authHeaders() })
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load resort directory.')
