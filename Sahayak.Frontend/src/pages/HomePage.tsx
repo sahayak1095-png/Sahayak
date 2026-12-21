@@ -263,6 +263,28 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
 
 
 
+      <section className="new-section sy-explore-section" aria-labelledby="sy-explore-title">
+        <div className="new-section-heading">
+          <span className="new-eyebrow"><i />{kn ? 'ಉತ್ತರ ಕನ್ನಡವನ್ನು ಅನ್ವೇಷಿಸಿ' : 'DISCOVER UTTARA KANNADA'}</span>
+          <h2 id="sy-explore-title">{kn ? 'Explore — ನಿಮ್ಮ ಮುಂದಿನ ಅನುಭವವನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'Explore more. Experience more.'}</h2>
+          <p>{kn ? 'ಪ್ರವಾಸಿ ಸ್ಥಳಗಳು, ಜಲ ಚಟುವಟಿಕೆಗಳು, ವಾಸ್ತವ್ಯ ಮತ್ತು ಸ್ಥಳೀಯ ಕಾರ್ಯಕ್ರಮಗಳು ಒಂದೇ ಕಡೆ.' : 'Find places to visit, water adventures, stays and local experiences in one place.'}</p>
+        </div>
+        <div className="sy-explore-grid">
+          <button type="button" className="sy-explore-card sy-explore-places" onClick={() => onNavigate('places')}>
+            <span className="sy-explore-art" aria-hidden="true">🏞️</span><span className="sy-explore-copy"><small>DISCOVER</small><strong>{kn ? 'ಭೇಟಿ ನೀಡುವ ಸ್ಥಳಗಳು' : 'Places to Visit'}</strong><span>{kn ? 'ಬೀಚ್‌ಗಳು, ಜಲಪಾತಗಳು, ಕೋಟೆಗಳು ಮತ್ತು ದೇವಾಲಯಗಳು.' : 'Beaches, waterfalls, forts and temples.'}</span></span><b aria-hidden="true">↗</b>
+          </button>
+          <button type="button" className="sy-explore-card sy-explore-water" onClick={() => onNavigate('activities')}>
+            <span className="sy-explore-art" aria-hidden="true">🌊</span><span className="sy-explore-copy"><small>ADVENTURE</small><strong>{kn ? 'ಜಲ ಚಟುವಟಿಕೆಗಳು' : 'Water Activities'}</strong><span>{kn ? 'ಡಾಲ್ಫಿನ್ ವೀಕ್ಷಣೆ, ಬೋಟಿಂಗ್, ಕಯಾಕಿಂಗ್ ಮತ್ತು ಇನ್ನಷ್ಟು.' : 'Dolphin watching, boating, kayaking and more.'}</span></span><b aria-hidden="true">↗</b>
+          </button>
+          <button type="button" className="sy-explore-card sy-explore-stays" onClick={() => onNavigate('resorts')}>
+            <span className="sy-explore-art" aria-hidden="true">🏡</span><span className="sy-explore-copy"><small>RELAX & STAY</small><strong>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು ಮತ್ತು ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</strong><span>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು, ಹೋಂಸ್ಟೇಗಳು ಮತ್ತು ಕಾಟೇಜ್‌ಗಳು.' : 'Resorts, homestays and cottages.'}</span></span><b aria-hidden="true">↗</b>
+          </button>
+          <button type="button" className="sy-explore-card sy-explore-events" onClick={() => onNavigate('events')}>
+            <span className="sy-explore-art" aria-hidden="true">🎉</span><span className="sy-explore-copy"><small>LOCAL EXPERIENCES</small><strong>{kn ? 'ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಅನುಭವಗಳು' : 'Events & Experiences'}</strong><span>{kn ? 'ಸ್ಥಳೀಯ ಕಾರ್ಯಕ್ರಮಗಳು, ಆಚರಣೆಗಳು ಮತ್ತು ವಿಶೇಷ ಅನುಭವಗಳು.' : 'Local events, celebrations and special experiences.'}</span></span><b aria-hidden="true">↗</b>
+          </button>
+        </div>
+      </section>
+
       <section className="new-section new-category-section">
         <div className="new-section-heading compact-heading">
           <span className="new-eyebrow"><i />{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'EVERYDAY SERVICES'} <span className="service-count-chip"><strong>{animatedCategoryCount}</strong> {kn ? 'ವಿಭಾಗಗಳು' : 'categories'}</span></span>
