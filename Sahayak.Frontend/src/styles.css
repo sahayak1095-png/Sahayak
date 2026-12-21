@@ -4469,3 +4469,51 @@ footer {
 .activity-listing-grid .activity-detail-list span b {
   flex: 0 0 66px;
 }
+
+
+/* Activity cards: reliable thumbnails and a fully visible, wrap-friendly slot list. */
+.activity-listing-grid .activity-image {
+  height: 220px;
+  min-height: 220px;
+  aspect-ratio: 16 / 9;
+  background: #e8ebee;
+}
+.activity-listing-grid .activity-image .activity-card-thumbnail,
+.activity-listing-grid .activity-image .sy-media-image,
+.activity-listing-grid .activity-image .sy-media-fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+.activity-listing-grid .activity-detail-list { gap: 10px; }
+.activity-listing-grid .activity-detail-row {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+.activity-listing-grid .activity-detail-row > b { color: var(--ink); }
+.activity-listing-grid .activity-detail-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.activity-listing-grid .activity-detail-chip {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: #f5f7f6;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+@media (max-width: 640px) {
+  .activity-listing-grid .activity-image { height: 190px; min-height: 190px; }
+  .activity-listing-grid .activity-detail-row { grid-template-columns: 62px minmax(0, 1fr); }
+}
