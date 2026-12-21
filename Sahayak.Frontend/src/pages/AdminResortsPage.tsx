@@ -124,6 +124,11 @@ export default function AdminResortsPage() {
   }
 
   const moderate = async (item: ResortListing, status: 'Published' | 'Rejected' | 'NeedsChanges') => {
+    if (status === 'Published') {
+      let fields: string[] = []
+      try { const parsed = JSON.parse(item.customerVisibleFieldsJson || '[]'); fields = Array.isArray(parsed) ? parsed : [] } catch {}
+      if (!fields.length) { edit(item); setError('Choose the details customers can see, then save with Publish enabled.'); return }
+    }
     setBusy(true); setError(''); setNotice('')
     try {
       await resortsAPI.moderateAdmin(item.id, status)
