@@ -7216,3 +7216,116 @@ img[loading="lazy"] {
     height: 38px;
   }
 }
+
+
+/* Ultra-compact property cards: prioritize more listings per screen without hiding actions. */
+.property-page .property-listing-card {
+  padding: 6px;
+  gap: 3px;
+  border-radius: 10px;
+}
+.property-page .property-listing-card .property-gallery {
+  height: 88px;
+  min-height: 88px;
+  margin: 0 0 1px;
+  border-radius: 7px;
+}
+.property-page .property-listing-card > b {
+  font-size: 11px;
+  line-height: 1.15;
+}
+.property-page .property-listing-card .property-key-facts {
+  gap: 2px 6px;
+  line-height: 1.15;
+}
+.property-page .property-listing-card .property-key-facts b {
+  font-size: 8px;
+  line-height: 1.15;
+}
+.property-page .property-listing-card .property-key-facts svg {
+  width: 10px;
+  height: 10px;
+}
+.property-page .property-listing-card .property-listing-price {
+  font-size: 12px;
+  line-height: 1.1;
+}
+.property-page .property-listing-card .property-card-meta {
+  gap: 3px 5px;
+  margin: 0;
+}
+.property-page .property-listing-card .property-card-meta > span,
+.property-page .property-listing-card .property-card-meta small {
+  font-size: 8px;
+  line-height: 1.15;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.property-page .property-listing-card .property-card-description {
+  display: -webkit-box;
+  margin: 0;
+  padding: 0 0 0 12px;
+  overflow: hidden;
+  font-size: 8px;
+  line-height: 1.2;
+  gap: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.property-page .property-listing-card .property-card-description li {
+  display: list-item;
+  overflow: hidden;
+}
+.property-page .property-listing-card .property-card-details {
+  display: none;
+}
+.property-page .property-listing-card .property-gallery-thumbnails {
+  gap: 3px;
+  margin: 0 0 1px;
+}
+.property-page .property-listing-card .property-gallery-thumbnails button {
+  flex-basis: 38px;
+  width: 38px;
+  height: 27px;
+  padding: 1px;
+  border-radius: 5px;
+}
+.property-page .property-listing-card .property-gallery-thumbnails button.active {
+  border-width: 2px;
+  padding: 0;
+}
+.property-page .property-listing-card .property-card-actions {
+  gap: 4px;
+  margin: 1px 0 0;
+}
+.property-page .property-listing-card .property-card-actions .new-btn {
+  min-height: 27px;
+  padding: 3px 2px;
+  border-radius: 6px;
+  font-size: 8px;
+  line-height: 1;
+}
+.property-page .property-listing-card .property-favourite-button {
+  width: 23px;
+  height: 23px;
+  top: 5px;
+  right: 5px;
+  font-size: 15px;
+}
+@media (max-width: 640px) {
+  .property-page .property-listings-grid { gap: 6px; }
+  .property-page .property-listing-card { padding: 5px; gap: 3px; }
+  .property-page .property-listing-card .property-gallery { height: 78px; min-height: 78px; }
+  .property-page .property-listing-card > b { font-size: 10px; }
+  .property-page .property-listing-card .property-key-facts b { font-size: 7px; }
+  .property-page .property-listing-card .property-listing-price { font-size: 11px; }
+  .property-page .property-listing-card .property-gallery-thumbnails button {
+    flex-basis: 32px;
+    width: 32px;
+    height: 24px;
+  }
+  .property-page .property-listing-card .property-card-actions .new-btn {
+    min-height: 25px;
+    font-size: 7px;
+  }
+}
