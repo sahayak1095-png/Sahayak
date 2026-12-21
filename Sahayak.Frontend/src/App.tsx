@@ -26,6 +26,7 @@ import './welcome-onboarding.css'
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
+  const [pageHistory, setPageHistory] = useState<string[]>([])
   const [selectedLocation, setSelectedLocation] = useState(() => localStorage.getItem('sahayak-location') || 'Bengaluru')
   const [authReady, setAuthReady] = useState(false)
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null)
@@ -54,6 +55,7 @@ function App() {
     const onPopState = (event: PopStateEvent) => {
       const page = event.state?.sahayakPage
       setCurrentPage(typeof page === 'string' ? page : 'home')
+      setPageHistory(history => history.slice(0, -1))
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
@@ -69,25 +71,25 @@ function App() {
       if (!firebaseUser) {
         localStorage.setItem('sahayak-intended-page', page)
         setPageHistory(history => [...history, currentPage])
+        window.history.pushState({ sahayakPage: 'onboarding' }, '')
         setCurrentPage('onboarding')
         return
       }
     }
     setPageHistory(history => [...history, currentPage])
+    window.history.pushState({ sahayakPage: page }, '')
     setCurrentPage(page)
   }
 
   const goHome = () => {
     setPageHistory([])
+    window.history.pushState({ sahayakPage: 'home' }, '')
     setCurrentPage('home')
   }
 
   const goBack = () => {
-    setPageHistory(history => {
-      const previousPage = history[history.length - 1] || 'home'
-      setCurrentPage(previousPage)
-      return history.slice(0, -1)
-    })
+    if (pageHistory.length > 0) window.history.back()
+    else goHome()
   }
 
   useEffect(() => {
