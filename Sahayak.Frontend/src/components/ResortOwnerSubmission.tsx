@@ -59,6 +59,8 @@ export default function ResortOwnerSubmission({ onNavigate }: { onNavigate: (pag
       }
       setSuccess('Your resort details were submitted for admin verification. Reference: ' + listing.referenceId)
       formElement.reset()
+      // Keep the success confirmation visible briefly, then close the popup.
+      window.setTimeout(() => setOpen(false), 1500)
       setImages(''); setAmenities(''); setRoomPrice('')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to submit resort details.')
