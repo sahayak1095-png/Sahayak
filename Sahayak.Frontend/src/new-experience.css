@@ -7057,3 +7057,72 @@ img[loading="lazy"] {
 @media (max-width: 360px) {
   .property-page .property-listings-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Compact resort listing cards while retaining the complete gallery and booking information. */
+.resort-listing-card {
+  min-width: 0;
+  padding: 10px;
+  gap: 8px;
+  border-radius: 16px;
+}
+.resort-listing-card .resort-listing-image {
+  height: 210px;
+  min-height: 210px;
+  border-radius: 12px;
+}
+.resort-listing-card .resort-listing-copy {
+  gap: 6px;
+}
+.resort-listing-card .resort-listing-copy h3 {
+  font-size: 17px;
+  line-height: 1.2;
+}
+.resort-listing-card .resort-listing-copy p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.resort-listing-card .resort-listing-copy > * {
+  min-width: 0;
+}
+.resort-listing-card .resort-listing-copy .resort-listing-rating,
+.resort-listing-card .resort-listing-copy .resort-listing-amenities,
+.resort-listing-card .resort-listing-copy .resort-listing-distance {
+  margin: 0;
+}
+.resort-listing-card .resort-listing-copy hr {
+  margin: 5px 0;
+}
+.resort-listing-card .resort-listing-copy button,
+.resort-listing-card > button {
+  min-height: 42px;
+  margin-top: 4px;
+  border-radius: 12px;
+}
+@media (max-width: 640px) {
+  .resort-listing-card {
+    padding: 8px;
+    gap: 7px;
+    border-radius: 14px;
+  }
+  .resort-listing-card .resort-listing-image {
+    height: 168px;
+    min-height: 168px;
+  }
+  .resort-listing-card .resort-listing-copy {
+    gap: 5px;
+  }
+  .resort-listing-card .resort-listing-copy h3 {
+    font-size: 15px;
+  }
+  .resort-listing-card .resort-listing-copy p {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .resort-listing-card .resort-listing-copy button,
+  .resort-listing-card > button {
+    min-height: 38px;
+    font-size: 12px;
+  }
+}
