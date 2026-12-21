@@ -138,32 +138,6 @@ export const landBuyerRequirementsAPI = {
     });
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to update enquiry status.');
   },
-  moderateAdmin: async (id: number, status: 'Published' | 'Rejected' | 'NeedsChanges'): Promise<void> => {
-    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/moderation`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) })
-    if (!response.ok) throw new Error(await response.text() || 'Unable to update resort approval status.')
-  },
-  updateAdminUnit: async (id: number, unitId: number, data: { name: string; unitType: string; description: string; maxGuests: number; totalUnits: number; basePricePerNight: number; imageUrls: string[] }) => {
-    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/units/${unitId}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) })
-    if (!response.ok) throw new Error(await response.text() || 'Unable to update accommodation.')
-    return response.json()
-  },
-  removeAdminUnit: async (id: number, unitId: number): Promise<void> => {
-    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/units/${unitId}`, { method: 'DELETE', headers: await authHeaders() })
-    if (!response.ok) throw new Error(await response.text() || 'Unable to delete accommodation.')
-  },
-  moderateAdmin: async (id: number, status: 'Published' | 'Rejected' | 'NeedsChanges'): Promise<void> => {
-    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/moderation`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) })
-    if (!response.ok) throw new Error(await response.text() || 'Unable to update resort approval status.')
-  },
-  updateAdminUnit: async (id: number, unitId: number, data: { name: string; unitType: string; description: string; maxGuests: number; totalUnits: number; basePricePerNight: number; imageUrls: string[] }) => {
-    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/units/${unitId}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) })
-    if (!response.ok) throw new Error(await response.text() || 'Unable to update accommodation.')
-    return response.json()
-  },
-  removeAdminUnit: async (id: number, unitId: number): Promise<void> => {
-    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/units/${unitId}`, { method: 'DELETE', headers: await authHeaders() })
-    if (!response.ok) throw new Error(await response.text() || 'Unable to delete accommodation.')
-  },
   removeAdmin: async (id: number): Promise<void> => {
     const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin/${id}`, { method: 'DELETE', headers: await authHeaders() });
     if (!response.ok) throw new Error(await response.text() || 'Unable to delete buyer enquiry.');
@@ -947,6 +921,19 @@ export const resortsAPI = {
     const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/units`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
     if (!response.ok) throw new Error(await response.text() || 'Unable to add accommodation.')
     return response.json()
+  },
+  moderateAdmin: async (id: number, status: 'Published' | 'Rejected' | 'NeedsChanges'): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/moderation`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update resort approval status.')
+  },
+  updateAdminUnit: async (id: number, unitId: number, data: { name: string; unitType: string; description: string; maxGuests: number; totalUnits: number; basePricePerNight: number; imageUrls: string[] }) => {
+    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/units/${unitId}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update accommodation.')
+    return response.json()
+  },
+  removeAdminUnit: async (id: number, unitId: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/resorts/admin/${id}/units/${unitId}`, { method: 'DELETE', headers: await authHeaders() })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to delete accommodation.')
   },
   uploadAdminMedia: async (file: File, onProgress?: (percent: number) => void): Promise<string> => {
     const image = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
