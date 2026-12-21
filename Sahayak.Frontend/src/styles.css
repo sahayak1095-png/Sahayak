@@ -4598,3 +4598,54 @@ footer {
 .sy-place-card a { color:var(--teal-bright); font-weight:700; text-decoration:none; }
 @media(max-width:700px) { .sy-explore-grid { grid-template-columns:1fr; gap:11px; } .sy-explore-card { padding:15px; gap:12px; } .sy-explore-art { width:54px; height:54px; flex-basis:54px; font-size:27px; } .sy-explore-copy strong { font-size:16px; } .sy-places-page { width:min(100% - 28px,1120px); margin-top:20px; } .sy-places-hero { padding:24px 20px; } .sy-places-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; } .sy-place-card { min-height:225px; padding:15px; } .sy-place-card h2 { font-size:17px; } }
 @media(max-width:420px) { .sy-places-grid { grid-template-columns:1fr; } .sy-place-card { min-height:0; } }
+
+
+/* Mobile Explore tab opens a compact section menu above the persistent tab bar. */
+.sy-mobile-explore-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: transparent;
+}
+.sy-mobile-explore-menu {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--line-soft, #dce5e3);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  box-shadow: 0 16px 42px rgba(15, 40, 50, .2);
+}
+.sy-mobile-explore-menu-heading {
+  padding: 3px 9px 8px;
+  color: var(--ink-soft, #53636a);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.sy-mobile-explore-menu button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink, #172d32);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.sy-mobile-explore-menu button:active,
+.sy-mobile-explore-menu button:hover { background: rgba(29, 114, 104, .08); }
+.sy-mobile-explore-menu button > span:first-child { width: 30px; font-size: 20px; text-align: center; }
+.sy-mobile-explore-menu button > span:nth-child(2) { flex: 1; font-size: 14px; font-weight: 700; }
+.sy-mobile-explore-menu button > b { color: var(--teal-bright, #168b83); font-size: 18px; }
+.sy-mobile-tabbar { z-index: 1000; }
