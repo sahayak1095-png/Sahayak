@@ -47,7 +47,17 @@ function App() {
     setCurrentPage(firebaseUser ? intendedPage : 'onboarding')
   }, [authReady, firebaseUser, currentPage])
 
-  useEffect(() => {\n    if (!window.history.state?.sahayakPage) window.history.replaceState({ sahayakPage: currentPage }, '')\n    const onPopState = (event: PopStateEvent) => {\n      const page = event.state?.sahayakPage\n      setCurrentPage(typeof page === 'string' ? page : 'home')\n    }\n    window.addEventListener('popstate', onPopState)\n    return () => window.removeEventListener('popstate', onPopState)\n  }, [])\n\n  const navigate = (page: string) => {
+  useEffect(() => {
+    if (!window.history.state?.sahayakPage) window.history.replaceState({ sahayakPage: currentPage }, '')
+    const onPopState = (event: PopStateEvent) => {
+      const page = event.state?.sahayakPage
+      setCurrentPage(typeof page === 'string' ? page : 'home')
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  const navigate = (page: string) => {
     if (page === currentPage) return
     if (['request', 'dashboard'].includes(page)) {
       if (!authReady) {
