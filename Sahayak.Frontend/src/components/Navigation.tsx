@@ -191,6 +191,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const [feedbackTopic, setFeedbackTopic] = useState('General feedback')
   const [feedbackMessage, setFeedbackMessage] = useState('')
   const [navOpen, setNavOpen] = useState(false)
+  const [exploreMenuOpen, setExploreMenuOpen] = useState(false)
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const accountMenuRef = useRef<HTMLDivElement>(null)
   const hamburgerRef = useRef<HTMLButtonElement>(null)
@@ -955,12 +956,23 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     )}
     {isMobileViewport && locationPanel && createPortal(locationPanel, document.body)}
     {isMobileViewport && createPortal(
-      <nav className="sy-mobile-tabbar" aria-label={lang === 'kn' ? 'ಕೆಳಗಿನ ನ್ಯಾವಿಗೇಶನ್' : 'Quick navigation'}>
-        <button type="button" className={currentPage === 'home' ? 'active' : ''} aria-current={currentPage === 'home' ? 'page' : undefined} onClick={() => handleNavigate('home')}><span aria-hidden="true">⌂</span><small>{lang === 'kn' ? 'ಮುಖಪುಟ' : 'Home'}</small></button>
-        <button type="button" className={['services','property','resorts','events','activities'].includes(currentPage) ? 'active' : ''} aria-current={['services','property','resorts','events','activities'].includes(currentPage) ? 'page' : undefined} onClick={() => handleNavigate('services')}><span aria-hidden="true">⌕</span><small>{lang === 'kn' ? 'ಅನ್ವೇಷಿಸಿ' : 'Explore'}</small></button>
-        <button type="button" className={['dashboard','request'].includes(currentPage) ? 'active' : ''} aria-current={['dashboard','request'].includes(currentPage) ? 'page' : undefined} onClick={() => signedInUser ? openMyBookings() : handleNavigate('onboarding')}><span aria-hidden="true">▤</span><small>{lang === 'kn' ? 'ಬುಕಿಂಗ್' : 'Bookings'}</small></button>
-        <button type="button" className={currentPage === 'profile' ? 'active' : ''} aria-current={currentPage === 'profile' ? 'page' : undefined} onClick={() => handleNavigate(signedInUser ? 'profile' : 'onboarding')}><span aria-hidden="true">◉</span><small>{lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}</small></button>
-      </nav>,
+      <>
+        {exploreMenuOpen && <div className="sy-mobile-explore-backdrop" onClick={() => setExploreMenuOpen(false)}>
+          <div className="sy-mobile-explore-menu" role="menu" aria-label={lang === 'kn' ? 'ಅನ್ವೇಷಣೆ ವಿಭಾಗಗಳು' : 'Explore sections'} onClick={event => event.stopPropagation()}>
+            <div className="sy-mobile-explore-menu-heading">{lang === 'kn' ? 'ಅನ್ವೇಷಿಸಿ' : 'Explore'}</div>
+            <button type="button" role="menuitem" onClick={() => { setExploreMenuOpen(false); handleNavigate('places') }}><span>🏞️</span><span>{lang === 'kn' ? 'ಭೇಟಿ ನೀಡುವ ಸ್ಥಳಗಳು' : 'Places to Visit'}</span><b>→</b></button>
+            <button type="button" role="menuitem" onClick={() => { setExploreMenuOpen(false); handleNavigate('activities') }}><span>🌊</span><span>{lang === 'kn' ? 'ಜಲ ಚಟುವಟಿಕೆಗಳು' : 'Water Activities'}</span><b>→</b></button>
+            <button type="button" role="menuitem" onClick={() => { setExploreMenuOpen(false); handleNavigate('resorts') }}><span>🏡</span><span>{lang === 'kn' ? 'ರೆಸಾರ್ಟ್‌ಗಳು ಮತ್ತು ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</span><b>→</b></button>
+            <button type="button" role="menuitem" onClick={() => { setExploreMenuOpen(false); handleNavigate('events') }}><span>🎉</span><span>{lang === 'kn' ? 'ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಅನುಭವಗಳು' : 'Events & Experiences'}</span><b>→</b></button>
+          </div>
+        </div>}
+        <nav className="sy-mobile-tabbar" aria-label={lang === 'kn' ? 'ಕೆಳಗಿನ ನ್ಯಾವಿಗೇಶನ್' : 'Quick navigation'}>
+          <button type="button" className={currentPage === 'home' ? 'active' : ''} aria-current={currentPage === 'home' ? 'page' : undefined} onClick={() => { setExploreMenuOpen(false); handleNavigate('home') }}><span aria-hidden="true">⌂</span><small>{lang === 'kn' ? 'ಮುಖಪುಟ' : 'Home'}</small></button>
+          <button type="button" className={['places','services','property','resorts','events','activities'].includes(currentPage) || exploreMenuOpen ? 'active' : ''} aria-expanded={exploreMenuOpen} aria-haspopup="menu" onClick={() => setExploreMenuOpen(open => !open)}><span aria-hidden="true">⌕</span><small>{lang === 'kn' ? 'ಅನ್ವೇಷಿಸಿ' : 'Explore'} <span aria-hidden="true">⌄</span></small></button>
+          <button type="button" className={['dashboard','request'].includes(currentPage) ? 'active' : ''} aria-current={['dashboard','request'].includes(currentPage) ? 'page' : undefined} onClick={() => { setExploreMenuOpen(false); signedInUser ? openMyBookings() : handleNavigate('onboarding') }}><span aria-hidden="true">▤</span><small>{lang === 'kn' ? 'ಬುಕಿಂಗ್' : 'Bookings'}</small></button>
+          <button type="button" className={currentPage === 'profile' ? 'active' : ''} aria-current={currentPage === 'profile' ? 'page' : undefined} onClick={() => { setExploreMenuOpen(false); handleNavigate(signedInUser ? 'profile' : 'onboarding') }}><span aria-hidden="true">◉</span><small>{lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}</small></button>
+        </nav>
+      </>,
       document.body
     )}
     </>
