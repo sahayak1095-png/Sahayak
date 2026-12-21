@@ -7126,3 +7126,93 @@ img[loading="lazy"] {
     font-size: 12px;
   }
 }
+
+
+/* Property card final polish: horizontal actions, readable detail bullets and usable photo strip. */
+.property-page .property-listing-card .property-card-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  margin: 7px 0 0;
+}
+.property-page .property-listing-card .property-card-actions .new-btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  flex: none;
+  padding: 7px 5px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.property-page .property-listing-card .property-card-description {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0;
+  padding-left: 16px;
+  overflow: visible;
+  color: #526a80;
+  font-size: 10px;
+  line-height: 1.4;
+  list-style: disc;
+}
+.property-page .property-listing-card .property-card-description li {
+  padding-left: 1px;
+  overflow-wrap: anywhere;
+}
+.property-page .property-listing-card .property-gallery-thumbnails {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  margin: 1px 0 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.property-page .property-listing-card .property-gallery-thumbnails button {
+  position: relative;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 42px;
+  padding: 2px;
+  overflow: hidden;
+  border: 1px solid #dce5ed;
+  border-radius: 7px;
+  background: #f2f5f8;
+  cursor: pointer;
+}
+.property-page .property-listing-card .property-gallery-thumbnails button.active {
+  border: 2px solid #2874ad;
+  padding: 1px;
+}
+.property-page .property-listing-card .property-gallery-thumbnails img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.property-page .property-listing-card .property-gallery-thumbnails > span {
+  flex: 0 0 auto;
+  color: #526a80;
+  font-size: 10px;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .property-page .property-listing-card .property-card-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .property-page .property-listing-card .property-card-actions .new-btn {
+    min-height: 38px;
+    padding-inline: 3px;
+    font-size: 10px;
+  }
+  .property-page .property-listing-card .property-gallery-thumbnails button {
+    flex-basis: 48px;
+    width: 48px;
+    height: 38px;
+  }
+}
