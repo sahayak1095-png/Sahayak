@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { LanguageProvider } from './contexts/LanguageContext'
 import Navigation from './components/Navigation'
+import AnnouncementTicker from './components/AnnouncementTicker'
 import HomePage from './pages/HomePage'
 import ServicesPage from './pages/ServicesPage'
 import PropertyPage from './pages/PropertyPage'
@@ -102,6 +103,7 @@ function App() {
         <InstallPrompt />
         <WelcomeSetup selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
+        <AnnouncementTicker page={currentPage} />
         <main key={currentPage} className="app-page-transition">
           {currentPage !== 'home' && <div className="page-back-row"><button type="button" className="page-back-button" onClick={goBack} aria-label="Go back to previous page"><span aria-hidden="true">←</span><span>Back</span></button><button type="button" className="page-home-button" onClick={goHome} aria-label="Go directly to home page"><span aria-hidden="true">⌂</span><span>Home</span></button></div>}
           {currentPage === 'home' && <HomePage onNavigate={navigate} selectedLocation={selectedLocation} />}
