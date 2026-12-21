@@ -64,10 +64,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
     {
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
-        var owner = await db.MarketplaceUsers.Include(x => x.Roles).SingleOrDefaultAsync(x => x.FirebaseUid == uid);
-        if (owner == null || !owner.Roles.Any(x => x.Role == "Seller" || x.Role == "Agent")) return Forbid();
-        if (owner.SellerVerificationStatus != "Verified" || owner.SellerStatus != "Active")
-            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Your Seller or Agent account must be verified and active before submitting a resort listing." });
+        // Any signed-in owner may submit a listing; publication is controlled by admin verification.
         if (!ValidAccommodationType(dto.AccommodationType)) return BadRequest("Choose Resort, Homestay, Beach Stay, Cottage, Tent or Villa.");
         if (dto.ImageUrls.Count > 20 || dto.Amenities.Count > 40) return BadRequest("A listing can include up to 20 photos and 40 amenities.");
         var listing = new ResortListing
