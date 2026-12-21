@@ -80,7 +80,7 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
         <div className="resort-hero-art" aria-hidden="true"><span>STAY A LITTLE LONGER</span></div>
       </section>
 
-      <ResortOwnerSubmission />
+      <ResortOwnerSubmission onNavigate={onNavigate} />
 
       <section aria-label="Explore water activities and resorts" style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:14,width:'min(1180px, calc(100% - 28px))',margin:'20px auto 8px'}}>
         <button type="button" className="resort-experience-strip" onClick={() => onNavigate('activities')} style={{display:'flex',alignItems:'center',gap:12,minWidth:0,textAlign:'left',cursor:'pointer'}}>
