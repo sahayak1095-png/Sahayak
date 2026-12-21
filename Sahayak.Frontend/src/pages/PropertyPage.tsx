@@ -164,7 +164,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               </div>
               <strong className="property-listing-price"><span aria-hidden="true">₹</span>{Number(item.price).toLocaleString('en-IN')}</strong>
               <div className="property-card-meta"><span>{item.listingType === 'Rent' ? 'For rent / lease' : 'For sale'}</span><small>Ref: {item.referenceId}</small></div>
-              <ul className="property-card-description">{(item.description?.trim() || 'The seller has not added a detailed description yet.').split(/\\r?\\n|[•·▪]\\s*|\\s*[;|]\\s*|(?<=[.!?])\\s+|(?<=\\b(?:km|m))\\s+(?=[A-Z])/i).map(value => value.trim()).filter(Boolean).slice(0, 4).map((detail, index) => <li key={index}>{detail}</li>)}</ul>
+              <ul className="property-card-description">{(item.description?.trim() || 'The seller has not added a detailed description yet.').split(/\r?\n|[•·▪]\s*|\s*[;|]\s*|(?<=[.!?])\s+|(?<=\b(?:km|m))\s+(?=[A-Z])/i).map(value => value.trim()).filter(Boolean).slice(0, 4).map((detail, index) => <li key={index}>{detail}</li>)}</ul>
               <details className="property-card-details"><summary>Read full description</summary><p>{item.description?.trim() || 'The seller has not added a detailed description yet.'}</p></details>
               <div className="property-card-actions">
                 <button type="button" className="new-btn new-btn-primary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('enquiry'); setInterestNotice('') }}>Send query</button>
