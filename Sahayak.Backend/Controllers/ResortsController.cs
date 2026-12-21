@@ -120,6 +120,11 @@ public class ResortsController(SahayakContext db) : ControllerBase
             return BadRequest("Unsupported resort moderation status.");
         var listing = await db.ResortListings.FindAsync(id);
         if (listing == null) return NotFound();
+        if (dto.Status == "Published")
+        {
+            var visibleFields = System.Text.Json.JsonSerializer.Deserialize<List<string>>(listing.CustomerVisibleFieldsJson ?? "[]") ?? new List<string>();
+            if (visibleFields.Count == 0) return BadRequest("Choose customer-visible details in Edit resort before publishing this listing.");
+        }
         listing.Status = dto.Status;
         listing.UpdatedAt = DateTime.UtcNow;
         db.AdminActivityLogs.Add(new AdminActivityLog
