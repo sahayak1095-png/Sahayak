@@ -10,7 +10,7 @@ const destinations = [
   { name: 'Yana Caves', area: 'Yana', type: 'Nature & Trek', description: 'Striking black rock formations surrounded by forest trails.' },
   { name: 'Mirjan Fort', area: 'Mirjan', type: 'Heritage', description: 'A historic fort with laterite walls and green surroundings.' },
   { name: 'Apsarakonda Falls', area: 'Apsarakonda, Honnavar', type: 'Waterfall', description: 'A waterfall and viewpoint close to the Arabian Sea.' },
-  { name: 'Vibhooti Falls', area: ' near Yana', type: 'Waterfall', description: 'A forest waterfall reached by a short nature walk.' },
+  { name: 'Vibhooti Falls', area: 'Yana', type: 'Waterfall', description: 'A forest waterfall reached by a short nature walk.' },
   { name: 'Murudeshwar Temple & Beach', area: 'Murudeshwar', type: 'Temple & Beach', description: 'A coastal landmark with temple architecture and sea views.' },
   { name: 'Eco Beach', area: 'Kumta', type: 'Beach', description: 'A quiet stretch of coast popular for its natural setting.' }
 ]
