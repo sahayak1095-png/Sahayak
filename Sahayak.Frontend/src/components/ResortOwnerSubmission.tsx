@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import Dialog from './Dialog'
 import { resortsAPI } from '../services/api'
+import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 
-export default function ResortOwnerSubmission() {
+export default function ResortOwnerSubmission({ onNavigate }: { onNavigate: (page: string) => void }) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -31,6 +32,7 @@ export default function ResortOwnerSubmission() {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'resorts'); onNavigate('onboarding'); return }
     const formElement = event.currentTarget
     const data = new FormData(event.currentTarget)
     const imageUrls = images.split(/[\n,]/).map(value => value.trim()).filter(value => /^https?:\/\//i.test(value))
