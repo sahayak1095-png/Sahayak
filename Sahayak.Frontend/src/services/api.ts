@@ -863,14 +863,14 @@ export interface ResortListing {
   id: number; referenceId: string; name: string; accommodationType: string;
   description: string; city: string; locality: string; address: string;
   latitude?: number | null; longitude?: number | null; imagesJson: string; videosJson: string;
-  amenitiesJson: string; googlePlaceId?: string; googleRating?: number | null;
+  amenitiesJson: string; customerVisibleFieldsJson?: string; googlePlaceId?: string; googleRating?: number | null;
   googleReviewCount?: number | null; advancePercentage: number; status?: string; units: ResortAccommodationUnit[];
 }
 export interface AdminResortInput {
   name: string; accommodationType: string; description: string; city: string; locality: string;
   address: string; latitude?: number; longitude?: number; googlePlaceId?: string;
   googleRating?: number; googleReviewCount?: number; advancePercentage: number; imageUrls: string[]; videoUrls: string[];
-  amenities: string[]; publish: boolean;
+  amenities: string[]; customerVisibleFields: string[]; publish: boolean;
 }
 export const resortsAPI = {
   browse: async (filters: { city?: string; type?: string; search?: string } = {}): Promise<ResortListing[]> => {
@@ -880,6 +880,11 @@ export const resortsAPI = {
     if (filters.search) params.set('search', filters.search)
     const response = await fetch(`${API_BASE_URL}/resorts?${params.toString()}`)
     if (!response.ok) throw new Error('Unable to load resorts and stays.')
+    return response.json()
+  },
+  submitOwner: async (data: { name: string; accommodationType: string; description: string; city: string; locality: string; address: string; imageUrls: string[]; amenities: string[]; advancePercentage: number }): Promise<{ id: number; referenceId: string; status: string }> => {
+    const response = await fetch(`${API_BASE_URL}/resorts`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to submit resort for review.')
     return response.json()
   },
   getAdmin: async (): Promise<ResortListing[]> => {
