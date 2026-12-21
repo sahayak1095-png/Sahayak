@@ -23,7 +23,7 @@ export default function ResortOwnerSubmission() {
     try {
       const urls: string[] = []
       for (const file of Array.from(files)) urls.push(await resortsAPI.uploadOwnerMedia(file))
-      setImages(current => [current, ...urls].filter(Boolean).join('\\n'))
+      setImages(current => [current, ...urls].filter(Boolean).join('\n'))
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to upload resort photos.')
     } finally { setUploading(false) }
