@@ -13,6 +13,7 @@ const readList = (value: string): string[] => {
     return Array.isArray(parsed) ? parsed.map(item => typeof item === 'string' ? item : String(item?.name || item?.label || item?.time || '')).filter(Boolean) : []
   } catch { return value ? value.split(/[\n,]/).map(item => item.trim()).filter(Boolean) : [] }
 }
+const parseCategories = (value: string): string[] => { try { const parsed = JSON.parse(value); if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean) } catch { /* legacy comma-separated categories */ } return (value || '').split(/[,;|]/).map(x => x.trim()).filter(Boolean) }
 const localDate = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10) }
 
 export default function ActivitiesPage({ onNavigate }: Props) {
@@ -46,8 +47,8 @@ export default function ActivitiesPage({ onNavigate }: Props) {
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load your bookings.') }
     finally { setBookingLoading(false) }
   }
-  const categories = useMemo(() => ['All', ...Array.from(new Set(items.map(item => item.category).filter(Boolean)))], [items])
-  const visible = filter === 'All' ? items : items.filter(item => item.category === filter)
+  const categories = useMemo(() => ['All', ...Array.from(new Set(items.flatMap(item => parseCategories(item.category))))], [items])
+  const visible = filter === 'All' ? items : items.filter(item => parseCategories(item.category).includes(filter))
   const slots = selected ? readList(selected.slotsJson) : []
 
   const submitBooking = async (event: FormEvent) => {
@@ -94,7 +95,7 @@ export default function ActivitiesPage({ onNavigate }: Props) {
           return <article className="resort-listing-card activity-card" key={item.id}>
             <div className="resort-listing-image activity-image">
               {images[0] ? <img src={images[0]} alt={item.name} loading="lazy" /> : <div className="resort-image-placeholder"><span>SAHA-YAK EXPERIENCES</span></div>}
-              <span className="resort-type-pill">{item.category}</span>
+              <span className="resort-type-pill">{parseCategories(item.category).join(' · ')}</span>
             </div>
             <div className="resort-listing-copy">
               <div className="resort-listing-location">Hosted by {item.hostName}</div>

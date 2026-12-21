@@ -9,6 +9,8 @@ const blank: SaveActivityInput = {
 }
 const parseList = (value: string) => { try { const parsed = JSON.parse(value || '[]'); return Array.isArray(parsed) ? parsed.map(String) : [] } catch { return [] } }
 const stringifyLines = (value: string) => JSON.stringify(value.split('\n').map(x => x.trim()).filter(Boolean))
+const activityCategories = ['Water Activities', 'Adventure', 'Boat Tours', 'Nature & Wildlife', 'Sightseeing', 'Other']
+const parseCategories = (value: string) => { try { const parsed = JSON.parse(value); if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean) } catch { /* legacy comma-separated categories */ } return (value || '').split(/[,;|]/).map(x => x.trim()).filter(Boolean) }
 
 export default function AdminActivitiesPage() {
   const [items, setItems] = useState<ActivityListing[]>([])
@@ -38,7 +40,7 @@ export default function AdminActivitiesPage() {
   const reset = () => { setForm(blank); setImages([]); setSlotText(''); setTimingText(''); setEditingId(undefined); setFormOpen(false); setError('') }
   const edit = (item: ActivityListing) => {
     const imageRows = parseList(item.imagesJson)
-    setForm({ hostName: item.hostName, name: item.name, category: item.category, description: item.description, pickupLocation: item.pickupLocation, timingsJson: item.timingsJson, slotsJson: item.slotsJson, imagesJson: item.imagesJson, videoUrl: item.videoUrl, pricePerPerson: item.pricePerPerson, rating: item.rating, reviewCount: item.reviewCount, isPublished: item.isPublished })
+    setForm({ hostName: item.hostName, name: item.name, category: parseCategories(item.category).join(', '), description: item.description, pickupLocation: item.pickupLocation, timingsJson: item.timingsJson, slotsJson: item.slotsJson, imagesJson: item.imagesJson, videoUrl: item.videoUrl, pricePerPerson: item.pricePerPerson, rating: item.rating, reviewCount: item.reviewCount, isPublished: item.isPublished })
     setImages(imageRows); setSlotText(parseList(item.slotsJson).join('\n')); setTimingText(parseList(item.timingsJson).join('\n')); setEditingId(item.id); setError(''); setNotice(''); setFormOpen(true)
   }
   const addFiles = async (files: FileList | null, kind: 'image' | 'video') => {
@@ -62,7 +64,8 @@ export default function AdminActivitiesPage() {
     if (form.pricePerPerson < 0 || form.rating < 0 || form.rating > 5 || form.reviewCount < 0) { setError('Check price and rating values.'); return }
     setBusy(true); setError(''); setNotice('')
     try {
-      const payload = { ...form, name: form.name.trim(), hostName: form.hostName.trim(), pickupLocation: form.pickupLocation.trim(), timingsJson: stringifyLines(timingText), slotsJson: JSON.stringify(slots), imagesJson: JSON.stringify(images) }
+      if (!parseCategories(form.category).length) { setError('Choose at least one category.'); return }
+      const payload = { ...form, category: parseCategories(form.category).join(', '), name: form.name.trim(), hostName: form.hostName.trim(), pickupLocation: form.pickupLocation.trim(), timingsJson: stringifyLines(timingText), slotsJson: JSON.stringify(slots), imagesJson: JSON.stringify(images) }
       await activitiesAPI.saveAdmin(payload, editingId)
       setNotice(editingId ? 'Activity updated.' : 'Activity created.')
       reset(); await load()
@@ -100,7 +103,7 @@ export default function AdminActivitiesPage() {
           const pics = parseList(item.imagesJson)
           return <article className="dashboard-list-item admin-account-row" key={item.id}>
             {pics[0] ? <img src={pics[0]} alt="" className="admin-activity-thumb"/> : <span className="admin-account-avatar">✦</span>}
-            <div className="admin-account-info"><b>{item.name}</b><small>{item.hostName} · {item.category} · ₹{item.pricePerPerson.toLocaleString('en-IN')} / person</small><small>Pickup: {item.pickupLocation} · Slots: {parseList(item.slotsJson).join(', ')}</small><small>{item.isPublished ? 'Published to customers' : 'Draft / hidden'} · {pics.length} image(s){item.videoUrl ? ' · Video added' : ''}</small></div>
+            <div className="admin-account-info"><b>{item.name}</b><small>{item.hostName} · {parseCategories(item.category).join(' · ')} · ₹{item.pricePerPerson.toLocaleString('en-IN')} / person</small><small>Pickup: {item.pickupLocation} · Slots: {parseList(item.slotsJson).join(', ')}</small><small>{item.isPublished ? 'Published to customers' : 'Draft / hidden'} · {pics.length} image(s){item.videoUrl ? ' · Video added' : ''}</small></div>
             <div className="admin-account-controls"><span className={'dashboard-status ' + (item.isPublished ? 'active' : 'pending')}>{item.isPublished ? 'Published' : 'Draft'}</span><button type="button" className="new-btn new-btn-secondary" onClick={() => edit(item)}>Edit</button><button type="button" className="new-btn new-btn-secondary" disabled={busy} onClick={() => void remove(item)}>Delete</button></div>
           </article>
         })}
@@ -119,7 +122,7 @@ export default function AdminActivitiesPage() {
       <form className="resort-enquiry-grid" onSubmit={save}>
         <label>Activity / experience name<input value={form.name} onChange={event => update('name', event.target.value)} required maxLength={160} placeholder="e.g. Dolphin Adventure"/></label>
         <label>Host / operator<input value={form.hostName} onChange={event => update('hostName', event.target.value)} required maxLength={120}/></label>
-        <label>Category<select value={form.category} onChange={event => update('category', event.target.value)}>{['Water Activities','Adventure','Boat Tours','Nature & Wildlife','Sightseeing','Other'].map(value => <option key={value}>{value}</option>)}</select></label>
+        <fieldset className="resort-enquiry-wide activity-category-picker"><legend>Categories <small>Select one or more</small></legend><div className="activity-category-options">{activityCategories.map(value => <label key={value}><input type="checkbox" checked={parseCategories(form.category).includes(value)} onChange={event => { const selected = parseCategories(form.category); update('category', (event.target.checked ? [...selected, value] : selected.filter(item => item !== value)).join(', ')) }}/>{value}</label>)}</div></fieldset>
         <label>Pickup location<input value={form.pickupLocation} onChange={event => update('pickupLocation', event.target.value)} required maxLength={300} placeholder="Meeting point / pickup area"/></label>
         <label className="resort-enquiry-wide">Description<textarea value={form.description} onChange={event => update('description', event.target.value)} rows={3} maxLength={2500}/></label>
         <label>Price per person (₹)<input type="number" min="0" max="10000000" step="1" value={form.pricePerPerson} onChange={event => update('pricePerPerson', Number(event.target.value))} required/></label>
