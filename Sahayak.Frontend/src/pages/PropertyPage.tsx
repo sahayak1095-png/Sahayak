@@ -162,8 +162,9 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
                 {item.landArea ? <span><VisualIcon name="land" size={13} /><b>{item.landArea} {item.landAreaUnit || ''}</b></span> : null}
               </div>
               <strong className="property-listing-price"><span aria-hidden="true">₹</span>{Number(item.price).toLocaleString('en-IN')}</strong>
-              <small className="property-listing-reference">{item.referenceId}</small>
-              <details className="property-card-details"><summary>View full details</summary><p>{item.description?.trim() || 'The seller has not added a detailed description yet.'}</p><small>Listing: {item.listingType === 'Rent' ? 'For rent / lease' : 'For sale'} · Reference: {item.referenceId}</small></details>
+              <div className="property-card-meta"><span>{item.listingType === 'Rent' ? 'For rent / lease' : 'For sale'}</span><small>Ref: {item.referenceId}</small></div>
+              <p className="property-card-description">{item.description?.trim() || 'The seller has not added a detailed description yet.'}</p>
+              <details className="property-card-details"><summary>Read full description</summary><p>{item.description?.trim() || 'The seller has not added a detailed description yet.'}</p></details>
               <div className="property-card-actions">
                 <button type="button" className="new-btn new-btn-primary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('enquiry'); setInterestNotice('') }}>Send query</button>
                 <button type="button" className="new-btn new-btn-secondary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('visit'); setInterestNotice('') }}>Book visit</button>
