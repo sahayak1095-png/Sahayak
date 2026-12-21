@@ -32,6 +32,8 @@ export default function ActivitiesPage({ onNavigate }: Props) {
   const [slot, setSlot] = useState('')
   const [participants, setParticipants] = useState(1)
   const [filter, setFilter] = useState('All')
+  const [galleryIndexes, setGalleryIndexes] = useState<Record<number, number>>({})
+  const [expandedDescriptions, setExpandedDescriptions] = useState<number[]>([])
 
   const load = useCallback(async () => {
     setLoading(true); setError('')
@@ -94,15 +96,23 @@ export default function ActivitiesPage({ onNavigate }: Props) {
           const itemSlots = readList(item.slotsJson)
           const itemTimings = readList(item.timingsJson)
           return <article className="resort-listing-card activity-card" key={item.id}>
-            <div className="resort-listing-image activity-image">
-              {images[0] ? <MediaImage src={images[0]} alt={item.name} className="activity-card-thumbnail" fallbackLabel="Activity photo unavailable" /> : <div className="resort-image-placeholder"><span>SAHA-YAK EXPERIENCES</span></div>}
-              <span className="resort-type-pill">{parseCategories(item.category).join(' · ')}</span>
+            <div className="activity-gallery">
+              <div className="resort-listing-image activity-image">
+                {images.length ? <MediaImage src={images[Math.min(galleryIndexes[item.id] || 0, images.length - 1)]} alt={`${item.name} photo ${Math.min(galleryIndexes[item.id] || 0, images.length - 1) + 1}`} className="activity-card-thumbnail" fallbackLabel="Activity photo unavailable" /> : <div className="resort-image-placeholder"><span>SAHA-YAK EXPERIENCES</span></div>}
+                <span className="resort-type-pill">{parseCategories(item.category).join(' · ')}</span>
+                {images.length > 1 && <span className="activity-photo-count">{Math.min(galleryIndexes[item.id] || 0, images.length - 1) + 1} / {images.length} photos</span>}
+              </div>
+              {images.length > 1 && <div className="activity-gallery-thumbnails" aria-label={`${item.name} photos`}>
+                {images.map((image, index) => <button type="button" key={`${image}-${index}`} className={(galleryIndexes[item.id] || 0) === index ? 'active' : ''} onClick={() => setGalleryIndexes(current => ({ ...current, [item.id]: index }))} aria-label={`Show photo ${index + 1}`} aria-pressed={(galleryIndexes[item.id] || 0) === index}>
+                  <MediaImage src={image} alt={`${item.name} thumbnail ${index + 1}`} fallbackLabel="Photo unavailable" />
+                </button>)}
+              </div>}
             </div>
             <div className="resort-listing-copy">
               <div className="resort-listing-location">Hosted by {item.hostName}</div>
               <h3>{item.name}</h3>
               {item.rating > 0 && <div className="resort-google-rating">★ {item.rating.toFixed(1)} <span>· {item.reviewCount} reviews</span></div>}
-              <p>{item.description}</p>
+              {item.description && <><p className={expandedDescriptions.includes(item.id) ? 'activity-description expanded' : 'activity-description'}>{item.description}</p>{item.description.length > 220 && <button type="button" className="activity-description-toggle" onClick={() => setExpandedDescriptions(current => current.includes(item.id) ? current.filter(id => id !== item.id) : [...current, item.id])}>{expandedDescriptions.includes(item.id) ? 'Show less' : 'Read full description'}</button>}</>}
               <div className="activity-detail-list">
                 <span><b>Pickup</b>{item.pickupLocation || 'Shared after confirmation'}</span>
                 {itemTimings.length > 0 && <div className="activity-detail-row"><b>Timings</b><div className="activity-detail-values">{itemTimings.map((value, index) => <span className="activity-detail-chip" key={`${value}-${index}`}>{value}</span>)}</div></div>}
