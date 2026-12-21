@@ -38,7 +38,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
     {
         var resort = await db.ResortListings.AsNoTracking()
             .Where(x => x.Id == id && x.Status == "Published")
-            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AmenitiesJson, x.AdvancePercentage,
+            .Select(x => new { x.Id, x.ReferenceId, x.Name, x.AccommodationType, x.Description, x.City, x.Locality, x.Address, x.Latitude, x.Longitude, x.ImagesJson, x.VideosJson, x.GooglePlaceId, x.GoogleRating, x.GoogleReviewCount, x.AmenitiesJson, x.AdvancePercentage, x.CustomerVisibleFieldsJson,
                 Units = x.Units.Where(u => u.Status == "Active").Select(u => new { u.Id, u.Name, u.UnitType, u.Description, u.MaxGuests, u.TotalUnits, u.BasePricePerNight, u.ImagesJson }).ToList() })
             .SingleOrDefaultAsync();
         return resort == null ? NotFound() : Ok(resort);
@@ -62,8 +62,6 @@ public class ResortsController(SahayakContext db) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateResortListingDto dto)
     {
-        return Forbid();
-#pragma warning disable CS0162
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var owner = await db.MarketplaceUsers.Include(x => x.Roles).SingleOrDefaultAsync(x => x.FirebaseUid == uid);
@@ -80,7 +78,7 @@ public class ResortsController(SahayakContext db) : ControllerBase
             Address = dto.Address?.Trim() ?? "", Latitude = dto.Latitude, Longitude = dto.Longitude,
             ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls),
             AmenitiesJson = System.Text.Json.JsonSerializer.Serialize(dto.Amenities),
-            Status = "Pending", CustomerVisibleFieldsJson = "[]"
+            AdvancePercentage = dto.AdvancePercentage, Status = "Pending", CustomerVisibleFieldsJson = "[]"
         };
         db.ResortListings.Add(listing);
         await db.SaveChangesAsync();
@@ -91,8 +89,6 @@ public class ResortsController(SahayakContext db) : ControllerBase
     [HttpPost("{id:int}/units")]
     public async Task<IActionResult> AddUnit(int id, [FromBody] CreateResortUnitDto dto)
     {
-        return Forbid();
-#pragma warning disable CS0162
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         var listing = await db.ResortListings.SingleOrDefaultAsync(x => x.Id == id && x.OwnerFirebaseUid == uid);
@@ -241,6 +237,7 @@ public class CreateResortListingDto
     public double? Longitude { get; set; }
     public List<string> ImageUrls { get; set; } = new();
     public List<string> Amenities { get; set; } = new();
+    [Range(typeof(decimal), "0", "100")] public decimal AdvancePercentage { get; set; } = 0m;
 }
 
 public class CreateResortUnitDto
