@@ -206,6 +206,35 @@ public class ResortsController(SahayakContext db) : ControllerBase
     }
 
     [Authorize]
+    [HttpPut("admin/{id:int}/units/{unitId:int}")]
+    public async Task<IActionResult> AdminUpdateUnit(int id, int unitId, [FromBody] CreateResortUnitDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (dto.ImageUrls.Count > 12) return BadRequest("A room or unit can include up to 12 photos.");
+        var unit = await db.ResortAccommodationUnits.SingleOrDefaultAsync(x => x.Id == unitId && x.ResortListingId == id);
+        if (unit == null) return NotFound();
+        unit.Name = dto.Name.Trim(); unit.UnitType = dto.UnitType.Trim();
+        unit.Description = dto.Description?.Trim() ?? ""; unit.MaxGuests = dto.MaxGuests;
+        unit.TotalUnits = dto.TotalUnits; unit.BasePricePerNight = dto.BasePricePerNight;
+        unit.ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls);
+        unit.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return Ok(new { unit.Id, unit.ResortListingId, unit.Name, unit.UnitType, unit.BasePricePerNight, unit.Status });
+    }
+
+    [Authorize]
+    [HttpDelete("admin/{id:int}/units/{unitId:int}")]
+    public async Task<IActionResult> AdminDeleteUnit(int id, int unitId)
+    {
+        if (!IsAdmin) return Forbid();
+        var unit = await db.ResortAccommodationUnits.SingleOrDefaultAsync(x => x.Id == unitId && x.ResortListingId == id);
+        if (unit == null) return NotFound();
+        db.ResortAccommodationUnits.Remove(unit);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [Authorize]
     [HttpDelete("admin/{id:int}")]
     public async Task<IActionResult> AdminDelete(int id)
     {
