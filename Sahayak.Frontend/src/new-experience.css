@@ -7441,8 +7441,8 @@ html:has(.admin-management-shell) { scroll-behavior: auto; }
 /* Admin section detail overlay: every workspace section opens in one consistent,
    scrollable modal while keeping the overview/navigation behind it. */
 .admin-management-shell:has(.admin-workspace-content-modal) { position: relative; }
-body:has(.admin-management-shell .admin-workspace-content-modal) { overflow: hidden; }
-.admin-management-shell:has(.admin-workspace-content-modal)::before {
+body:has(.admin-workspace-content-modal) { overflow: hidden; }
+body:has(.admin-workspace-content-modal)::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -7451,7 +7451,7 @@ body:has(.admin-management-shell .admin-workspace-content-modal) { overflow: hid
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
 }
-.admin-management-shell .admin-workspace-content-modal {
+.admin-workspace-content-modal {
   position: fixed;
   z-index: 99;
   inset: 20px;
@@ -7471,7 +7471,7 @@ body:has(.admin-management-shell .admin-workspace-content-modal) { overflow: hid
   box-shadow: 0 24px 90px rgba(0,0,0,.3);
   scrollbar-gutter: stable;
 }
-.admin-management-shell .admin-section-modal-heading {
+.admin-section-modal-heading {
   position: sticky;
   top: -20px;
   z-index: 4;
@@ -7486,8 +7486,8 @@ body:has(.admin-management-shell .admin-workspace-content-modal) { overflow: hid
   background: var(--admin-surface, #fff);
   box-shadow: 0 4px 14px rgba(20,40,60,.06);
 }
-.admin-management-shell .admin-section-modal-heading h2 { margin: 3px 0 0; }
-.admin-management-shell .admin-section-modal-close {
+.admin-section-modal-heading h2 { margin: 3px 0 0; }
+.admin-section-modal-close {
   flex: 0 0 auto;
   min-height: 38px;
   padding: 0 13px;
@@ -7499,19 +7499,19 @@ body:has(.admin-management-shell .admin-workspace-content-modal) { overflow: hid
   cursor: pointer;
 }
 @media (max-width: 640px) {
-  .admin-management-shell .admin-workspace-content-modal {
+  .admin-workspace-content-modal {
     inset: 8px;
     width: calc(100vw - 16px);
     max-height: calc(100dvh - 16px);
     padding: 12px;
     border-radius: 14px;
   }
-  .admin-management-shell .admin-section-modal-heading {
+  .admin-section-modal-heading {
     top: -12px;
     margin: -12px -12px 12px;
     padding: 12px;
     border-radius: 14px 14px 0 0;
   }
-  .admin-management-shell .admin-section-modal-heading h2 { font-size: 18px; }
-  .admin-management-shell .admin-section-modal-close { min-height: 34px; padding: 0 9px; font-size: 11px; }
+  .admin-section-modal-heading h2 { font-size: 18px; }
+  .admin-section-modal-close { min-height: 34px; padding: 0 9px; font-size: 11px; }
 }

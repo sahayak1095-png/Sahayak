@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { adminConsoleAPI, dashboardAPI, landBuyerRequirementsAPI, eventEnquiriesAPI, marketplaceAPI, requestsAPI, adminNotificationsAPI, type AdminActivityItem, type AdminConsoleUser, type AdminMarketplaceAccount, type AdminPropertyListing, type AdminReportData, type AdminStats, type LandBuyerRequirement, type EventEnquiry } from '../services/api'
 import AdminPropertyManagementPage from './AdminPropertyManagementPage'
 import AdminServiceRequestsPage from './AdminServiceRequestsPage'
@@ -210,45 +211,7 @@ export default function AdminManagementPage() {
     </tr>
   }
 
-  return <section className="new-inner-page">
-    <div ref={adminShellRef} className={`dashboard-shell admin-management-shell${darkMode ? " admin-theme-dark" : ""}`}>
-      <div className="dashboard-heading admin-topbar">
-        <div><span className="new-eyebrow"><i />SAHAYAK ADMINISTRATION</span><h1>Admin workspace</h1><p>One place to oversee marketplace activity and daily operations.</p></div>
-        <div className="admin-heading-actions">
-          <span className="admin-refresh-meta">{lastRefreshed ? `Updated ${lastRefreshed.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : 'Live workspace'}</span>
-          <button className="new-btn new-btn-secondary admin-notification-shortcut" type="button" onClick={() => setSection('notifications')}>♢ Notifications {unreadNotifications > 0 && <b>{unreadNotifications}</b>}</button>
-          <button className="admin-theme-toggle" type="button" aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={darkMode} onClick={() => setDarkMode(value => !value)}><span>{darkMode ? '☀️' : '◐'}</span><span>{darkMode ? 'Light' : 'Dark'}</span></button>
-          <button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading} aria-busy={loading}>{loading ? 'Refreshing…' : '↻ Refresh data'}</button>
-        </div>
-      </div>
-      <section className="admin-command-banner admin-command-banner-compact" aria-label="Admin workspace summary">
-        <div className="admin-command-copy">
-          <span className="admin-command-kicker"><i /> CONTROL CENTRE</span>
-          <h2>Good to see you. <em>Here’s your marketplace at a glance.</em></h2>
-          <p>Review accounts, property listings, bookings and buyer enquiries from one streamlined workspace.</p>
-        </div>
-        <div className="admin-command-glance">
-          <div><span>♙</span><small>Users</small><b>{allUsers.length}</b></div>
-          <div><span>⌂</span><small>Properties</small><b>{propertyListings.length}</b></div>
-          <div><span>⌕</span><small>New leads</small><b>{buyerEnquiries.filter(item => item.status === 'New').length}</b></div>
-        </div>
-      </section>
-      <div className="admin-workspace-layout">
-      <nav className="admin-navigation" aria-label="Admin tools">
-        {adminNavigation.map(group => <section className="admin-navigation-group" key={group.title}>
-          <h2>{group.title}</h2>
-          <div>{group.items.map(item => {
-            const count = item.section === 'notifications' ? unreadNotifications : item.section === 'users' ? allUsers.length : item.section === 'sellers' ? sellerCounts.all : item.section === 'providers' ? providerCounts.all : item.section === 'buyer-enquiries' ? buyerEnquiries.filter(row => row.status === 'New').length : item.section === 'event-enquiries' ? eventEnquiries.filter(row => ['New','Checking availability'].includes(row.status)).length : null
-            return <button key={item.section} type="button" className={section === item.section ? 'active' : ''} aria-current={section === item.section ? 'page' : undefined} onClick={() => {
-              setSection(item.section)
-              if (item.section === 'sellers' || item.section === 'providers' || item.section === 'properties' || item.section === 'requests' || item.section === 'event-enquiries') { setFilter('All'); setSearch('') }
-            }}>
-              <span className="admin-navigation-icon" aria-hidden="true">{item.icon}</span><span>{item.label}</span>{count !== null && <small>{count}</small>}
-            </button>
-          })}</div>
-        </section>)}
-      </nav>
-      <div className={`admin-workspace-content${section !== 'overview' ? ' admin-workspace-content-modal' : ''}`} ref={workspaceContentRef}>
+  const workspaceContent = <div className={`admin-workspace-content${section !== 'overview' ? ' admin-workspace-content-modal' : ''}`} ref={workspaceContentRef}>
       {section !== 'overview' && <div className="admin-section-modal-heading"><div><span>ADMIN WORKSPACE</span><h2>{activeSectionLabel}</h2></div><button type="button" className="admin-section-modal-close" aria-label="Back to admin overview" onClick={returnToOverview}>← <span>Back to overview</span></button></div>}
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       {section === 'notifications' ? <AdminNotificationsPanel onOpenRecord={(target) => setSection(target as Section)} /> : section === 'resort-payments' ? <AdminResortPaymentsPage /> : section === 'resorts' ? <AdminResortsPage /> : section === 'resort-enquiries' ? <AdminResortEnquiriesPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
@@ -409,6 +372,46 @@ export default function AdminManagementPage() {
       <p className="dashboard-note">Account actions are saved to the Saha-yak backend. Only authenticated users with the trusted Firebase admin claim can access these endpoints.</p>
       </>}
       </div>
+
+  return <section className="new-inner-page">
+    <div ref={adminShellRef} className={`dashboard-shell admin-management-shell${darkMode ? " admin-theme-dark" : ""}`}>
+      <div className="dashboard-heading admin-topbar">
+        <div><span className="new-eyebrow"><i />SAHAYAK ADMINISTRATION</span><h1>Admin workspace</h1><p>One place to oversee marketplace activity and daily operations.</p></div>
+        <div className="admin-heading-actions">
+          <span className="admin-refresh-meta">{lastRefreshed ? `Updated ${lastRefreshed.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : 'Live workspace'}</span>
+          <button className="new-btn new-btn-secondary admin-notification-shortcut" type="button" onClick={() => setSection('notifications')}>♢ Notifications {unreadNotifications > 0 && <b>{unreadNotifications}</b>}</button>
+          <button className="admin-theme-toggle" type="button" aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={darkMode} onClick={() => setDarkMode(value => !value)}><span>{darkMode ? '☀️' : '◐'}</span><span>{darkMode ? 'Light' : 'Dark'}</span></button>
+          <button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading} aria-busy={loading}>{loading ? 'Refreshing…' : '↻ Refresh data'}</button>
+        </div>
+      </div>
+      <section className="admin-command-banner admin-command-banner-compact" aria-label="Admin workspace summary">
+        <div className="admin-command-copy">
+          <span className="admin-command-kicker"><i /> CONTROL CENTRE</span>
+          <h2>Good to see you. <em>Here’s your marketplace at a glance.</em></h2>
+          <p>Review accounts, property listings, bookings and buyer enquiries from one streamlined workspace.</p>
+        </div>
+        <div className="admin-command-glance">
+          <div><span>♙</span><small>Users</small><b>{allUsers.length}</b></div>
+          <div><span>⌂</span><small>Properties</small><b>{propertyListings.length}</b></div>
+          <div><span>⌕</span><small>New leads</small><b>{buyerEnquiries.filter(item => item.status === 'New').length}</b></div>
+        </div>
+      </section>
+      <div className="admin-workspace-layout">
+      <nav className="admin-navigation" aria-label="Admin tools">
+        {adminNavigation.map(group => <section className="admin-navigation-group" key={group.title}>
+          <h2>{group.title}</h2>
+          <div>{group.items.map(item => {
+            const count = item.section === 'notifications' ? unreadNotifications : item.section === 'users' ? allUsers.length : item.section === 'sellers' ? sellerCounts.all : item.section === 'providers' ? providerCounts.all : item.section === 'buyer-enquiries' ? buyerEnquiries.filter(row => row.status === 'New').length : item.section === 'event-enquiries' ? eventEnquiries.filter(row => ['New','Checking availability'].includes(row.status)).length : null
+            return <button key={item.section} type="button" className={section === item.section ? 'active' : ''} aria-current={section === item.section ? 'page' : undefined} onClick={() => {
+              setSection(item.section)
+              if (item.section === 'sellers' || item.section === 'providers' || item.section === 'properties' || item.section === 'requests' || item.section === 'event-enquiries') { setFilter('All'); setSearch('') }
+            }}>
+              <span className="admin-navigation-icon" aria-hidden="true">{item.icon}</span><span>{item.label}</span>{count !== null && <small>{count}</small>}
+            </button>
+          })}</div>
+        </section>)}
+      </nav>
+      {section !== 'overview' ? createPortal(workspaceContent, document.body) : workspaceContent}
       </div>
       {showScrollTop && <button type="button" className="admin-scroll-top" onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })} aria-label="Back to top">↑ <span>Top</span></button>}
     </div>
