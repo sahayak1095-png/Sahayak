@@ -8,7 +8,7 @@ public class ActivityListing
     [Required, MaxLength(30)] public string ReferenceId { get; set; } = "";
     [Required, MaxLength(120)] public string HostName { get; set; } = "Dolphin Adventure";
     [Required, MaxLength(160)] public string Name { get; set; } = "";
-    [MaxLength(60)] public string Category { get; set; } = "Water Activities";
+    [MaxLength(200)] public string Category { get; set; } = "Water Activities";
     [MaxLength(2500)] public string Description { get; set; } = "";
     [MaxLength(300)] public string PickupLocation { get; set; } = "";
     public string TimingsJson { get; set; } = "[]";
