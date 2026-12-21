@@ -7402,3 +7402,116 @@ img[loading="lazy"] {
   .sahayak-compact-footer .sahayak-footer-highlights { font-size: 8px; }
   .sahayak-compact-footer .sahayak-copyright { font-size: 7px; }
 }
+
+/* Admin page: keep native page scrolling responsive on touch devices. */
+html:has(.admin-management-shell) { scroll-behavior: auto; }
+.admin-management-shell,
+.admin-management-shell * { scroll-behavior: auto; }
+.admin-management-shell { touch-action: pan-y; }
+.admin-management-shell .admin-workspace-layout,
+.admin-management-shell .admin-workspace-content { min-height: 0; overflow: visible; }
+.admin-management-shell .admin-navigation { align-self: start; }
+.admin-management-shell .admin-scroll-top {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(82px, calc(env(safe-area-inset-bottom) + 70px));
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 46px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  background: #173d63;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(16,43,68,.22);
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media(max-width:640px) {
+  .admin-management-shell .admin-scroll-top { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); min-height: 40px; }
+}
+
+
+/* Admin section detail overlay: every workspace section opens in one consistent,
+   scrollable modal while keeping the overview/navigation behind it. */
+.admin-management-shell:has(.admin-workspace-content-modal) { position: relative; }
+body:has(.admin-management-shell .admin-workspace-content-modal) { overflow: hidden; }
+.admin-management-shell:has(.admin-workspace-content-modal)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  background: rgba(12, 25, 40, .58);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.admin-management-shell .admin-workspace-content-modal {
+  position: fixed;
+  z-index: 99;
+  inset: 20px;
+  width: min(1180px, calc(100vw - 40px));
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  min-width: 0;
+  margin: auto;
+  padding: 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 20px;
+  background: var(--admin-bg, #f7f9fb);
+  box-shadow: 0 24px 90px rgba(0,0,0,.3);
+  scrollbar-gutter: stable;
+}
+.admin-management-shell .admin-section-modal-heading {
+  position: sticky;
+  top: -20px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: -20px -20px 18px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--admin-line, #e3e8ee);
+  border-radius: 20px 20px 0 0;
+  background: var(--admin-surface, #fff);
+  box-shadow: 0 4px 14px rgba(20,40,60,.06);
+}
+.admin-management-shell .admin-section-modal-heading h2 { margin: 3px 0 0; }
+.admin-management-shell .admin-section-modal-close {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid var(--admin-line, #dce3e9);
+  border-radius: 999px;
+  background: var(--admin-surface, #fff);
+  color: var(--admin-text, #24415c);
+  font-weight: 750;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .admin-management-shell .admin-workspace-content-modal {
+    inset: 8px;
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .admin-management-shell .admin-section-modal-heading {
+    top: -12px;
+    margin: -12px -12px 12px;
+    padding: 12px;
+    border-radius: 14px 14px 0 0;
+  }
+  .admin-management-shell .admin-section-modal-heading h2 { font-size: 18px; }
+  .admin-management-shell .admin-section-modal-close { min-height: 34px; padding: 0 9px; font-size: 11px; }
+}
