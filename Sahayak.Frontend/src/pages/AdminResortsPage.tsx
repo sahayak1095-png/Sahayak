@@ -15,6 +15,7 @@ export default function AdminResortsPage() {
   const [formOpen, setFormOpen] = useState(false)
   const [amenityText, setAmenityText] = useState('')
   const [roomName, setRoomName] = useState('')
+  const [editingUnitId, setEditingUnitId] = useState<number | undefined>()
   const [roomType, setRoomType] = useState('Deluxe Room')
   const [roomPrice, setRoomPrice] = useState('')
   const [roomCount, setRoomCount] = useState('1')
@@ -32,7 +33,7 @@ export default function AdminResortsPage() {
   useEffect(() => { void load() }, [load])
 
   const update = <K extends keyof AdminResortInput>(key: K, value: AdminResortInput[K]) => setForm(current => ({ ...current, [key]: value }))
-  const reset = () => { setForm(blank); setEditingId(undefined); setAmenityText(''); setRoomName(''); setRoomPrice(''); setFormOpen(false) }
+  const reset = () => { setForm(blank); setEditingId(undefined); setAmenityText(''); setRoomName(''); setRoomPrice(''); setEditingUnitId(undefined); setFormOpen(false) }
 
   const addMedia = async (files: FileList | null, kind: 'image' | 'video') => {
     if (!files?.length) return
@@ -105,17 +106,19 @@ export default function AdminResortsPage() {
     if (form.googleRating != null && (!Number.isFinite(form.googleRating) || form.googleRating < 0 || form.googleRating > 5)) { setError('Google rating must be between 0 and 5.'); return }
     if (form.googleReviewCount != null && (!Number.isInteger(form.googleReviewCount) || form.googleReviewCount < 0)) { setError('Google review count must be a whole number of 0 or more.'); return }
     if (!Number.isFinite(form.advancePercentage) || form.advancePercentage < 0 || form.advancePercentage > 100) { setError('Advance payment percentage must be between 0 and 100.'); return }
-    const hasRoomDetails = !!roomName.trim() || !!roomPrice || !!roomCount || !!roomGuests
+    const hasRoomDetails = !!roomName.trim() || !!roomPrice
     if (hasRoomDetails && (roomName.trim().length < 2 || !isPositiveNumber(roomPrice) || !Number.isInteger(Number(roomCount)) || !isPositiveNumber(roomCount) || !Number.isInteger(Number(roomGuests)) || !isPositiveNumber(roomGuests))) { setError('For an accommodation option, enter a name, positive nightly price, whole-number unit count and maximum guests.'); return }
     setBusy(true); setError(''); setNotice('')
     try {
       const payload = { ...form, amenities: amenityText.split(',').map(x => x.trim()).filter(Boolean) }
       const saved = await resortsAPI.saveAdmin(payload, editingId)
       if (roomName.trim() && roomPrice) {
-        await resortsAPI.addAdminUnit(saved.id, {
+        const unitPayload = {
           name: roomName.trim(), unitType: roomType, description: '', maxGuests: Number(roomGuests) || 2,
           totalUnits: Number(roomCount) || 1, basePricePerNight: Number(roomPrice), imageUrls: []
-        })
+        }
+        if (editingUnitId) await resortsAPI.updateAdminUnit(saved.id, editingUnitId, unitPayload)
+        else await resortsAPI.addAdminUnit(saved.id, unitPayload)
       }
       setNotice(editingId ? 'Resort updated.' : 'Resort added to the directory.')
       reset(); setFormOpen(false); await load()
@@ -176,7 +179,9 @@ export default function AdminResortsPage() {
         <div className="admin-resort-media-preview">{form.imageUrls.map(url => <img key={url} src={url} alt="Resort upload" />)}{form.videoUrls.map(url => <video key={url} src={url} controls />)}</div>
       </div>
       <div className="admin-resort-room-fields">
-        <h4>Add an accommodation option {editingId ? '' : '(can also be added after saving)'}</h4>
+        {editingId && (items.find(item => item.id === editingId)?.units || []).length > 0 && <div className="admin-resort-existing-units"><h4>Existing room options</h4>{(items.find(item => item.id === editingId)?.units || []).map(unit => <div className="admin-resort-existing-unit" key={unit.id}><span><b>{unit.name}</b><small>{unit.unitType} · ₹{unit.basePricePerNight.toLocaleString('en-IN')} / night · {unit.totalUnits} unit(s)</small></span><div><button type="button" className="new-btn new-btn-secondary" onClick={() => { setEditingUnitId(unit.id); setRoomName(unit.name); setRoomType(unit.unitType); setRoomPrice(String(unit.basePricePerNight)); setRoomCount(String(unit.totalUnits)); setRoomGuests(String(unit.maxGuests)) }}>Edit</button><button type="button" className="new-btn new-btn-secondary" disabled={busy} onClick={async () => { if (!window.confirm('Delete ' + unit.name + '?')) return; setBusy(true); try { await resortsAPI.removeAdminUnit(editingId, unit.id); await load(); setNotice('Accommodation option deleted.') } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete accommodation.') } finally { setBusy(false) } }}>Delete</button></div></div>)}</div>}
+        <h4>{editingUnitId ? 'Edit accommodation option' : 'Add an accommodation option'} {editingId ? '' : '(can also be added after saving)'}</h4>
+        <button type="button" className="new-btn new-btn-secondary" onClick={() => { setEditingUnitId(undefined); setRoomName(''); setRoomPrice(''); setRoomCount('1'); setRoomGuests('2'); setRoomType('Deluxe Room') }}>Clear room editor</button>
         <div className="admin-resort-form-grid">
           <label>Room / unit name<input value={roomName} onChange={e => setRoomName(e.target.value)} placeholder="Deluxe Sea View Room" /></label>
           <label>Room type<select value={roomType} onChange={e => setRoomType(e.target.value)}>{['Standard Room','Deluxe Room','Suite','Dormitory','Cottage','Villa','Tent','Family Room'].map(x => <option key={x}>{x}</option>)}</select></label>
