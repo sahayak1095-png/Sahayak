@@ -2,26 +2,13 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from '../contexts/LanguageContext'
 import { landBuyerRequirementsAPI, liveUpdatesAPI, type LiveUpdate } from '../services/api'
-import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
+import VisualIcon from '../components/VisualIcon'
 import MediaImage from '../components/MediaImage'
 
 interface HomePageProps {
   onNavigate: (page: string) => void
   selectedLocation: string
 }
-
-const serviceCategories: { icon: VisualIconName; title: string; kannada: string; subtitle: string }[] = [
-  { icon: 'bolt', title: 'Electrical', kannada: 'ಎಲೆಕ್ಟ್ರಿಕಲ್', subtitle: 'Repairs, wiring & installations' },
-  { icon: 'droplet', title: 'Plumbing', kannada: 'ಪ್ಲಂಬಿಂಗ್', subtitle: 'Leaks, fittings & maintenance' },
-  { icon: 'snow', title: 'AC & Appliance Repair', kannada: 'ಎಸಿ ಮತ್ತು ಉಪಕರಣ ರಿಪೇರಿ', subtitle: 'Service for everyday appliances' },
-  { icon: 'clean', title: 'Home Cleaning', kannada: 'ಮನೆ ಸ್ವಚ್ಛತೆ', subtitle: 'A cleaner, more comfortable home' },
-  { icon: 'tools', title: 'Carpentry', kannada: 'ಮರಗೆಲಸ', subtitle: 'Furniture, doors & woodwork' },
-  { icon: 'paint', title: 'Painting & Home Maintenance', kannada: 'ಪೇಂಟಿಂಗ್ ಮತ್ತು ನಿರ್ವಹಣೆ', subtitle: 'Refresh and maintain your space' },
-  { icon: 'car', title: 'Vehicle Care', kannada: 'ವಾಹನ ಆರೈಕೆ', subtitle: 'Care and maintenance for vehicles' },
-  { icon: 'leaf', title: 'Gardening', kannada: 'ತೋಟಗಾರಿಕೆ', subtitle: 'Garden care and upkeep' },
-  { icon: 'book', title: 'Education & Personal Assistance', kannada: 'ಶಿಕ್ಷಣ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸಹಾಯ', subtitle: 'Learning and everyday support' },
-  { icon: 'box', title: 'Moving & Shifting', kannada: 'ಮನೆ ಬದಲಾವಣೆ', subtitle: 'Help with moving and relocation' }
-]
 
 function LiveUpdateImage({ src }: { src: string }) {
   return <MediaImage className="live-update-image" src={src} alt="" fallbackLabel="SAHA-YAK" />
@@ -31,7 +18,6 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const guestName = (localStorage.getItem('sahayak-guest-name') || '').trim()
-  const [animatedCategoryCount, setAnimatedCategoryCount] = useState(0)
   const [liveUpdates, setLiveUpdates] = useState<LiveUpdate[]>([])
   const [liveUpdatesLoading, setLiveUpdatesLoading] = useState(true)
   useEffect(() => { let active = true; liveUpdatesAPI.getPublished().then(rows => { if (active) setLiveUpdates(rows) }).catch(() => { if (active) setLiveUpdates([]) }).finally(() => { if (active) setLiveUpdatesLoading(false) }); return () => { active = false } }, [])
@@ -60,33 +46,6 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
     }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' })
     targets.forEach(target => observer.observe(target))
     return () => observer.disconnect()
-  }, [])
-
-  useEffect(() => {
-    const counter = document.querySelector('.service-count-chip strong')
-    if (!counter) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-      setAnimatedCategoryCount(serviceCategories.length)
-      return
-    }
-    let frame = 0
-    let startedAt = 0
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      const animate = (now: number) => {
-        if (!startedAt) startedAt = now
-        const progress = Math.min((now - startedAt) / 800, 1)
-        setAnimatedCategoryCount(Math.round(serviceCategories.length * progress))
-        if (progress < 1) frame = window.requestAnimationFrame(animate)
-      }
-      frame = window.requestAnimationFrame(animate)
-      observer.disconnect()
-    }, { threshold: 0.8 })
-    observer.observe(counter)
-    return () => {
-      observer.disconnect()
-      window.cancelAnimationFrame(frame)
-    }
   }, [])
 
   const [showLandBuyerForm, setShowLandBuyerForm] = useState(false)
@@ -244,20 +203,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
             <p>{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ ಅಥವಾ ಪಟ್ಟಿ ಮಾಡಿ.' : 'Discover or list residential plots, agricultural land, homes and commercial properties.'}</p>
             <span className="module-link">{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore property'} <b>→</b></span>
           </button>
-          <button className="module-card module-stays" onClick={() => onNavigate('resorts')}>
-            <div className="module-card-top"><span className="module-icon"><VisualIcon name="building" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
-            <span className="module-kicker">{kn ? 'ಪ್ರಯಾಣ ಮತ್ತು ವಾಸ್ತವ್ಯ' : 'TRAVEL & ACCOMMODATION'}</span>
-            <h3>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು ಮತ್ತು ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</h3>
-            <p>{kn ? 'ರೆಸಾರ್ಟ್, ಹೋಂಸ್ಟೇ, ಕಾಟೇಜ್ ಮತ್ತು ವಿಲ್ಲಾಗಳನ್ನು ಹುಡುಕಿ.' : 'Explore resorts, homestays, cottages and villas for your next getaway.'}</p>
-            <span className="module-link">{kn ? 'ವಾಸ್ತವ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore stays'} <b>→</b></span>
-          </button>
-          <button className="module-card module-events" onClick={() => onNavigate('events')}>
-            <div className="module-card-top"><span className="module-icon"><VisualIcon name="spark" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
-            <span className="module-kicker">{kn ? 'ಆಚರಣೆಗಳು ಮತ್ತು ಕಾರ್ಯಕ್ರಮಗಳು' : 'CELEBRATIONS & EXPERIENCES'}</span>
-            <h3>{kn ? 'ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಸ್ಥಳಗಳು' : 'Events & Venues'}</h3>
-            <p>{kn ? 'ಮದುವೆ, ಹುಟ್ಟುಹಬ್ಬ, ಅಲಂಕಾರ, ಫೋಟೋಗ್ರಫಿ, ವೀಡಿಯೋಗ್ರಫಿ ಮತ್ತು ಸ್ಥಳಗಳನ್ನು ಹುಡುಕಿ.' : 'Find venues, wedding and birthday decorators, photographers, videographers and event professionals.'}</p>
-            <span className="module-link">{kn ? 'ಕಾರ್ಯಕ್ರಮ ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore event services'} <b>→</b></span>
-          </button>
+
         </div>
       </section>
 
@@ -285,22 +231,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
         </div>
       </section>
 
-      <section className="new-section new-category-section">
-        <div className="new-section-heading compact-heading">
-          <span className="new-eyebrow"><i />{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'EVERYDAY SERVICES'} <span className="service-count-chip"><strong>{animatedCategoryCount}</strong> {kn ? 'ವಿಭಾಗಗಳು' : 'categories'}</span></span>
-          <h2>{kn ? 'ನಿಮ್ಮ ಕೆಲಸಕ್ಕೆ ಸರಿಯಾದ ಸಹಾಯ' : 'Help for the jobs on your list.'}</h2>
-        </div>
-        <div className="new-category-grid">
-          {serviceCategories.map(category => (
-            <button className="new-category-card" key={category.title} onClick={() => { localStorage.setItem('sahayak-selected-service', JSON.stringify({ category: category.title, selectedServices: [] })); onNavigate('request') }}>
-              <span className="new-category-icon"><VisualIcon name={category.icon} size={21} /></span>
-              <span><b>{kn ? category.kannada : category.title}</b><small>{category.subtitle}</small></span>
-              <span className="category-chevron"><VisualIcon name="arrow" size={17} /></span>
-            </button>
-          ))}
-        </div>
-        <button className="new-text-link" onClick={() => onNavigate('services')}>{kn ? 'ಎಲ್ಲಾ ಸೇವೆಗಳನ್ನು ನೋಡಿ' : 'View all services'} <span>→</span></button>
-      </section>
+
 
 
 
