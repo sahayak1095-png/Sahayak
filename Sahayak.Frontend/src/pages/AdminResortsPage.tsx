@@ -123,6 +123,16 @@ export default function AdminResortsPage() {
     finally { setBusy(false) }
   }
 
+  const moderate = async (item: ResortListing, status: 'Published' | 'Rejected' | 'NeedsChanges') => {
+    setBusy(true); setError(''); setNotice('')
+    try {
+      await resortsAPI.moderateAdmin(item.id, status)
+      setNotice(status === 'Published' ? item.name + ' approved and published.' : status === 'Rejected' ? item.name + ' rejected.' : 'Changes requested for ' + item.name + '.')
+      await load()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update approval status.') }
+    finally { setBusy(false) }
+  }
+
   const remove = async (item: ResortListing) => {
     if (!window.confirm('Delete ' + item.name + ' and its room options?')) return
     setBusy(true); setError('')
@@ -151,7 +161,7 @@ export default function AdminResortsPage() {
         <label>Google review count<input type="number" min="0" value={form.googleReviewCount ?? ''} onChange={e => update('googleReviewCount', e.target.value === '' ? undefined : Number(e.target.value))} /></label>
         <label>Advance payment (%)<input type="number" min="0" max="100" step="0.5" value={form.advancePercentage} onChange={e => update('advancePercentage', Number(e.target.value))} /><small>Set separately for this stay. Set 0 to disable online booking.</small></label>
         <label className="wide">Description<textarea rows={4} maxLength={3000} value={form.description} onChange={e => update('description', e.target.value)} /></label>
-        <fieldset className="wide admin-resort-visibility"><legend>Customer visibility – select what customers can see</legend>{[{value:'name',label:'Property name'},{value:'description',label:'Description'},{value:'location',label:'Address and location'},{value:'photos',label:'Photos'},{value:'videos',label:'Videos'},{value:'amenities',label:'Facilities and activities'},{value:'roomTypes',label:'Room types and descriptions'},{value:'pricing',label:'Room pricing'},{value:'advancePolicy',label:'Advance payment policy'},{value:'googleRating',label:'Google rating'}].map(option => <label key={option.value}><input type="checkbox" checked={form.customerVisibleFields.includes(option.value)} onChange={event => update('customerVisibleFields', event.target.checked ? [...form.customerVisibleFields, option.value] : form.customerVisibleFields.filter(value => value !== option.value))}/>{option.label}</label>)}</fieldset>
+        <fieldset className="wide admin-resort-visibility"><legend>Customer visibility – select what customers can see</legend>{[{value:'description',label:'Description'},{value:'location',label:'Address and location'},{value:'photos',label:'Photos'},{value:'videos',label:'Videos'},{value:'amenities',label:'Facilities and activities'},{value:'roomTypes',label:'Room types and descriptions'},{value:'pricing',label:'Room pricing'},{value:'advancePolicy',label:'Advance payment policy'},{value:'googleRating',label:'Google rating'}].map(option => <label key={option.value}><input type="checkbox" checked={form.customerVisibleFields.includes(option.value)} onChange={event => update('customerVisibleFields', event.target.checked ? [...form.customerVisibleFields, option.value] : form.customerVisibleFields.filter(value => value !== option.value))}/>{option.label}</label>)}</fieldset>
         <label className="wide">Facilities & activities (comma separated)<input value={amenityText} onChange={e => setAmenityText(e.target.value)} placeholder="Pool, restaurant, kayaking, boating..." /></label>
       </div>
       <div className="admin-resort-media-fields">
@@ -175,7 +185,7 @@ export default function AdminResortsPage() {
     </form></Dialog>
     <div className="dashboard-list admin-resort-list">{items.map(item => <article className="dashboard-list-item" key={item.id}>
       <div className="admin-account-main"><div className="admin-resort-thumb">{(() => { try { const xs = JSON.parse(item.imagesJson); return xs[0] ? <img src={xs[0]} alt="" /> : '🏨' } catch { return '🏨' } })()}</div><div className="admin-account-info"><b>{item.name}</b><small>{item.referenceId} · {item.accommodationType} · {item.locality}, {item.city}</small><small>{item.units?.length || 0} room option(s) · {item.status}</small>{item.googleRating != null && <small>Google: ★ {item.googleRating} ({item.googleReviewCount ?? 0} reviews)</small>}</div></div>
-      <div className="admin-account-controls"><span className={'dashboard-status ' + (item.status || '').toLowerCase()}>{item.status}</span><button className="new-btn new-btn-secondary" type="button" onClick={() => edit(item)}>Edit</button><button className="new-btn new-btn-secondary" type="button" disabled={busy} onClick={() => void remove(item)}>Delete</button></div>
+      <div className="admin-account-controls"><span className={'dashboard-status ' + (item.status || '').toLowerCase()}>{item.status}</span>{item.status !== 'Published' && <button className="new-btn new-btn-primary" type="button" disabled={busy} onClick={() => void moderate(item, 'Published')}>Approve & publish</button>}{item.status === 'Pending' && <button className="new-btn new-btn-secondary" type="button" disabled={busy} onClick={() => void moderate(item, 'NeedsChanges')}>Request changes</button>}{item.status !== 'Rejected' && item.status !== 'Published' && <button className="new-btn new-btn-secondary" type="button" disabled={busy} onClick={() => void moderate(item, 'Rejected')}>Reject</button>}<button className="new-btn new-btn-secondary" type="button" onClick={() => edit(item)}>Edit</button><button className="new-btn new-btn-secondary" type="button" disabled={busy} onClick={() => void remove(item)}>Delete</button></div>
     </article>)}</div>
     {!items.length && <div className="dashboard-empty">No resorts have been added yet. Add the first resort above.</div>}
     <p className="dashboard-note">Images: JPG/PNG/WebP up to 8 MB each. Videos: MP4/WebM up to 100 MB each. Google place lookup uses the Google Maps JavaScript Places library. Enable Places API (New) for the configured Maps key in Google Cloud.</p>
