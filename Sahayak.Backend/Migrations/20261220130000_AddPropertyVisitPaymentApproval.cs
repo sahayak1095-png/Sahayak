@@ -12,17 +12,20 @@ public partial class AddPropertyVisitPaymentApproval : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.AddColumn<string>(
-            name: "PaymentStatus",
-            table: "PropertyVisits",
-            type: "character varying(30)",
-            maxLength: 30,
-            nullable: false,
-            defaultValue: "Payment Pending");
+        // Some production databases already contain this column from an earlier
+        // manual/schema update. Keep the migration chain moving in either case.
+        migrationBuilder.Sql("""
+            ALTER TABLE "PropertyVisits"
+            ADD COLUMN IF NOT EXISTS "PaymentStatus" character varying(30)
+            NOT NULL DEFAULT 'Payment Pending';
+            """);
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.DropColumn(name: "PaymentStatus", table: "PropertyVisits");
+        migrationBuilder.Sql("""
+            ALTER TABLE "PropertyVisits"
+            DROP COLUMN IF EXISTS "PaymentStatus";
+            """);
     }
 }
