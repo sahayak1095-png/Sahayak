@@ -4562,3 +4562,10 @@ footer {
 .admin-resort-visibility label{display:flex;align-items:center;gap:8px;font-size:13px}
 .admin-resort-visibility input{width:16px;height:16px;accent-color:var(--primary,#2563eb)}
 @media(max-width:640px){.resort-owner-cta{align-items:flex-start;flex-direction:column}.resort-owner-cta .new-btn{width:100%}.admin-resort-visibility{grid-template-columns:1fr}}
+
+.admin-resort-existing-units{display:grid;gap:8px;margin:4px 0 14px}
+.admin-resort-existing-unit{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--border-color,#dbe3ee);border-radius:10px}
+.admin-resort-existing-unit>span{display:grid;gap:3px;min-width:0}
+.admin-resort-existing-unit small{color:var(--text-secondary,#64748b);font-size:12px}
+.admin-resort-existing-unit>div{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:520px){.admin-resort-existing-unit{align-items:flex-start;flex-direction:column}.admin-resort-existing-unit>div{width:100%}.admin-resort-existing-unit button{flex:1}}
