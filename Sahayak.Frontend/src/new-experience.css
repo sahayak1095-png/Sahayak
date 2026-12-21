@@ -7329,3 +7329,36 @@ img[loading="lazy"] {
     font-size: 7px;
   }
 }
+
+
+/* Compact shared footer on every page. */
+.sahayak-compact-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px 12px;
+  padding: 9px 12px !important;
+  margin-top: 8px !important;
+  text-align: center;
+}
+.sahayak-compact-footer .sahayak-footer-tagline {
+  margin: 0 !important;
+  font-size: 10px;
+  line-height: 1.25;
+}
+.sahayak-compact-footer .sahayak-copyright {
+  display: block;
+  margin: 0 !important;
+  font-size: 9px;
+  line-height: 1.2;
+}
+@media (max-width: 640px) {
+  .sahayak-compact-footer {
+    gap: 3px;
+    padding: 7px 9px !important;
+    margin-top: 5px !important;
+  }
+  .sahayak-compact-footer .sahayak-footer-tagline { font-size: 9px; }
+  .sahayak-compact-footer .sahayak-copyright { font-size: 8px; }
+}
