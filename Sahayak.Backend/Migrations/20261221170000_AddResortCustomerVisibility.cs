@@ -1,9 +1,13 @@
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Sahayak.Backend.Data;
 
 #nullable disable
 
 namespace Sahayak.Backend.Migrations;
 
+[DbContext(typeof(SahayakContext))]
+[Migration("20261221170000_AddResortCustomerVisibility")]
 public partial class AddResortCustomerVisibility : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
