@@ -887,6 +887,15 @@ export const resortsAPI = {
     if (!response.ok) throw new Error(await response.text() || 'Unable to submit resort for review.')
     return response.json()
   },
+  uploadOwnerMedia: async (file: File): Promise<string> => {
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size <= 0 || file.size > 8 * 1024 * 1024) throw new Error('Use JPG, PNG or WebP photos up to 8 MB.')
+    const ticketResponse = await fetch(`${API_BASE_URL}/storage/resort-media/upload-url`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size }) })
+    if (!ticketResponse.ok) throw new Error(await ticketResponse.text() || 'Unable to prepare photo upload.')
+    const ticket = await ticketResponse.json() as { uploadUrl: string; publicUrl: string; requiredHeaders: { contentType: string } }
+    const uploaded = await fetch(ticket.uploadUrl, { method: 'PUT', headers: { 'Content-Type': ticket.requiredHeaders.contentType }, body: file })
+    if (!uploaded.ok) throw new Error('Photo upload failed.')
+    return ticket.publicUrl
+  },
   addOwnerUnit: async (id: number, data: { name: string; unitType: string; description: string; maxGuests: number; totalUnits: number; basePricePerNight: number; imageUrls: string[] }) => {
     const response = await fetch(`${API_BASE_URL}/resorts/${id}/units`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
     if (!response.ok) throw new Error(await response.text() || 'Unable to add room details.')
