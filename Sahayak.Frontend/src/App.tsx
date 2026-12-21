@@ -24,7 +24,6 @@ import './welcome-onboarding.css'
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
-  const [, setPageHistory] = useState<string[]>([])
   const [selectedLocation, setSelectedLocation] = useState(() => localStorage.getItem('sahayak-location') || 'Bengaluru')
   const [authReady, setAuthReady] = useState(false)
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null)
@@ -48,7 +47,7 @@ function App() {
     setCurrentPage(firebaseUser ? intendedPage : 'onboarding')
   }, [authReady, firebaseUser, currentPage])
 
-  const navigate = (page: string) => {
+  useEffect(() => {\n    if (!window.history.state?.sahayakPage) window.history.replaceState({ sahayakPage: currentPage }, '')\n    const onPopState = (event: PopStateEvent) => {\n      const page = event.state?.sahayakPage\n      setCurrentPage(typeof page === 'string' ? page : 'home')\n    }\n    window.addEventListener('popstate', onPopState)\n    return () => window.removeEventListener('popstate', onPopState)\n  }, [])\n\n  const navigate = (page: string) => {
     if (page === currentPage) return
     if (['request', 'dashboard'].includes(page)) {
       if (!authReady) {
