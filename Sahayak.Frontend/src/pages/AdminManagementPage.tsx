@@ -52,22 +52,14 @@ export default function AdminManagementPage() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [section])
   const workspaceContentRef = useRef<HTMLDivElement>(null)
-  const hasEnteredAdminWorkspace = useRef(false)
+  const [showScrollTop, setShowScrollTop] = useState(false)
 
   useEffect(() => {
-    // Keep the initial dashboard view at the top; only jump to a table after
-    // the administrator deliberately selects another workspace section.
-    if (!hasEnteredAdminWorkspace.current) {
-      hasEnteredAdminWorkspace.current = true
-      return
-    }
-    const frame = window.requestAnimationFrame(() => {
-      const content = workspaceContentRef.current
-      const target = content?.querySelector<HTMLElement>('.admin-data-table-wrap, .customer-table-wrap, table, .dashboard-panel-heading, h2, h3')
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    })
-    return () => window.cancelAnimationFrame(frame)
-  }, [section])
+    const updateScrollControl = () => setShowScrollTop(window.scrollY > 420)
+    updateScrollControl()
+    window.addEventListener('scroll', updateScrollControl, { passive: true })
+    return () => window.removeEventListener('scroll', updateScrollControl)
+  }, [])
   const [darkMode, setDarkMode] = useState(() => window.localStorage.getItem('sahayak-admin-theme') === 'dark')
 
   useEffect(() => {
@@ -247,7 +239,7 @@ export default function AdminManagementPage() {
         </section>)}
       </nav>
       <div className={`admin-workspace-content${section !== 'overview' ? ' admin-workspace-content-modal' : ''}`} ref={workspaceContentRef}>
-      {section !== 'overview' && <div className="admin-section-modal-heading"><div><span>ADMIN WORKSPACE</span><h2>{activeSectionLabel}</h2></div><button type="button" className="admin-section-modal-close" aria-label="Close section" onClick={() => setSection('overview')}>× <span>Close</span></button></div>}
+      {section !== 'overview' && <div className="admin-section-modal-heading"><div><span>ADMIN WORKSPACE</span><h2>{activeSectionLabel}</h2></div><button type="button" className="admin-section-modal-close" aria-label="Back to admin overview" onClick={() => setSection('overview')}>← <span>Back to overview</span></button></div>}
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       {section === 'notifications' ? <AdminNotificationsPanel onOpenRecord={(target) => setSection(target as Section)} /> : section === 'resort-payments' ? <AdminResortPaymentsPage /> : section === 'resorts' ? <AdminResortsPage /> : section === 'resort-enquiries' ? <AdminResortEnquiriesPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
         <div className="dashboard-panel-heading"><div><h3>Events & Venues enquiries</h3><p>Check the event date with the vendor, then mark availability and set the confirmed booking amount.</p></div><button className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div>
@@ -408,6 +400,7 @@ export default function AdminManagementPage() {
       </>}
       </div>
       </div>
+      {showScrollTop && <button type="button" className="admin-scroll-top" onClick={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })} aria-label="Back to top">↑ <span>Top</span></button>}
     </div>
   </section>
 }
