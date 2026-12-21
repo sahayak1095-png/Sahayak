@@ -5,12 +5,13 @@ import BookingTimeline from '../components/BookingTimeline'
 import { activitiesAPI, type ActivityBooking, type ActivityListing } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import LoadingSkeleton from '../components/LoadingSkeleton'
+import MediaImage from '../components/MediaImage'
 
 type Props = { onNavigate: (page: string) => void }
 const readList = (value: string): string[] => {
   try {
     const parsed = JSON.parse(value || '[]')
-    return Array.isArray(parsed) ? parsed.map(item => typeof item === 'string' ? item : String(item?.name || item?.label || item?.time || '')).filter(Boolean) : []
+    return Array.isArray(parsed) ? parsed.map(item => typeof item === 'string' ? item : String(item?.url || item?.imageUrl || item?.src || item?.name || item?.label || item?.time || '')).filter(Boolean) : []
   } catch { return value ? value.split(/[\n,]/).map(item => item.trim()).filter(Boolean) : [] }
 }
 const parseCategories = (value: string): string[] => { try { const parsed = JSON.parse(value); if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean) } catch { /* legacy comma-separated categories */ } return (value || '').split(/[,;|]/).map(x => x.trim()).filter(Boolean) }
@@ -94,7 +95,7 @@ export default function ActivitiesPage({ onNavigate }: Props) {
           const itemTimings = readList(item.timingsJson)
           return <article className="resort-listing-card activity-card" key={item.id}>
             <div className="resort-listing-image activity-image">
-              {images[0] ? <img src={images[0]} alt={item.name} loading="lazy" /> : <div className="resort-image-placeholder"><span>SAHA-YAK EXPERIENCES</span></div>}
+              {images[0] ? <MediaImage src={images[0]} alt={item.name} className="activity-card-thumbnail" fallbackLabel="Activity photo unavailable" /> : <div className="resort-image-placeholder"><span>SAHA-YAK EXPERIENCES</span></div>}
               <span className="resort-type-pill">{parseCategories(item.category).join(' · ')}</span>
             </div>
             <div className="resort-listing-copy">
@@ -104,8 +105,8 @@ export default function ActivitiesPage({ onNavigate }: Props) {
               <p>{item.description}</p>
               <div className="activity-detail-list">
                 <span><b>Pickup</b>{item.pickupLocation || 'Shared after confirmation'}</span>
-                {itemTimings.length > 0 && <span><b>Timings</b>{itemTimings.join(' · ')}</span>}
-                {itemSlots.length > 0 && <span><b>Slots</b>{itemSlots.join(' · ')}</span>}
+                {itemTimings.length > 0 && <div className="activity-detail-row"><b>Timings</b><div className="activity-detail-values">{itemTimings.map((value, index) => <span className="activity-detail-chip" key={`${value}-${index}`}>{value}</span>)}</div></div>}
+                {itemSlots.length > 0 && <div className="activity-detail-row"><b>Slots</b><div className="activity-detail-values">{itemSlots.map((value, index) => <span className="activity-detail-chip" key={`${value}-${index}`}>{value}</span>)}</div></div>}
               </div>
               {item.videoUrl && <a href={item.videoUrl} target="_blank" rel="noreferrer" className="activity-video-link">▶ Watch activity video</a>}
               <div className="resort-unit-summary">₹{item.pricePerPerson.toLocaleString('en-IN')} / person</div>
