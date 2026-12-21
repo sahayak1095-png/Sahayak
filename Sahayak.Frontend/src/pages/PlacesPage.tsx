@@ -5,14 +5,94 @@ interface PlacesPageProps {
 }
 
 const destinations = [
-  { name: 'Om Beach', area: 'Gokarna', type: 'Beach', description: 'A scenic coast known for its distinctive Om-shaped shoreline.' },
-  { name: 'Kudle Beach', area: 'Gokarna', type: 'Beach', description: 'A relaxed beach setting with coastal views and cafés nearby.' },
-  { name: 'Yana Caves', area: 'Yana', type: 'Nature & Trek', description: 'Striking black rock formations surrounded by forest trails.' },
-  { name: 'Mirjan Fort', area: 'Mirjan', type: 'Heritage', description: 'A historic fort with laterite walls and green surroundings.' },
-  { name: 'Apsarakonda Falls', area: 'Apsarakonda, Honnavar', type: 'Waterfall', description: 'A waterfall and viewpoint close to the Arabian Sea.' },
-  { name: 'Vibhooti Falls', area: 'Yana', type: 'Waterfall', description: 'A forest waterfall reached by a short nature walk.' },
-  { name: 'Murudeshwar Temple & Beach', area: 'Murudeshwar', type: 'Temple & Beach', description: 'A coastal landmark with temple architecture and sea views.' },
-  { name: 'Eco Beach', area: 'Kumta', type: 'Beach', description: 'A quiet stretch of coast popular for its natural setting.' }
+  {
+    name: 'Om Beach',
+    area: 'Gokarna',
+    type: 'Beach',
+    description: 'A beautiful twin-cove shoreline known for its natural Om-like shape, rocky headlands and sunset views.',
+    famousFor: 'Its naturally Om-shaped coastline, beach walks, boat rides and spectacular sunsets.',
+    knDescription: 'ಓಂ ಆಕಾರದ ಕರಾವಳಿ, ಕಲ್ಲಿನ ತೀರಗಳು ಮತ್ತು ಸುಂದರ ಸೂರ್ಯಾಸ್ತಕ್ಕೆ ಪ್ರಸಿದ್ಧವಾದ ಕಡಲತೀರ.',
+    knFamousFor: 'ಓಂ ಆಕಾರದ ಕಡಲತೀರ, ಬೋಟ್ ರೈಡ್ ಮತ್ತು ಸೂರ್ಯಾಸ್ತ.',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Om_Beach,_Gokarna_(Sunset).jpg?width=1200',
+    credit: 'Photo: Wikimedia Commons'
+  },
+  {
+    name: 'Kudle Beach',
+    area: 'Gokarna',
+    type: 'Beach',
+    description: 'A wide, laid-back sandy beach framed by green hills, with a relaxed coastal atmosphere.',
+    famousFor: 'Long beach walks, cafés, swimming conditions when safe, and peaceful sunset views.',
+    knDescription: 'ಹಸಿರು ಬೆಟ್ಟಗಳಿಂದ ಸುತ್ತುವರಿದ ವಿಶಾಲವಾದ ಮರಳಿನ ಕಡಲತೀರ.',
+    knFamousFor: 'ಬೀಚ್ ವಾಕ್, ಕೆಫೆಗಳು ಮತ್ತು ಸುಂದರ ಸೂರ್ಯಾಸ್ತ.',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kudle_beach_gokarna.jpg?width=1200',
+    credit: 'Photo: Wikimedia Commons'
+  },
+  {
+    name: 'Yana Caves',
+    area: 'Yana',
+    type: 'Nature & Trek',
+    description: 'Dramatic dark limestone monoliths rise from the evergreen forests of the Western Ghats.',
+    famousFor: 'Bhairaveshwara and Mohini rock formations, the cave shrine and forest trekking.',
+    knDescription: 'ಪಶ್ಚಿಮ ಘಟ್ಟದ ದಟ್ಟ ಕಾಡಿನ ಮಧ್ಯೆ ಎತ್ತರವಾಗಿ ಕಾಣುವ ಕಪ್ಪು ಸುಣ್ಣದ ಕಲ್ಲಿನ ಶಿಲಾರಚನೆಗಳು.',
+    knFamousFor: 'ಭೈರವೇಶ್ವರ ಮತ್ತು ಮೋಹಿನಿ ಶಿಖರಗಳು, ಗುಹಾ ದೇವಾಲಯ ಮತ್ತು ಟ್ರೆಕ್ಕಿಂಗ್.',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Yana_Rocks_Karnataka_India.jpg?width=1200',
+    credit: 'Photo: Photos Worldwide / Wikimedia Commons (CC0)'
+  },
+  {
+    name: 'Mirjan Fort',
+    area: 'Mirjan, Kumta',
+    type: 'Heritage',
+    description: 'A historic laterite fort surrounded by greenery, with gateways, bastions and old water structures.',
+    famousFor: 'Its 16th-century heritage, impressive laterite walls and association with Queen Chennabhairadevi.',
+    knDescription: 'ಹಸಿರಿನಿಂದ ಆವೃತವಾದ ಪುರಾತನ ಕೆಂಪು ಮಣ್ಣಿನ ಕೋಟೆ; ಸುಂದರ ಕೋಟೆಗೋಡೆಗಳು ಮತ್ತು ಬಾಗಿಲುಗಳಿಗೆ ಪ್ರಸಿದ್ಧ.',
+    knFamousFor: '16ನೇ ಶತಮಾನದ ಇತಿಹಾಸ ಮತ್ತು ರಾಣಿ ಚೆನ್ನಭೈರಾದೇವಿಯ ಸಂಬಂಧ.',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mirjan_fort_1.jpg?width=1200',
+    credit: 'Photo: Wikimedia Commons'
+  },
+  {
+    name: 'Apsarakonda Falls',
+    area: 'Apsarakonda, Honnavar',
+    type: 'Waterfall',
+    description: 'A scenic waterfall tucked into a green hillside close to the Arabian Sea.',
+    famousFor: 'The seasonal waterfall, viewpoint, nearby beach and lush monsoon scenery.',
+    knDescription: 'ಅರಬ್ಬೀ ಸಮುದ್ರದ ಸಮೀಪ ಹಸಿರು ಬೆಟ್ಟದ ನಡುವೆ ಇರುವ ಸುಂದರ ಜಲಪಾತ.',
+    knFamousFor: 'ಜಲಪಾತ, ವೀಕ್ಷಣಾ ಸ್ಥಳ, ಹತ್ತಿರದ ಕಡಲತೀರ ಮತ್ತು ಮಳೆಗಾಲದ ಹಸಿರು.',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Apsarakonda_Falls.jpg?width=1200',
+    credit: 'Photo: Tiruka.yatrika / Wikimedia Commons (CC BY-SA 3.0)'
+  },
+  {
+    name: 'Vibhooti Falls',
+    area: ' near Yana, Ankola',
+    type: 'Waterfall',
+    description: 'A beautiful cascade set among the forested Western Ghats, reached by a short walk from the access area.',
+    famousFor: 'Clear flowing water, natural rock pools and a refreshing forest setting.',
+    knDescription: 'ಪಶ್ಚಿಮ ಘಟ್ಟದ ಕಾಡಿನ ನಡುವೆ ಹರಿಯುವ ಸುಂದರ ಜಲಪಾತ.',
+    knFamousFor: 'ಸ್ವಚ್ಛ ನೀರು, ನೈಸರ್ಗಿಕ ಬಂಡೆಗಳು ಮತ್ತು ಕಾಡಿನ ವಾತಾವರಣ.',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Vibhooti_Falls_-_Ankola.jpg?width=1200',
+    credit: 'Photo: Rohan Dhule / Wikimedia Commons (CC BY-SA)'
+  },
+  {
+    name: 'Murudeshwar Temple & Beach',
+    area: 'Murudeshwar',
+    type: 'Temple & Beach',
+    description: 'A striking seaside temple complex overlooking the Arabian Sea, with a long beach beside it.',
+    famousFor: 'The towering Shiva statue, Raja Gopura viewpoint, temple and coastal sunsets.',
+    knDescription: 'ಅರಬ್ಬೀ ಸಮುದ್ರದ ತೀರದಲ್ಲಿರುವ ಪ್ರಸಿದ್ಧ ದೇವಾಲಯ ಮತ್ತು ಕಡಲತೀರ.',
+    knFamousFor: 'ಎತ್ತರದ ಶಿವನ ಮೂರ್ತಿ, ರಾಜಗೋಪುರದ ನೋಟ ಮತ್ತು ಸಮುದ್ರ ತೀರ.',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Drone_view_of_Murudeshwara_Temple.jpg?width=1200',
+    credit: 'Photo: Wikimedia Commons'
+  },
+  {
+    name: 'Eco Beach',
+    area: 'Kasarkod, Honnavar',
+    type: 'Beach',
+    description: 'A peaceful, well-known coastal stretch with a natural setting and wide sandy shoreline.',
+    famousFor: 'Its clean beach environment, coastal walks and relaxed family outings.',
+    knDescription: 'ನೈಸರ್ಗಿಕ ವಾತಾವರಣ ಮತ್ತು ವಿಶಾಲ ಮರಳಿನ ತೀರ ಹೊಂದಿರುವ ಶಾಂತ ಕಡಲತೀರ.',
+    knFamousFor: 'ಸ್ವಚ್ಛ ಪರಿಸರ, ಕಡಲತೀರದ ನಡಿಗೆ ಮತ್ತು ಕುಟುಂಬದ ವಿಹಾರ.',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Eco_beach,_Honavara.jpg?width=1200',
+    credit: 'Photo: Gunvante / Wikimedia Commons'
+  }
 ]
 
 export default function PlacesPage({ selectedLocation }: PlacesPageProps) {
@@ -30,11 +110,27 @@ export default function PlacesPage({ selectedLocation }: PlacesPageProps) {
         {destinations.map(place => {
           const query = encodeURIComponent(`${place.name}, ${place.area}, Karnataka, India`)
           return <article className="sy-place-card" key={place.name}>
-            <div className="sy-place-card-top"><span>{place.type}</span><span aria-hidden="true">📍</span></div>
-            <h2>{place.name}</h2>
-            <small>{place.area}</small>
-            <p>{place.description}</p>
-            <a href={`https://www.google.com/maps/search/?api=1&query=${query}`} target="_blank" rel="noreferrer">View on map <span aria-hidden="true">↗</span></a>
+            <div className="sy-place-photo-wrap">
+              <img
+                className="sy-place-photo"
+                src={place.image}
+                alt={`${place.name}, ${place.area}, Uttara Kannada`}
+                loading="lazy"
+                decoding="async"
+              />
+              <span className="sy-place-photo-type">{place.type}</span>
+            </div>
+            <div className="sy-place-card-content">
+              <h2>{place.name}</h2>
+              <small>{place.area}</small>
+              <p>{kn ? place.knDescription : place.description}</p>
+              <div className="sy-place-famous">
+                <strong>{kn ? 'ಪ್ರಸಿದ್ಧಿ' : 'Famous for'}</strong>
+                <p>{kn ? place.knFamousFor : place.famousFor}</p>
+              </div>
+              <small className="sy-place-photo-credit">{place.credit}</small>
+              <a href={`https://www.google.com/maps/search/?api=1&query=${query}`} target="_blank" rel="noreferrer">{kn ? 'ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ' : 'View on map'} <span aria-hidden="true">↗</span></a>
+            </div>
           </article>
         })}
       </section>
