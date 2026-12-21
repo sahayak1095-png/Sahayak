@@ -4550,3 +4550,15 @@ footer {
   display: inline-flex; margin-top: 5px; padding: 0; border: 0; background: transparent;
   color: var(--teal-bright, #168b83); font-size: 12px; font-weight: 700; cursor: pointer;
 }
+
+
+/* Resort owner submission and admin-approved customer visibility */
+.resort-owner-cta{width:min(1180px,calc(100% - 28px));margin:16px auto 20px;padding:16px 18px;border:1px solid var(--border-color,#dbe3ee);border-radius:16px;background:var(--surface-card,#fff);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.resort-owner-cta>div{display:grid;gap:4px;min-width:0}
+.resort-owner-cta strong{font-size:15px;color:var(--text-primary,#172033)}
+.resort-owner-cta span{font-size:13px;color:var(--text-secondary,#64748b)}
+.admin-resort-visibility{border:1px solid var(--border-color,#dbe3ee);border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-resort-visibility legend{font-weight:700;padding:0 6px}
+.admin-resort-visibility label{display:flex;align-items:center;gap:8px;font-size:13px}
+.admin-resort-visibility input{width:16px;height:16px;accent-color:var(--primary,#2563eb)}
+@media(max-width:640px){.resort-owner-cta{align-items:flex-start;flex-direction:column}.resort-owner-cta .new-btn{width:100%}.admin-resort-visibility{grid-template-columns:1fr}}
