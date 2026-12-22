@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { dashboardAPI, marketplaceAPI, requestsAPI, type DashboardPropertyActivity, type PropertyListing, type ServiceRequest } from '../services/api'
+import { adminAPI, dashboardAPI, marketplaceAPI, requestsAPI, type DashboardPropertyActivity, type PropertyListing, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import AdminManagementPage from './AdminManagementPage'
@@ -69,6 +69,13 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     let active = true
     const load = async () => {
       try {
+        if (adminAPI.isSignedIn()) {
+          if (active) {
+            setIsAdmin(true)
+            showToast('Welcome to Saha-yak Admin. You are signed in successfully.', 'success')
+          }
+          return
+        }
         const user = getCurrentFirebaseUser()
         if (!user) throw new Error('Please sign in with your mobile number to view your dashboard.')
         const token = await user.getIdTokenResult(true)

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { sendPhoneVerification, verifyPhoneCode } from '../services/firebaseAuth'
-import { marketplaceAPI } from '../services/api'
+import { adminAPI, marketplaceAPI } from '../services/api'
 import { isValidIndianMobile } from '../services/formValidation'
 
 type RoleKey = 'customer' | 'technician' | 'buyer' | 'owner' | 'agent'
@@ -135,6 +135,9 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const [isBusy, setIsBusy] = useState(false)
   const [isExistingAccount, setIsExistingAccount] = useState(false)
   const [resendSeconds, setResendSeconds] = useState(30)
+  const [adminLoginOpen, setAdminLoginOpen] = useState(false)
+  const [adminUsername, setAdminUsername] = useState('')
+  const [adminPassword, setAdminPassword] = useState('')
   const otpInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -146,6 +149,23 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   useEffect(() => {
     if (step === 1) otpInputRef.current?.focus()
   }, [step])
+
+  const submitAdminLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setError('')
+    setIsBusy(true)
+    try {
+      const result = await adminAPI.login(adminUsername.trim(), adminPassword)
+      if (!result.token) throw new Error('The server did not return a valid admin session.')
+      sessionStorage.setItem('sahayak-admin-token', result.token)
+      localStorage.removeItem('sahayak-intended-page')
+      onNavigate('dashboard')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to sign in as administrator.')
+    } finally {
+      setIsBusy(false)
+    }
+  }
 
   const resendCode = async () => {
     if (resendSeconds > 0 || isBusy) return
@@ -270,6 +290,26 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
           </div>
 
           <div className="account-card">
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+              <button type="button" className="account-home-link" onClick={() => { setAdminLoginOpen(value => !value); setError('') }}>
+                {adminLoginOpen ? '← Back to mobile login' : 'Admin Login'}
+              </button>
+            </div>
+            {adminLoginOpen ? (
+              <form className="account-step" onSubmit={submitAdminLogin}>
+                <span className="account-step-icon">🔐</span>
+                <h2>Administrator sign in</h2>
+                <p>Use your authorised admin credentials to open the management dashboard.</p>
+                <label className="account-label" htmlFor="admin-username">Username</label>
+                <input className="account-input" id="admin-username" name="username" autoComplete="username" required value={adminUsername} onChange={event => setAdminUsername(event.target.value)} placeholder="Admin username" />
+                <label className="account-label" htmlFor="admin-password">Password</label>
+                <input className="account-input" id="admin-password" name="password" type="password" autoComplete="current-password" required value={adminPassword} onChange={event => setAdminPassword(event.target.value)} placeholder="Admin password" />
+                {error && <div className="account-error" role="alert">{error}</div>}
+                <div className="account-actions">
+                  <button type="submit" className="account-next" disabled={isBusy || !adminUsername.trim() || !adminPassword}>{isBusy ? 'Signing in…' : 'Sign in securely'} <span>→</span></button>
+                </div>
+              </form>
+            ) : <>
             <div className="account-progress-head">
               <span>{t.step} {Math.min(step + 1, 4)} {t.of} 4</span>
               <span>{progress}%</span>
@@ -361,6 +401,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
               {step === 3 && <button type="button" className="account-next" onClick={() => { const destination = localStorage.getItem('sahayak-intended-page') || 'dashboard'; localStorage.removeItem('sahayak-intended-page'); onNavigate(destination) }}>{t.continue} <span>→</span></button>}
             </div>
             {step === 3 && <button type="button" className="account-home-link" onClick={() => { const destination = localStorage.getItem('sahayak-intended-page') || 'dashboard'; localStorage.removeItem('sahayak-intended-page'); onNavigate(destination) }}>{t.home} →</button>}
+            </>}
           </div>
         </div>
       </div>

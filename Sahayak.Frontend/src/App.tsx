@@ -68,7 +68,7 @@ function App() {
         localStorage.setItem('sahayak-intended-page', page)
         return
       }
-      if (!firebaseUser) {
+      if (!firebaseUser && !(page === 'dashboard' && sessionStorage.getItem('sahayak-admin-token'))) {
         localStorage.setItem('sahayak-intended-page', page)
         setPageHistory(history => [...history, currentPage])
         window.history.pushState({ sahayakPage: 'onboarding' }, '')
