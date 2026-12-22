@@ -863,12 +863,12 @@ export const visitorCheckInsAPI = {
 
 export interface FamousPlace {
   id: number; name: string; area: string; category: string; description: string; famousFor: string;
-  kannadaDescription: string; kannadaFamousFor: string; imagesJson: string; coverImageUrl: string;
+  kannadaDescription: string; kannadaFamousFor: string; detailedDescription: string; kannadaDetailedDescription: string; isVeryFamous: boolean; imagesJson: string; coverImageUrl: string;
   googleMapsUrl: string; status: string; sortOrder: number; createdAt: string; updatedAt: string;
 }
 export interface FamousPlaceInput {
   name: string; area: string; category: string; description: string; famousFor: string;
-  kannadaDescription: string; kannadaFamousFor: string; images: string[]; coverImageUrl: string;
+  kannadaDescription: string; kannadaFamousFor: string; detailedDescription: string; kannadaDetailedDescription: string; isVeryFamous: boolean; images: string[]; coverImageUrl: string;
   googleMapsUrl: string; publish: boolean; sortOrder: number;
 }
 export const famousPlacesAPI = {
