@@ -22,6 +22,30 @@ namespace Sahayak.Backend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+
+            modelBuilder.Entity("Sahayak.Backend.Models.FamousPlace", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<string>("Area").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
+                    b.Property<string>("Category").IsRequired().HasMaxLength(80).HasColumnType("character varying(80)");
+                    b.Property<string>("CoverImageUrl").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Description").IsRequired().HasMaxLength(1200).HasColumnType("character varying(1200)");
+                    b.Property<string>("FamousFor").IsRequired().HasMaxLength(3000).HasColumnType("character varying(3000)");
+                    b.Property<string>("GoogleMapsUrl").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<string>("ImagesJson").IsRequired().HasColumnType("text");
+                    b.Property<string>("KannadaDescription").IsRequired().HasMaxLength(1200).HasColumnType("character varying(1200)");
+                    b.Property<string>("KannadaFamousFor").IsRequired().HasMaxLength(3000).HasColumnType("character varying(3000)");
+                    b.Property<string>("Name").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
+                    b.Property<int>("SortOrder").HasColumnType("integer");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("Status", "SortOrder");
+                    b.ToTable("FamousPlaces");
+                });
+
             modelBuilder.Entity("Sahayak.Backend.Models.AdminUser", b =>
                 {
                     b.Property<int>("Id")
