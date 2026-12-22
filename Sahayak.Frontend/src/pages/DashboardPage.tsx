@@ -73,7 +73,10 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         if (!user) throw new Error('Please sign in with your mobile number to view your dashboard.')
         const token = await user.getIdTokenResult(true)
         if (token.claims.admin === true) {
-          if (active) setIsAdmin(true)
+          if (active) {
+            setIsAdmin(true)
+            showToast('Welcome to Saha-yak Admin. You are signed in successfully.', 'success')
+          }
           return
         }
         const [account, ownProperties] = await Promise.all([
