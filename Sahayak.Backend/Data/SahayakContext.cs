@@ -31,10 +31,12 @@ public class SahayakContext : DbContext
     public DbSet<ResortPaymentSettings> ResortPaymentSettings { get; set; }
     public DbSet<ActivityListing> ActivityListings { get; set; }
     public DbSet<ActivityBooking> ActivityBookings { get; set; }
+    public DbSet<FamousPlace> FamousPlaces { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<FamousPlace>().HasIndex(x => new { x.Status, x.SortOrder });
         modelBuilder.Entity<ServiceCategory>().HasMany(c => c.Items).WithOne(i => i.Category)
             .HasForeignKey(i => i.CategoryId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<AreaCoordinate>().Property(a => a.Latitude).HasPrecision(18, 6);
