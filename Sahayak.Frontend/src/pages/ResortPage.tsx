@@ -70,7 +70,7 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
         <div className="page-hero-content">
           <span className="new-eyebrow"><i />{kn ? 'ವಾಸ್ತವ್ಯ ಮತ್ತು ರಜೆ' : 'STAYS, GETAWAYS & EXPERIENCES'}</span>
           <h1>{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ವಾಸ್ತವ್ಯವನ್ನು ಹುಡುಕಿ.' : 'Find your next place to stay.'}</h1>
-          <p>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು, ಹೋಂಸ್ಟೇಗಳು, ಬೀಚ್ ಸ್ಟೇಗಳು, ಕಾಟೇಜ್‌ಗಳು, ಟೆಂಟ್ ಸ್ಟೇಗಳು, ವಿಲ್ಲಾಗಳು ಮತ್ತು ಜಲ ಚಟುವಟಿಕೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Discover resorts, homestays, beach stays, cottages, tent stays and villas, with water experiences and outdoor activities where available.'}</p>
+          <p>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು, ಹೋಂಸ್ಟೇಗಳು, ಬೀಚ್ ಸ್ಟೇಗಳು, ಕಾಟೇಜ್‌ಗಳು, ಟೆಂಟ್ ಸ್ಟೇಗಳು ಮತ್ತು ವಿಲ್ಲಾಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Discover resorts, homestays, beach stays, cottages, tent stays and villas for your next getaway.'}</p>
           <form className="resort-search-form" onSubmit={submitSearch}>
             <label className="new-search"><VisualIcon name="search" size={20} /><input value={searchInput} onChange={event => setSearchInput(event.target.value)} placeholder={kn ? 'ಸ್ಥಳ ಅಥವಾ ವಾಸ್ತವ್ಯದ ಹೆಸರನ್ನು ಹುಡುಕಿ' : 'Search a place or stay name'} /></label>
             <button className="new-btn new-btn-primary" type="submit">{kn ? 'ಹುಡುಕಿ' : 'Search'} <VisualIcon name="arrow" size={17} /></button>
@@ -82,13 +82,8 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
 
       <ResortOwnerSubmission onNavigate={onNavigate} />
 
-      <section aria-label="Explore water activities and resorts" style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:14,width:'min(1180px, calc(100% - 28px))',margin:'20px auto 8px'}}>
-        <button type="button" className="resort-experience-strip" onClick={() => onNavigate('activities')} style={{display:'flex',alignItems:'center',gap:12,minWidth:0,textAlign:'left',cursor:'pointer'}}>
-          <span className="resort-experience-icon"><VisualIcon name="droplet" size={24} /></span>
-          <span style={{display:'grid',gap:4,minWidth:0,flex:1}}><strong>{kn ? 'ಜಲ ಚಟುವಟಿಕೆಗಳು' : 'Water Activities'}</strong><small>{kn ? 'ಬೋಟ್ ರೈಡ್, ಡಾಲ್ಫಿನ್ ವೀಕ್ಷಣೆ, ಕಯಾಕಿಂಗ್ ಮತ್ತು ಇನ್ನಷ್ಟು' : 'Boat rides, dolphin watching, kayaking and more'}</small></span>
-          <b aria-hidden="true">→</b>
-        </button>
-        <button type="button" className="resort-experience-strip" onClick={() => document.getElementById('resort-stays-listings')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} style={{display:'flex',alignItems:'center',gap:12,minWidth:0,textAlign:'left',cursor:'pointer'}}>
+      <section aria-label="Resorts and stays" style={{width:'min(1180px, calc(100% - 28px))',margin:'20px auto 8px'}}>
+        <button type="button" className="resort-experience-strip" onClick={() => document.getElementById('resort-stays-listings')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} style={{display:'flex',alignItems:'center',gap:12,minWidth:0,width:'100%',textAlign:'left',cursor:'pointer'}}>
           <span className="resort-experience-icon"><VisualIcon name="building" size={24} /></span>
           <span style={{display:'grid',gap:4,minWidth:0,flex:1}}><strong>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು ಮತ್ತು ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</strong><small>{kn ? 'ರೆಸಾರ್ಟ್, ಹೋಂಸ್ಟೇ, ಕಾಟೇಜ್ ಮತ್ತು ವಿಲ್ಲಾಗಳು' : 'Resorts, homestays, cottages and villas'}</small></span>
           <b aria-hidden="true">↓</b>
