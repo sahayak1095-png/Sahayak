@@ -65,6 +65,18 @@ public sealed class AdminAuthController : ControllerBase
         try
         {
             var parts = encodedHash.Split('
+            if (parts.Length != 4 || parts[0] != "pbkdf2-sha256" ||
+                !int.TryParse(parts[1], out var iterations) || iterations < 100000 || iterations > 1000000)
+                return false;
+            var salt = Convert.FromBase64String(parts[2]);
+            var expected = Convert.FromBase64String(parts[3]);
+            if (salt.Length < 16 || expected.Length != 32) return false;
+            var actual = Rfc2898DeriveBytes.Pbkdf2(
+                supplied, salt, iterations, HashAlgorithmName.SHA256, expected.Length);
+            return CryptographicOperations.FixedTimeEquals(actual, expected);
+        }
+        catch (FormatException) { return false; }
+    }
 }
 );
             if (parts.Length != 4 || parts[0] != "pbkdf2-sha256" ||
