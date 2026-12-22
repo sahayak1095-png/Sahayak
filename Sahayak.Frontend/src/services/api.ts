@@ -387,7 +387,12 @@ export const adminAPI = {
     return result;
   },
   logout: () => sessionStorage.removeItem('sahayak-admin-token'),
-  isSignedIn: () => Boolean(sessionStorage.getItem('sahayak-admin-token'))
+  isSignedIn: () => Boolean(sessionStorage.getItem('sahayak-admin-token')),
+  getStats: async (): Promise<AdminStats> => {
+    const response = await fetch(`${API_BASE_URL}/admin/stats`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error('Failed to fetch admin stats');
+    return response.json();
+  }
 };
 
 
