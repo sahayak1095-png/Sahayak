@@ -102,8 +102,14 @@ export default function PlacesPage({ selectedLocation }: PlacesPageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const [places, setPlaces] = useState<FamousPlace[]>([])
+  const [categoryFilter, setCategoryFilter] = useState('All')
+  const [areaFilter, setAreaFilter] = useState('All')
+  const [expandedPlace, setExpandedPlace] = useState<number | null>(null)
   useEffect(() => { let active = true; famousPlacesAPI.browse().then(rows => { if (active) setPlaces(rows) }).catch(() => { /* Keep the built-in legacy directory available if the API is temporarily unavailable. */ }); return () => { active = false } }, [])
-  const displayDestinations = places.length ? places.map(place => { let images: string[] = []; try { images = JSON.parse(place.imagesJson || '[]') } catch { images = [] }; const image = place.coverImageUrl || images[0] || ''; return { name: place.name, area: place.area, type: place.category, description: place.description, famousFor: place.famousFor, knDescription: place.kannadaDescription, knFamousFor: place.kannadaFamousFor, image, images, credit: '', googleMapsUrl: place.googleMapsUrl } }) : destinations.map(place => ({ ...place, images: [place.image], googleMapsUrl: '' }))
+  const displayDestinations = places.length ? places.map(place => { let images: string[] = []; try { images = JSON.parse(place.imagesJson || '[]') } catch { images = [] }; const image = place.coverImageUrl || images[0] || ''; return { id: place.id, name: place.name, area: place.area, type: place.category, description: place.description, famousFor: place.famousFor, detailedDescription: place.detailedDescription, detailedKannada: place.kannadaDetailedDescription, isVeryFamous: place.isVeryFamous, knDescription: place.kannadaDescription, knFamousFor: place.kannadaFamousFor, image, images, credit: '', googleMapsUrl: place.googleMapsUrl } }) : destinations.map((place, index) => ({ ...place, id: index + 1, images: [place.image], googleMapsUrl: '', detailedDescription: '', detailedKannada: '', isVeryFamous: false }))
+  const categories = ['All', ...Array.from(new Set(displayDestinations.map(place => place.type))).sort()]
+  const areas = ['All', ...Array.from(new Set(displayDestinations.map(place => place.area))).sort()]
+  const visiblePlaces = displayDestinations.filter(place => (categoryFilter === 'All' || place.type === categoryFilter) && (areaFilter === 'All' || place.area === areaFilter)).sort((a, b) => Number(!!b.isVeryFamous) - Number(!!a.isVeryFamous))
   return (
     <div className="sy-places-page">
       <section className="sy-places-hero">
@@ -112,8 +118,13 @@ export default function PlacesPage({ selectedLocation }: PlacesPageProps) {
         <p>{kn ? 'ಬೀಚ್‌ಗಳು, ಜಲಪಾತಗಳು, ಪ್ರಕೃತಿ ತಾಣಗಳು ಮತ್ತು ಸ್ಥಳೀಯ ಪರಂಪರೆಯನ್ನು ಕಂಡುಕೊಳ್ಳಿ.' : 'Discover beaches, waterfalls, nature spots and local heritage around the coast.'}</p>
         <small>{kn ? 'ನಿಮ್ಮ ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳ' : 'Your selected location'}: <strong>{selectedLocation}</strong></small>
       </section>
+      <section className="sy-places-filters" aria-label="Filter tourist places">
+        <label>{kn ? 'ವರ್ಗ' : 'Category'}<select value={categoryFilter} onChange={event => setCategoryFilter(event.target.value)}>{categories.map(value => <option key={value}>{value}</option>)}</select></label>
+        <label>{kn ? 'ಸ್ಥಳ' : 'Destination'}<select value={areaFilter} onChange={event => setAreaFilter(event.target.value)}>{areas.map(value => <option key={value}>{value}</option>)}</select></label>
+        <span>{visiblePlaces.length} {kn ? 'ಸ್ಥಳಗಳು' : 'places'}</span>
+      </section>
       <section className="sy-places-grid" aria-label="Tourist destinations">
-        {displayDestinations.map(place => {
+        {visiblePlaces.map(place => {
           const query = encodeURIComponent(`${place.name}, ${place.area}, Karnataka, India`)
           const mapUrl = place.googleMapsUrl || `https://www.google.com/maps/search/?api=1&query=${query}`
           return <article className="sy-place-card" key={place.name}>
@@ -127,6 +138,7 @@ export default function PlacesPage({ selectedLocation }: PlacesPageProps) {
                 onError={event => { event.currentTarget.style.display = 'none' }}
               />
               <span className="sy-place-photo-type">{place.type}</span>
+              {place.isVeryFamous && <span className="sy-place-featured">★ {kn ? "ಬಹಳ ಪ್ರಸಿದ್ಧ" : "Very famous"}</span>}
             </div>
             <div className="sy-place-card-content">
               <h2>{place.name}</h2>
@@ -138,6 +150,8 @@ export default function PlacesPage({ selectedLocation }: PlacesPageProps) {
               </div>
               {place.images.length > 1 && <div className="sy-place-gallery-thumbs" aria-label={`${place.name} photo gallery`}>{place.images.slice(0, 5).map((image, index) => <img key={`${image}-${index}`} src={image} alt={`${place.name} photo ${index + 1}`} loading="lazy" onError={event => { event.currentTarget.style.display = 'none' }} />)}</div>}
               {place.credit && <small className="sy-place-photo-credit">{place.credit}</small>}
+              {place.detailedDescription && <button type="button" className="sy-place-expand" onClick={() => setExpandedPlace(expandedPlace === place.id ? null : place.id)}>{expandedPlace === place.id ? (kn ? 'ಕಡಿಮೆ ತೋರಿಸಿ' : 'Show less') : (kn ? 'ಹೆಚ್ಚಿನ ವಿವರ' : 'Explore full details')}</button>}
+              {expandedPlace === place.id && <div className="sy-place-expanded"><p>{kn && place.detailedKannada ? place.detailedKannada : place.detailedDescription}</p></div>}
               <a href={mapUrl} target="_blank" rel="noreferrer">{kn ? 'ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ' : 'View on map'} <span aria-hidden="true">↗</span></a>
             </div>
           </article>

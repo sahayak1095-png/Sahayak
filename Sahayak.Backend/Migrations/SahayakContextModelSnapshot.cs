@@ -32,10 +32,13 @@ namespace Sahayak.Backend.Migrations
                     b.Property<string>("CoverImageUrl").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
                     b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
                     b.Property<string>("Description").IsRequired().HasMaxLength(1200).HasColumnType("character varying(1200)");
+                    b.Property<string>("DetailedDescription").IsRequired().HasColumnType("text");
+                    b.Property<bool>("IsVeryFamous").HasColumnType("boolean");
                     b.Property<string>("FamousFor").IsRequired().HasMaxLength(3000).HasColumnType("character varying(3000)");
                     b.Property<string>("GoogleMapsUrl").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
                     b.Property<string>("ImagesJson").IsRequired().HasColumnType("text");
                     b.Property<string>("KannadaDescription").IsRequired().HasMaxLength(1200).HasColumnType("character varying(1200)");
+                    b.Property<string>("KannadaDetailedDescription").IsRequired().HasColumnType("text");
                     b.Property<string>("KannadaFamousFor").IsRequired().HasMaxLength(3000).HasColumnType("character varying(3000)");
                     b.Property<string>("Name").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
                     b.Property<int>("SortOrder").HasColumnType("integer");

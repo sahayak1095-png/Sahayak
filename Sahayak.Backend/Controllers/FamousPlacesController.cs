@@ -86,6 +86,7 @@ public class FamousPlacesController(SahayakContext db) : ControllerBase
     {
         place.Name = input.Name.Trim(); place.Area = input.Area.Trim(); place.Category = input.Category.Trim();
         place.Description = input.Description?.Trim() ?? ""; place.FamousFor = input.FamousFor?.Trim() ?? "";
+        place.DetailedDescription = input.DetailedDescription?.Trim() ?? ""; place.KannadaDetailedDescription = input.KannadaDetailedDescription?.Trim() ?? ""; place.IsVeryFamous = input.IsVeryFamous;
         place.KannadaDescription = input.KannadaDescription?.Trim() ?? ""; place.KannadaFamousFor = input.KannadaFamousFor?.Trim() ?? "";
         place.ImagesJson = JsonSerializer.Serialize(input.Images ?? new());
         place.CoverImageUrl = input.CoverImageUrl?.Trim() ?? input.Images?.FirstOrDefault() ?? "";
@@ -143,6 +144,9 @@ public class FamousPlaceInput
     [Required, MaxLength(80)] public string Category { get; set; } = "Nature";
     [MaxLength(1200)] public string Description { get; set; } = "";
     [MaxLength(3000)] public string FamousFor { get; set; } = "";
+    public string DetailedDescription { get; set; } = "";
+    public string KannadaDetailedDescription { get; set; } = "";
+    public bool IsVeryFamous { get; set; }
     [MaxLength(1200)] public string KannadaDescription { get; set; } = "";
     [MaxLength(3000)] public string KannadaFamousFor { get; set; } = "";
     public List<string> Images { get; set; } = new();

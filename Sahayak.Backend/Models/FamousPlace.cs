@@ -10,6 +10,9 @@ public class FamousPlace
     [Required, MaxLength(80)] public string Category { get; set; } = "Nature";
     [MaxLength(1200)] public string Description { get; set; } = string.Empty;
     [MaxLength(3000)] public string FamousFor { get; set; } = string.Empty;
+    public string DetailedDescription { get; set; } = string.Empty;
+    public string KannadaDetailedDescription { get; set; } = string.Empty;
+    public bool IsVeryFamous { get; set; }
     [MaxLength(1200)] public string KannadaDescription { get; set; } = string.Empty;
     [MaxLength(3000)] public string KannadaFamousFor { get; set; } = string.Empty;
     public string ImagesJson { get; set; } = "[]";
