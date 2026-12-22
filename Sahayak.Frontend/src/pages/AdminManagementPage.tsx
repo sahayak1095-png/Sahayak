@@ -37,6 +37,7 @@ const adminNavigation: { title: string; items: { section: Section; label: string
   ] },
   { title: 'Content & insights', items: [
     { section: 'catalogue', label: 'Service catalogue', icon: '▦' },
+    { section: 'famous-places', label: 'Famous Places', icon: '⌖' },
     { section: 'live-updates', label: 'Live updates', icon: '◉' },
     { section: 'reports', label: 'Reports', icon: '▥' },
     { section: 'activity', label: 'Activity history', icon: '↻' },
