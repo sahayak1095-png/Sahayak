@@ -64,9 +64,7 @@ public sealed class AdminAuthController : ControllerBase
     {
         try
         {
-            var parts = encodedHash.Split('
-}
-);
+            var parts = encodedHash.Split('$');
             if (parts.Length != 4 || parts[0] != "pbkdf2-sha256" ||
                 !int.TryParse(parts[1], out var iterations) || iterations < 100000 || iterations > 1000000)
                 return false;
