@@ -213,7 +213,7 @@ export default function AdminManagementPage() {
     </tr>
   }
 
-  const workspaceContent = <div className={`admin-workspace-content${section !== 'overview' ? ' admin-workspace-content-modal' : ''}`} ref={workspaceContentRef}>
+  const workspaceContent = <div className="admin-workspace-content admin-workspace-content-modal" ref={workspaceContentRef}>
       {section !== 'overview' && <div className="admin-section-modal-heading"><div><span>ADMIN WORKSPACE</span><h2>{activeSectionLabel}</h2></div><button type="button" className="admin-section-modal-close" aria-label="Back to admin overview" onClick={returnToOverview}>← <span>Back to overview</span></button></div>}
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       {section === 'notifications' ? <AdminNotificationsPanel onOpenRecord={(target) => setSection(target as Section)} /> : section === 'resort-payments' ? <AdminResortPaymentsPage /> : section === 'resorts' ? <AdminResortsPage /> : section === 'famous-places' ? <AdminFamousPlacesPage /> : section === 'resort-enquiries' ? <AdminResortEnquiriesPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
