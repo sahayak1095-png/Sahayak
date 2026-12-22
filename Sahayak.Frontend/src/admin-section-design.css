@@ -1,0 +1,304 @@
+/* Shared card-first visual system for every Saha-yak admin section.
+   This styles existing components only; data, API calls and workflows stay unchanged. */
+.admin-workspace-content-modal {
+  --admin-card-border: #dfe9e8;
+  --admin-card-ink: #18343a;
+  --admin-card-muted: #64777c;
+  --admin-card-accent: #087f7b;
+  background: #f6faf9;
+  color: var(--admin-card-ink);
+}
+.admin-workspace-content-modal .dashboard-panel,
+.admin-workspace-content-modal .admin-accounts-panel,
+.admin-workspace-content-modal .admin-resort-payments {
+  display: grid;
+  gap: 16px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.admin-workspace-content-modal .dashboard-panel-heading {
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 2px;
+}
+.admin-workspace-content-modal .dashboard-panel-heading h3 {
+  margin: 0 0 5px;
+  color: #18343a;
+  font-size: clamp(19px, 2.4vw, 23px);
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+.admin-workspace-content-modal .dashboard-panel-heading p {
+  margin: 0;
+  color: var(--admin-card-muted);
+  font-size: 13px;
+}
+.admin-workspace-content-modal .dashboard-card-grid {
+  gap: 12px;
+}
+.admin-workspace-content-modal .dashboard-card-grid .dashboard-card,
+.admin-workspace-content-modal .dashboard-card {
+  min-width: 0;
+  border: 1px solid var(--admin-card-border);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(19, 57, 61, .035);
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.admin-workspace-content-modal .dashboard-card-grid .dashboard-card:hover,
+.admin-workspace-content-modal .dashboard-card:hover {
+  border-color: #b9d7d4;
+  box-shadow: 0 8px 22px rgba(19, 57, 61, .07);
+  transform: translateY(-1px);
+}
+.admin-workspace-content-modal .dashboard-card small {
+  display: block;
+  color: var(--admin-card-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.admin-workspace-content-modal .dashboard-card strong {
+  display: block;
+  margin-top: 5px;
+  color: #18343a;
+  font-size: clamp(21px, 2.4vw, 27px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.admin-workspace-content-modal .dashboard-list {
+  display: grid;
+  gap: 11px;
+}
+.admin-workspace-content-modal .dashboard-list-item,
+.admin-workspace-content-modal .admin-account-row {
+  min-width: 0;
+  padding: 15px;
+  gap: 15px;
+  align-items: center;
+  border: 1px solid var(--admin-card-border);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(19, 57, 61, .035);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.admin-workspace-content-modal .dashboard-list-item:hover,
+.admin-workspace-content-modal .admin-account-row:hover {
+  border-color: #b9d7d4;
+  box-shadow: 0 8px 22px rgba(19, 57, 61, .07);
+  transform: translateY(-1px);
+}
+.admin-workspace-content-modal .admin-account-main,
+.admin-workspace-content-modal .admin-account-info {
+  min-width: 0;
+}
+.admin-workspace-content-modal .admin-account-info > b,
+.admin-workspace-content-modal .admin-account-info > strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #18343a;
+  font-size: 14px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.admin-workspace-content-modal .admin-account-info > small,
+.admin-workspace-content-modal .admin-account-info > p {
+  color: var(--admin-card-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.admin-workspace-content-modal .admin-account-controls,
+.admin-workspace-content-modal .admin-account-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.admin-workspace-content-modal .admin-management-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid var(--admin-card-border);
+  border-radius: 14px;
+  background: #fff;
+}
+.admin-workspace-content-modal .admin-management-filters input {
+  flex: 1 1 240px;
+}
+.admin-workspace-content-modal input:not([type="checkbox"]):not([type="radio"]),
+.admin-workspace-content-modal select,
+.admin-workspace-content-modal textarea {
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid #d5e2e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #18343a;
+  box-shadow: none;
+}
+.admin-workspace-content-modal input:focus,
+.admin-workspace-content-modal select:focus,
+.admin-workspace-content-modal textarea:focus {
+  outline: 3px solid rgba(8, 127, 123, .12);
+  border-color: #0b8982;
+}
+.admin-workspace-content-modal .new-btn {
+  min-height: 38px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.admin-workspace-content-modal .dashboard-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 25px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.admin-workspace-content-modal .dashboard-empty {
+  padding: 28px 18px;
+  border: 1px dashed #cbdcda;
+  border-radius: 15px;
+  background: #fff;
+  color: var(--admin-card-muted);
+  text-align: center;
+}
+.admin-workspace-content-modal .dashboard-alert,
+.admin-workspace-content-modal .dashboard-success {
+  border-radius: 12px;
+}
+.admin-workspace-content-modal .admin-data-table-wrap {
+  padding: 8px;
+  border: 1px solid var(--admin-card-border);
+  border-radius: 15px;
+  background: #fff;
+  overflow-x: auto;
+}
+.admin-workspace-content-modal .admin-data-table {
+  border-collapse: separate;
+  border-spacing: 0 7px;
+  min-width: 720px;
+}
+.admin-workspace-content-modal .admin-data-table thead th {
+  border: 0;
+  background: transparent;
+  color: #6a7d81;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.admin-workspace-content-modal .admin-data-table tbody tr {
+  background: #fff;
+  filter: drop-shadow(0 2px 5px rgba(19, 57, 61, .035));
+}
+.admin-workspace-content-modal .admin-data-table tbody td {
+  border-top: 1px solid #e5edec;
+  border-bottom: 1px solid #e5edec;
+  background: #fff;
+}
+.admin-workspace-content-modal .admin-data-table tbody td:first-child {
+  border-left: 1px solid #e5edec;
+  border-radius: 12px 0 0 12px;
+}
+.admin-workspace-content-modal .admin-data-table tbody td:last-child {
+  border-right: 1px solid #e5edec;
+  border-radius: 0 12px 12px 0;
+}
+.admin-workspace-content-modal .admin-data-table tbody tr:hover td {
+  background: #f8fcfb;
+  border-color: #c7ddda;
+}
+.admin-workspace-content-modal .admin-data-table td b {
+  color: #1c3a40;
+  font-weight: 800;
+}
+.admin-workspace-content-modal .admin-data-table td small {
+  color: var(--admin-card-muted);
+}
+.admin-workspace-content-modal form:not(.sy-admin-place-dialog form) {
+  border-color: var(--admin-card-border) !important;
+  border-radius: 15px !important;
+}
+.admin-workspace-content-modal .admin-property-review-photos img {
+  border-radius: 9px;
+  border: 1px solid #e1ebea;
+}
+.admin-workspace-content-modal .admin-section-tabs,
+.admin-workspace-content-modal .admin-property-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-workspace-content-modal .admin-section-tabs button,
+.admin-workspace-content-modal .admin-property-tabs button {
+  border-radius: 999px;
+}
+@media (max-width: 700px) {
+  .admin-workspace-content-modal .dashboard-panel,
+  .admin-workspace-content-modal .admin-accounts-panel,
+  .admin-workspace-content-modal .admin-resort-payments {
+    gap: 13px;
+  }
+  .admin-workspace-content-modal .dashboard-panel-heading {
+    align-items: flex-start;
+  }
+  .admin-workspace-content-modal .dashboard-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .admin-workspace-content-modal .dashboard-card-grid .dashboard-card,
+  .admin-workspace-content-modal .dashboard-card {
+    padding: 13px;
+    border-radius: 13px;
+  }
+  .admin-workspace-content-modal .dashboard-card strong {
+    font-size: 21px;
+  }
+  .admin-workspace-content-modal .dashboard-list-item,
+  .admin-workspace-content-modal .admin-account-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 13px;
+    gap: 11px;
+  }
+  .admin-workspace-content-modal .admin-account-controls,
+  .admin-workspace-content-modal .admin-account-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .admin-workspace-content-modal .admin-account-controls select {
+    flex: 1 1 145px;
+  }
+  .admin-workspace-content-modal .admin-management-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 120px;
+    padding: 9px;
+  }
+  .admin-workspace-content-modal .admin-management-filters input {
+    min-width: 0;
+    grid-column: 1 / -1;
+  }
+  .admin-workspace-content-modal .dashboard-panel-heading > button {
+    flex: 0 0 auto;
+  }
+  .admin-workspace-content-modal .admin-data-table-wrap {
+    padding: 5px;
+    border-radius: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-workspace-content-modal .dashboard-card,
+  .admin-workspace-content-modal .dashboard-list-item,
+  .admin-workspace-content-modal .admin-account-row {
+    transition: none;
+  }
+}
