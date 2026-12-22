@@ -4,6 +4,7 @@ import App from './App'
 import './styles.css'
 import './styles/form-validation.css'
 import './new-experience.css'
+import './admin-section-design.css'
 import './motion-enhancements.css'
 
 // Establish CDN connections early so remote photography avoids repeated DNS/TLS setup.
