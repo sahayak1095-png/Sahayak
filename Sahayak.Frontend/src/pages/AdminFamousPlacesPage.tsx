@@ -4,10 +4,10 @@ import './admin-famous-places.css'
 
 const blank: FamousPlaceInput = {
   name: '', area: '', category: 'Beach', description: '', famousFor: '',
-  kannadaDescription: '', kannadaFamousFor: '', images: [], coverImageUrl: '',
+  kannadaDescription: '', kannadaFamousFor: '', detailedDescription: '', kannadaDetailedDescription: '', isVeryFamous: false, images: [], coverImageUrl: '',
   googleMapsUrl: '', publish: false, sortOrder: 0
 }
-const categories = ['Beach', 'Waterfall', 'Nature & Trek', 'Heritage', 'Temple & Beach', 'Viewpoint', 'Adventure', 'Other']
+const categories = ['Waterfalls', 'Beaches & Islands', 'Caves & Natural Attractions', 'Temples & Spiritual Places', 'Forts & Heritage', 'Forests & Wildlife', 'Viewpoints & Trekking', 'Rivers, Lakes & Backwaters', 'Museums & Landmarks', 'Movie & Special Locations', 'Beach', 'Waterfall', 'Nature & Trek', 'Heritage', 'Temple & Beach', 'Viewpoint', 'Adventure', 'Other']
 
 export default function AdminFamousPlacesPage() {
   const [items, setItems] = useState<FamousPlace[]>([])
@@ -40,6 +40,7 @@ export default function AdminFamousPlacesPage() {
     setForm({
       name: item.name, area: item.area, category: item.category, description: item.description,
       famousFor: item.famousFor, kannadaDescription: item.kannadaDescription, kannadaFamousFor: item.kannadaFamousFor,
+      detailedDescription: item.detailedDescription || '', kannadaDetailedDescription: item.kannadaDetailedDescription || '', isVeryFamous: !!item.isVeryFamous,
       images, coverImageUrl: item.coverImageUrl || images[0] || '', googleMapsUrl: item.googleMapsUrl,
       publish: item.status === 'Published', sortOrder: item.sortOrder
     })
@@ -106,7 +107,7 @@ export default function AdminFamousPlacesPage() {
         try { images = JSON.parse(item.imagesJson || '[]') } catch {}
         return <article className="sy-admin-place-row" key={item.id}>
           <img src={item.coverImageUrl || images[0]} alt="" />
-          <div className="sy-admin-place-info"><div className="sy-admin-place-title"><h3>{item.name}</h3><span className={item.status === 'Published' ? 'is-published' : 'is-draft'}>{item.status}</span></div><p>{item.area} · {item.category}</p><small>{images.length} photo(s) · Updated {new Date(item.updatedAt).toLocaleDateString('en-IN')}</small></div>
+          <div className="sy-admin-place-info"><div className="sy-admin-place-title"><h3>{item.name}</h3><span className={item.status === 'Published' ? 'is-published' : 'is-draft'}>{item.status}</span></div><p>{item.area} · {item.category}</p><small>{item.isVeryFamous ? '★ Very famous · ' : ''}{images.length} photo(s) · Updated {new Date(item.updatedAt).toLocaleDateString('en-IN')}</small></div>
           <div className="sy-admin-place-actions"><button type="button" className="new-btn new-btn-secondary" onClick={() => edit(item)}>Edit</button><button type="button" className="new-btn new-btn-secondary" onClick={() => void remove(item)}>Delete</button></div>
         </article>
       })}
@@ -123,6 +124,8 @@ export default function AdminFamousPlacesPage() {
           <label>Display order<input type="number" min="0" value={form.sortOrder} onChange={e => update('sortOrder', Number(e.target.value))} /></label>
           <label className="wide">Short description (English)<textarea maxLength={1200} rows={3} value={form.description} onChange={e => update('description', e.target.value)} placeholder="A short introduction for visitors…" /></label>
           <label className="wide">Why is this place famous? (English)<textarea maxLength={3000} rows={4} value={form.famousFor} onChange={e => update('famousFor', e.target.value)} placeholder="History, special attractions, experiences and what makes it unique…" /></label>
+          <label className="wide">Detailed description (English) – 20–50 lines<textarea rows={10} value={form.detailedDescription} onChange={e => update('detailedDescription', e.target.value)} placeholder="History, how to reach, things to see, best season, nearby attractions and visitor tips…" /></label>
+          <label className="wide">Detailed description (Kannada)<textarea rows={8} value={form.kannadaDetailedDescription} onChange={e => update('kannadaDetailedDescription', e.target.value)} /></label>
           <label className="wide">Short description (Kannada)<textarea maxLength={1200} rows={3} value={form.kannadaDescription} onChange={e => update('kannadaDescription', e.target.value)} /></label>
           <label className="wide">Famous for (Kannada)<textarea maxLength={3000} rows={3} value={form.kannadaFamousFor} onChange={e => update('kannadaFamousFor', e.target.value)} /></label>
           <label className="wide">Google Maps link<input type="url" maxLength={1000} value={form.googleMapsUrl} onChange={e => update('googleMapsUrl', e.target.value)} placeholder="https://maps.google.com/…" /></label>
@@ -137,6 +140,7 @@ export default function AdminFamousPlacesPage() {
             <div className="sy-admin-photo-order"><button type="button" disabled={index === 0} onClick={() => setForm(current => { const images=[...current.images]; [images[index-1],images[index]]=[images[index],images[index-1]]; return {...current,images} })}>←</button><button type="button" disabled={index === form.images.length - 1} onClick={() => setForm(current => { const images=[...current.images]; [images[index+1],images[index]]=[images[index],images[index+1]]; return {...current,images} })}>→</button></div>
           </div>)}
         </div>
+        <label className="sy-admin-publish-toggle"><input type="checkbox" checked={form.isVeryFamous} onChange={e => update('isVeryFamous', e.target.checked)} /> Mark as Very Famous – prioritise in featured places and category listings</label>
         <label className="sy-admin-publish-toggle"><input type="checkbox" checked={form.publish} onChange={e => update('publish', e.target.checked)} /> Publish this place for customers</label>
         <div className="sy-admin-place-dialog-actions"><button type="button" className="new-btn new-btn-secondary" onClick={reset}>Cancel</button><button type="submit" className="new-btn new-btn-primary" disabled={busy || !!uploading}>{busy ? 'Saving…' : form.publish ? 'Save & publish' : 'Save draft'}</button></div>
       </form>
