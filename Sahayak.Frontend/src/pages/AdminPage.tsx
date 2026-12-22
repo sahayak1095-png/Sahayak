@@ -30,8 +30,9 @@ export default function AdminPage({ onNavigate: _onNavigate }: AdminPageProps) {
     setLoading(true)
     setError('')
     try {
-      const result = await adminAPI.login(password)
-      if (result.success) {
+      const result = await adminAPI.login('admin', password)
+      if (result.success && result.token) {
+        sessionStorage.setItem('sahayak-admin-token', result.token)
         setIsAuthenticated(true)
         await loadData()
       } else {
