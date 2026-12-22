@@ -22,18 +22,18 @@ public sealed class AdminAuthController : ControllerBase
     public IActionResult Login([FromBody] AdminLoginRequest request)
     {
         var configuredUsername = Environment.GetEnvironmentVariable("ADMIN_USERNAME");
-        var configuredPassword = Environment.GetEnvironmentVariable("ADMIN_PASSWORD");
+        var configuredPasswordHash = Environment.GetEnvironmentVariable("ADMIN_PASSWORD_HASH");
         var signingSecret = Environment.GetEnvironmentVariable("ADMIN_JWT_SECRET");
 
         if (string.IsNullOrWhiteSpace(configuredUsername) ||
-            string.IsNullOrWhiteSpace(configuredPassword) ||
+            string.IsNullOrWhiteSpace(configuredPasswordHash) ||
             string.IsNullOrWhiteSpace(signingSecret) ||
             Encoding.UTF8.GetByteCount(signingSecret) < 32)
             return StatusCode(StatusCodes.Status503ServiceUnavailable,
                 new { message = "Admin login is not configured. Contact the system administrator." });
 
         var usernameMatches = FixedTimeEquals(request.Username ?? string.Empty, configuredUsername);
-        var passwordMatches = FixedTimeEquals(request.Password ?? string.Empty, configuredPassword);
+        var passwordMatches = VerifyPassword(request.Password ?? string.Empty, configuredPasswordHash);
         if (!usernameMatches || !passwordMatches)
             return Unauthorized(new { message = "Invalid admin username or password." });
 
@@ -59,10 +59,24 @@ public sealed class AdminAuthController : ControllerBase
         });
     }
 
-    private static bool FixedTimeEquals(string supplied, string expected)
+    // Format: pbkdf2-sha256$iterations$base64-salt$base64-hash
+    private static bool VerifyPassword(string supplied, string encodedHash)
     {
-        var left = SHA256.HashData(Encoding.UTF8.GetBytes(supplied));
-        var right = SHA256.HashData(Encoding.UTF8.GetBytes(expected));
-        return CryptographicOperations.FixedTimeEquals(left, right);
+        try
+        {
+            var parts = encodedHash.Split('
+}
+);
+            if (parts.Length != 4 || parts[0] != "pbkdf2-sha256" ||
+                !int.TryParse(parts[1], out var iterations) || iterations < 100000 || iterations > 1000000)
+                return false;
+            var salt = Convert.FromBase64String(parts[2]);
+            var expected = Convert.FromBase64String(parts[3]);
+            if (salt.Length < 16 || expected.Length != 32) return false;
+            var actual = Rfc2898DeriveBytes.Pbkdf2(
+                supplied, salt, iterations, HashAlgorithmName.SHA256, expected.Length);
+            return CryptographicOperations.FixedTimeEquals(actual, expected);
+        }
+        catch (FormatException) { return false; }
     }
 }
