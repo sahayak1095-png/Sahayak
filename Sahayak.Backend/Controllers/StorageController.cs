@@ -145,6 +145,36 @@ public class StorageController : ControllerBase
     }
 
     [Authorize]
+    [Authorize]
+    [HttpPost("admin/places-media/upload-url")]
+    public IActionResult CreateAdminPlaceMediaUploadUrl([FromBody] ResortMediaUploadRequest request)
+    {
+        if (!User.HasClaim("admin", "true")) return Forbid();
+        var types = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            [".jpg"] = "image/jpeg", [".jpeg"] = "image/jpeg", [".png"] = "image/png", [".webp"] = "image/webp"
+        };
+        var extension = Path.GetExtension(request.FileName ?? string.Empty);
+        if (!types.TryGetValue(extension, out var expectedType) || !string.Equals(expectedType, request.ContentType, StringComparison.OrdinalIgnoreCase))
+            return BadRequest("Use JPG, PNG or WebP place photos.");
+        if (request.SizeBytes <= 0 || request.SizeBytes > 8 * 1024 * 1024) return BadRequest("Each place photo must be 8 MB or smaller.");
+        var accountId = _configuration["R2_ACCOUNT_ID"];
+        var accessKey = _configuration["R2_ACCESS_KEY_ID"];
+        var secretKey = _configuration["R2_SECRET_ACCESS_KEY"];
+        var bucket = _configuration["R2_BUCKET_NAME"];
+        var publicBaseUrl = _configuration["R2_PUBLIC_BASE_URL"]?.TrimEnd('/');
+        if (new[] { accountId, accessKey, secretKey, bucket, publicBaseUrl }.Any(string.IsNullOrWhiteSpace))
+            return StatusCode(503, "Place photo storage is not configured on the server.");
+        var objectKey = $"famous-places/{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
+        var config = new AmazonS3Config { ServiceURL = $"https://{accountId}.r2.cloudflarestorage.com", ForcePathStyle = true, AuthenticationRegion = "auto" };
+        using var client = new AmazonS3Client(accessKey, secretKey, config);
+        var uploadUrl = client.GetPreSignedURL(new GetPreSignedUrlRequest {
+            BucketName = bucket, Key = objectKey, Verb = HttpVerb.PUT,
+            Expires = DateTime.UtcNow.AddMinutes(10), ContentType = expectedType
+        });
+        return Ok(new { uploadUrl, publicUrl = $"{publicBaseUrl}/{objectKey}", objectKey, requiredHeaders = new { ContentType = expectedType } });
+    }
+
     [HttpPost("resort-payment-proof/upload-url")]
     public IActionResult CreateResortPaymentProofUploadUrl([FromBody] ResortMediaUploadRequest request)
     {
