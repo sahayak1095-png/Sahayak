@@ -146,8 +146,40 @@ builder.Services.AddHttpClient<IAdminNotifier, TelegramAdminNotifier>();
 
 
 var firebaseProjectId = builder.Configuration["Firebase:ProjectId"] ?? Environment.GetEnvironmentVariable("FIREBASE_PROJECT_ID");
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+var adminJwtSecret = Environment.GetEnvironmentVariable("ADMIN_JWT_SECRET");
+const string AdminIssuer = "https://saha-yak.in/admin";
+const string AdminAudience = "sahayak-admin";
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultScheme = "SmartBearer";
+        options.DefaultChallengeScheme = "SmartBearer";
+    })
+    .AddPolicyScheme("SmartBearer", "Firebase or Saha-yak admin bearer", options =>
+    {
+        options.ForwardDefaultSelector = context =>
+        {
+            var authorization = context.Request.Headers.Authorization.ToString();
+            if (authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            {
+                var token = authorization["Bearer ".Length..].Trim();
+                var parts = token.Split('.');
+                if (parts.Length == 3)
+                {
+                    try
+                    {
+                        var payload = System.Text.Json.JsonDocument.Parse(
+                            Microsoft.AspNetCore.WebUtilities.WebEncoders.Base64UrlDecode(parts[1]));
+                        if (payload.RootElement.TryGetProperty("iss", out var issuer) &&
+                            issuer.GetString() == AdminIssuer)
+                            return "AdminBearer";
+                    }
+                    catch { }
+                }
+            }
+            return "FirebaseBearer";
+        };
+    })
+    .AddJwtBearer("FirebaseBearer", options =>
     {
         if (!string.IsNullOrWhiteSpace(firebaseProjectId))
         {
@@ -156,12 +188,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             options.Audience = firebaseProjectId;
             options.TokenValidationParameters = new TokenValidationParameters
             {
-                ValidateIssuer = true,
-                ValidIssuer = firebaseIssuer,
-                ValidateAudience = true,
-                ValidAudience = firebaseProjectId,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
+                ValidateIssuer = true, ValidIssuer = firebaseIssuer,
+                ValidateAudience = true, ValidAudience = firebaseProjectId,
+                ValidateLifetime = true, ValidateIssuerSigningKey = true,
                 NameClaimType = "user_id"
             };
         }
@@ -172,6 +201,33 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 OnMessageReceived = context =>
                 {
                     context.Fail("FIREBASE_PROJECT_ID is not configured on the backend.");
+                    return Task.CompletedTask;
+                }
+            };
+        }
+    })
+    .AddJwtBearer("AdminBearer", options =>
+    {
+        if (!string.IsNullOrWhiteSpace(adminJwtSecret))
+        {
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true, ValidIssuer = AdminIssuer,
+                ValidateAudience = true, ValidAudience = AdminAudience,
+                ValidateLifetime = true, ClockSkew = TimeSpan.FromSeconds(30),
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(adminJwtSecret)),
+                NameClaimType = System.Security.Claims.ClaimTypes.Name,
+                RoleClaimType = System.Security.Claims.ClaimTypes.Role
+            };
+        }
+        else
+        {
+            options.Events = new JwtBearerEvents
+            {
+                OnMessageReceived = context =>
+                {
+                    context.Fail("ADMIN_JWT_SECRET is not configured on the backend.");
                     return Task.CompletedTask;
                 }
             };
