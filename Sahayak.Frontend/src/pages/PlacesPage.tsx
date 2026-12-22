@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
+import { famousPlacesAPI, type FamousPlace } from '../services/api'
 import '../places-page.css'
 
 interface PlacesPageProps {
@@ -99,6 +101,9 @@ const destinations = [
 export default function PlacesPage({ selectedLocation }: PlacesPageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
+  const [places, setPlaces] = useState<FamousPlace[]>([])
+  useEffect(() => { let active = true; famousPlacesAPI.browse().then(rows => { if (active) setPlaces(rows) }).catch(() => { /* Keep the built-in legacy directory available if the API is temporarily unavailable. */ }); return () => { active = false } }, [])
+  const displayDestinations = places.length ? places.map(place => { let images: string[] = []; try { images = JSON.parse(place.imagesJson || '[]') } catch { images = [] }; const image = place.coverImageUrl || images[0] || ''; return { name: place.name, area: place.area, type: place.category, description: place.description, famousFor: place.famousFor, knDescription: place.kannadaDescription, knFamousFor: place.kannadaFamousFor, image, images, credit: '', googleMapsUrl: place.googleMapsUrl } }) : destinations.map(place => ({ ...place, images: [place.image], googleMapsUrl: '' }))
   return (
     <div className="sy-places-page">
       <section className="sy-places-hero">
@@ -108,8 +113,9 @@ export default function PlacesPage({ selectedLocation }: PlacesPageProps) {
         <small>{kn ? 'ನಿಮ್ಮ ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳ' : 'Your selected location'}: <strong>{selectedLocation}</strong></small>
       </section>
       <section className="sy-places-grid" aria-label="Tourist destinations">
-        {destinations.map(place => {
+        {displayDestinations.map(place => {
           const query = encodeURIComponent(`${place.name}, ${place.area}, Karnataka, India`)
+          const mapUrl = place.googleMapsUrl || `https://www.google.com/maps/search/?api=1&query=${query}`
           return <article className="sy-place-card" key={place.name}>
             <div className="sy-place-photo-wrap">
               <img
@@ -118,6 +124,7 @@ export default function PlacesPage({ selectedLocation }: PlacesPageProps) {
                 alt={`${place.name}, ${place.area}, Uttara Kannada`}
                 loading="lazy"
                 decoding="async"
+                onError={event => { event.currentTarget.style.display = 'none' }}
               />
               <span className="sy-place-photo-type">{place.type}</span>
             </div>
@@ -129,8 +136,9 @@ export default function PlacesPage({ selectedLocation }: PlacesPageProps) {
                 <strong>{kn ? 'ಪ್ರಸಿದ್ಧಿ' : 'Famous for'}</strong>
                 <p>{kn ? place.knFamousFor : place.famousFor}</p>
               </div>
-              <small className="sy-place-photo-credit">{place.credit}</small>
-              <a href={`https://www.google.com/maps/search/?api=1&query=${query}`} target="_blank" rel="noreferrer">{kn ? 'ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ' : 'View on map'} <span aria-hidden="true">↗</span></a>
+              {place.images.length > 1 && <div className="sy-place-gallery-thumbs" aria-label={`${place.name} photo gallery`}>{place.images.slice(0, 5).map((image, index) => <img key={`${image}-${index}`} src={image} alt={`${place.name} photo ${index + 1}`} loading="lazy" onError={event => { event.currentTarget.style.display = 'none' }} />)}</div>}
+              {place.credit && <small className="sy-place-photo-credit">{place.credit}</small>}
+              <a href={mapUrl} target="_blank" rel="noreferrer">{kn ? 'ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ' : 'View on map'} <span aria-hidden="true">↗</span></a>
             </div>
           </article>
         })}

@@ -855,6 +855,54 @@ export const visitorCheckInsAPI = {
 }
 
 
+
+export interface FamousPlace {
+  id: number; name: string; area: string; category: string; description: string; famousFor: string;
+  kannadaDescription: string; kannadaFamousFor: string; imagesJson: string; coverImageUrl: string;
+  googleMapsUrl: string; status: string; sortOrder: number; createdAt: string; updatedAt: string;
+}
+export interface FamousPlaceInput {
+  name: string; area: string; category: string; description: string; famousFor: string;
+  kannadaDescription: string; kannadaFamousFor: string; images: string[]; coverImageUrl: string;
+  googleMapsUrl: string; publish: boolean; sortOrder: number;
+}
+export const famousPlacesAPI = {
+  browse: async (): Promise<FamousPlace[]> => {
+    const response = await fetch(`${API_BASE_URL}/famous-places`)
+    if (!response.ok) throw new Error('Unable to load famous places.')
+    return response.json()
+  },
+  getAdmin: async (): Promise<FamousPlace[]> => {
+    const response = await fetch(`${API_BASE_URL}/famous-places/admin`, { headers: await authHeaders() })
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load famous places.')
+    return response.json()
+  },
+  saveAdmin: async (data: FamousPlaceInput, id?: number): Promise<FamousPlace> => {
+    const response = await fetch(`${API_BASE_URL}/famous-places/admin${id ? `/${id}` : ''}`, {
+      method: id ? 'PUT' : 'POST', headers: await authHeaders(), body: JSON.stringify(data)
+    })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to save place.')
+    return response.json()
+  },
+  removeAdmin: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/famous-places/admin/${id}`, { method: 'DELETE', headers: await authHeaders() })
+    if (!response.ok) throw new Error(await response.text() || 'Unable to delete place.')
+  },
+  uploadImage: async (file: File): Promise<string> => {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Use JPG, PNG or WebP images.')
+    if (file.size <= 0 || file.size > 8 * 1024 * 1024) throw new Error('Each image must be 8 MB or smaller.')
+    const ticketResponse = await fetch(`${API_BASE_URL}/storage/admin/places-media/upload-url`, {
+      method: 'POST', headers: await authHeaders(),
+      body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size })
+    })
+    if (!ticketResponse.ok) throw new Error(await ticketResponse.text() || 'Unable to prepare photo upload.')
+    const ticket = await ticketResponse.json() as { uploadUrl: string; publicUrl: string; requiredHeaders: { contentType: string } }
+    const uploaded = await fetch(ticket.uploadUrl, { method: 'PUT', headers: { 'Content-Type': ticket.requiredHeaders.contentType }, body: file })
+    if (!uploaded.ok) throw new Error('Photo upload failed.')
+    return ticket.publicUrl
+  }
+}
+
 export interface ResortAccommodationUnit {
   id: number; name: string; unitType: string; description: string;
   maxGuests: number; totalUnits: number; basePricePerNight: number; imagesJson: string;
