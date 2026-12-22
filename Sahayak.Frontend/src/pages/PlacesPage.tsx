@@ -1,4 +1,5 @@
 import { useLanguage } from '../contexts/LanguageContext'
+import '../places-page.css'
 
 interface PlacesPageProps {
   selectedLocation: string
