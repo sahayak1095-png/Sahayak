@@ -13,7 +13,7 @@ import AdminResortPaymentsPage from './AdminResortPaymentsPage'
 import AdminActivitiesPage from './AdminActivitiesPage'
 import AdminFamousPlacesPage from './AdminFamousPlacesPage'
 
-type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates' | 'visitors' | 'event-enquiries' | 'resorts' | 'resort-enquiries' | 'notifications' | 'resort-payments' | 'activities'
+type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates' | 'visitors' | 'event-enquiries' | 'resorts' | 'resort-enquiries' | 'notifications' | 'resort-payments' | 'activities' | 'famous-places'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
