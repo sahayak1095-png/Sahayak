@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import { sendPhoneVerification, verifyPhoneCode } from '../services/firebaseAuth'
 import { adminAPI, marketplaceAPI } from '../services/api'
@@ -150,7 +150,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
     if (step === 1) otpInputRef.current?.focus()
   }, [step])
 
-  const submitAdminLogin = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submitAdminLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError('')
     setIsBusy(true)
