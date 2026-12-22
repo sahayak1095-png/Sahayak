@@ -59,6 +59,14 @@ public sealed class AdminAuthController : ControllerBase
         });
     }
 
+    private static bool FixedTimeEquals(string left, string right)
+    {
+        var leftBytes = Encoding.UTF8.GetBytes(left);
+        var rightBytes = Encoding.UTF8.GetBytes(right);
+        return leftBytes.Length == rightBytes.Length &&
+            CryptographicOperations.FixedTimeEquals(leftBytes, rightBytes);
+    }
+
     // Format: pbkdf2-sha256$iterations$base64-salt$base64-hash
     private static bool VerifyPassword(string supplied, string encodedHash)
     {
