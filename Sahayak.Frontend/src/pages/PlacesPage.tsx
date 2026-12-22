@@ -58,7 +58,7 @@ const destinations = [
     famousFor: 'The seasonal waterfall, viewpoint, nearby beach and lush monsoon scenery.',
     knDescription: 'ಅರಬ್ಬೀ ಸಮುದ್ರದ ಸಮೀಪ ಹಸಿರು ಬೆಟ್ಟದ ನಡುವೆ ಇರುವ ಸುಂದರ ಜಲಪಾತ.',
     knFamousFor: 'ಜಲಪಾತ, ವೀಕ್ಷಣಾ ಸ್ಥಳ, ಹತ್ತಿರದ ಕಡಲತೀರ ಮತ್ತು ಮಳೆಗಾಲದ ಹಸಿರು.',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Apsarakonda_Falls.jpg?width=1200',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Apsarakonda%20Falls.jpg?width=1200',
     credit: 'Photo: Tiruka.yatrika / Wikimedia Commons (CC BY-SA 3.0)'
   },
   {
@@ -118,6 +118,11 @@ export default function PlacesPage({ selectedLocation }: PlacesPageProps) {
                 alt={`${place.name}, ${place.area}, Uttara Kannada`}
                 loading="lazy"
                 decoding="async"
+                referrerPolicy="no-referrer"
+                onError={event => {
+                  event.currentTarget.style.display = 'none'
+                  event.currentTarget.parentElement?.classList.add('is-image-fallback')
+                }}
               />
               <span className="sy-place-photo-type">{place.type}</span>
             </div>
