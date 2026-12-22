@@ -224,7 +224,7 @@
 .admin-workspace-content-modal .admin-data-table td small {
   color: var(--admin-card-muted);
 }
-.admin-workspace-content-modal form:not(.sy-admin-place-dialog form) {
+.admin-workspace-content-modal form {
   border-color: var(--admin-card-border) !important;
   border-radius: 15px !important;
 }
