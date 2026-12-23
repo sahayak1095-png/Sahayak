@@ -64,6 +64,14 @@ function App() {
     if (!window.history.state?.sahayakPage) window.history.replaceState({ sahayakPage: currentPage }, '')
     const onPopState = (event: PopStateEvent) => {
       const page = event.state?.sahayakPage
+      // Keep authenticated username/password admins inside the admin workspace.
+      // The login/onboarding screen must not reappear when Android/browser Back
+      // pops the history entry that existed before successful admin sign-in.
+      if (sessionStorage.getItem('sahayak-admin-token') && page === 'onboarding') {
+        window.history.replaceState({ sahayakPage: 'dashboard' }, '')
+        setCurrentPage('dashboard')
+        return
+      }
       setCurrentPage(typeof page === 'string' ? page : 'home')
       setPageHistory(history => history.slice(0, -1))
     }
