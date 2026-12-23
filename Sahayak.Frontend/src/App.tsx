@@ -92,7 +92,11 @@ function App() {
   }
 
   useEffect(() => {
-    const handleVisitorCheckInComplete = () => navigate('places')
+    const handleVisitorCheckInComplete = () => {
+      setPageHistory(history => [...history, currentPage])
+      window.history.pushState({ sahayakPage: 'places' }, '')
+      setCurrentPage('places')
+    }
     window.addEventListener('sahayak-visitor-checkin-complete', handleVisitorCheckInComplete)
     return () => window.removeEventListener('sahayak-visitor-checkin-complete', handleVisitorCheckInComplete)
   }, [currentPage])
