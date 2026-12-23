@@ -132,6 +132,10 @@ export default function VisitorCheckInPopup() {
         name: name.trim(), locationPermissionStatus: permission,
         latitude: position?.latitude, longitude: position?.longitude
       })
+      const savedName = name.trim()
+      if (savedName) localStorage.setItem('sahayak-guest-name', savedName)
+      else localStorage.removeItem('sahayak-guest-name')
+      window.dispatchEvent(new Event('sahayak-guest-name-updated'))
       finish()
     } catch {
       // Keep the popup open so the visitor can retry; do not silently lose their name.

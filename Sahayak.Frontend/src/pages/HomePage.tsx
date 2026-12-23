@@ -21,8 +21,13 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
   const [liveUpdates, setLiveUpdates] = useState<LiveUpdate[]>([])
   useEffect(() => {
     const clearGuestName = () => setGuestName('')
+    const updateGuestName = () => setGuestName((localStorage.getItem('sahayak-guest-name') || '').trim())
     window.addEventListener('sahayak-guest-name-cleared', clearGuestName)
-    return () => window.removeEventListener('sahayak-guest-name-cleared', clearGuestName)
+    window.addEventListener('sahayak-guest-name-updated', updateGuestName)
+    return () => {
+      window.removeEventListener('sahayak-guest-name-cleared', clearGuestName)
+      window.removeEventListener('sahayak-guest-name-updated', updateGuestName)
+    }
   }, [])
   const [liveUpdatesLoading, setLiveUpdatesLoading] = useState(true)
   useEffect(() => { let active = true; liveUpdatesAPI.getPublished().then(rows => { if (active) setLiveUpdates(rows) }).catch(() => { if (active) setLiveUpdates([]) }).finally(() => { if (active) setLiveUpdatesLoading(false) }); return () => { active = false } }, [])
