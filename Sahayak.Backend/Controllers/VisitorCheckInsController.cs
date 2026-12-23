@@ -31,6 +31,21 @@ public class VisitorCheckInsController(SahayakContext db) : ControllerBase
         };
         db.VisitorCheckIns.Add(row);
         await db.SaveChangesAsync();
+
+        // Persist an in-app admin notification for the new visitor check-in.
+        // The Telegram activity middleware independently sends the matching alert.
+        db.AdminNotifications.Add(new AdminNotification
+        {
+            Title = "New visitor check-in",
+            Message = $"Name: {row.Name} | Location: {row.Location}",
+            Type = "Visitor",
+            RelatedEntityId = row.Id,
+            ReferenceId = $"VIS-{row.Id}",
+            IsRead = false,
+            CreatedAt = row.CreatedAt
+        });
+        await db.SaveChangesAsync();
+
         return Ok(new { id = row.Id, createdAt = row.CreatedAt });
     }
 
