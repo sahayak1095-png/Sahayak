@@ -40,11 +40,11 @@ export default function VisitorInsightsPage() {
     }
   }
 
-  const withLocation = rows.filter(row => row.latitude != null && row.longitude != null).length
+  const withLocation = rows.filter(row => Boolean(row.location?.trim()) || (row.latitude != null && row.longitude != null)).length
   const namedVisitors = rows.filter(row => Boolean(row.name?.trim())).length
   const withoutLocation = rows.length - withLocation
   const filteredRows = useMemo(() => rows.filter(row => {
-    const hasLocation = row.latitude != null && row.longitude != null
+    const hasLocation = Boolean(row.location?.trim()) || (row.latitude != null && row.longitude != null)
     if (activeFilter === 'named') return Boolean(row.name?.trim())
     if (activeFilter === 'located') return hasLocation
     if (activeFilter === 'no-location') return !hasLocation
@@ -86,10 +86,10 @@ export default function VisitorInsightsPage() {
         <small>Visitors who shared a name</small><strong>{namedVisitors}</strong><p>Name provided, location optional</p>
       </button>
       <button type="button" className={`dashboard-card visitor-stat-card ${activeFilter === 'located' ? 'is-selected' : ''}`} onClick={() => setActiveFilter('located')} onKeyDown={event => handleCardKeyDown(event, 'located')} aria-pressed={activeFilter === 'located'}>
-        <small>Location shared</small><strong>{withLocation}</strong><p>Show visitors with coordinates</p>
+        <small>Visitors who shared location</small><strong>{withLocation}</strong><p>Show visitors who entered a location</p>
       </button>
       <button type="button" className={`dashboard-card visitor-stat-card ${activeFilter === 'no-location' ? 'is-selected' : ''}`} onClick={() => setActiveFilter('no-location')} onKeyDown={event => handleCardKeyDown(event, 'no-location')} aria-pressed={activeFilter === 'no-location'}>
-        <small>Without location</small><strong>{withoutLocation}</strong><p>Show visitors who skipped or denied</p>
+        <small>Without location</small><strong>{withoutLocation}</strong><p>Show visitors with no location recorded</p>
       </button>
     </div>
     {error && <div className="dashboard-alert" role="alert">{error}</div>}
@@ -99,22 +99,24 @@ export default function VisitorInsightsPage() {
         {activeFilter !== 'all' && <button className="new-btn new-btn-secondary" type="button" onClick={() => setActiveFilter('all')}>Clear filter</button>}
       </div>
       {loading ? <p className="dashboard-empty">Loading visitor insights…</p> : filteredRows.length ? <div className="dashboard-list">{filteredRows.map(row => {
-        const hasLocation = row.latitude != null && row.longitude != null
+        const hasManualLocation = Boolean(row.location?.trim())
+        const hasCoordinates = row.latitude != null && row.longitude != null
+        const hasLocation = hasManualLocation || hasCoordinates
         const mapUrl = hasLocation ? `https://www.google.com/maps?q=${row.latitude},${row.longitude}` : ''
         return <article className="dashboard-list-item admin-account-row visitor-insight-row" key={row.id}>
           <div className="admin-account-main"><span className="admin-account-avatar">♙</span><div className="admin-account-info">
             <b>{row.name?.trim() || 'Name not provided'}</b>
             <small>Visited {new Date(row.createdAt).toLocaleString('en-IN')}</small>
-            <small>Location: {hasLocation ? `${row.latitude?.toFixed(5)}, ${row.longitude?.toFixed(5)}` : row.locationPermissionStatus === 'Denied' ? 'Permission denied' : 'Not shared'}</small>
-            {hasLocation && <small><a href={mapUrl} target="_blank" rel="noreferrer">Open location in Google Maps ↗</a>{row.accuracyMeters != null ? ` · Accuracy ±${Math.round(row.accuracyMeters)} m` : ''}</small>}
+            <small>Location: {hasManualLocation ? row.location.trim() : hasCoordinates ? `${row.latitude?.toFixed(5)}, ${row.longitude?.toFixed(5)} (legacy GPS)` : 'Not provided'}</small>
+            {!hasManualLocation && hasCoordinates && <small><a href={mapUrl} target="_blank" rel="noreferrer">Open location in Google Maps ↗</a>{row.accuracyMeters != null ? ` · Accuracy ±${Math.round(row.accuracyMeters)} m` : ''}</small>}
           </div></div>
           <div className="admin-account-controls">
-            <span className={`dashboard-status ${hasLocation ? 'active' : 'pending'}`}>{hasLocation ? 'Location shared' : row.locationPermissionStatus === 'Denied' ? 'Denied' : row.locationPermissionStatus === 'GrantedUnavailable' ? 'Unavailable' : 'No location'}</span>
+            <span className={`dashboard-status ${hasLocation ? 'active' : 'pending'}`}>{hasManualLocation ? 'Location entered' : hasCoordinates ? 'GPS location' : 'No location'}</span>
             <button className="new-btn new-btn-secondary" type="button" onClick={() => void deleteVisitor(row)} disabled={deletingId === row.id} aria-label={`Delete check-in for ${row.name?.trim() || 'visitor'}`}>{deletingId === row.id ? 'Deleting…' : 'Delete'}</button>
           </div>
         </article>
       })}</div> : <div className="dashboard-empty"><b>No matching visitor check-ins</b><p>{activeFilter === 'all' ? 'New visitor entries will appear here when people submit the welcome popup.' : 'There are no records in this category yet.'}</p>{activeFilter !== 'all' && <button className="new-btn new-btn-secondary" type="button" onClick={() => setActiveFilter('all')}>Show all visitors</button>}</div>}
     </div>
-    <p className="dashboard-note">A visitor can submit their name and continue without sharing location. Location is recorded only when the visitor explicitly chooses to share it.</p>
+    <p className="dashboard-note">Visitor Insights displays the manually entered village, town, area or city. Older GPS-only records remain visible with their saved coordinates.</p>
   </div>
 }
