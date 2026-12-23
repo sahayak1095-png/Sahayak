@@ -338,6 +338,7 @@ namespace Sahayak.Backend.Migrations
                     b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
                     b.Property<double?>("Latitude").HasColumnType("double precision");
                     b.Property<double?>("Longitude").HasColumnType("double precision");
+                    b.Property<string>("Location").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
                     b.Property<string>("LocationPermissionStatus").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
                     b.Property<string>("Name").IsRequired().HasMaxLength(80).HasColumnType("character varying(80)");
                     b.HasKey("Id");

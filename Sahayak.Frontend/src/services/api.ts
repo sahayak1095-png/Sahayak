@@ -826,6 +826,7 @@ export const liveUpdatesAPI = {
 export interface VisitorCheckIn {
   id: number
   name: string
+  location: string
   locationPermissionStatus: string
   latitude?: number | null
   longitude?: number | null
@@ -834,10 +835,7 @@ export interface VisitorCheckIn {
 }
 export interface CreateVisitorCheckInInput {
   name: string
-  locationPermissionStatus: 'Granted' | 'Denied' | 'Skipped'
-  latitude?: number
-  longitude?: number
-  accuracyMeters?: number
+  location: string
 }
 export const visitorCheckInsAPI = {
   create: async (data: CreateVisitorCheckInInput): Promise<{ id: number; createdAt: string }> => {
@@ -848,7 +846,9 @@ export const visitorCheckInsAPI = {
     })
     if (!response.ok) {
       const body = await response.text()
-      throw new Error(body || 'Unable to save visitor check-in.')
+      let message = body
+      try { const parsed = JSON.parse(body); message = parsed.message || parsed.title || body } catch { /* Keep plain text response. */ }
+      throw new Error(message || 'Unable to save visitor check-in.')
     }
     return response.json()
   },
@@ -862,7 +862,6 @@ export const visitorCheckInsAPI = {
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : await response.text() || 'Unable to delete visitor check-in.')
   }
 }
-
 
 
 export interface FamousPlace {
