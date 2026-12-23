@@ -11,6 +11,7 @@ export default function VisitorCheckInPopup() {
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(false)
   const [saveError, setSaveError] = useState('')
+  const [validationError, setValidationError] = useState('')
 
   useEffect(() => {
     const timer = window.setTimeout(() => setVisible(true), 900)
@@ -18,7 +19,14 @@ export default function VisitorCheckInPopup() {
   }, [])
 
   const continueToPlaces = async () => {
-    if (!name.trim() || !location.trim() || busy) return
+    if (busy) return
+    if (!name.trim() || !location.trim()) {
+      setValidationError(!name.trim() && !location.trim()
+        ? 'Please enter your name and location.'
+        : !name.trim() ? 'Please enter your name.' : 'Please enter your location.')
+      return
+    }
+    setValidationError('')
     setBusy(true); setSaveError('')
     try {
       await visitorCheckInsAPI.create({ name: name.trim(), location: location.trim() })
@@ -51,9 +59,10 @@ export default function VisitorCheckInPopup() {
       <h2 id="visitor-checkin-title">Help us grow our local community.</h2>
       <p className="visitor-checkin-copy">Your support helps us improve Saha-yak and make more people discover the wonderful places around us. Tell us a little about yourself before you explore.</p>
       <label className="visitor-checkin-label" htmlFor="visitor-checkin-name">Your name</label>
-      <input id="visitor-checkin-name" className="visitor-checkin-input" value={name} maxLength={80} autoComplete="name" placeholder="Enter your name" onChange={event => setName(event.target.value)} />
+      <input id="visitor-checkin-name" className="visitor-checkin-input" value={name} maxLength={80} autoComplete="name" placeholder="Enter your name" onChange={event => { setName(event.target.value); if (event.target.value.trim()) setValidationError('') }} />
       <label className="visitor-checkin-label visitor-location-label" htmlFor="visitor-checkin-location"><MapPin size={14} /> Your location</label>
-      <input id="visitor-checkin-location" className="visitor-checkin-input" value={location} maxLength={160} autoComplete="address-level2" placeholder="Village, town, area or city" onChange={event => setLocation(event.target.value)} />
+      <input id="visitor-checkin-location" className="visitor-checkin-input" value={location} maxLength={160} autoComplete="address-level2" placeholder="Village, town, area or city" onChange={event => { setLocation(event.target.value); if (event.target.value.trim()) setValidationError('') }} />
+      {validationError && <p className="visitor-checkin-error" role="alert">{validationError}</p>}
       {saveError && <p className="visitor-checkin-error" role="alert">{saveError}</p>}
       <button className="visitor-checkin-primary" type="button" onClick={() => void continueToPlaces()} disabled={busy}>{busy ? 'Saving…' : 'Continue to explore'}</button>
       <small className="visitor-checkin-privacy">Your details help us understand where our Saha-yak community is growing.</small>
