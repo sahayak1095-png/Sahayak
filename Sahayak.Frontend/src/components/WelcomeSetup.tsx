@@ -72,7 +72,7 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
         {error && <p className="sahayak-welcome-error" role="alert">{error}</p>}
         <button type="submit" className="sahayak-welcome-submit" disabled={saving}>{saving ? 'Saving your visit…' : (lang === 'kn' ? 'ಪ್ರಾರಂಭಿಸಿ' : 'Get Started')} <span aria-hidden="true">→</span></button>
         <p className="sahayak-welcome-note">{lang === 'kn' ? 'ನಂತರವೂ ನಿಮ್ಮ ಆಯ್ಕೆಗಳನ್ನು ಬದಲಾಯಿಸಬಹುದು.' : 'You can change these preferences anytime.'}</p>
-      </form>
+      </form>}
     </section>
   </div>, document.body)
 }
