@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LanguageProvider } from './contexts/LanguageContext'
 import Navigation from './components/Navigation'
 import AnnouncementTicker from './components/AnnouncementTicker'
@@ -30,6 +30,7 @@ function App() {
   const [selectedLocation, setSelectedLocation] = useState(() => localStorage.getItem('sahayak-location') || 'Bengaluru')
   const [authReady, setAuthReady] = useState(false)
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null)
+  const hadFirebaseSession = useRef(false)
 
   useEffect(() => {
     const handleAdminAuthenticated = () => {
@@ -42,6 +43,11 @@ function App() {
 
   useEffect(() => {
     return subscribeToAuthState(user => {
+      if (hadFirebaseSession.current && !user) {
+        sessionStorage.removeItem('sahayak-welcome-session-complete')
+        localStorage.removeItem('sahayak-welcome-complete')
+      }
+      hadFirebaseSession.current = Boolean(user)
       setFirebaseUser(user)
       setAuthReady(true)
     })
