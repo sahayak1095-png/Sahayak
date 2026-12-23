@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LanguageProvider } from './contexts/LanguageContext'
 import Navigation from './components/Navigation'
 import AnnouncementTicker from './components/AnnouncementTicker'
@@ -19,7 +19,6 @@ import GlobalFormValidation from './components/GlobalFormValidation'
 import GlobalKeyboardSupport from './components/GlobalKeyboardSupport'
 import InstallPrompt from './components/InstallPrompt'
 import WelcomeSetup from './components/WelcomeSetup'
-import VisitorCheckInPopup from './components/VisitorCheckInPopup'
 import SahayakLoading from './components/SahayakLoading'
 import { subscribeToAuthState } from './services/firebaseAuth'
 import { adminAPI } from './services/api'
@@ -32,6 +31,7 @@ function App() {
   const [selectedLocation, setSelectedLocation] = useState(() => localStorage.getItem('sahayak-location') || 'Bengaluru')
   const [authReady, setAuthReady] = useState(false)
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null)
+  const hadFirebaseSession = useRef(false)
 
   useEffect(() => {
     const handleAdminAuthenticated = () => {
@@ -44,6 +44,11 @@ function App() {
 
   useEffect(() => {
     return subscribeToAuthState(user => {
+      if (hadFirebaseSession.current && !user) {
+        sessionStorage.removeItem('sahayak-welcome-session-complete')
+        localStorage.removeItem('sahayak-welcome-complete')
+      }
+      hadFirebaseSession.current = Boolean(user)
       setFirebaseUser(user)
       setAuthReady(true)
     })
@@ -100,16 +105,6 @@ function App() {
     setCurrentPage(page)
   }
 
-  useEffect(() => {
-    const handleVisitorCheckInComplete = () => {
-      setPageHistory(history => [...history, currentPage])
-      window.history.pushState({ sahayakPage: 'places' }, '')
-      setCurrentPage('places')
-    }
-    window.addEventListener('sahayak-visitor-checkin-complete', handleVisitorCheckInComplete)
-    return () => window.removeEventListener('sahayak-visitor-checkin-complete', handleVisitorCheckInComplete)
-  }, [currentPage])
-
   const goHome = () => {
     setPageHistory([])
     window.history.pushState({ sahayakPage: 'home' }, '')
@@ -133,7 +128,6 @@ function App() {
         <GlobalKeyboardSupport />
         <InstallPrompt />
         <WelcomeSetup selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
-        <VisitorCheckInPopup />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <AnnouncementTicker page={currentPage} />
         <main key={currentPage} className="app-page-transition">
