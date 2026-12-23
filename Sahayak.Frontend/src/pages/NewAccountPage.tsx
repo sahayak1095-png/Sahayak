@@ -157,7 +157,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
     try {
       const result = await adminAPI.login(adminUsername.trim(), adminPassword)
       if (!result.token) throw new Error('The server did not return a valid admin session.')
-      sessionStorage.setItem('sahayak-admin-token', result.token)
+      localStorage.setItem('sahayak-admin-token', result.token)
       localStorage.removeItem('sahayak-intended-page')
       setAdminLoginOpen(false)
       setAdminUsername('')
