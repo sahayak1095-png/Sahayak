@@ -21,11 +21,12 @@ import InstallPrompt from './components/InstallPrompt'
 import WelcomeSetup from './components/WelcomeSetup'
 import SahayakLoading from './components/SahayakLoading'
 import { subscribeToAuthState } from './services/firebaseAuth'
+import { adminAPI } from './services/api'
 import type { User } from 'firebase/auth'
 import './welcome-onboarding.css'
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('home')
+  const [currentPage, setCurrentPage] = useState(() => adminAPI.isSignedIn() ? 'dashboard' : 'home')
   const [pageHistory, setPageHistory] = useState<string[]>([])
   const [selectedLocation, setSelectedLocation] = useState(() => localStorage.getItem('sahayak-location') || 'Bengaluru')
   const [authReady, setAuthReady] = useState(false)
@@ -72,7 +73,7 @@ function App() {
       // Keep authenticated username/password admins inside the admin workspace.
       // The login/onboarding screen must not reappear when Android/browser Back
       // pops the history entry that existed before successful admin sign-in.
-      if (sessionStorage.getItem('sahayak-admin-token') && page === 'onboarding') {
+      if (adminAPI.isSignedIn() && page === 'onboarding') {
         window.history.replaceState({ sahayakPage: 'dashboard' }, '')
         setCurrentPage('dashboard')
         return
@@ -91,7 +92,7 @@ function App() {
         localStorage.setItem('sahayak-intended-page', page)
         return
       }
-      if (!firebaseUser && !(page === 'dashboard' && sessionStorage.getItem('sahayak-admin-token'))) {
+      if (!firebaseUser && !(page === 'dashboard' && adminAPI.isSignedIn())) {
         localStorage.setItem('sahayak-intended-page', page)
         setPageHistory(history => [...history, currentPage])
         window.history.pushState({ sahayakPage: 'onboarding' }, '')

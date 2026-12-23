@@ -5,9 +5,23 @@ const normalizedApiBaseUrl = rawApiBaseUrl
   ? rawApiBaseUrl.replace(/\/+$|\/api$/, '')
   : defaultApiBaseUrl;
 const API_BASE_URL = `${normalizedApiBaseUrl}/api`;
+const ADMIN_TOKEN_KEY = 'sahayak-admin-token';
+const ADMIN_TOKEN_EXPIRY_KEY = 'sahayak-admin-token-expires-at';
+
+function getStoredAdminToken(): string | null {
+  const token = localStorage.getItem(ADMIN_TOKEN_KEY);
+  if (!token) return null;
+  const expiry = localStorage.getItem(ADMIN_TOKEN_EXPIRY_KEY);
+  if (expiry && Number.isFinite(Date.parse(expiry)) && Date.parse(expiry) <= Date.now()) {
+    localStorage.removeItem(ADMIN_TOKEN_KEY);
+    localStorage.removeItem(ADMIN_TOKEN_EXPIRY_KEY);
+    return null;
+  }
+  return token;
+}
 
 async function authHeaders() {
-  const adminToken = sessionStorage.getItem('sahayak-admin-token');
+  const adminToken = getStoredAdminToken();
   if (adminToken) return { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` };
   const user = getCurrentFirebaseUser();
   if (!user) throw new Error('Please verify your mobile number and sign in first.');
@@ -386,8 +400,15 @@ export const adminAPI = {
     if (!response.ok) throw new Error(result.message || 'Admin sign-in failed. Please try again.');
     return result;
   },
-  logout: () => sessionStorage.removeItem('sahayak-admin-token'),
-  isSignedIn: () => Boolean(sessionStorage.getItem('sahayak-admin-token')),
+  saveSession: (token: string, expiresAt?: string) => {
+    localStorage.setItem(ADMIN_TOKEN_KEY, token);
+    if (expiresAt) localStorage.setItem(ADMIN_TOKEN_EXPIRY_KEY, expiresAt);
+  },
+  logout: () => {
+    localStorage.removeItem(ADMIN_TOKEN_KEY);
+    localStorage.removeItem(ADMIN_TOKEN_EXPIRY_KEY);
+  },
+  isSignedIn: () => Boolean(getStoredAdminToken()),
   getStats: async (): Promise<AdminStats> => {
     const response = await fetch(`${API_BASE_URL}/admin/stats`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Failed to fetch admin stats');
