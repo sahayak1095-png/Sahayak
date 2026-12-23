@@ -116,3 +116,6 @@
   .sahayak-welcome-backdrop { place-items: start center; }
   .sahayak-welcome-card { margin-block: 12px; }
 }
+
+.sahayak-welcome-submit:disabled { opacity:.72; cursor:wait; transform:none; }
+.sahayak-welcome-success { display:flex; align-items:center; justify-content:center; min-height:54px; padding:12px; border:1px solid #b8e2c7; border-radius:13px; background:#effaf2; color:#176b37; font-size:13px; font-weight:750; text-align:center; line-height:1.5; }
