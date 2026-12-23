@@ -65,7 +65,16 @@ export default function VisitorInsightsPage() {
 
   return <div className="visitor-insights">
     <div className="admin-overview-intro">
-      <div><h2>Visitor Insights</h2><p>People who checked in while visiting the Saha-yak website.</p></div>
+      <div className="visitor-insights-heading">
+        <img
+          src="/sahayak-icon.svg"
+          alt="Saha-yak"
+          className="visitor-insights-brand-mark"
+          width={44}
+          height={44}
+        />
+        <div><h2>Visitor Insights</h2><p>People who checked in while visiting the Saha-yak website.</p></div>
+      </div>
       <button className="new-btn new-btn-secondary" type="button" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button>
     </div>
     <div className="dashboard-card-grid admin-overview-grid visitor-insights-stats">
