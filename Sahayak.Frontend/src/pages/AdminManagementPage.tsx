@@ -384,7 +384,7 @@ export default function AdminManagementPage() {
           <button className="new-btn new-btn-secondary admin-notification-shortcut" type="button" onClick={() => setSection('notifications')}>♢ Notifications {unreadNotifications > 0 && <b>{unreadNotifications}</b>}</button>
           <button className="admin-theme-toggle" type="button" aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={darkMode} onClick={() => setDarkMode(value => !value)}><span>{darkMode ? '☀️' : '◐'}</span><span>{darkMode ? 'Light' : 'Dark'}</span></button>
           <button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading} aria-busy={loading}>{loading ? 'Refreshing…' : '↻ Refresh data'}</button>
-          {adminAPI.isSignedIn() && <button className="new-btn new-btn-secondary" type="button" onClick={() => { adminAPI.logout(); localStorage.removeItem('sahayak-guest-name'); window.location.assign('/') }}>Sign out</button>}
+          {adminAPI.isSignedIn() && <button className="new-btn new-btn-secondary" type="button" onClick={() => { adminAPI.logout(); sessionStorage.removeItem('sahayak-welcome-session-complete'); localStorage.removeItem('sahayak-welcome-complete'); localStorage.removeItem('sahayak-guest-name'); window.location.assign('/') }}>Sign out</button>}
         </div>
       </div>
       <section className="admin-command-banner admin-command-banner-compact" aria-label="Admin workspace summary">
