@@ -14,7 +14,12 @@ export default function VisitorInsightsPage() {
     finally { setLoading(false) }
   }, [])
 
-  useEffect(() => { void load() }, [load])
+  useEffect(() => {
+    void load()
+    // Keep the admin list current when new visitors check in from another device.
+    const refreshTimer = window.setInterval(() => { void load() }, 30000)
+    return () => window.clearInterval(refreshTimer)
+  }, [load])
 
   const withLocation = rows.filter(row => row.latitude != null && row.longitude != null).length
   return <div className="visitor-insights">
@@ -35,7 +40,7 @@ export default function VisitorInsightsPage() {
         const mapUrl = hasLocation ? `https://www.google.com/maps?q=${row.latitude},${row.longitude}` : ''
         return <article className="dashboard-list-item admin-account-row visitor-insight-row" key={row.id}>
           <div className="admin-account-main"><span className="admin-account-avatar">♙</span><div className="admin-account-info">
-            <b>{row.name}</b>
+            <b>{row.name?.trim() || 'Name not provided'}</b>
             <small>Visited {new Date(row.createdAt).toLocaleString('en-IN')}</small>
             <small>Location: {hasLocation ? `${row.latitude?.toFixed(5)}, ${row.longitude?.toFixed(5)}` : row.locationPermissionStatus === 'Denied' ? 'Permission denied' : 'Not shared'}</small>
             {hasLocation && <small><a href={mapUrl} target="_blank" rel="noreferrer">Open location in Google Maps ↗</a>{row.accuracyMeters != null ? ` · Accuracy ±${Math.round(row.accuracyMeters)} m` : ''}</small>}
