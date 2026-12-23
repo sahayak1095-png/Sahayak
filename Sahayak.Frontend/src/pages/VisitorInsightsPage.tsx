@@ -5,6 +5,7 @@ export default function VisitorInsightsPage() {
   const [rows, setRows] = useState<VisitorCheckIn[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [deletingId, setDeletingId] = useState<number | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -21,7 +22,23 @@ export default function VisitorInsightsPage() {
     return () => window.clearInterval(refreshTimer)
   }, [load])
 
+  const deleteVisitor = async (row: VisitorCheckIn) => {
+    const visitorName = row.name?.trim() || 'this visitor'
+    if (!window.confirm(`Delete the visitor check-in for ${visitorName}? This cannot be undone.`)) return
+    setDeletingId(row.id)
+    setError('')
+    try {
+      await visitorCheckInsAPI.removeAdmin(row.id)
+      setRows(current => current.filter(item => item.id !== row.id))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to delete visitor check-in.')
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   const withLocation = rows.filter(row => row.latitude != null && row.longitude != null).length
+  const namedVisitors = rows.filter(row => Boolean(row.name?.trim())).length
   return <div className="visitor-insights">
     <div className="admin-overview-intro">
       <div><h2>Visitor Insights</h2><p>People who checked in while visiting the Saha-yak website.</p></div>
@@ -29,6 +46,7 @@ export default function VisitorInsightsPage() {
     </div>
     <div className="dashboard-card-grid admin-overview-grid visitor-insights-stats">
       <article className="dashboard-card"><small>Total check-ins</small><strong>{rows.length}</strong><p>Recorded website visits</p></article>
+      <article className="dashboard-card"><small>Visitors who shared a name</small><strong>{namedVisitors}</strong><p>Name provided, location optional</p></article>
       <article className="dashboard-card"><small>Location shared</small><strong>{withLocation}</strong><p>Visitors who shared coordinates</p></article>
       <article className="dashboard-card"><small>Without location</small><strong>{rows.length - withLocation}</strong><p>Visitors who skipped or denied</p></article>
     </div>
@@ -45,10 +63,13 @@ export default function VisitorInsightsPage() {
             <small>Location: {hasLocation ? `${row.latitude?.toFixed(5)}, ${row.longitude?.toFixed(5)}` : row.locationPermissionStatus === 'Denied' ? 'Permission denied' : 'Not shared'}</small>
             {hasLocation && <small><a href={mapUrl} target="_blank" rel="noreferrer">Open location in Google Maps ↗</a>{row.accuracyMeters != null ? ` · Accuracy ±${Math.round(row.accuracyMeters)} m` : ''}</small>}
           </div></div>
-          <div className="admin-account-controls"><span className={`dashboard-status ${hasLocation ? 'active' : 'pending'}`}>{hasLocation ? 'Location shared' : row.locationPermissionStatus === 'Denied' ? 'Denied' : row.locationPermissionStatus === 'GrantedUnavailable' ? 'Unavailable' : 'Skipped'}</span></div>
+          <div className="admin-account-controls">
+            <span className={`dashboard-status ${hasLocation ? 'active' : 'pending'}`}>{hasLocation ? 'Location shared' : row.locationPermissionStatus === 'Denied' ? 'Denied' : row.locationPermissionStatus === 'GrantedUnavailable' ? 'Unavailable' : 'No location'}</span>
+            <button className="new-btn new-btn-secondary" type="button" onClick={() => void deleteVisitor(row)} disabled={deletingId === row.id} aria-label={`Delete check-in for ${row.name?.trim() || 'visitor'}`}>{deletingId === row.id ? 'Deleting…' : 'Delete'}</button>
+          </div>
         </article>
       })}</div> : <div className="dashboard-empty"><b>No visitor check-ins yet</b><p>New visitor entries will appear here when people submit the welcome popup.</p></div>}
     </div>
-    <p className="dashboard-note">Visitor coordinates are collected only after the visitor chooses to share their location. Visitors can continue without sharing it.</p>
+    <p className="dashboard-note">A visitor can submit their name and continue without sharing location. Location is recorded only when the visitor explicitly chooses to share it.</p>
   </div>
 }
