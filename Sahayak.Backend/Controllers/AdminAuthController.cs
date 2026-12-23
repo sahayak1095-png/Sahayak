@@ -49,7 +49,7 @@ public sealed class AdminAuthController : ControllerBase
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
         var token = new JwtSecurityToken(
             issuer: Issuer, audience: Audience, claims: claims,
-            notBefore: now, expires: now.AddHours(2), signingCredentials: credentials);
+            notBefore: now, expires: now.AddDays(30), signingCredentials: credentials);
 
         return Ok(new
         {
