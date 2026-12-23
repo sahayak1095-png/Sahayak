@@ -476,3 +476,36 @@
     transition: none;
   }
 }
+
+
+/* Visitor Insights summary cards are interactive filters. */
+.admin-workspace-content-modal .visitor-insights-stats .visitor-stat-card {
+  width: 100%;
+  min-height: 160px;
+  border: 1px solid var(--admin-card-border, #dfe9e8);
+  border-top: 3px solid #0b8982;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.admin-workspace-content-modal .visitor-insights-stats .visitor-stat-card:focus-visible {
+  outline: 3px solid rgba(8, 127, 123, .28);
+  outline-offset: 3px;
+}
+.admin-workspace-content-modal .visitor-insights-stats .visitor-stat-card.is-selected {
+  border-color: #0b8982;
+  border-top-color: #0b8982;
+  background: #effaf7;
+  box-shadow: 0 0 0 2px rgba(8, 127, 123, .12), 0 8px 22px rgba(19, 57, 61, .07);
+}
+.admin-theme-dark .admin-workspace-content-modal .visitor-insights-stats .visitor-stat-card.is-selected {
+  border-color: #39b8a9;
+  background: #1b4140;
+}
+@media (max-width: 700px) {
+  .admin-workspace-content-modal .visitor-insights-stats .visitor-stat-card {
+    min-height: 148px;
+    padding: 13px;
+  }
+}
