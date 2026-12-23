@@ -16,32 +16,17 @@ public class VisitorCheckInsController(SahayakContext db) : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreateVisitorCheckInRequest request)
     {
         var name = request.Name?.Trim();
-        if (name.Length > 80)
-            return BadRequest(new { message = "Name must be 80 characters or fewer." });
-
-        var permission = request.LocationPermissionStatus?.Trim();
-        if (permission is not ("Granted" or "Denied" or "Skipped"))
-            return BadRequest(new { message = "Invalid location permission status." });
-
-        var hasLatitude = request.Latitude.HasValue;
-        var hasLongitude = request.Longitude.HasValue;
-        if (hasLatitude != hasLongitude)
-            return BadRequest(new { message = "Both latitude and longitude are required." });
-        if (hasLatitude && (request.Latitude!.Value < -90 || request.Latitude.Value > 90 ||
-                            request.Longitude!.Value < -180 || request.Longitude.Value > 180))
-            return BadRequest(new { message = "Location coordinates are invalid." });
-        if (permission != "Granted" && hasLatitude)
-            return BadRequest(new { message = "Coordinates can only be sent after location permission is granted." });
-        if (permission == "Granted" && !hasLatitude)
-            permission = "GrantedUnavailable";
+        var location = request.Location?.Trim();
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 80)
+            return BadRequest(new { message = "A valid name is required." });
+        if (string.IsNullOrWhiteSpace(location) || location.Length > 160)
+            return BadRequest(new { message = "A valid location is required." });
 
         var row = new VisitorCheckIn
         {
-            Name = name ?? string.Empty,
-            LocationPermissionStatus = permission,
-            Latitude = request.Latitude,
-            Longitude = request.Longitude,
-            AccuracyMeters = request.AccuracyMeters.HasValue && request.AccuracyMeters.Value >= 0 && request.AccuracyMeters.Value <= 100000 ? request.AccuracyMeters : null,
+            Name = name,
+            Location = location,
+            LocationPermissionStatus = "Manual",
             CreatedAt = DateTime.UtcNow
         };
         db.VisitorCheckIns.Add(row);
@@ -59,7 +44,7 @@ public class VisitorCheckInsController(SahayakContext db) : ControllerBase
             .OrderByDescending(x => x.CreatedAt).Take(limit)
             .Select(x => new
             {
-                x.Id, x.Name, x.LocationPermissionStatus, x.Latitude, x.Longitude,
+                x.Id, x.Name, x.Location, x.LocationPermissionStatus, x.Latitude, x.Longitude,
                 x.AccuracyMeters, x.CreatedAt
             }).ToListAsync();
         return Ok(rows);
@@ -80,9 +65,6 @@ public class VisitorCheckInsController(SahayakContext db) : ControllerBase
 
 public class CreateVisitorCheckInRequest
 {
-    [MaxLength(80)] public string Name { get; set; } = string.Empty;
-    [Required, MaxLength(20)] public string LocationPermissionStatus { get; set; } = "Skipped";
-    public double? Latitude { get; set; }
-    public double? Longitude { get; set; }
-    public double? AccuracyMeters { get; set; }
+    [Required, MaxLength(80)] public string Name { get; set; } = string.Empty;
+    [Required, MaxLength(160)] public string Location { get; set; } = string.Empty;
 }
