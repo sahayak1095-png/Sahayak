@@ -139,7 +139,7 @@ const photonAddressFromProperties = (properties: any = {}): ReverseGeocodeAddres
   road: properties.street || '',
   neighbourhood: properties.neighbourhood || properties.locality || '',
   suburb: properties.suburb || properties.district || '',
-  city: properties.city || properties.town || properties.village || properties.county || '',
+  city: properties.city || properties.town || properties.village || '',
   town: properties.town || '',
   village: properties.village || '',
   state_district: properties.district || properties.county || '',
@@ -329,7 +329,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         const cached = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null') as SavedAccountAddress | null
         const profile = await marketplaceAPI.getMyProfile()
         // A location selected on this device is authoritative; never replace it during navigation.
-        if (cached?.city && cached?.formattedAddress) {
+        if (cached?.formattedAddress) {
           setSavedAddress(cached.formattedAddress)
           // Restore the visible selected locality from the same saved coordinates/address as the map pin.
           onLocationChange(getPreferredLocation(cached))
@@ -390,40 +390,31 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     }
 
     setGeoStatus('locating')
-    // Get a fast initial fix, then take up to two fresh high-accuracy GPS
-    // readings. Keep the reading with the smallest reported error radius and
-    // stop early once the device reports a location within 25 metres.
+    // Request fresh high-accuracy readings only. A cached network/Wi-Fi fix can
+    // be far from the phone's actual position even when its reported radius looks small.
+    // Keep the best of up to three independent GPS readings.
     const getBestFreshPosition = async (): Promise<GeolocationPosition> => {
-      const requestPosition = (options: PositionOptions) => new Promise<GeolocationPosition>((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, options)
-      })
-      let bestPosition: GeolocationPosition
-      try {
-        bestPosition = await requestPosition({
-          enableHighAccuracy: false,
-          timeout: 6000,
-          maximumAge: 120000
+      const requestPosition = () => new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 0
         })
-      } catch (quickError) {
-        if (quickError && typeof quickError === 'object' && 'code' in quickError && quickError.code === 1) throw quickError
-        bestPosition = await requestPosition({ enableHighAccuracy: true, timeout: 10000, maximumAge: 0 })
-      }
-      if (bestPosition.coords.accuracy <= 25) return bestPosition
-
-      for (let attempt = 0; attempt < 2; attempt += 1) {
+      })
+      let bestPosition: GeolocationPosition | null = null
+      for (let attempt = 0; attempt < 3; attempt += 1) {
         try {
-          const refinedPosition = await requestPosition({
-            enableHighAccuracy: true,
-            timeout: 9000,
-            maximumAge: 0
-          })
-          if (refinedPosition.coords.accuracy < bestPosition.coords.accuracy) bestPosition = refinedPosition
-          if (bestPosition.coords.accuracy <= 25) break
-        } catch (refineError) {
-          if (refineError && typeof refineError === 'object' && 'code' in refineError && refineError.code === 1) throw refineError
+          const position = await requestPosition()
+          if (!bestPosition || position.coords.accuracy < bestPosition.coords.accuracy) bestPosition = position
+          // A fresh reading within 20 metres is a useful stopping point.
+          if (bestPosition.coords.accuracy <= 20) break
+        } catch (error) {
+          if (error && typeof error === 'object' && 'code' in error && error.code === 1) throw error
+          if (!bestPosition) throw error
           break
         }
       }
+      if (!bestPosition) throw new Error('location-no-fix')
       return bestPosition
     }
 
@@ -439,7 +430,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
           // Keep the coordinates and let the user confirm/refine the map pin.
         }
         const a = result?.address || {}
-        const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
+        const city = a.city || a.town || a.village || a.municipality || ''
         const details: AddressDetails = {
           formattedAddress: result?.formattedAddress || (lang === 'kn'
             ? 'GPS ಸ್ಥಳ ಪತ್ತೆಯಾಗಿದೆ. ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಪರಿಶೀಲಿಸಿ.'
@@ -616,7 +607,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     const longitude = Number(result.lon)
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return
     const a = result.address || {}
-    const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
+    const city = a.city || a.town || a.village || a.municipality || ''
     const details: AddressDetails = {
       formattedAddress: result.display_name,
       houseNumber: a.house_number || '',
@@ -646,7 +637,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
     try {
       const result = await reverseGeocode(manualMapPoint.latitude, manualMapPoint.longitude)
       const a = result.address
-      const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
+      const city = a.city || a.town || a.village || a.municipality || ''
       const details: AddressDetails = { formattedAddress: result.formattedAddress, houseNumber: a.house_number || '', road: a.road || a.pedestrian || '', neighbourhood: a.neighbourhood || a.quarter || a.residential || '', suburb: a.suburb || a.city_district || '', city, district: a.state_district || a.county || '', state: a.state || '', postcode: a.postcode || '', country: a.country || 'India', latitude: manualMapPoint.latitude, longitude: manualMapPoint.longitude, accuracyMeters: 0 }
       setPendingAddress(details); setManualMapOpen(false); setGeoStatus('success')
       setGeoMessage(lang === 'kn' ? 'ನಕ್ಷೆಯಲ್ಲಿನ ಸ್ಥಳ ಪರಿಶೀಲಿಸಿ ದೃಢೀಕರಿಸಿ.' : 'Review the selected map location and confirm it.')
@@ -664,7 +655,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
       const result = await reverseGeocode(latitude, longitude)
       if (requestId !== pendingMapGeocodeSequence.current) return
       const a = result.address
-      const city = a.city || a.town || a.village || a.municipality || a.county || a.state_district || ''
+      const city = a.city || a.town || a.village || a.municipality || ''
       setPendingAddress(current => current ? {
         ...current,
         formattedAddress: result.formattedAddress,
