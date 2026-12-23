@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from 'react'
 import { visitorCheckInsAPI, type VisitorCheckIn } from '../services/api'
 
 type VisitorFilter = 'all' | 'named' | 'located' | 'no-location'
@@ -56,7 +56,7 @@ export default function VisitorInsightsPage() {
     : activeFilter === 'no-location' ? 'Visitors without location'
     : 'All visitors'
 
-  const handleCardKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, filter: VisitorFilter) => {
+  const handleCardKeyDown = (event: KeyboardEvent<HTMLButtonElement>, filter: VisitorFilter) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       setActiveFilter(filter)
