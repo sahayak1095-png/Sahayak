@@ -34,6 +34,7 @@ export default function VisitorCheckInPopup() {
   const [visible, setVisible] = useState(false)
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [mapOpen, setMapOpen] = useState(false)
   const [selectedLocation, setSelectedLocation] = useState<Coordinates | null>(null)
   const [mapMessage, setMapMessage] = useState('')
@@ -118,19 +119,24 @@ export default function VisitorCheckInPopup() {
     } finally { setSearching(false) }
   }
 
-  const finish = () => { setVisible(false); setMapOpen(false) }
+  // Closing only dismisses this popup for the current page session. It must never
+  // mark a visitor as checked in; only a successful API response completes a check-in.
+  const finish = () => { setVisible(false); setMapOpen(false); setSaveError('') }
 
   const saveCheckIn = async (permission: 'Granted' | 'Denied' | 'Skipped', position?: Coordinates) => {
     if (busy) return
     setBusy(true)
+    setSaveError('')
     try {
       await visitorCheckInsAPI.create({
         name: name.trim(), locationPermissionStatus: permission,
         latitude: position?.latitude, longitude: position?.longitude
       })
+      finish()
     } catch {
-      // Check-in is optional. Never prevent visitors from browsing if it fails.
-    } finally { finish(); setBusy(false) }
+      // Keep the popup open so the visitor can retry; do not silently lose their name.
+      setSaveError('We could not save your visit. Please try again, or close this window and continue browsing.')
+    } finally { setBusy(false) }
   }
 
   const openMap = () => {
@@ -168,6 +174,7 @@ export default function VisitorCheckInPopup() {
       if (event.target === event.currentTarget && !busy) finish()
     }}>
       <section className="visitor-checkin-dialog" role="dialog" aria-modal="true" aria-labelledby="visitor-checkin-title" onClick={event => event.stopPropagation()}>
+        {saveError && <p className="visitor-checkin-error" role="alert">{saveError}</p>}
         <button className="visitor-checkin-close" type="button" aria-label="Close welcome popup" onClick={finish} disabled={busy}>×</button>
         {mapOpen ? <>
           <span className="visitor-checkin-eyebrow">SAHA-YAK LOCATION</span>
