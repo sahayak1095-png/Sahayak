@@ -207,8 +207,8 @@ export default function VisitorCheckInPopup() {
             <span><strong>Share your location</strong><small>Choose a pin on Google Maps. You can also skip this step.</small></span>
           </div>
           <button className="visitor-checkin-primary" type="button" onClick={openMap} disabled={busy}>Choose location on map</button>
-          <button className="visitor-checkin-secondary" type="button" onClick={() => { if (!busy) void saveCheckIn('Skipped') }} disabled={busy}>Continue without sharing</button>
-          <small className="visitor-checkin-privacy">Your name and location are optional. You can browse Saha-yak either way.</small>
+          <button className="visitor-checkin-secondary" type="button" onClick={() => { if (!busy) void saveCheckIn('Skipped') }} disabled={busy}>{name.trim() ? 'Continue with name only' : 'Continue without sharing'}</button>
+          <small className="visitor-checkin-privacy">Your name is saved when you continue. Location is optional and is never required to check in.</small>
         </>}
       </section>
     </div>, document.body

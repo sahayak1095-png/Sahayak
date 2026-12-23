@@ -64,6 +64,18 @@ public class VisitorCheckInsController(SahayakContext db) : ControllerBase
             }).ToListAsync();
         return Ok(rows);
     }
+
+    [HttpDelete("admin/{id:int}")]
+    [Authorize]
+    public async Task<IActionResult> DeleteAdmin(int id)
+    {
+        if (!User.HasClaim("admin", "true")) return Forbid();
+        var row = await db.VisitorCheckIns.FindAsync(id);
+        if (row == null) return NotFound();
+        db.VisitorCheckIns.Remove(row);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
 }
 
 public class CreateVisitorCheckInRequest
