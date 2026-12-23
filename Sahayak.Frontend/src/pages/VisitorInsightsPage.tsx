@@ -65,13 +65,14 @@ export default function VisitorInsightsPage() {
 
   return <div className="visitor-insights">
     <div className="admin-overview-intro">
-      <div className="visitor-insights-heading">
+      <div className="visitor-insights-heading" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <img
           src="/sahayak-icon.svg"
           alt="Saha-yak"
           className="visitor-insights-brand-mark"
           width={44}
           height={44}
+          style={{ width: 44, height: 44, borderRadius: 12, objectFit: 'cover', flexShrink: 0, boxShadow: '0 4px 12px rgba(15, 61, 57, 0.16)' }}
         />
         <div><h2>Visitor Insights</h2><p>People who checked in while visiting the Saha-yak website.</p></div>
       </div>
