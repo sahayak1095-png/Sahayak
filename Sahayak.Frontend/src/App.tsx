@@ -19,6 +19,7 @@ import GlobalFormValidation from './components/GlobalFormValidation'
 import GlobalKeyboardSupport from './components/GlobalKeyboardSupport'
 import InstallPrompt from './components/InstallPrompt'
 import WelcomeSetup from './components/WelcomeSetup'
+import VisitorCheckInPopup from './components/VisitorCheckInPopup'
 import SahayakLoading from './components/SahayakLoading'
 import { subscribeToAuthState } from './services/firebaseAuth'
 import type { User } from 'firebase/auth'
@@ -113,6 +114,7 @@ function App() {
         <GlobalKeyboardSupport />
         <InstallPrompt />
         <WelcomeSetup selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
+        <VisitorCheckInPopup />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <AnnouncementTicker page={currentPage} />
         <main key={currentPage} className="app-page-transition">
