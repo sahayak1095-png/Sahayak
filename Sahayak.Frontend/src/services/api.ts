@@ -856,6 +856,10 @@ export const visitorCheckInsAPI = {
     const response = await fetch(`${API_BASE_URL}/visitor-checkins/admin?limit=500`, { headers: await authHeaders() })
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load visitor check-ins.')
     return response.json()
+  },
+  removeAdmin: async (id: number): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/visitor-checkins/admin/${id}`, { method: 'DELETE', headers: await authHeaders() })
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : await response.text() || 'Unable to delete visitor check-in.')
   }
 }
 
