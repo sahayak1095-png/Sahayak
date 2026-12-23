@@ -17,8 +17,13 @@ function LiveUpdateImage({ src }: { src: string }) {
 export default function HomePage({ onNavigate, selectedLocation }: HomePageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
-  const guestName = (localStorage.getItem('sahayak-guest-name') || '').trim()
+  const [guestName, setGuestName] = useState(() => (localStorage.getItem('sahayak-guest-name') || '').trim())
   const [liveUpdates, setLiveUpdates] = useState<LiveUpdate[]>([])
+  useEffect(() => {
+    const clearGuestName = () => setGuestName('')
+    window.addEventListener('sahayak-guest-name-cleared', clearGuestName)
+    return () => window.removeEventListener('sahayak-guest-name-cleared', clearGuestName)
+  }, [])
   const [liveUpdatesLoading, setLiveUpdatesLoading] = useState(true)
   useEffect(() => { let active = true; liveUpdatesAPI.getPublished().then(rows => { if (active) setLiveUpdates(rows) }).catch(() => { if (active) setLiveUpdates([]) }).finally(() => { if (active) setLiveUpdatesLoading(false) }); return () => { active = false } }, [])
   useEffect(() => {

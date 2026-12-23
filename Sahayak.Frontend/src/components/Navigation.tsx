@@ -310,6 +310,8 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const handleAccountSignOut = async () => {
     try {
       await signOutCurrentUser()
+      localStorage.removeItem('sahayak-guest-name')
+      window.dispatchEvent(new Event('sahayak-guest-name-cleared'))
       setAccountMenuOpen(false)
       setAccountRoles([])
       setAdminAccount(false)

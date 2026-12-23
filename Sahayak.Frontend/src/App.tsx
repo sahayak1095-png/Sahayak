@@ -32,6 +32,15 @@ function App() {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null)
 
   useEffect(() => {
+    const handleAdminAuthenticated = () => {
+      window.history.pushState({ sahayakPage: 'dashboard' }, '')
+      setCurrentPage('dashboard')
+    }
+    window.addEventListener('sahayak-admin-authenticated', handleAdminAuthenticated)
+    return () => window.removeEventListener('sahayak-admin-authenticated', handleAdminAuthenticated)
+  }, [])
+
+  useEffect(() => {
     return subscribeToAuthState(user => {
       setFirebaseUser(user)
       setAuthReady(true)
