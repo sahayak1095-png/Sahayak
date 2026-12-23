@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Compass, MapPin, Sparkles } from 'lucide-react'
 import { visitorCheckInsAPI } from '../services/api'
 
 export default function VisitorCheckInPopup() {
@@ -34,9 +36,9 @@ export default function VisitorCheckInPopup() {
   }
 
   if (!visible) return null
-  return createPortal(<div className="visitor-checkin-backdrop" role="presentation">
+  return createPortal(<AnimatePresence mode="wait"><motion.div className="visitor-checkin-backdrop" role="presentation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
     {loading ? <section className="visitor-checkin-dialog visitor-checkin-loading" role="status" aria-live="polite">
-      <div className="visitor-loading-orbit" aria-hidden="true"><span>ಸ</span></div>
+      <motion.div className="visitor-loading-orbit" aria-hidden="true" animate={{ rotate: 360 }} transition={{ duration: 3, repeat: Infinity, ease: "linear" }}><span><Compass size={25} /></span></motion.div>
       <span className="visitor-checkin-eyebrow">SAHA-YAK • DISCOVER LOCAL</span>
       <h2>Getting things ready!</h2>
       <p>We're taking you to the most famous places to explore around you.</p>
@@ -44,17 +46,17 @@ export default function VisitorCheckInPopup() {
       <div className="visitor-live-progress" role="progressbar" aria-label="Preparing Famous Places"><span /></div>
       <small>Discover. Explore. Experience.</small>
     </section> : <section className="visitor-checkin-dialog" role="dialog" aria-modal="true" aria-labelledby="visitor-checkin-title">
-      <div className="visitor-checkin-brand-mark" aria-hidden="true">ಸ</div>
+      <motion.div className="visitor-checkin-brand-mark" aria-hidden="true" initial={{ scale: .7, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 240, damping: 15 }}><Sparkles size={23} /></motion.div>
       <span className="visitor-checkin-eyebrow">WELCOME TO SAHA-YAK</span>
       <h2 id="visitor-checkin-title">Help us grow our local community.</h2>
       <p className="visitor-checkin-copy">Your support helps us improve Saha-yak and make more people discover the wonderful places around us. Tell us a little about yourself before you explore.</p>
       <label className="visitor-checkin-label" htmlFor="visitor-checkin-name">Your name</label>
       <input id="visitor-checkin-name" className="visitor-checkin-input" value={name} maxLength={80} autoComplete="name" placeholder="Enter your name" onChange={event => setName(event.target.value)} />
-      <label className="visitor-checkin-label visitor-location-label" htmlFor="visitor-checkin-location">Your location</label>
+      <label className="visitor-checkin-label visitor-location-label" htmlFor="visitor-checkin-location"><MapPin size={14} /> Your location</label>
       <input id="visitor-checkin-location" className="visitor-checkin-input" value={location} maxLength={160} autoComplete="address-level2" placeholder="Village, town, area or city" onChange={event => setLocation(event.target.value)} />
       {saveError && <p className="visitor-checkin-error" role="alert">{saveError}</p>}
       <button className="visitor-checkin-primary" type="button" onClick={() => void continueToPlaces()} disabled={busy}>{busy ? 'Saving…' : 'Continue to explore'}</button>
       <small className="visitor-checkin-privacy">Your details help us understand where our Saha-yak community is growing.</small>
     </section>}
-  </div>, document.body)
+  </motion.div></AnimatePresence>, document.body)
 }
