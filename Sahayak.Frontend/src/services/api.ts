@@ -7,7 +7,7 @@ const normalizedApiBaseUrl = rawApiBaseUrl
 const API_BASE_URL = `${normalizedApiBaseUrl}/api`;
 
 async function authHeaders() {
-  const adminToken = sessionStorage.getItem('sahayak-admin-token');
+  const adminToken = localStorage.getItem('sahayak-admin-token');
   if (adminToken) return { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` };
   const user = getCurrentFirebaseUser();
   if (!user) throw new Error('Please verify your mobile number and sign in first.');
@@ -386,8 +386,8 @@ export const adminAPI = {
     if (!response.ok) throw new Error(result.message || 'Admin sign-in failed. Please try again.');
     return result;
   },
-  logout: () => sessionStorage.removeItem('sahayak-admin-token'),
-  isSignedIn: () => Boolean(sessionStorage.getItem('sahayak-admin-token')),
+  logout: () => localStorage.removeItem('sahayak-admin-token'),
+  isSignedIn: () => Boolean(localStorage.getItem('sahayak-admin-token')),
   getStats: async (): Promise<AdminStats> => {
     const response = await fetch(`${API_BASE_URL}/admin/stats`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Failed to fetch admin stats');
