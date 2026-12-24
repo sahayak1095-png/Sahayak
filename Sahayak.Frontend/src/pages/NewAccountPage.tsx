@@ -130,7 +130,10 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
   const [name, setName] = useState(() => localStorage.getItem('sahayak-guest-name') || '')
-  const [roles, setRoles] = useState<RoleKey[]>([])
+  const [roles, setRoles] = useState<RoleKey[]>(() => {
+    const intendedRole = localStorage.getItem('sahayak-intended-role') as RoleKey | null
+    return intendedRole && ['customer', 'technician', 'buyer', 'owner', 'agent'].includes(intendedRole) ? [intendedRole] : []
+  })
   const [error, setError] = useState('')
   const [isBusy, setIsBusy] = useState(false)
   const [isExistingAccount, setIsExistingAccount] = useState(false)
@@ -224,9 +227,12 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
           const roleMap: Record<string, RoleKey> = { Customer: 'customer', Provider: 'technician', Buyer: 'buyer', Seller: 'owner', Agent: 'agent' }
           const savedRoles = profile.roles.map(role => roleMap[role]).filter((role): role is RoleKey => Boolean(role))
           setName(profile.displayName || '')
-          setRoles(savedRoles)
+          const intendedRole = localStorage.getItem('sahayak-intended-role') as RoleKey | null
+          const validIntendedRole = intendedRole && ['customer', 'technician', 'buyer', 'owner', 'agent'].includes(intendedRole) ? intendedRole : null
+          setRoles(validIntendedRole && !savedRoles.includes(validIntendedRole) ? [...savedRoles, validIntendedRole] : savedRoles)
           setIsExistingAccount(true)
-          setStep(savedRoles.length > 0 ? 3 : 2)
+          // Let existing users review their saved roles and add the role needed for this action.
+          setStep(2)
         } catch (profileError) {
           if (profileError instanceof Error && profileError.message === 'PROFILE_NOT_FOUND') {
             setIsExistingAccount(false)
@@ -362,11 +368,11 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
             {step === 2 && (
               <div className="account-step">
                 <span className="account-step-icon">👋</span>
-                <h2>{lang === 'kn' ? 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಸಿದ್ಧಪಡಿಸೋಣ' : 'Let’s set up your account'}</h2>
-                <p>{lang === 'kn' ? 'ನಿಮ್ಮ ಹೆಸರು ನಮೂದಿಸಿ ಮತ್ತು ಸಹಾಯಕದಲ್ಲಿ ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ ಎಂದು ಆಯ್ಕೆಮಾಡಿ.' : 'Add your name and choose what you want to do on Sahayak. You can select more than one.'}</p>
+                <h2>{isExistingAccount ? (lang === 'kn' ? 'ನಿಮ್ಮ ಖಾತೆ ಈಗಾಗಲೇ ಇದೆ' : 'Your account already exists') : (lang === 'kn' ? 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಸಿದ್ಧಪಡಿಸೋಣ' : 'Let’s set up your account')}</h2>
+                <p>{isExistingAccount ? (lang === 'kn' ? 'ನಿಮ್ಮ ಹಿಂದಿನ ವಿವರಗಳು ಮತ್ತು ಪಾತ್ರಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಿದೆ. ಹೊಸ ಪಾತ್ರ ಸೇರಿಸಲು ಆಯ್ಕೆಮಾಡಿ; ನಿಮ್ಮ ಹಳೆಯ ಪಾತ್ರಗಳು ಉಳಿಯುತ್ತವೆ.' : 'We found your existing Sahayak profile and loaded your saved roles. Select any additional role below; your existing roles will be kept.') : (lang === 'kn' ? 'ನಿಮ್ಮ ಹೆಸರು ನಮೂದಿಸಿ ಮತ್ತು ಸಹಾಯಕದಲ್ಲಿ ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ ಎಂದು ಆಯ್ಕೆಮಾಡಿ.' : 'Add your name and choose what you want to do on Sahayak. You can select more than one.')}</p>
                 <label className="account-label" htmlFor="account-name">{t.name}</label>
                 <input className="account-input" id="account-name" autoComplete="name" value={name} onChange={event => setName(event.target.value)} placeholder={t.namePlaceholder} />
-                <div className="account-profile-note">{lang === 'kn' ? 'ನಿಮ್ಮ ಪರಿಶೀಲಿಸಿದ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಿಮ್ಮ ಖಾತೆಗೆ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ. ಉಳಿದ ವಿವರಗಳನ್ನು ನಂತರ ಸೇರಿಸಬಹುದು.' : 'Your verified mobile number is already linked. You can add other profile details later.'}</div>
+                <div className="account-profile-note">{isExistingAccount ? (lang === 'kn' ? 'ಈ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಗೆ ಈಗಾಗಲೇ ಖಾತೆ ಇದೆ. ಆಯ್ಕೆಮಾಡಿದ ಹೊಸ ಪಾತ್ರಗಳನ್ನು ಮಾತ್ರ ಸೇರಿಸಲಾಗುತ್ತದೆ.' : 'An account is already registered with this mobile number. Any new roles you select will be added to that account.') : (lang === 'kn' ? 'ನಿಮ್ಮ ಪರಿಶೀಲಿಸಿದ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಿಮ್ಮ ಖಾತೆಗೆ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ. ಉಳಿದ ವಿವರಗಳನ್ನು ನಂತರ ಸೇರಿಸಬಹುದು.' : 'Your verified mobile number is already linked. You can add other profile details later.')}</div>
                 <div className="account-role-group">
                   <h3>{lang === 'kn' ? 'ನೀವು ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?' : 'What would you like to do?'}</h3>
                   <div className="account-role-grid">
