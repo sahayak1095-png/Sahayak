@@ -1,22 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
-import { marketplaceAPI, requestsAPI, type CreateServiceRequestDTO, type ServiceRequest } from '../services/api'
+import { categoriesAPI, marketplaceAPI, requestsAPI, type CreateServiceRequestDTO, type ServiceCategory, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { showToast } from '../services/uiFeedback'
 import { isValidIndianMobile, isValidPinCode, isValidFutureOrTodayDate } from '../services/formValidation'
-
-const serviceOptions = [
-  { name: 'Electrical', items: ['Electrical repairs', 'Wiring & installation', 'Lighting & fans'] },
-  { name: 'Plumbing', items: ['Leak repairs', 'Tap & fitting installation', 'Bathroom plumbing'] },
-  { name: 'AC & Appliance Repair', items: ['AC service', 'Refrigerator repair', 'Washing machine repair'] },
-  { name: 'Home Cleaning', items: ['Deep cleaning', 'Kitchen cleaning', 'Bathroom cleaning'] },
-  { name: 'Carpentry', items: ['Furniture repair', 'Door & lock work', 'Custom woodwork'] },
-  { name: 'Painting & Home Maintenance', items: ['Interior painting', 'Exterior painting', 'General maintenance'] },
-  { name: 'Vehicle Care', items: ['Car wash', 'Two-wheeler care', 'Basic vehicle maintenance'] },
-  { name: 'Gardening', items: ['Garden maintenance', 'Plant care', 'Lawn care'] },
-  { name: 'Education & Personal Assistance', items: ['Home tutoring', 'Personal assistance', 'Everyday errands'] },
-  { name: 'Moving & Shifting', items: ['House shifting', 'Packing assistance', 'Loading & unloading'] }
-]
 
 const emptyForm = {
   name: '', phone: '', floor: '', building: '', street: '', area: '',
@@ -28,6 +15,17 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const currentUser = getCurrentFirebaseUser()
+  const [serviceOptions, setServiceOptions] = useState<ServiceCategory[]>([])
+  const [catalogueLoading, setCatalogueLoading] = useState(true)
+  const [catalogueError, setCatalogueError] = useState('')
+  useEffect(() => {
+    let active = true
+    categoriesAPI.getAll()
+      .then(rows => { if (active) setServiceOptions(rows.filter(row => row.items?.length)) })
+      .catch(error => { if (active) setCatalogueError(error instanceof Error ? error.message : 'Unable to load service options.') })
+      .finally(() => { if (active) setCatalogueLoading(false) })
+    return () => { active = false }
+  }, [])
   const [form, setForm] = useState({ ...emptyForm, city: selectedLocation, name: currentUser?.displayName || '', phone: currentUser?.phoneNumber?.replace(/\D/g, '').slice(-10) || '' })
   const [category, setCategory] = useState(() => {
     try { const pending = JSON.parse(localStorage.getItem('sahayak-selected-service') || 'null'); return typeof pending?.category === 'string' ? pending.category : '' } catch { return '' }
@@ -165,11 +163,13 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
           <span className="new-eyebrow"><i />01 · {kn ? 'ಸೇವೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'CHOOSE A SERVICE'}</span>
           <h2>{kn ? 'ಯಾವ ಕೆಲಸ ಮಾಡಿಸಬೇಕು?' : 'What do you need help with?'}</h2>
           <label className="request-field"><span>{kn ? 'ಸೇವಾ ವಿಭಾಗ' : 'Service category'} *</span>
-            <select value={category} onChange={event => { setCategory(event.target.value); setSelectedServices([]) }} required>
+            <select value={category} onChange={event => { setCategory(event.target.value); setSelectedServices([]) }} required disabled={catalogueLoading || serviceOptions.length === 0}>
               <option value="">{kn ? 'ವಿಭಾಗ ಆಯ್ಕೆಮಾಡಿ' : 'Select a category'}</option>
               {serviceOptions.map(option => <option key={option.name} value={option.name}>{option.name}</option>)}
             </select>
           </label>
+          {catalogueLoading && <p className="request-step-hint" role="status">Loading service options…</p>}
+          {catalogueError && <p className="dashboard-alert" role="alert">{catalogueError} Please refresh and try again.</p>}
           {selectedCategory && <div className="request-service-options">
             <span className="request-field-title">{kn ? 'ನಿಮಗೆ ಬೇಕಾದ ಕೆಲಸ ಆಯ್ಕೆಮಾಡಿ' : 'Choose the task(s)'} *</span>
             <div className="request-check-grid">{selectedCategory.items.map(item => <label key={item} className="request-check"><input type="checkbox" checked={selectedServices.includes(item)} onChange={() => toggleService(item)} /><span>{item}</span></label>)}</div>
