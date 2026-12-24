@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
 import EmptyState from '../components/EmptyState'
@@ -16,9 +16,9 @@ function categoryIcon(icon: string): VisualIconName {
   if (value.includes('leaf') || value.includes('garden')) return 'leaf'
   if (value.includes('book') || value.includes('learn')) return 'book'
   if (value.includes('box') || value.includes('mov') || value.includes('truck')) return 'box'
-  if (value.includes('camera') || value.includes('photo')) return 'camera'
+  if (value.includes('camera') || value.includes('photo')) return 'tools'
   if (value.includes('home') || value.includes('property') || value.includes('house')) return 'home'
-  if (value.includes('heart') || value.includes('care')) return 'heart'
+  if (value.includes('heart') || value.includes('care')) return 'spark'
   if (value.includes('party') || value.includes('event')) return 'spark'
   return 'tools'
 }
@@ -32,7 +32,7 @@ export default function ServicesPage({ onNavigate, selectedLocation }: ServicesP
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
 
-  const loadCategories = async () => {
+  const loadCategories = useCallback(async () => {
     setLoading(true)
     setLoadError('')
     try {
@@ -43,9 +43,9 @@ export default function ServicesPage({ onNavigate, selectedLocation }: ServicesP
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
-  useEffect(() => { void loadCategories() }, [])
+  useEffect(() => { void loadCategories() }, [loadCategories])
 
   const visible = useMemo(() => categories.filter(category =>
     (category.name + ' ' + (category.items || []).join(' ')).toLowerCase().includes(search.toLowerCase())
@@ -68,7 +68,7 @@ export default function ServicesPage({ onNavigate, selectedLocation }: ServicesP
         <div className="new-results-heading"><div><span className="new-eyebrow"><i />{kn ? 'ಸೇವಾ ವಿಭಾಗಗಳು' : 'SERVICE CATEGORIES'}</span><h2>{kn ? 'ನಿಮಗೆ ಬೇಕಾದುದನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'What can we help you with?'}</h2></div><span className="new-result-count">{visible.length} {kn ? 'ವಿಭಾಗಗಳು' : 'categories'}</span></div>
         {loading ? <div className="dashboard-empty" role="status">Loading available services…</div> : loadError ? <EmptyState title="Unable to load services" description={loadError} actionLabel="Try again" onAction={() => void loadCategories()} /> : <div className="new-service-grid">
           {visible.map(category => <button key={category.id} className={`new-service-card ${selected === category.id ? 'selected' : ''}`} onClick={() => setSelected(selected === category.id ? null : category.id)}>
-            <span className="new-category-icon"><VisualIcon name={categoryIcon(category.icon)} size={22} /></span><span className="new-service-copy"><b>{kn ? category.name : category.name}</b><small>{category.items.slice(0, 4).join(' · ')}{category.items.length > 4 ? ' · …' : ''}</small></span><span className="category-chevron">{selected === category.id ? '−' : '+'}</span>
+            <span className="new-category-icon"><VisualIcon name={categoryIcon(category.icon)} size={22} /></span><span className="new-service-copy"><b>{category.name}</b><small>{category.items.slice(0, 4).join(' · ')}{category.items.length > 4 ? ' · …' : ''}</small></span><span className="category-chevron">{selected === category.id ? '−' : '+'}</span>
             {selected === category.id && <span className="new-service-detail">{category.items.map(item => <span key={item} role="button" tabIndex={0} className="new-detail-task" onClick={event => { event.stopPropagation(); localStorage.setItem('sahayak-selected-service', JSON.stringify({ category: category.name, selectedServices: [item] })); onNavigate('request') }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); localStorage.setItem('sahayak-selected-service', JSON.stringify({ category: category.name, selectedServices: [item] })); onNavigate('request') } }}>✓ {item} <b>→</b></span>)}<span className="new-detail-action" onClick={event => { event.stopPropagation(); localStorage.setItem('sahayak-selected-service', JSON.stringify({ category: category.name, selectedServices: [] })); onNavigate('request') }}>{kn ? 'ಸೇವೆ ಬುಕ್ ಮಾಡಿ' : 'Book this service'} →</span></span>
           </button>)}
         </div>}
