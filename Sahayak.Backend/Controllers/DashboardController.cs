@@ -152,7 +152,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
                           orderby p.CreatedAt descending
                           select new
                           {
-                              p.Id, p.ReferenceId, p.Title, p.PropertyType, p.ListingType, p.Price,
+                              p.Id, p.ReferenceId, p.Title, p.PropertyType, p.ListingType, p.ListedByType, p.Price,
                               p.LandArea, p.LandAreaUnit, p.City, p.Locality, p.Address, p.PinCode, p.ContactPhone, p.Status, p.CreatedAt,
                               p.ImagesJson, p.VideosJson, p.Description, OwnerName = owner == null ? "Unknown owner" : owner.DisplayName,
                               OwnerPhone = p.ContactPhone
