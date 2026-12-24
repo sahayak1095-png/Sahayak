@@ -709,18 +709,20 @@ export async function createPropertyVideoThumbnail(file: File): Promise<File> {
   video.muted = true
   video.playsInline = true
   video.preload = 'metadata'
-  video.src = sourceUrl
   try {
-    await new Promise<void>((resolve, reject) => {
+    const loaded = new Promise<void>((resolve, reject) => {
       video.onloadeddata = () => resolve()
       video.onerror = () => reject(new Error('This video could not be previewed. Please use a standard MP4 video.'))
     })
+    video.src = sourceUrl
+    await loaded
     if (video.duration > 1) {
-      video.currentTime = Math.min(1, video.duration / 2)
-      await new Promise<void>((resolve, reject) => {
+      const seeked = new Promise<void>((resolve, reject) => {
         video.onseeked = () => resolve()
         video.onerror = () => reject(new Error('Unable to extract a thumbnail from this video.'))
       })
+      video.currentTime = Math.min(1, video.duration / 2)
+      await seeked
     }
     const canvas = document.createElement('canvas')
     const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight))
