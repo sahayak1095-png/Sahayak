@@ -625,6 +625,65 @@ input[type="checkbox"],input[type="radio"] { accent-color: #C97832; }
   .admin-section-modal-close { min-height: 36px; padding: 6px 9px; }
 }
 
+/* Property unlock and payment review presentation. */
+.property-gallery-locked { background: linear-gradient(145deg, #eef2f7, #dfe7f1); }
+.property-locked-preview {
+  display: flex;
+  min-height: 190px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 22px;
+  color: #42536b;
+  text-align: center;
+}
+.property-locked-preview b { color: #172b45; font-size: 14px; }
+.property-locked-preview span { max-width: 240px; font-size: 12px; line-height: 1.5; }
+.property-price-locked { color: #64748b; font-size: 14px; }
+.property-locked-details {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 11px 12px;
+  border: 1px dashed #c5d1df;
+  border-radius: 10px;
+  background: #f7f9fc;
+  color: #52647a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.property-card-actions button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+  filter: grayscale(.15);
+}
+.property-payment-instructions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid #d9e2ec;
+  border-radius: 13px;
+  background: #f8fafc;
+}
+.property-payment-instructions>p { margin: 0; font-size: 12px; line-height: 1.55; color: #52647a; }
+.property-payment-qr {
+  display: block;
+  width: min(220px, 100%);
+  max-height: 220px;
+  object-fit: contain;
+  align-self: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+@media (max-width: 640px) {
+  .property-locked-preview { min-height: 160px; }
+  .property-payment-instructions { padding: 11px; }
+}
+
 /* Compact density pass for every admin submodule dialog and its nested forms.
    Keeps the same visual hierarchy while removing oversized padding and gaps. */
 .admin-workspace-content-modal {
