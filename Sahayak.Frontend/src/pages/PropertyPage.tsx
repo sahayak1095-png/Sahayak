@@ -231,7 +231,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
             setInterestNotice(cause instanceof Error ? cause.message : 'Unable to submit your request. Please try again.')
           } finally { setInterestBusy(false) }
         }}>
-          <div className="dashboard-panel-heading"><div><h3 id="property-interest-title">{interestMode === 'unlock' ? 'Unlock full property details' : 'Book a property visit'}</h3><p>{selectedListing.title} · {selectedListing.referenceId}{interestMode === 'unlock' ? ' · ₹49 one-time unlock' : ' · Separate ₹499 visit fee'}</p></div><button type="button" className="new-btn new-btn-secondary" onClick={() => setSelectedListing(null)}>Close</button></div>
+          <div className="dashboard-panel-heading"><div><h3 id="property-interest-title">{interestMode === 'unlock' ? 'Unlock full property details' : 'Book a property visit'}</h3><p>{selectedListing.title} · {selectedListing.referenceId}{interestMode === 'unlock' ? ' · ₹49 one-time unlock' : ' · Separate ₹499 visit fee'}</p></div><button type="button" className="new-btn new-btn-secondary" disabled={interestBusy} onClick={() => setSelectedListing(null)}>Close</button></div>
           <div className="request-fields-grid">
             <label className="request-field"><span>Your name</span><input value={interestName} onChange={e => setInterestName(e.target.value)} required /></label>
             <label className="request-field"><span>Mobile number</span><input inputMode="numeric" maxLength={10} value={interestPhone} onChange={e => setInterestPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} required /></label>
