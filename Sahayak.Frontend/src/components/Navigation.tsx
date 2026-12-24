@@ -58,7 +58,10 @@ const googleAddressFromComponents = (components: any[] = []): ReverseGeocodeAddr
   }
   put('house_number', ['street_number'])
   put('road', ['route'])
+  // Prefer the most local Google component. Some Bengaluru addresses expose the
+  // named apartment/layout as `premise` rather than `neighborhood`.
   put('neighbourhood', ['neighborhood', 'sublocality_level_1'])
+  if (!values.neighbourhood) put('neighbourhood', ['premise'])
   put('quarter', ['sublocality_level_2'])
   put('suburb', ['sublocality', 'sublocality_level_3', 'sublocality_level_2'])
   put('city_district', ['administrative_area_level_3'])
@@ -171,9 +174,20 @@ const reverseGeocode = async (latitude: number, longitude: number): Promise<{ ad
     const maps = await loadGoogleMaps()
     const geocoder = new maps.Geocoder()
     const response = await geocoder.geocode({ location: { lat: latitude, lng: longitude } })
-    const result = response.results?.find((item: any) =>
-      item.address_components?.some((component: any) => component.types?.includes('locality') || component.types?.includes('administrative_area_level_3'))
-    ) || response.results?.[0]
+    const results = response.results || []
+    // Reverse geocoding returns several progressively broader matches. Do not
+    // jump straight to a result containing only locality/district: that can
+    // label a Bengaluru pin with a neighbouring layout. Prefer the closest
+    // named premise/neighbourhood/sublocality, then fall back to locality.
+    const hasLocalDetail = (item: any) => item.address_components?.some((component: any) =>
+      component.types?.some((type: string) =>
+        ['premise', 'neighborhood', 'sublocality', 'sublocality_level_1', 'sublocality_level_2', 'sublocality_level_3'].includes(type)
+      )
+    )
+    const hasLocality = (item: any) => item.address_components?.some((component: any) =>
+      component.types?.some((type: string) => ['locality', 'postal_town'].includes(type))
+    )
+    const result = results.find(hasLocalDetail) || results.find(hasLocality) || results[0]
     if (!result?.formatted_address) throw new Error('address-not-found')
     return { address: googleAddressFromComponents(result.address_components || []), formattedAddress: result.formatted_address }
   } catch {
