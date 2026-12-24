@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { adminAPI, dashboardAPI, marketplaceAPI, requestsAPI, type DashboardPropertyActivity, type DashboardPropertyUnlock, type PropertyListing, type ServiceRequest } from '../services/api'
+import { adminAPI, dashboardAPI, marketplaceAPI, requestsAPI, type DashboardPropertyActivity, type DashboardPropertyUnlock, type AgentPropertyVisit, type AgentPropertyUnlock, type PropertyListing, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import AdminManagementPage from './AdminManagementPage'
@@ -28,6 +28,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [busyJobId, setBusyJobId] = useState<number | null>(null)
   const [propertyEnquiries, setPropertyEnquiries] = useState<DashboardPropertyActivity[]>([])
   const [propertyVisits, setPropertyVisits] = useState<DashboardPropertyActivity[]>([])
+  const [agentVisits, setAgentVisits] = useState<AgentPropertyVisit[]>([])
+  const [agentUnlocks, setAgentUnlocks] = useState<AgentPropertyUnlock[]>([])
   const [propertyUnlocks, setPropertyUnlocks] = useState<DashboardPropertyUnlock[]>([])
   const [providerVerification, setProviderVerification] = useState('Pending')
   const [providerStatus, setProviderStatus] = useState('Active')
@@ -136,11 +138,13 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           ])
           if (active) { setPropertyEnquiries(enquiries); setPropertyVisits(visits); setPropertyUnlocks(unlocks) }
         } else if (activeRole === 'Seller' || activeRole === 'Agent') {
-          const [enquiries, visits] = await Promise.all([
+          const [enquiries, visits, assignedVisits, unlocks] = await Promise.all([
             dashboardAPI.getReceivedPropertyEnquiries(),
-            dashboardAPI.getReceivedPropertyVisits()
+            dashboardAPI.getReceivedPropertyVisits(),
+            activeRole === 'Agent' ? dashboardAPI.getAgentPropertyVisits().catch(() => []) : Promise.resolve([]),
+            activeRole === 'Agent' ? dashboardAPI.getAgentPropertyUnlocks().catch(() => []) : Promise.resolve([])
           ])
-          if (active) { setPropertyEnquiries(enquiries); setPropertyVisits(visits) }
+          if (active) { setPropertyEnquiries(enquiries); setPropertyVisits(visits); setAgentVisits(assignedVisits); setAgentUnlocks(unlocks) }
         }
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load this workspace.')
@@ -314,6 +318,15 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Property visit requests</h3><p>Visit requests for your listings.</p></div></div>
           {propertyVisits.length === 0 ? <div className="dashboard-empty"><b>No visit requests</b><p>New visit requests will appear here.</p></div> : <div className="dashboard-list">{propertyVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.name}</b><small>{x.propertyReference} · Buyer mobile: {x.phone ? <a href={'tel:' + x.phone}>{x.phone} · Call</a> : 'Not provided'}</small><small>{x.preferredDate ? new Date(x.preferredDate).toLocaleDateString() : 'Date not set'} · {x.preferredTime}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
         </div>
+        {activeRole === 'Agent' && <>
+          <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Assigned property visits</h3><p>Only visits assigned to you reveal the customer's mobile number. Unassigned visits keep it hidden.</p></div></div>
+            {agentVisits.length === 0 ? <div className="dashboard-empty"><b>No approved visits available</b><p>Once admin approves a visit payment, it will appear here for responsibility assignment.</p></div> : <div className="dashboard-list">{agentVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.name}</b><small>{x.propertyReference} · Customer mobile: {x.isAssignedToMe && x.phone ? <a href={'tel:' + x.phone}>{x.phone} · Call</a> : <span style={{ color: '#929292' }}>Hidden — not assigned to you</span>}</small><small>Preferred: {x.preferredDate ? new Date(x.preferredDate).toLocaleDateString('en-IN') : 'Date not set'} · {x.preferredTime}</small><small>Visit status: {x.status} · Payment: {x.paymentStatus}</small>{x.meetupLocation && <small>Meetup: {x.meetupLocation}</small>}{x.meetupDate && <small>Confirmed: {new Date(x.meetupDate).toLocaleDateString('en-IN')} · {x.meetupTime}</small>}{x.pickupInstructions && <small>Pickup: {x.pickupInstructions}</small>}{x.meetupMapUrl && <small><a href={x.meetupMapUrl} target="_blank" rel="noreferrer">Open meetup map ↗</a></small>}</div><span className="dashboard-status">{x.isAssignedToMe ? 'Assigned to you' : 'Admin handling'}</span></article>)}</div>}
+          </div>
+          <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Unlocked property customers</h3><p>Customers who unlocked details of properties listed under your agent account.</p></div></div>
+            {agentUnlocks.length === 0 ? <div className="dashboard-empty"><b>No approved unlocks yet</b><p>When a buyer unlocks one of your listings and admin approves payment, their contact will appear here.</p></div> : <div className="dashboard-list">{agentUnlocks.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.customerName}</b><small>{x.propertyReference} · Customer mobile: <a href={'tel:' + x.customerPhone}>{x.customerPhone} · Call</a></small><small>Unlock amount: ₹{Number(x.amount).toLocaleString('en-IN')} · Approved</small><small>Approved on: {new Date(x.createdAt).toLocaleString('en-IN')}</small></div><span className="dashboard-status completed">Unlocked</span></article>)}</div>}
+          </div>
+        </>}
+
       </>}
       {!activeRole && <div className="dashboard-panel"><h3>No workspace roles found</h3><p>Complete your profile setup to choose Customer, Service Provider, Buyer, Seller or Agent.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Complete profile</button></div>}
 
