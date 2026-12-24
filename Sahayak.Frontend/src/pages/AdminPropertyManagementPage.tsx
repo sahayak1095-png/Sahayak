@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { dashboardAPI, landBuyerRequirementsAPI, marketplaceAPI, formatPropertyArea, type AdminLandBuyerRequirement, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit, type CreatePropertyListingDTO } from '../services/api'
 
 type PropertyFilter = 'All' | 'Pending' | 'Published' | 'Rejected' | 'NeedsChanges'
@@ -70,7 +70,7 @@ export default function AdminPropertyManagementPage() {
     finally { setBusyId(null) }
   }
 
-  const createProperty = async (event: React.FormEvent<HTMLFormElement>) => {
+  const createProperty = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setSavingNewProperty(true); setError(''); setNotice('')
     try {
