@@ -1,0 +1,111 @@
+/* Unified sign-in experience */
+.account-page .account-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(65, 140, 255, .22), transparent 36%),
+    radial-gradient(ellipse at 88% 82%, rgba(23, 190, 166, .16), transparent 34%),
+    linear-gradient(135deg, #071a36 0%, #0b2c55 48%, #102f50 100%);
+}
+.account-page .account-hero::before,
+.account-page .account-hero::after {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.account-page .account-hero::before { top: -190px; right: -95px; box-shadow: 0 0 0 34px rgba(255,255,255,.025), 0 0 0 72px rgba(255,255,255,.02); }
+.account-page .account-hero::after { bottom: -245px; left: -135px; box-shadow: 0 0 0 38px rgba(255,255,255,.025), 0 0 0 78px rgba(255,255,255,.018); }
+.account-page .account-container { position: relative; z-index: 1; }
+.account-page .account-intro h1 { letter-spacing: -.035em; }
+.account-page .account-card {
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 24px;
+  box-shadow: 0 24px 70px rgba(0, 10, 30, .22), 0 3px 12px rgba(0, 10, 30, .08);
+  backdrop-filter: blur(18px);
+}
+.unified-auth-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 7px;
+  margin: 0 0 22px;
+  border: 1px solid #e6edf6;
+  border-radius: 17px;
+  background: #f4f7fb;
+}
+.unified-auth-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 13px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #607086;
+  text-align: left;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.unified-auth-tab:hover { transform: translateY(-1px); background: rgba(255,255,255,.8); }
+.unified-auth-tab.is-active {
+  border-color: #d5e5ff;
+  background: #fff;
+  color: #123d78;
+  box-shadow: 0 5px 16px rgba(22, 74, 137, .10);
+}
+.unified-auth-tab-icon {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 11px;
+  background: #eaf1fb;
+  font-size: 18px;
+}
+.unified-auth-tab.is-active .unified-auth-tab-icon { background: linear-gradient(145deg, #e4efff, #dceaff); }
+.unified-auth-tab-copy { display: grid; gap: 3px; min-width: 0; }
+.unified-auth-tab-copy strong { font-size: 13px; line-height: 1.2; font-weight: 750; }
+.unified-auth-tab-copy small { color: #8190a3; font-size: 10px; line-height: 1.35; }
+.unified-auth-tab-indicator {
+  display: grid;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #eaf1fb;
+  color: #1765c1;
+  font-size: 11px;
+  font-weight: 800;
+}
+.unified-auth-tab.is-active .unified-auth-tab-indicator { background: #1765c1; color: #fff; }
+.account-page .account-step { animation: unified-auth-enter .28s ease both; }
+@keyframes unified-auth-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+.account-page .account-input:focus,
+.account-page .account-phone-field:focus-within {
+  outline: none;
+  border-color: #4389e8;
+  box-shadow: 0 0 0 4px rgba(51, 125, 221, .12);
+}
+.account-page .account-next { box-shadow: 0 8px 20px rgba(24, 92, 180, .18); transition: transform .18s ease, box-shadow .18s ease; }
+.account-page .account-next:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 11px 24px rgba(24, 92, 180, .24); }
+@media (max-width: 520px) {
+  .account-page .account-card { border-radius: 19px; padding: 18px !important; }
+  .unified-auth-switch { gap: 6px; padding: 5px; margin-bottom: 18px; }
+  .unified-auth-tab { gap: 7px; padding: 10px 8px; border-radius: 10px; }
+  .unified-auth-tab-icon { flex-basis: 32px; width: 32px; height: 32px; font-size: 16px; }
+  .unified-auth-tab-copy strong { font-size: 11px; }
+  .unified-auth-tab-copy small { font-size: 9px; }
+  .unified-auth-tab-indicator { flex-basis: 15px; width: 15px; height: 15px; font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-page .account-step, .unified-auth-tab, .account-page .account-next { animation: none; transition: none; }
+}
