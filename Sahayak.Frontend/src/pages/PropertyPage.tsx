@@ -185,7 +185,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               <div className="property-key-facts" aria-label="Property details">
                 <span><VisualIcon name={/land|farm|agri/i.test(item.propertyType) ? 'land' : /plot|commercial/i.test(item.propertyType) ? 'building' : 'home'} size={13} /><b>{item.propertyType}</b></span>
                 {item.locality && <span><VisualIcon name="pin" size={13} /><b>Village: {item.locality}</b></span>}
-                {item.city && <span><VisualIcon name="map" size={13} /><b>Town / City: {item.city}</b></span>}
+                {item.city && <span><VisualIcon name="building" size={13} /><b>Town / City: {item.city}</b></span>}
                 {item.isUnlocked && item.landArea ? <span><VisualIcon name="land" size={13} /><b>{formatPropertyArea(item.landArea, item.landAreaUnit)}</b></span> : null}
               </div>
               {item.isUnlocked && item.price != null ? <strong className="property-listing-price"><span aria-hidden="true">₹</span>{Number(item.price).toLocaleString('en-IN')}</strong> : <strong className="property-listing-price property-price-locked">Price available after unlock</strong>}
