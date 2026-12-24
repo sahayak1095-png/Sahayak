@@ -54,7 +54,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var user = await db.MarketplaceUsers.AsNoTracking().Include(x => x.Roles)
             .SingleOrDefaultAsync(x => x.FirebaseUid == uid);
         if (user == null) return NotFound();
-        return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, user.PreferredLanguage, Roles = user.Roles.Select(x => x.Role).ToList(), SavedAddress = string.IsNullOrWhiteSpace(user.SavedAddressJson) ? null : System.Text.Json.JsonSerializer.Deserialize<SavedAddressDto>(user.SavedAddressJson) });
+        return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, user.PreferredLanguage, Roles = user.Roles.Select(x => x.Role == "Agent" ? "Seller" : x.Role).Distinct().ToList(), SavedAddress = string.IsNullOrWhiteSpace(user.SavedAddressJson) ? null : System.Text.Json.JsonSerializer.Deserialize<SavedAddressDto>(user.SavedAddressJson) });
     }
 
     [Authorize]
@@ -75,9 +75,18 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         user.PreferredLanguage = dto.PreferredLanguage == "kn" ? "kn" : "en";
         user.UpdatedAt = DateTime.UtcNow;
         var allowed = new[] { "Customer", "Provider", "Buyer", "Seller", "Agent" };
-        foreach (var role in dto.Roles.Distinct(StringComparer.OrdinalIgnoreCase))
-            if (allowed.Contains(role, StringComparer.OrdinalIgnoreCase) && !user.Roles.Any(x => x.Role.Equals(role, StringComparison.OrdinalIgnoreCase)))
+        foreach (var requestedRole in dto.Roles.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var role = requestedRole.Equals("Agent", StringComparison.OrdinalIgnoreCase) ? "Seller" : requestedRole;
+            if (allowed.Contains(requestedRole, StringComparer.OrdinalIgnoreCase) && !user.Roles.Any(x => x.Role.Equals(role, StringComparison.OrdinalIgnoreCase)))
                 user.Roles.Add(new MarketplaceUserRole { Role = role });
+        }
+        // Normalize legacy agent accounts into the single Seller role.
+        foreach (var legacyAgentRole in user.Roles.Where(x => x.Role == "Agent").ToList())
+        {
+            if (user.Roles.Any(x => x.Role == "Seller")) db.MarketplaceUserRoles.Remove(legacyAgentRole);
+            else legacyAgentRole.Role = "Seller";
+        }
         if (user.Roles.Any(x => x.Role == "Provider") && !await db.ServiceProviderProfiles.AnyAsync(x => x.FirebaseUid == uid))
             db.ServiceProviderProfiles.Add(new ServiceProviderProfile { FirebaseUid = uid, DisplayName = user.DisplayName, PrimaryCategory = "Unassigned" });
         await db.SaveChangesAsync();
@@ -87,7 +96,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             await db.SaveChangesAsync();
             await adminNotifier.SendAsync("New customer registration", $"{user.DisplayName} registered on Saha-yak with mobile {user.Phone}.", user.Phone);
         }
-        return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, Roles = user.Roles.Select(x => x.Role) });
+        return Ok(new { user.Id, user.FirebaseUid, user.Phone, user.DisplayName, Roles = user.Roles.Select(x => x.Role == "Agent" ? "Seller" : x.Role).Distinct() });
     }
 
 
@@ -217,7 +226,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         if (!string.IsNullOrWhiteSpace(listingType)) q = q.Where(x => x.ListingType == listingType);
         // Price filters are applied only after the buyer has unlocked the listing.
         var rows = await q.OrderByDescending(x => x.CreatedAt).Take(100)
-            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, Status = x.Status, x.CreatedAt })
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.ListedByType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, Status = x.Status, x.CreatedAt })
             .ToListAsync();
         var uid = FirebaseUid;
         var paymentStatuses = new Dictionary<int, string>();
@@ -237,7 +246,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             var status = paymentStatuses.GetValueOrDefault(x.Id);
             var unlocked = status == "Approved";
             return new {
-                x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.City, x.Locality, Status = x.Status, x.CreatedAt,
+                x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.ListedByType, x.City, x.Locality, Status = x.Status, x.CreatedAt,
                 IsUnlocked = unlocked, UnlockStatus = status ?? "Not Started",
                 Description = unlocked ? x.Description : null,
                 Price = unlocked ? x.Price : (decimal?)null,
@@ -273,7 +282,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var unlocked = await db.PropertyPayments.AnyAsync(x => x.PropertyListingId == id && x.CustomerFirebaseUid == uid && x.Purpose == "Unlock" && x.Status == "Approved");
         if (!unlocked) return StatusCode(StatusCodes.Status403Forbidden, new { message = "Unlock this property for ₹49. Admin approval is required before full details are available." });
         var p = await db.PropertyListings.AsNoTracking().Where(x => x.Id == id && x.Status == "Published")
-            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, x.CreatedAt })
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.ListedByType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, x.CreatedAt })
             .SingleOrDefaultAsync();
         return p == null ? NotFound() : Ok(p);
     }
@@ -385,6 +394,8 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var canListProperty = await db.MarketplaceUserRoles.AnyAsync(x =>
             x.User.FirebaseUid == uid && (x.Role == "Seller" || x.Role == "Agent"));
         if (!canListProperty) return Forbid();
+        var listedByType = string.IsNullOrWhiteSpace(dto.ListedByType) ? "Owner" : dto.ListedByType;
+        if (listedByType is not ("Owner" or "Agent")) return BadRequest("Choose whether you are listing as Owner or Agent.");
         if (owner == null || owner.SellerVerificationStatus != "Verified" || owner.SellerStatus != "Active")
             return StatusCode(StatusCodes.Status403Forbidden, new { message = "Your Seller or Agent account must be verified and active before you can submit a property listing." });
         if (dto.Videos is { Count: > 4 }) return BadRequest("You can add up to 4 property videos.");
@@ -395,7 +406,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var p = new PropertyListing
         {
             ReferenceId = "SH-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
-            OwnerFirebaseUid = uid, Title = dto.Title, PropertyType = dto.PropertyType, ListingType = dto.ListingType,
+            OwnerFirebaseUid = uid, ListedByType = listedByType, Title = dto.Title, PropertyType = dto.PropertyType, ListingType = dto.ListingType,
             Description = dto.Description ?? "", Price = dto.Price, LandArea = dto.LandArea, LandAreaUnit = dto.LandAreaUnit,
             City = dto.City, Locality = dto.Locality, Address = dto.Address ?? "", PinCode = dto.PinCode ?? "",
             Latitude = dto.Latitude, Longitude = dto.Longitude, ContactPhone = dto.ContactPhone,
@@ -423,7 +434,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var p = new PropertyListing
         {
             ReferenceId = "SH-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
-            OwnerFirebaseUid = uid, Title = dto.Title, PropertyType = dto.PropertyType, ListingType = dto.ListingType,
+            OwnerFirebaseUid = uid, ListedByType = "Admin", Title = dto.Title, PropertyType = dto.PropertyType, ListingType = dto.ListingType,
             Description = dto.Description ?? "", Price = dto.Price, LandArea = dto.LandArea, LandAreaUnit = dto.LandAreaUnit,
             City = dto.City, Locality = dto.Locality, Address = dto.Address ?? "", PinCode = dto.PinCode ?? "",
             Latitude = dto.Latitude, Longitude = dto.Longitude, ContactPhone = dto.ContactPhone,
@@ -588,6 +599,7 @@ public class CreatePropertyDto
     [Required, MaxLength(160)] public string Title { get; set; } = "";
     [Required, MaxLength(40)] public string PropertyType { get; set; } = "";
     [Required, MaxLength(20)] public string ListingType { get; set; } = "Sale";
+    [MaxLength(20)] public string ListedByType { get; set; } = "Owner";
     [MaxLength(3000)] public string? Description { get; set; }
     [Range(0, 999999999999)] public decimal Price { get; set; }
     public decimal? LandArea { get; set; }
