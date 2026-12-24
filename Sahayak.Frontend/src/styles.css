@@ -4805,3 +4805,55 @@ footer {
 @media(prefers-reduced-motion:reduce) {
   .customer-dashboard .customer-shortcut-card,.customer-dashboard .customer-primary-action,.customer-dashboard .customer-secondary-action { transition:none; }
 }
+
+
+/* Property unlock / visit flow: centered modal rather than an inline form. */
+.property-interest-modal {
+  position:fixed; z-index:10020; inset:0; display:grid; place-items:center;
+  padding:18px; overflow-y:auto; background:rgba(9,24,39,.68);
+  backdrop-filter:blur(7px); animation:propertyModalFade .18s ease-out;
+}
+.property-interest-panel {
+  width:min(680px,100%); max-height:min(90dvh,820px); overflow-y:auto;
+  margin:0; padding:clamp(18px,3vw,28px); border:1px solid #dce6ef;
+  border-radius:22px; background:#fff; box-shadow:0 28px 90px rgba(5,20,36,.28);
+}
+.property-interest-panel .dashboard-panel-heading {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:14px;
+  margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid #e8edf2;
+}
+.property-interest-panel .dashboard-panel-heading h3 { margin:0 0 5px; color:#173a58; font-size:clamp(19px,3vw,24px); }
+.property-interest-panel .dashboard-panel-heading p { margin:0; color:#68798a; font-size:12px; line-height:1.5; }
+.property-interest-panel .request-fields-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.property-interest-panel .request-field { min-width:0; display:grid; gap:6px; color:#344c62; font-size:12px; font-weight:700; }
+.property-interest-panel .request-field input,.property-interest-panel .request-field select,.property-interest-panel .request-field textarea {
+  width:100%; min-height:42px; padding:10px 12px; border:1px solid #d8e1ea;
+  border-radius:10px; background:#fbfcfe; color:#20384e; font:inherit; font-weight:500;
+}
+.property-interest-panel .request-field input:focus,.property-interest-panel .request-field select:focus,.property-interest-panel .request-field textarea:focus {
+  outline:0; border-color:#4785b6; box-shadow:0 0 0 3px rgba(71,133,182,.13);
+}
+.property-interest-panel .request-field-wide { grid-column:1/-1; }
+.property-interest-panel .property-payment-instructions {
+  gap:10px; padding:15px; border:1px solid #e1eaf2; border-radius:14px;
+  background:linear-gradient(145deg,#f8fbfe,#f2f7fb);
+}
+.property-interest-panel .property-payment-instructions > b { color:#173f60; font-size:14px; }
+.property-interest-panel .property-payment-instructions p { margin:0; color:#607387; font-size:12px; line-height:1.55; }
+.property-interest-panel .property-payment-qr { width:156px; height:156px; object-fit:contain; padding:7px; border:1px solid #e0e7ee; border-radius:12px; background:#fff; }
+.property-interest-panel > .new-btn-primary { width:100%; min-height:46px; margin-top:15px; }
+.property-unlock-pending-tag {
+  display:flex; align-items:center; gap:10px; margin:10px 0 4px; padding:10px 12px;
+  border:1px solid #f0d49a; border-radius:11px; background:#fff8e9; color:#8b5a12;
+}
+.property-unlock-pending-tag > span:first-child { display:grid; place-items:center; flex:0 0 28px; width:28px; height:28px; border-radius:50%; background:#ffedc7; font-size:17px; }
+.property-unlock-pending-tag > span:last-child { display:grid; gap:2px; }
+.property-unlock-pending-tag b { font-size:11px; }
+.property-unlock-pending-tag small { color:#9a6b26; font-size:10px; }
+@keyframes propertyModalFade { from { opacity:0; } to { opacity:1; } }
+@media(max-width:600px) {
+  .property-interest-modal { align-items:end; padding:8px; }
+  .property-interest-panel { max-height:92dvh; padding:17px 14px calc(16px + env(safe-area-inset-bottom)); border-radius:20px 20px 14px 14px; }
+  .property-interest-panel .request-fields-grid { grid-template-columns:1fr; gap:11px; }
+  .property-interest-panel .request-field-wide { grid-column:auto; }
+}
