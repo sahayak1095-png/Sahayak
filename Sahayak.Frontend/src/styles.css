@@ -5253,3 +5253,26 @@ footer {
   .confirm-actions > *,
   .hero-actions > * { width: 100%; }
 }
+
+
+/* Property descriptions: one tidy bullet per seller-entered line. */
+.property-card-description,
+.property-description-points {
+  display: grid;
+  gap: .28rem;
+  margin: .45rem 0 .35rem;
+  padding-left: 1.1rem;
+  text-align: left;
+  line-height: 1.45;
+}
+.property-card-description li,
+.property-description-points li {
+  padding-left: .08rem;
+  overflow-wrap: anywhere;
+}
+.property-listed-by-tag {
+  margin: .12rem 0 .24rem;
+  padding: .1rem .34rem;
+  font-size: .58rem;
+  line-height: 1.2;
+}
