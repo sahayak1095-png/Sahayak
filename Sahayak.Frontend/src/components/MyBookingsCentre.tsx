@@ -33,6 +33,18 @@ function statusLabel(row: BookingRecord) {
     if (item.status === 'Rejected') return 'Unlock payment rejected'
     return 'Unlock payment pending approval'
   }
+  if (row.kind === 'Property visit') {
+    const item = row.raw as DashboardPropertyActivity
+    const visitStatus = item.status || 'Requested'
+    if (item.paymentStatus === 'Payment Approved') {
+      return /confirm/i.test(visitStatus)
+        ? 'Payment approved · Visit confirmed'
+        : 'Payment approved · Visit requested'
+    }
+    if (item.paymentStatus === 'Payment Rejected') return 'Visit payment rejected'
+    if (item.paymentStatus === 'Payment Pending') return 'Payment verification pending · Visit requested'
+    return visitStatus
+  }
   if (row.kind === 'Resort') {
     const item = row.raw as ResortBooking
     if (item.bookingStatus === 'Cancelled') return 'Cancelled'
