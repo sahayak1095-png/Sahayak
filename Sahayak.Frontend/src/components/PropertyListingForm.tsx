@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { marketplaceAPI, uploadPropertyImage, type CreatePropertyListingDTO } from '../services/api'
+import { marketplaceAPI, uploadPropertyImage, uploadPropertyVideo, createPropertyVideoThumbnail, type CreatePropertyListingDTO, type PropertyVideoMedia } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import { isValidIndianMobile, isValidPinCode, isPositiveNumber } from '../services/formValidation'
@@ -21,12 +21,42 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
   const [selectedPhotos, setSelectedPhotos] = useState<File[]>([])
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([])
   const [uploadedPhotoUrls, setUploadedPhotoUrls] = useState<string[]>([])
+  const [selectedVideos, setSelectedVideos] = useState<File[]>([])
+  const [videoThumbnailFiles, setVideoThumbnailFiles] = useState<File[]>([])
+  const [videoThumbnailPreviews, setVideoThumbnailPreviews] = useState<string[]>([])
   const [uploadProgress, setUploadProgress] = useState<Record<number, number>>({})
   useEffect(() => {
     const urls = selectedPhotos.map(file => URL.createObjectURL(file))
     setPhotoPreviews(urls)
     return () => urls.forEach(url => URL.revokeObjectURL(url))
   }, [selectedPhotos])
+  useEffect(() => {
+    const urls = videoThumbnailFiles.map(file => URL.createObjectURL(file))
+    setVideoThumbnailPreviews(urls)
+    return () => urls.forEach(url => URL.revokeObjectURL(url))
+  }, [videoThumbnailFiles])
+  const addVideos = async (files: FileList | null) => {
+    if (!files?.length) return
+    const incoming = Array.from(files)
+    const allowed = incoming.filter(file => file.type === 'video/mp4' && file.name.toLowerCase().endsWith('.mp4') && file.size > 0 && file.size <= 100 * 1024 * 1024)
+    if (allowed.length !== incoming.length) setMessage(kn ? '100 MB ಒಳಗಿನ MP4 ವೀಡಿಯೊಗಳನ್ನು ಮಾತ್ರ ಸೇರಿಸಿ.' : 'Only MP4 videos up to 100 MB each are allowed.')
+    const remaining = Math.max(0, 4 - selectedVideos.length)
+    if (allowed.length > remaining) setMessage(kn ? 'ಗರಿಷ್ಠ 4 ವೀಡಿಯೊಗಳನ್ನು ಮಾತ್ರ ಸೇರಿಸಬಹುದು.' : 'You can add up to 4 videos.')
+    const accepted = allowed.slice(0, remaining)
+    if (!accepted.length) return
+    try {
+      const thumbnails = await Promise.all(accepted.map(createPropertyVideoThumbnail))
+      setSelectedVideos(current => [...current, ...accepted])
+      setVideoThumbnailFiles(current => [...current, ...thumbnails])
+      setMessage('')
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Unable to create video thumbnails.')
+    }
+  }
+  const removeVideo = (index: number) => {
+    setSelectedVideos(current => current.filter((_, i) => i !== index))
+    setVideoThumbnailFiles(current => current.filter((_, i) => i !== index))
+  }
   const addPhotos = (files: FileList | null) => {
     if (!files?.length) return
     const incoming = Array.from(files)
@@ -101,7 +131,13 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
           setUploadedPhotoUrls([...imageUrls])
         }
       }
-      const result = await marketplaceAPI.createProperty({ ...form, imageUrls: imageUrls.filter(Boolean) })
+      const videos: PropertyVideoMedia[] = []
+      for (let index = 0; index < selectedVideos.length; index++) {
+        const thumbnailUrl = await uploadPropertyImage(videoThumbnailFiles[index])
+        const url = await uploadPropertyVideo(selectedVideos[index])
+        videos.push({ url, thumbnailUrl })
+      }
+      const result = await marketplaceAPI.createProperty({ ...form, imageUrls: imageUrls.filter(Boolean), videos })
       setReference(result.referenceId)
       setMessage(kn ? 'ನಿಮ್ಮ ಆಸ್ತಿ ಪರಿಶೀಲನೆಗೆ ಸಲ್ಲಿಸಲಾಗಿದೆ.' : 'Your property has been submitted for review.')
     } catch (error) {
@@ -153,6 +189,21 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
           <label className="property-wizard-field"><span>{kn ? 'ಅಳತೆಯ ಘಟಕ' : 'Area unit'}</span><select value={form.landAreaUnit || 'gunta'} onChange={e => update('landAreaUnit', e.target.value)}><option value="gunta">Gunta</option><option value="acre">Acre</option><option value="sqft">Sq. ft.</option><option value="sqyd">Sq. yd.</option></select></label>
         </div>
         <label className="property-wizard-field"><span>{kn ? 'ಆಸ್ತಿಯ ವಿವರಣೆ' : 'Description (optional)'}</span><textarea rows={5} maxLength={3000} value={form.description || ''} onChange={e => update('description', e.target.value)} placeholder={kn ? 'ರಸ್ತೆ ಸಂಪರ್ಕ, ನೀರು, ವಿದ್ಯುತ್, ದಾಖಲೆಗಳು ಮತ್ತು ಹತ್ತಿರದ ಸೌಲಭ್ಯಗಳ ಬಗ್ಗೆ ತಿಳಿಸಿ.' : 'Mention road access, water, electricity, documents, nearby facilities and other useful details.'} /><small>{(form.description || '').length}/3000</small></label>
+        <div className="property-photo-uploader property-video-uploader">
+          <div className="property-photo-heading"><div><strong>{kn ? 'ಆಸ್ತಿ ವೀಡಿಯೊಗಳು' : 'Property videos'}</strong><small>{kn ? 'ವೀಡಿಯೊದಿಂದ ಥಂಬ್‌ನೇಲ್ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ರಚಿಸಲಾಗುತ್ತದೆ · ಗರಿಷ್ಠ 4' : 'A thumbnail is generated automatically from each video · Up to 4 videos'}</small></div><span>{selectedVideos.length}/4</span></div>
+          <label className="property-photo-pick">
+            <input type="file" accept="video/mp4,.mp4" multiple disabled={selectedVideos.length >= 4 || busy} onChange={event => { void addVideos(event.target.files); event.currentTarget.value = '' }} />
+            <span>▶</span><strong>{kn ? 'ವೀಡಿಯೊಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'Choose videos'}</strong><small>{kn ? 'MP4 · ಪ್ರತಿ ವೀಡಿಯೊ 100 MB ವರೆಗೆ' : 'MP4 · up to 100 MB each'}</small>
+          </label>
+          {videoThumbnailPreviews.length > 0 && <div className="property-photo-grid">{videoThumbnailPreviews.map((src, index) => <div className="property-photo-item" key={src}>
+            <img src={src} alt={kn ? `ವೀಡಿಯೊ ಥಂಬ್‌ನೇಲ್ ${index + 1}` : `Video thumbnail ${index + 1}`} />
+            <span className="property-video-play-mark" aria-hidden="true">▶</span>
+            <button type="button" aria-label={kn ? 'ವೀಡಿಯೊ ತೆಗೆದುಹಾಕಿ' : 'Remove video'} onClick={() => removeVideo(index)} disabled={busy}>×</button>
+            <small>{selectedVideos[index]?.name}</small>
+          </div>)}</div>}
+          <p>{kn ? 'ವೀಡಿಯೊಗಳನ್ನು R2 ಸಂಗ್ರಹಣೆಗೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತದೆ.' : 'Videos and their generated thumbnails are uploaded securely when you submit the listing.'}</p>
+        </div>
+
         <div className="property-photo-uploader">
           <div className="property-photo-heading"><div><strong>{kn ? 'ಆಸ್ತಿ ಫೋಟೋಗಳು' : 'Property photos'}</strong><small>{kn ? 'ಖರೀದಿದಾರರಿಗೆ ಆಸ್ತಿಯನ್ನು ತೋರಿಸಿ · ಗರಿಷ್ಠ 8 ಫೋಟೋಗಳು' : 'Help buyers see the property · Up to 8 photos'}</small></div><span>{selectedPhotos.length}/8</span></div>
           <label className="property-photo-pick">
@@ -191,6 +242,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
           <div><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><strong>{form.locality}, {form.city}</strong><small>{form.pinCode || ''}{form.address ? ' · ' + form.address : ''}</small></div>
           <div><span>{kn ? 'ಸಂಪರ್ಕ ಸಂಖ್ಯೆ' : 'CONTACT NUMBER'}</span><strong>+91 {form.contactPhone}</strong></div>
           {form.description && <div><span>{kn ? 'ವಿವರಣೆ' : 'DESCRIPTION'}</span><small>{form.description}</small></div>}
+          {videoThumbnailPreviews.length > 0 && <div className="property-photo-review"><span>{kn ? 'ವೀಡಿಯೊಗಳು' : 'VIDEOS'} · {videoThumbnailPreviews.length}</span><div>{videoThumbnailPreviews.map((src, index) => <img key={src} src={src} alt={`Property video thumbnail ${index + 1}`} />)}</div></div>}
           {photoPreviews.length > 0 && <div className="property-photo-review"><span>{kn ? 'ಫೋಟೋಗಳು' : 'PHOTOS'} · {photoPreviews.length}</span><div>{photoPreviews.map((src, index) => <img key={src} src={src} alt={`Property ${index + 1}`} />)}</div></div>}
         </div>
         <label className="property-wizard-field property-contact-field"><span>{kn ? 'ಸಂಪರ್ಕ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ' : 'Contact mobile number'} *</span><div className="property-contact-input"><span>+91</span><input required type="tel" inputMode="numeric" maxLength={10} value={form.contactPhone} onChange={e => update('contactPhone', e.target.value.replace(/\D/g, '').slice(0, 10))} /></div></label>
@@ -204,7 +256,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
           ? <button type="button" className="new-btn new-btn-primary" onClick={next}>{kn ? 'ಮುಂದುವರಿಸಿ' : 'Continue'} →</button>
           : <button type="submit" className="new-btn new-btn-primary" disabled={busy}>{busy ? (kn ? 'ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ…' : 'Submitting…') : (kn ? 'ಪರಿಶೀಲನೆಗೆ ಸಲ್ಲಿಸಿ' : 'Submit for review')} →</button>}
       </div>
-      {busy && selectedPhotos.length > 0 && <p className="property-upload-status" role="status">{kn ? 'ಫೋಟೋಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Uploading property photos…'} {Object.values(uploadProgress).filter(value => value === 100).length}/{selectedPhotos.length}</p>}
+      {busy && (selectedPhotos.length > 0 || selectedVideos.length > 0) && <p className="property-upload-status" role="status">{kn ? 'ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Uploading property photos and videos…'}</p>}
       <p className="property-form-footnote">{kn ? 'ನಿಮ್ಮ ವಿವರಗಳನ್ನು ನಿಮ್ಮ ಆಸ್ತಿ ಪಟ್ಟಿಯನ್ನು ನಿರ್ವಹಿಸಲು ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ.' : 'Your contact details are used to coordinate enquiries about this property.'}</p>
     </form>
   </section>
