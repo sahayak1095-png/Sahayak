@@ -4665,6 +4665,8 @@ footer {
 .property-video-gallery { display: flex; gap: .65rem; overflow-x: auto; padding: .65rem 0; }
 .property-video-thumbnail { position: relative; flex: 0 0 112px; width: 112px; padding: 0; border: 1px solid var(--border, #ddd); border-radius: 10px; overflow: hidden; background: #111; color: #fff; cursor: pointer; text-align: left; }
 .property-video-thumbnail img { display: block; width: 100%; height: 76px; object-fit: cover; }
+.property-video-thumbnail-fallback { display: grid !important; place-items: center; width: 100%; height: 76px; color: #fff; background: linear-gradient(135deg, #253b50, #111); font-size: 1.8rem; }
+.property-video-playback-error { margin: .75rem 0 0; padding: .75rem 1rem; border-radius: 9px; color: #ffe3c2; background: rgba(120, 64, 12, .45); font-size: .9rem; }
 .property-video-thumbnail > span { position: absolute; top: 24px; left: 43px; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: rgba(0,0,0,.72); }
 .property-video-thumbnail small { display: block; padding: .35rem .45rem; font-size: .72rem; }
 .property-video-modal { position: fixed; z-index: 10000; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(0,0,0,.82); }
