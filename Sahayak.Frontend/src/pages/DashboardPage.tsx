@@ -32,7 +32,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [propertyUnlocks, setPropertyUnlocks] = useState<DashboardPropertyUnlock[]>([])
   const [providerVerification, setProviderVerification] = useState('Pending')
   const [providerStatus, setProviderStatus] = useState('Active')
-  const [activeRole, setActiveRole] = useState<Role | ''>(() => localStorage.getItem('sahayak-active-role') as Role | '' || '')
+  const [activeRole, setActiveRole] = useState<Role | ''>('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -45,7 +45,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const dashboardContentRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const focusBookings = () => {
-      localStorage.setItem('sahayak-active-role', 'Customer')
+      sessionStorage.setItem('sahayak-active-role', 'Customer')
       localStorage.setItem('sahayak-focus-resort-bookings', '1')
       setActiveRole('Customer')
     }
@@ -95,7 +95,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         setProfile({ displayName: account.displayName, phone: account.phone, roles: [...new Set(account.roles.map(role => role === 'Agent' ? 'Seller' : role))] })
         setProperties(ownProperties)
         const allowed = [...new Set(account.roles.map(role => role === 'Agent' ? 'Seller' : role))].filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller'].includes(role))
-        setActiveRole(current => { const saved = localStorage.getItem('sahayak-active-role') as Role | null; const next = current && allowed.includes(current) ? current : saved && allowed.includes(saved) ? saved : allowed[0] || ''; if (next) localStorage.setItem('sahayak-active-role', next); return next })
+        setActiveRole(() => { const saved = sessionStorage.getItem('sahayak-active-role') as Role | null; return saved && allowed.includes(saved) ? saved : '' })
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load your account.')
       } finally {
@@ -208,6 +208,15 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   if (error && !profile) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-alert" role="alert">{error}</div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Verify phone / sign in</button></div></section>
 
   const current = activeRole ? roleLabels[activeRole] : null
+  const chooseWorkspace = (role: Role) => {
+    sessionStorage.setItem('sahayak-active-role', role)
+    setActiveRole(role)
+    setError('')
+  }
+  const changeWorkspace = () => {
+    sessionStorage.removeItem('sahayak-active-role')
+    setActiveRole('')
+  }
   const handlePullRefreshEnd = (endY: number) => {
     const startY = touchStartY.current
     touchStartY.current = null
@@ -216,23 +225,37 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     else if (activeRole === 'Provider') void refreshProviderJobs()
   }
   if (isAdmin) return <AdminManagementPage />
+  if (!activeRole && profile && roles.length > 0) return <section className="new-inner-page">
+    <div className="dashboard-shell dashboard-session-profile-picker">
+      <div className="dashboard-heading">
+        <div><span className="new-eyebrow"><i /> MY SAHAYAK ACCOUNT</span><h1>Welcome, {(profile.displayName || 'there').trim().split(/\s+/)[0]}</h1><p>Choose the profile you want to use for this session. You can change it later without signing in again.</p></div>
+        <div className="dashboard-profile-chip"><span>{(profile.displayName || 'S').slice(0,1).toUpperCase()}</span><div><b>{profile.displayName}</b><small>{profile.phone}</small></div></div>
+      </div>
+      <div className="dashboard-panel">
+        <h2>How would you like to use Saha-yak?</h2>
+        <p>Your account has {roles.length} {roles.length === 1 ? 'profile' : 'profiles'}. Select one to continue.</p>
+        <div className="dashboard-session-profile-grid">
+          {roles.map(role => <button type="button" className="dashboard-session-profile-option" key={role} onClick={() => chooseWorkspace(role)}>
+            <span aria-hidden="true">{role === 'Customer' ? '🛎️' : role === 'Provider' ? '🧰' : role === 'Buyer' ? '🔎' : '🏡'}</span>
+            <strong>{role === 'Customer' ? 'Customer' : role === 'Provider' ? 'Service Provider' : role === 'Buyer' ? 'Property Buyer' : 'Property Seller'}</strong>
+            <small>{roleLabels[role].intro}</small>
+            <b>Continue →</b>
+          </button>)}
+        </div>
+      </div>
+      <div className="dashboard-quick-links"><button onClick={() => onNavigate('home')}>← Back to home</button></div>
+    </div>
+  </section>
   return <section className="new-inner-page">
     <div ref={dashboardContentRef} className={`dashboard-shell ${activeRole === 'Customer' ? 'customer-dashboard' : ''}`} onTouchStart={event => { touchStartY.current = event.touches[0]?.clientY ?? null }} onTouchEnd={event => handlePullRefreshEnd(event.changedTouches[0]?.clientY ?? 0)}>
       <div className="dashboard-heading">
         <div><span className="new-eyebrow"><i />{kn ? 'ನನ್ನ ಸಹಾಯಕ ಖಾತೆ' : 'MY SAHAYAK ACCOUNT'}</span><h1>{activeRole === 'Customer' ? (kn ? 'ನಿಮ್ಮ ಸಹಾಯಕ' : 'Your Saha-yak') : (kn ? 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Your dashboard')}</h1><p>{activeRole === 'Customer' ? (kn ? 'ನಿಮ್ಮ ಮನೆಯ ಕೆಲಸಗಳು ಮತ್ತು ಬುಕ್ಕಿಂಗ್‌ಗಳು ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ.' : 'Your home services, bookings and updates in one place.') : (kn ? 'ನಿಮ್ಮ ಸೇವೆಗಳು ಮತ್ತು ಆಸ್ತಿ ಚಟುವಟಿಕೆ ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ.' : 'Your services and property activity, all in one place.')}</p></div>
-        <div className="dashboard-profile-chip"><span>{(profile?.displayName || 'S').slice(0,1).toUpperCase()}</span><div><b>{profile?.displayName}</b><small>{profile?.phone}</small></div></div>
+        <div className="dashboard-heading-actions"><div className="dashboard-profile-chip"><span>{(profile?.displayName || 'S').slice(0,1).toUpperCase()}</span><div><b>{profile?.displayName}</b><small>{profile?.phone}</small></div></div>{roles.length > 1 && <button type="button" className="new-btn new-btn-secondary" onClick={changeWorkspace}>Change profile</button>}</div>
       </div>
 
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       {message && <div className="dashboard-success" role="status">{message}</div>}
 
-      <div className="dashboard-role-bar">
-        <label htmlFor="dashboard-role">{kn ? 'ನಿಮ್ಮ ಕಾರ್ಯಸ್ಥಳ' : 'Choose your workspace'}</label>
-        <select id="dashboard-role" value={activeRole} onChange={event => { const role = event.target.value as Role; setActiveRole(role); localStorage.setItem('sahayak-active-role', role) }}>
-          {roles.map(role => <option key={role} value={role}>{role}</option>)}
-        </select>
-        <small>{roles.length > 1 ? 'Your account supports multiple roles. Switch workspace any time.' : 'Your workspace is based on the role saved to your account.'}</small>
-      </div>
       {activeRole === 'Customer' ? <section className="customer-hero">
         <div className="customer-hero-copy">
           <span className="customer-hero-kicker"><i /> YOUR HOME, IN GOOD HANDS</span>
