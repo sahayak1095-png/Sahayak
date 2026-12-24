@@ -9,7 +9,7 @@ type RoleKey = 'customer' | 'technician' | 'buyer' | 'owner' | 'agent'
 const copy = {
   en: {
     eyebrow: 'ONE ACCOUNT. MORE WAYS TO GET THINGS DONE.',
-    title: 'Welcome to Sahayak',
+    title: 'Welcome to Saha-yak',
     intro: 'Create one account and choose the services you want to use. You can select one module or both.',
     phoneTitle: 'Start with your mobile number',
     phoneSub: 'We will use this number for account verification and updates.',
@@ -326,8 +326,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
             </div>
             {loginMode === 'admin' ? (
               <form className="account-step" onSubmit={submitAdminLogin}>
-                <span className="account-step-icon">🔐</span>
-                <h2>Administrator sign in</h2>
+                <h2 className="account-step-heading-with-icon"><span className="account-step-heading-icon" aria-hidden="true">🔐</span><span>Administrator sign in</span></h2>
                 <p>Use your authorised admin credentials to open the management dashboard.</p>
                 <label className="account-label" htmlFor="admin-username">Username</label>
                 <input className="account-input" id="admin-username" name="username" autoComplete="username" required value={adminUsername} onChange={event => setAdminUsername(event.target.value)} placeholder="Admin username" />
@@ -347,8 +346,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
 
             {step === 0 && (
               <div className="account-step">
-                <span className="account-step-icon">📱</span>
-                <h2>{t.phoneTitle}</h2>
+                <h2 className="account-step-heading-with-icon"><span className="account-step-heading-icon" aria-hidden="true">👤</span><span>{t.phoneTitle}</span></h2>
                 <p>{t.phoneSub}</p>
                 <label className="account-label" htmlFor="account-phone">{t.phoneLabel}</label>
                 <div className="account-phone-field">
