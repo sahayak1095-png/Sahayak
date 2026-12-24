@@ -29,6 +29,7 @@ export default function AdminPropertyManagementPage() {
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<number | null>(null)
+  const [visitDrafts, setVisitDrafts] = useState<Record<number, { meetupLocation: string; meetupMapUrl: string; pickupInstructions: string; meetupDate: string; meetupTime: string }>>({})
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [showAddProperty, setShowAddProperty] = useState(false)
@@ -212,6 +213,23 @@ export default function AdminPropertyManagementPage() {
     finally { setBusyId(null) }
   }
 
+  const saveVisitCoordination = async (item: AdminPropertyVisit) => {
+    const draft = visitDrafts[item.id] || {
+      meetupLocation: item.meetupLocation || '', meetupMapUrl: item.meetupMapUrl || '',
+      pickupInstructions: item.pickupInstructions || '',
+      meetupDate: item.meetupDate ? item.meetupDate.slice(0, 10) : item.preferredDate?.slice(0, 10) || '',
+      meetupTime: item.meetupTime || item.preferredTime || ''
+    }
+    setBusyId(item.id); setError(''); setNotice('')
+    try {
+      const saved = await dashboardAPI.updateAdminPropertyVisitCoordination(item.id, draft)
+      setVisits(current => current.map(x => x.id === item.id ? { ...x, ...saved } : x))
+      setVisitDrafts(current => { const next = { ...current }; delete next[item.id]; return next })
+      setNotice(`Meetup and pickup details saved for ${item.propertyReference}.`)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to save meetup details.') }
+    finally { setBusyId(null) }
+  }
+
   const updateVisit = async (item: AdminPropertyVisit, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
     setBusyId(item.id); setError(''); setNotice('')
     try {
@@ -335,8 +353,22 @@ export default function AdminPropertyManagementPage() {
     </> : tab === 'visits' ? <>
       <div className="dashboard-panel-heading"><div><h3>Property visit requests</h3><p>Coordinate requested visits with property owners and customers.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading visit requests…</p> : visits.length ? <div className="dashboard-list">{visits.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
-        <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>Preferred: {new Date(item.preferredDate).toLocaleDateString('en-IN')} · {item.preferredTime}</small><small>Requested {new Date(item.createdAt).toLocaleString('en-IN')}</small><small>Payment: <b>{item.paymentStatus || 'Payment Pending'}</b></small></div>
-        <div className="admin-account-controls"><select aria-label={`Visit status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateVisit(item, e.target.value as 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled')}>{['Requested', 'Confirmed', 'Completed', 'Cancelled'].map(x => <option key={x} disabled={(x === 'Confirmed' || x === 'Completed') && item.paymentStatus !== 'Payment Approved'}>{x}</option>)}</select><button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id || item.status === 'Confirmed' || item.status === 'Completed'} onClick={() => void removeVisit(item)}>Delete</button></div>
+        <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>Preferred: {new Date(item.preferredDate).toLocaleDateString('en-IN')} · {item.preferredTime}</small><small>Requested {new Date(item.createdAt).toLocaleString('en-IN')}</small><small>Payment: <b>{item.paymentStatus || 'Payment Pending'}</b></small>
+          {item.paymentStatus === 'Payment Approved' && (() => {
+            const draft = visitDrafts[item.id] || { meetupLocation: item.meetupLocation || '', meetupMapUrl: item.meetupMapUrl || '', pickupInstructions: item.pickupInstructions || '', meetupDate: item.meetupDate ? item.meetupDate.slice(0, 10) : item.preferredDate?.slice(0, 10) || '', meetupTime: item.meetupTime || item.preferredTime || '' }
+            const change = (key: keyof typeof draft, value: string) => setVisitDrafts(current => ({ ...current, [item.id]: { ...draft, [key]: value } }))
+            return <div className="admin-visit-coordination">
+              <b>Customer meetup & pickup details</b>
+              <label>Nearby meetup location<input value={draft.meetupLocation} onChange={e => change('meetupLocation', e.target.value)} placeholder="e.g. Main road bus stop, near…" /></label>
+              <label>Google Maps link (optional)<input type="url" value={draft.meetupMapUrl} onChange={e => change('meetupMapUrl', e.target.value)} placeholder="https://maps.google.com/…" /></label>
+              <label>Pickup instructions<input value={draft.pickupInstructions} onChange={e => change('pickupInstructions', e.target.value)} placeholder="Who will meet them and how to identify the pickup point" /></label>
+              <div className="property-area-inputs"><label>Confirmed date<input type="date" value={draft.meetupDate} onChange={e => change('meetupDate', e.target.value)} /></label><label>Confirmed time<input value={draft.meetupTime} onChange={e => change('meetupTime', e.target.value)} placeholder="e.g. 10:30 AM" /></label></div>
+              <button type="button" className="new-btn new-btn-primary" disabled={busyId === item.id || !draft.meetupLocation.trim() || !draft.pickupInstructions.trim() || !draft.meetupDate || !draft.meetupTime.trim()} onClick={() => void saveVisitCoordination(item)}>{busyId === item.id ? 'Saving…' : 'Save meetup details'}</button>
+              {item.meetupLocation && <small>Saved: {item.meetupLocation} · {item.meetupDate ? new Date(item.meetupDate).toLocaleDateString('en-IN') : ''} · {item.meetupTime}</small>}
+            </div>
+          })()}
+        </div>
+        <div className="admin-account-controls"><select aria-label={`Visit status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateVisit(item, e.target.value as 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled')}>{['Requested', 'Confirmed', 'Completed', 'Cancelled'].map(x => <option key={x} disabled={(x === 'Confirmed' || x === 'Completed') && (item.paymentStatus !== 'Payment Approved' || !item.meetupLocation || !item.pickupInstructions || !item.meetupDate || !item.meetupTime)}>{x}</option>)}</select><button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id || item.status === 'Confirmed' || item.status === 'Completed'} onClick={() => void removeVisit(item)}>Delete</button></div>
       </article>)}</div> : <div className="dashboard-empty"><b>No property visits requested yet</b><p>Visit requests will appear here.</p></div>}
     </> : tab === 'payments' ? <>
       <div className="dashboard-panel-heading"><div><h3>Property payments</h3><p>Verify ₹49 property unlocks and separate ₹499 property visit payments. Access is granted only after approval.</p></div></div>
