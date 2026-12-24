@@ -268,7 +268,7 @@ export default function AdminPropertyManagementPage() {
         </div>
         <div className="admin-account-controls">
           <button type="button" className="new-btn new-btn-primary" disabled={busyId === item.id || item.status === 'Approved'} onClick={() => void reviewPayment(item, 'Approved')}>Approve</button>
-          <button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id || item.status === 'Rejected'} onClick={() => void reviewPayment(item, 'Rejected')}>Reject</button>
+          <button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id || item.status === 'Rejected' || item.status === 'Approved'} onClick={() => void reviewPayment(item, 'Rejected')}>Reject</button>
         </div>
       </article>)}</div> : <div className="dashboard-empty"><b>No property payments submitted yet</b><p>Customer unlock and visit payment proofs will appear here.</p></div>}
     </> : <>
