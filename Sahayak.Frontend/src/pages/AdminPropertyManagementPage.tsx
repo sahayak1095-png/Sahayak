@@ -224,7 +224,7 @@ export default function AdminPropertyManagementPage() {
             {propertyVideos(item.videosJson).length > 0 && <div className="admin-property-review-videos" aria-label="Submitted property videos">{propertyVideos(item.videosJson).map((video, index) => <video key={video.url} src={video.url} poster={video.thumbnailUrl} controls preload="metadata" playsInline aria-label={`${item.title} video ${index + 1}`} />)}</div>}
             {item.description?.trim() && <small className="admin-property-review-description">{item.description}</small>}
             <small>{item.referenceId} · Owner: {item.ownerName} {item.ownerPhone ? `· ${item.ownerPhone}` : ''}</small>
-            <small>₹{Number(item.price).toLocaleString('en-IN')}{item.landArea ? ` · ${formatPropertyArea(item.landArea, item.landAreaUnit)}` : ''}</small>
+            <small>₹{Number(item.price).toLocaleString('en-IN')}{item.landArea ? ` · ${formatPropertyArea(Number(item.landArea), item.landAreaUnit)}` : ''}</small>
           </div></div>
           <div className="admin-account-controls"><span className={`dashboard-status ${item.status.toLowerCase()}`}>{item.status === 'NeedsChanges' ? 'Needs changes' : item.status}</span>
             <div className="admin-account-actions">
