@@ -894,6 +894,7 @@ export interface DashboardPropertyUnlock {
   status: string;
   propertyType?: string | null;
   listingType?: string | null;
+  listedByType?: string | null;
   price?: number | null;
   landArea?: number | null;
   landAreaUnit?: string | null;
