@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { marketplaceAPI, formatPropertyArea, type PropertyListing } from '../services/api'
+import { marketplaceAPI, formatPropertyArea, type PropertyListing, type PropertyPaymentSettings } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import PropertyListingForm from '../components/PropertyListingForm'
@@ -52,7 +52,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [reloadKey, setReloadKey] = useState(0)
   const [loadError, setLoadError] = useState('')
   const [selectedListing, setSelectedListing] = useState<PropertyListing | null>(null)
-  const [interestMode, setInterestMode] = useState<'enquiry' | 'visit'>('enquiry')
+  const [interestMode, setInterestMode] = useState<'enquiry' | 'visit' | 'unlock'>('enquiry')
   const [interestName, setInterestName] = useState(getCurrentFirebaseUser()?.displayName || '')
   const [interestPhone, setInterestPhone] = useState(getCurrentFirebaseUser()?.phoneNumber?.replace(/\D/g, '').slice(-10) || '')
   const [interestMessage, setInterestMessage] = useState('')
@@ -60,11 +60,20 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [visitTime, setVisitTime] = useState('')
   const [interestBusy, setInterestBusy] = useState(false)
   const [interestNotice, setInterestNotice] = useState('')
+  const [paymentSettings, setPaymentSettings] = useState<PropertyPaymentSettings | null>(null)
+  const [interestPaymentReference, setInterestPaymentReference] = useState('')
+  const [interestPaymentScreenshot, setInterestPaymentScreenshot] = useState<File | null>(null)
   const [favorites, setFavorites] = useState<number[]>(() => { try { const saved: unknown = JSON.parse(localStorage.getItem('sahayak-favorite-properties') || '[]'); return Array.isArray(saved) ? saved.filter((id): id is number => typeof id === 'number') : [] } catch { return [] } })
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [galleryIndex, setGalleryIndex] = useState<Record<number, number>>({})
   const [playingVideo, setPlayingVideo] = useState<PropertyVideoItem | null>(null)
   const [failedImageUrls, setFailedImageUrls] = useState<string[]>([])
+  useEffect(() => {
+    if (!selectedListing || interestMode === 'enquiry') { setPaymentSettings(null); return }
+    let active = true
+    marketplaceAPI.getPropertyPaymentSettings().then(value => { if (active) setPaymentSettings(value) }).catch(() => { if (active) setPaymentSettings(null) })
+    return () => { active = false }
+  }, [selectedListing, interestMode])
   const visibleListings = favoritesOnly ? listings.filter(item => favorites.includes(item.id)) : listings
   const toggleFavorite = (id: number) => setFavorites(current => { const next = current.includes(id) ? current.filter(value => value !== id) : [...current, id]; localStorage.setItem('sahayak-favorite-properties', JSON.stringify(next)); showToast(current.includes(id) ? 'Removed from saved properties' : 'Property saved to your favourites', 'success'); return next })
 
@@ -162,30 +171,29 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
             const videos = listingVideos(item.videosJson)
             const activePhoto = photos.length ? (galleryIndex[item.id] || 0) % photos.length : 0
             return <article className="property-type-card property-listing-card" key={item.id}>
-              <div className="property-gallery">
-                {photos.length > 0 ? <><MediaImage src={photos[activePhoto]} alt={item.title} fallbackLabel="Property photo unavailable" onError={() => setFailedImageUrls(current => current.includes(photos[activePhoto]) ? current : [...current, photos[activePhoto]])} />{photos.length > 1 && <div className="property-gallery-controls"><button type="button" aria-label="Previous photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + photos.length - 1) % photos.length }))}>‹</button><span>{activePhoto + 1}/{photos.length}</span><button type="button" aria-label="Next photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + 1) % photos.length }))}>›</button></div>}</> : <div className="property-gallery-placeholder" aria-label="Property image unavailable"><VisualIcon name="home" size={34} /><span>Property photo unavailable</span></div>}
+              <div className={`property-gallery ${!item.isUnlocked ? 'property-gallery-locked' : ''}`}>
+                {item.isUnlocked && photos.length > 0 ? <><MediaImage src={photos[activePhoto]} alt={item.title} fallbackLabel="Property photo unavailable" onError={() => setFailedImageUrls(current => current.includes(photos[activePhoto]) ? current : [...current, photos[activePhoto]])} />{photos.length > 1 && <div className="property-gallery-controls"><button type="button" aria-label="Previous photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + photos.length - 1) % photos.length }))}>‹</button><span>{activePhoto + 1}/{photos.length}</span><button type="button" aria-label="Next photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + 1) % photos.length }))}>›</button></div>}</> : !item.isUnlocked ? <div className="property-gallery-placeholder property-locked-preview"><VisualIcon name="lock" size={34} /><b>Property photos are locked</b><span>Unlock for ₹49 to view photos and videos</span></div> : <div className="property-gallery-placeholder" aria-label="Property image unavailable"><VisualIcon name="home" size={34} /><span>Property photo unavailable</span></div>}
                 <button type="button" className={`property-favourite-button ${favorites.includes(item.id) ? 'saved' : ''}`} aria-label={favorites.includes(item.id) ? 'Remove saved property' : 'Save property'} onClick={() => toggleFavorite(item.id)}>{favorites.includes(item.id) ? '♥' : '♡'}</button>
               </div>
-              {videos.length > 0 && <div className="property-video-gallery" aria-label={item.title + ' property videos'}>
+              {item.isUnlocked && videos.length > 0 && <div className="property-video-gallery" aria-label={item.title + ' property videos'}>
                 {videos.map((video, index) => <button type="button" className="property-video-thumbnail" key={video.url} onClick={() => setPlayingVideo(video)} aria-label={`Play property video ${index + 1}`}>
                   <img src={video.thumbnailUrl} alt={`Property video thumbnail ${index + 1}`} loading="lazy" />
                   <span aria-hidden="true">▶</span><small>Video {index + 1}</small>
                 </button>)}
               </div>}
-              {photos.length > 1 && <div className="property-gallery-thumbnails" aria-label={item.title + ' photo thumbnails'}>{photos.slice(0, 5).map((photo, index) => <button type="button" key={photo + index} className={index === activePhoto ? 'active' : ''} aria-label={'Show property photo ' + (index + 1)} aria-pressed={index === activePhoto} onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: index }))}><MediaImage src={photo} alt="" fallbackLabel="Photo unavailable" /></button>)}{photos.length > 5 && <span>+{photos.length - 5}</span>}</div>}
+              {item.isUnlocked && photos.length > 1 && <div className="property-gallery-thumbnails" aria-label={item.title + ' photo thumbnails'}>{photos.slice(0, 5).map((photo, index) => <button type="button" key={photo + index} className={index === activePhoto ? 'active' : ''} aria-label={'Show property photo ' + (index + 1)} aria-pressed={index === activePhoto} onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: index }))}><MediaImage src={photo} alt="" fallbackLabel="Photo unavailable" /></button>)}{photos.length > 5 && <span>+{photos.length - 5}</span>}</div>}
               <b>{item.title}</b>
               <div className="property-key-facts" aria-label="Property details">
                 <span><VisualIcon name={/land|farm|agri/i.test(item.propertyType) ? 'land' : /plot|commercial/i.test(item.propertyType) ? 'building' : 'home'} size={13} /><b>{item.propertyType}</b></span>
                 <span><VisualIcon name="pin" size={13} /><b>{[item.locality, item.city].filter(Boolean).join(', ') || 'Location not specified'}</b></span>
-                {item.landArea ? <span><VisualIcon name="land" size={13} /><b>{formatPropertyArea(item.landArea, item.landAreaUnit)}</b></span> : null}
+                {item.isUnlocked && item.landArea ? <span><VisualIcon name="land" size={13} /><b>{formatPropertyArea(item.landArea, item.landAreaUnit)}</b></span> : null}
               </div>
-              <strong className="property-listing-price"><span aria-hidden="true">₹</span>{Number(item.price).toLocaleString('en-IN')}</strong>
+              {item.isUnlocked && item.price != null ? <strong className="property-listing-price"><span aria-hidden="true">₹</span>{Number(item.price).toLocaleString('en-IN')}</strong> : <strong className="property-listing-price property-price-locked">Price available after unlock</strong>}
               <div className="property-card-meta"><span>{item.listingType === 'Rent' ? 'For rent / lease' : 'For sale'}</span><small>Ref: {item.referenceId}</small></div>
-              <ul className="property-card-description">{(item.description?.trim() || 'The seller has not added a detailed description yet.').split(/\r?\n|[•·▪]\s*|\s*[;|]\s*|(?<=[.!?])\s+|(?<=\b(?:km|m))\s+(?=[A-Z])/i).map(value => value.trim()).filter(Boolean).slice(0, 4).map((detail, index) => <li key={index}>{detail}</li>)}</ul>
-              <details className="property-card-details"><summary>Read full description</summary><p>{item.description?.trim() || 'The seller has not added a detailed description yet.'}</p></details>
+              {item.isUnlocked ? <><ul className="property-card-description">{(item.description?.trim() || 'The seller has not added a detailed description yet.').split(/\r?\n|[•·▪]\s*|\s*[;|]\s*|(?<=[.!?])\s+|(?<=\b(?:km|m))\s+(?=[A-Z])/i).map(value => value.trim()).filter(Boolean).slice(0, 4).map((detail, index) => <li key={index}>{detail}</li>)}</ul><details className="property-card-details"><summary>Read full description</summary><p>{item.description?.trim() || 'The seller has not added a detailed description yet.'}</p></details></> : <div className="property-locked-details"><VisualIcon name="lock" size={15} /> Full description, exact price and media are available after Admin-approved unlock.</div>}
               <div className="property-card-actions">
-                <button type="button" className="new-btn new-btn-primary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('enquiry'); setInterestNotice('') }}>Send query</button>
-                <button type="button" className="new-btn new-btn-secondary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('visit'); setInterestNotice('') }}>Book visit</button>
+                <button type="button" className="new-btn new-btn-secondary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('enquiry'); setInterestNotice(''); setInterestPaymentReference(''); setInterestPaymentScreenshot(null) }}>Free enquiry</button>
+                {!item.isUnlocked ? <button type="button" className="new-btn new-btn-primary" disabled={item.unlockStatus === 'Pending'} onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('unlock'); setInterestNotice(''); setInterestPaymentReference(''); setInterestPaymentScreenshot(null) }}>{item.unlockStatus === 'Pending' ? 'Unlock under review' : 'Unlock details · ₹49'}</button> : <button type="button" className="new-btn new-btn-primary" onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('visit'); setInterestNotice(''); setInterestPaymentReference(''); setInterestPaymentScreenshot(null) }}>Book visit · ₹499</button>}
               </div>
             </article>
           })}
@@ -199,36 +207,58 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           if (!account.roles.includes('Buyer')) {
             await marketplaceAPI.saveUser({ phone: account.phone, displayName: account.displayName, preferredLanguage: account.preferredLanguage, roles: ['Buyer'] })
           }
-          if (!interestName.trim() || !/^\d{10}$/.test(interestPhone) || (interestMode === 'visit' && (!visitDate || !visitTime))) {
-            setInterestNotice('Please enter your name, valid mobile number and the visit date/time if requesting a visit.')
+          if (!interestName.trim() || !/^\d{10}$/.test(interestPhone) ||
+            (interestMode === 'visit' && (!visitDate || !visitTime)) ||
+            (interestMode !== 'enquiry' && (!interestPaymentReference.trim() || !interestPaymentScreenshot))) {
+            setInterestNotice(interestMode === 'enquiry'
+              ? 'Please enter your name and valid mobile number.'
+              : 'Please enter your name, valid mobile number, UPI transaction reference and payment screenshot.')
             return
           }
           setInterestBusy(true); setInterestNotice('')
           try {
             if (interestMode === 'enquiry') {
               await marketplaceAPI.createEnquiry(selectedListing.id, { firebaseUid: user.uid, name: interestName.trim(), phone: interestPhone, message: interestMessage })
+              showToast('Property enquiry sent successfully', 'success')
+              setSelectedListing(null)
+              onNavigate('dashboard')
             } else {
-              await marketplaceAPI.requestVisit(selectedListing.id, { firebaseUid: user.uid, name: interestName.trim(), phone: interestPhone, preferredDate: visitDate, preferredTime: visitTime })
+              const paymentScreenshotUrl = await marketplaceAPI.uploadPropertyPaymentScreenshot(interestPaymentScreenshot!)
+              if (interestMode === 'unlock') {
+                await marketplaceAPI.submitPropertyUnlock(selectedListing.id, { name: interestName.trim(), phone: interestPhone, upiTransactionReference: interestPaymentReference.trim(), paymentScreenshotUrl })
+                showToast('₹49 unlock payment submitted for Admin approval', 'success')
+                setSelectedListing(null)
+                setReloadKey(value => value + 1)
+              } else {
+                await marketplaceAPI.requestVisit(selectedListing.id, { firebaseUid: user.uid, name: interestName.trim(), phone: interestPhone, preferredDate: visitDate, preferredTime: visitTime, upiTransactionReference: interestPaymentReference.trim(), paymentScreenshotUrl })
+                showToast('₹499 visit payment submitted for Admin verification', 'success')
+                setSelectedListing(null)
+                onNavigate('dashboard')
+              }
             }
-            setInterestNotice(interestMode === 'enquiry' ? 'Your enquiry has been sent. You can track it from your dashboard.' : 'Your visit request has been sent. You can track it from your dashboard.')
-            showToast(interestMode === 'enquiry' ? 'Property enquiry sent successfully' : 'Property visit request sent successfully', 'success')
-            setSelectedListing(null)
-            onNavigate('dashboard')
           } catch (cause) {
             setInterestNotice(cause instanceof Error ? cause.message : 'Unable to submit your request. Please try again.')
           } finally { setInterestBusy(false) }
         }}>
-          <div className="dashboard-panel-heading"><div><h3>{interestMode === 'enquiry' ? 'Enquire about this property' : 'Request a property visit'}</h3><p>{selectedListing.title} · {selectedListing.referenceId}</p></div><button type="button" className="new-btn new-btn-secondary" onClick={() => setSelectedListing(null)}>Close</button></div>
+          <div className="dashboard-panel-heading"><div><h3>{interestMode === 'enquiry' ? 'Enquire about this property' : interestMode === 'unlock' ? 'Unlock full property details' : 'Book a property visit'}</h3><p>{selectedListing.title} · {selectedListing.referenceId}{interestMode === 'unlock' ? ' · ₹49 one-time unlock' : interestMode === 'visit' ? ' · Separate ₹499 visit fee' : ' · Free enquiry'}</p></div><button type="button" className="new-btn new-btn-secondary" onClick={() => setSelectedListing(null)}>Close</button></div>
           <div className="request-fields-grid">
             <label className="request-field"><span>Your name</span><input value={interestName} onChange={e => setInterestName(e.target.value)} required /></label>
             <label className="request-field"><span>Mobile number</span><input inputMode="numeric" maxLength={10} value={interestPhone} onChange={e => setInterestPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} required /></label>
             {interestMode === 'enquiry' ? <label className="request-field request-field-wide"><span>Message (optional)</span><textarea rows={3} value={interestMessage} onChange={e => setInterestMessage(e.target.value)} placeholder="I would like to know more about this property." /></label> : <>
-              <label className="request-field"><span>Preferred date</span><input type="date" min={new Date().toISOString().slice(0, 10)} value={visitDate} onChange={e => setVisitDate(e.target.value)} required /></label>
-              <label className="request-field"><span>Preferred time</span><select value={visitTime} onChange={e => setVisitTime(e.target.value)} required><option value="">Select a time</option>{['Morning','Afternoon','Evening'].map(x => <option key={x}>{x}</option>)}</select></label>
+              {interestMode === 'visit' && <><label className="request-field"><span>Preferred date</span><input type="date" min={new Date().toISOString().slice(0, 10)} value={visitDate} onChange={e => setVisitDate(e.target.value)} required /></label><label className="request-field"><span>Preferred time</span><select value={visitTime} onChange={e => setVisitTime(e.target.value)} required><option value="">Select a time</option>{['Morning','Afternoon','Evening'].map(x => <option key={x}>{x}</option>)}</select></label></>}
+              <div className="request-field request-field-wide property-payment-instructions">
+                <b>Pay ₹{interestMode === 'unlock' ? '49' : '499'} by UPI</b>
+                <p>{interestMode === 'unlock' ? 'One-time payment for permanent access to this property’s full details, photos and videos.' : 'This ₹499 visit fee is separate from the ₹49 property unlock fee.'} Admin will verify the payment before the next step is confirmed.</p>
+                {paymentSettings?.qrImageUrl && <img className="property-payment-qr" src={paymentSettings.qrImageUrl} alt="Property payment UPI QR code" />}
+                {paymentSettings?.upiId && <p><b>UPI ID:</b> {paymentSettings.upiId}{paymentSettings.payeeName ? ` · ${paymentSettings.payeeName}` : ''}</p>}
+                {!paymentSettings?.upiId && !paymentSettings?.qrImageUrl && <p className="dashboard-alert">Payment QR is not configured yet. Please contact the Saha-yak team before paying.</p>}
+                <label className="request-field"><span>UPI transaction reference</span><input value={interestPaymentReference} onChange={e => setInterestPaymentReference(e.target.value)} maxLength={100} required /></label>
+                <label className="request-field"><span>Payment screenshot (JPG/PNG/WebP, up to 5 MB)</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setInterestPaymentScreenshot(e.target.files?.[0] || null)} required /></label>
+              </div>
             </>}
           </div>
           {interestNotice && <div className="dashboard-alert" role="alert">{interestNotice}</div>}
-          <button type="submit" className="new-btn new-btn-primary" disabled={interestBusy}>{interestBusy ? 'Submitting…' : interestMode === 'enquiry' ? 'Send enquiry' : 'Request visit'}</button>
+          <button type="submit" className="new-btn new-btn-primary" disabled={interestBusy}>{interestBusy ? 'Submitting…' : interestMode === 'enquiry' ? 'Send free enquiry' : interestMode === 'unlock' ? 'Submit ₹49 for approval' : 'Submit ₹499 visit payment'}</button>
         </form>}
         {!loading && !loadError && listings.length === 0 && <div className="property-empty property-no-category-results">
           <span className="property-empty-icon"><VisualIcon name="home" size={32} /></span>
