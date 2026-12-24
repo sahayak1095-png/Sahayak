@@ -204,24 +204,25 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           event.preventDefault()
           const user = getCurrentFirebaseUser()
           if (!user) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return }
-          const account = await marketplaceAPI.getMyProfile()
-          if (!account.roles.includes('Buyer')) {
-            await marketplaceAPI.saveUser({ phone: account.phone, displayName: account.displayName, preferredLanguage: account.preferredLanguage, roles: ['Buyer'] })
-          }
           if (!interestName.trim() || !/^\d{10}$/.test(interestPhone) ||
             (interestMode === 'visit' && (!visitDate || !visitTime)) ||
             !interestPaymentReference.trim() || !interestPaymentScreenshot) {
             setInterestNotice('Please enter your name, valid mobile number, UPI transaction reference and payment screenshot.')
             return
           }
-          setInterestBusy(true); setInterestNotice('')
+          setInterestBusy(true)
+          setInterestNotice('')
           try {
-            const paymentScreenshotUrl = await marketplaceAPI.uploadPropertyPaymentScreenshot(interestPaymentScreenshot!)
+            const account = await marketplaceAPI.getMyProfile()
+            if (!account.roles.includes('Buyer')) {
+              await marketplaceAPI.saveUser({ phone: account.phone, displayName: account.displayName, preferredLanguage: account.preferredLanguage, roles: ['Buyer'] })
+            }
+            const paymentScreenshotUrl = await marketplaceAPI.uploadPropertyPaymentScreenshot(interestPaymentScreenshot)
             if (interestMode === 'unlock') {
-                await marketplaceAPI.submitPropertyUnlock(selectedListing.id, { name: interestName.trim(), phone: interestPhone, upiTransactionReference: interestPaymentReference.trim(), paymentScreenshotUrl })
-                showToast('₹49 unlock payment submitted for Admin approval', 'success')
-                setSelectedListing(null)
-                setReloadKey(value => value + 1)
+              await marketplaceAPI.submitPropertyUnlock(selectedListing.id, { name: interestName.trim(), phone: interestPhone, upiTransactionReference: interestPaymentReference.trim(), paymentScreenshotUrl })
+              showToast('₹49 unlock payment submitted for Admin approval', 'success')
+              setSelectedListing(null)
+              setReloadKey(value => value + 1)
             } else {
               await marketplaceAPI.requestVisit(selectedListing.id, { firebaseUid: user.uid, name: interestName.trim(), phone: interestPhone, preferredDate: visitDate, preferredTime: visitTime, upiTransactionReference: interestPaymentReference.trim(), paymentScreenshotUrl })
               showToast('₹499 visit payment submitted for Admin verification', 'success')
@@ -229,8 +230,12 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               onNavigate('dashboard')
             }
           } catch (cause) {
-            setInterestNotice(cause instanceof Error ? cause.message : 'Unable to submit your request. Please try again.')
-          } finally { setInterestBusy(false) }
+            setInterestNotice(cause instanceof TypeError && /fetch/i.test(cause.message)
+              ? 'Could not connect to Saha-yak. Please check your internet connection and try again. Your request has not been confirmed.'
+              : cause instanceof Error ? cause.message : 'Unable to submit your request. Please try again.')
+          } finally {
+            setInterestBusy(false)
+          }
         }}>
           <div className="dashboard-panel-heading"><div><h3 id="property-interest-title">{interestMode === 'unlock' ? 'Unlock full property details' : 'Book a property visit'}</h3><p>{selectedListing.title} · {selectedListing.referenceId}{interestMode === 'unlock' ? ' · ₹49 one-time unlock' : ' · Separate ₹499 visit fee'}</p></div><button type="button" className="new-btn new-btn-secondary" disabled={interestBusy} onClick={() => setSelectedListing(null)}>Close</button></div>
           <div className="request-fields-grid">
