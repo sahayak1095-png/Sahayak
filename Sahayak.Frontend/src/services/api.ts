@@ -874,6 +874,9 @@ export interface AdminPropertyListing {
   landAreaUnit?: string | null;
   city: string;
   locality: string;
+  address?: string;
+  pinCode?: string;
+  contactPhone?: string;
   status: string;
   createdAt: string;
   imagesJson: string;
