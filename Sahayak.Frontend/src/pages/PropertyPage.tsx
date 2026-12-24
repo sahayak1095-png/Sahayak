@@ -10,6 +10,15 @@ import { showToast } from '../services/uiFeedback'
 
 interface PropertyPageProps { onNavigate: (page: string) => void; selectedLocation: string }
 
+interface PropertyVideoItem { url: string; thumbnailUrl: string }
+
+function listingVideos(value?: string): PropertyVideoItem[] {
+  try {
+    const parsed: unknown = JSON.parse(value || '[]')
+    return Array.isArray(parsed) ? parsed.filter((item): item is PropertyVideoItem => !!item && typeof item === 'object' && typeof (item as PropertyVideoItem).url === 'string' && typeof (item as PropertyVideoItem).thumbnailUrl === 'string' && /^https:\/\//i.test((item as PropertyVideoItem).url) && /^https:\/\//i.test((item as PropertyVideoItem).thumbnailUrl)).slice(0, 4) : []
+  } catch { return [] }
+}
+
 function listingImages(value: string): string[] {
   try { const parsed = JSON.parse(value || '[]'); return Array.isArray(parsed) ? parsed.filter((url): url is string => typeof url === 'string' && (url.startsWith('https://') || url.startsWith('http://'))) : [] } catch { return [] }
 }
@@ -54,6 +63,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [favorites, setFavorites] = useState<number[]>(() => { try { const saved: unknown = JSON.parse(localStorage.getItem('sahayak-favorite-properties') || '[]'); return Array.isArray(saved) ? saved.filter((id): id is number => typeof id === 'number') : [] } catch { return [] } })
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [galleryIndex, setGalleryIndex] = useState<Record<number, number>>({})
+  const [playingVideo, setPlayingVideo] = useState<PropertyVideoItem | null>(null)
   const [failedImageUrls, setFailedImageUrls] = useState<string[]>([])
   const visibleListings = favoritesOnly ? listings.filter(item => favorites.includes(item.id)) : listings
   const toggleFavorite = (id: number) => setFavorites(current => { const next = current.includes(id) ? current.filter(value => value !== id) : [...current, id]; localStorage.setItem('sahayak-favorite-properties', JSON.stringify(next)); showToast(current.includes(id) ? 'Removed from saved properties' : 'Property saved to your favourites', 'success'); return next })
@@ -149,12 +159,19 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           {visibleListings.length === 0 ? <div className="property-empty"><h3>No saved properties yet</h3><p>Tap the heart on a listing to save it here.</p></div> : <div className="property-type-grid property-listings-grid">
           {visibleListings.map(item => {
             const photos = listingImages(item.imagesJson).filter(url => !failedImageUrls.includes(url))
+            const videos = listingVideos(item.videosJson)
             const activePhoto = photos.length ? (galleryIndex[item.id] || 0) % photos.length : 0
             return <article className="property-type-card property-listing-card" key={item.id}>
               <div className="property-gallery">
                 {photos.length > 0 ? <><MediaImage src={photos[activePhoto]} alt={item.title} fallbackLabel="Property photo unavailable" onError={() => setFailedImageUrls(current => current.includes(photos[activePhoto]) ? current : [...current, photos[activePhoto]])} />{photos.length > 1 && <div className="property-gallery-controls"><button type="button" aria-label="Previous photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + photos.length - 1) % photos.length }))}>‹</button><span>{activePhoto + 1}/{photos.length}</span><button type="button" aria-label="Next photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + 1) % photos.length }))}>›</button></div>}</> : <div className="property-gallery-placeholder" aria-label="Property image unavailable"><VisualIcon name="home" size={34} /><span>Property photo unavailable</span></div>}
                 <button type="button" className={`property-favourite-button ${favorites.includes(item.id) ? 'saved' : ''}`} aria-label={favorites.includes(item.id) ? 'Remove saved property' : 'Save property'} onClick={() => toggleFavorite(item.id)}>{favorites.includes(item.id) ? '♥' : '♡'}</button>
               </div>
+              {videos.length > 0 && <div className="property-video-gallery" aria-label={item.title + ' property videos'}>
+                {videos.map((video, index) => <button type="button" className="property-video-thumbnail" key={video.url} onClick={() => setPlayingVideo(video)} aria-label={`Play property video ${index + 1}`}>
+                  <img src={video.thumbnailUrl} alt={`Property video thumbnail ${index + 1}`} loading="lazy" />
+                  <span aria-hidden="true">▶</span><small>Video {index + 1}</small>
+                </button>)}
+              </div>}
               {photos.length > 1 && <div className="property-gallery-thumbnails" aria-label={item.title + ' photo thumbnails'}>{photos.slice(0, 5).map((photo, index) => <button type="button" key={photo + index} className={index === activePhoto ? 'active' : ''} aria-label={'Show property photo ' + (index + 1)} aria-pressed={index === activePhoto} onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: index }))}><MediaImage src={photo} alt="" fallbackLabel="Photo unavailable" /></button>)}{photos.length > 5 && <span>+{photos.length - 5}</span>}</div>}
               <b>{item.title}</b>
               <div className="property-key-facts" aria-label="Property details">
@@ -224,6 +241,12 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           </div>
         </div>}
       </section>
+      {playingVideo && <div className="property-video-modal" role="dialog" aria-modal="true" aria-label="Property video player" onClick={() => setPlayingVideo(null)}>
+        <div className="property-video-modal-content" onClick={event => event.stopPropagation()}>
+          <button type="button" className="property-video-modal-close" onClick={() => setPlayingVideo(null)} aria-label="Close video">×</button>
+          <video src={playingVideo.url} poster={playingVideo.thumbnailUrl} controls autoPlay playsInline />
+        </div>
+      </div>}
     </div>
   )
 }

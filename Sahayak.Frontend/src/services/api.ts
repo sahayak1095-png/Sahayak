@@ -417,6 +417,8 @@ export const adminAPI = {
 };
 
 
+export interface PropertyVideoMedia { url: string; thumbnailUrl: string }
+
 export interface PropertyListing {
   id: number;
   referenceId: string;
@@ -433,6 +435,7 @@ export interface PropertyListing {
   pinCode?: string;
   contactPhone?: string;
   imagesJson: string;
+  videosJson?: string;
   status: string;
   createdAt: string;
 }
@@ -451,6 +454,7 @@ title: string;
   pinCode?: string;
   contactPhone: string;
   imageUrls?: string[];
+  videos?: PropertyVideoMedia[];
 }
 
 export interface AdminPropertyEnquiry {
@@ -698,6 +702,66 @@ export async function uploadPropertyImage(file: File, onProgress?: (percent: num
 }
 
 
+export async function createPropertyVideoThumbnail(file: File): Promise<File> {
+  if (file.type !== 'video/mp4') throw new Error('Only MP4 videos are supported for property listings.')
+  const sourceUrl = URL.createObjectURL(file)
+  const video = document.createElement('video')
+  video.muted = true
+  video.playsInline = true
+  video.preload = 'metadata'
+  try {
+    const loaded = new Promise<void>((resolve, reject) => {
+      video.onloadeddata = () => resolve()
+      video.onerror = () => reject(new Error('This video could not be previewed. Please use a standard MP4 video.'))
+    })
+    video.src = sourceUrl
+    await loaded
+    if (video.duration > 1) {
+      const seeked = new Promise<void>((resolve, reject) => {
+        video.onseeked = () => resolve()
+        video.onerror = () => reject(new Error('Unable to extract a thumbnail from this video.'))
+      })
+      video.currentTime = Math.min(1, video.duration / 2)
+      await seeked
+    }
+    const canvas = document.createElement('canvas')
+    const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight))
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale))
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale))
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Your browser could not create a video thumbnail.')
+    context.drawImage(video, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/webp', 0.82))
+    if (!blob) throw new Error('Unable to generate the video thumbnail.')
+    return new File([blob], (file.name.replace(/\.[^.]+$/, '') || 'property-video') + '-thumbnail.webp', { type: 'image/webp' })
+  } finally {
+    video.removeAttribute('src')
+    video.load()
+    URL.revokeObjectURL(sourceUrl)
+  }
+}
+
+export async function uploadPropertyVideo(file: File, onProgress?: (percent: number) => void): Promise<string> {
+  if (file.type !== 'video/mp4' || !file.name.toLowerCase().endsWith('.mp4')) throw new Error('Only MP4 property videos are supported.')
+  if (file.size <= 0 || file.size > 100 * 1024 * 1024) throw new Error('Each property video must be 100 MB or smaller.')
+  const ticketResponse = await fetch(`${API_BASE_URL}/storage/property-video/upload-url`, {
+    method: 'POST', headers: await authHeaders(),
+    body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size })
+  })
+  if (!ticketResponse.ok) throw new Error(await ticketResponse.text() || 'Unable to prepare property video upload.')
+  const ticket = await ticketResponse.json() as { uploadUrl: string; publicUrl: string; requiredHeaders: { contentType: string } }
+  await new Promise<void>((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    request.open('PUT', ticket.uploadUrl)
+    request.setRequestHeader('Content-Type', ticket.requiredHeaders.contentType)
+    request.upload.onprogress = event => { if (event.lengthComputable) onProgress?.(Math.round(event.loaded / event.total * 100)) }
+    request.onload = () => request.status >= 200 && request.status < 300 ? resolve() : reject(new Error('Property video upload failed.'))
+    request.onerror = () => reject(new Error('Property video upload could not reach storage.'))
+    request.send(file)
+  })
+  return ticket.publicUrl
+}
+
 export interface AdminLandBuyerRequirement { id:number; referenceId:string; name:string; phone:string; whatsApp?:string; preferredLocation:string; landType:string; landArea?:string; landAreaUnit?:string; budget?:string; purpose?:string; notes?:string; status:string; createdAt:string }
 
 export interface DashboardPropertyActivity {
@@ -733,6 +797,7 @@ export interface AdminPropertyListing {
   status: string;
   createdAt: string;
   imagesJson: string;
+  videosJson?: string;
   description: string;
   ownerName: string;
   ownerPhone: string;
