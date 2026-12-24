@@ -49,6 +49,7 @@ public class PropertyListing
     [Required, MaxLength(160)] public string Title { get; set; } = string.Empty;
     [Required, MaxLength(40)] public string PropertyType { get; set; } = string.Empty;
     [Required, MaxLength(20)] public string ListingType { get; set; } = "Sale";
+    [Required, MaxLength(20)] public string ListedByType { get; set; } = "Owner";
     [MaxLength(3000)] public string Description { get; set; } = string.Empty;
     public decimal Price { get; set; }
     public decimal? LandArea { get; set; }
