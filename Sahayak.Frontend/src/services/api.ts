@@ -451,6 +451,18 @@ title: string;
   pinCode?: string;
   contactPhone: string;
   imageUrls?: string[];
+  status?: string;
+}
+
+export function formatPropertyArea(area?: number | null, unit?: string | null): string {
+  if (area == null || !Number.isFinite(Number(area)) || Number(area) <= 0) return '';
+  if (unit === 'acre-gunta') {
+    const totalGuntas = Number(area);
+    const acres = Math.floor(totalGuntas / 40);
+    const guntas = Math.round((totalGuntas - acres * 40) * 1000) / 1000;
+    return [acres ? `${acres} acre${acres === 1 ? '' : 's'}` : '', guntas ? `${guntas} gunta${guntas === 1 ? '' : 's'}` : ''].filter(Boolean).join(' ');
+  }
+  return `${area} ${unit || ''}`.trim();
 }
 
 export interface AdminPropertyEnquiry {
@@ -606,6 +618,13 @@ export const marketplaceAPI = {
     });
     if (response.status === 403) { const body = await response.json().catch(() => null); throw new Error(body?.message || 'Only active, admin-verified Sellers or Agents can submit property listings.'); }
     if (!response.ok) throw new Error('Failed to submit property listing');
+    return response.json();
+  },
+  createAdminProperty: async (data: CreatePropertyListingDTO) => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/admin/properties`, {
+      method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to create property listing.');
     return response.json();
   },
   createEnquiry: async (id: number, data: { firebaseUid: string; name: string; phone: string; message?: string }) => {
