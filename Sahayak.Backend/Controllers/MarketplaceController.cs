@@ -267,6 +267,35 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
     }
 
     [Authorize]
+    [HttpPost("admin/properties")]
+    public async Task<IActionResult> CreateAdminProperty(CreatePropertyDto dto)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        if (!IsAdmin) return Forbid();
+        if (dto.Price <= 0 || string.IsNullOrWhiteSpace(dto.ContactPhone) ||
+            string.IsNullOrWhiteSpace(dto.Title) || string.IsNullOrWhiteSpace(dto.City) ||
+            string.IsNullOrWhiteSpace(dto.Locality)) return BadRequest("Complete the required property details.");
+        if (dto.Videos is { Count: > 4 }) return BadRequest("You can add up to 4 property videos.");
+        var status = string.IsNullOrWhiteSpace(dto.Status) ? "Published" : dto.Status;
+        if (status != "Published" && status != "Pending") return BadRequest("Status must be Published or Pending.");
+        var p = new PropertyListing
+        {
+            ReferenceId = "SH-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
+            OwnerFirebaseUid = uid, Title = dto.Title, PropertyType = dto.PropertyType, ListingType = dto.ListingType,
+            Description = dto.Description ?? "", Price = dto.Price, LandArea = dto.LandArea, LandAreaUnit = dto.LandAreaUnit,
+            City = dto.City, Locality = dto.Locality, Address = dto.Address ?? "", PinCode = dto.PinCode ?? "",
+            Latitude = dto.Latitude, Longitude = dto.Longitude, ContactPhone = dto.ContactPhone,
+            ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls ?? new List<string>()),
+            VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.Videos ?? new List<PropertyVideoDto>()), Status = status
+        };
+        db.PropertyListings.Add(p);
+        AddAdminActivity("Created property listing", "PropertyListing", p.ReferenceId, $"Admin created {p.Title} ({status})");
+        await db.SaveChangesAsync();
+        return Created("/api/marketplace/properties/" + p.Id, new { p.Id, p.ReferenceId, p.Status });
+    }
+
+    [Authorize]
     [HttpPut("properties/{id:int}/moderation")]
     public async Task<IActionResult> ModerateProperty(int id, ModeratePropertyDto dto)
     {
@@ -369,6 +398,7 @@ public class CreatePropertyDto
     [Required, MaxLength(20)] public string ContactPhone { get; set; } = "";
     public List<string> ImageUrls { get; set; } = new();
     public List<PropertyVideoDto> Videos { get; set; } = new();
+    public string? Status { get; set; }
 }
 public class PropertyVideoDto
 {

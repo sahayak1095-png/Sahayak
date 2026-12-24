@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { marketplaceAPI, uploadPropertyImage, uploadPropertyVideo, createPropertyVideoThumbnail, type CreatePropertyListingDTO, type PropertyVideoMedia } from '../services/api'
+import { marketplaceAPI, uploadPropertyImage, uploadPropertyVideo, createPropertyVideoThumbnail, formatPropertyArea, type CreatePropertyListingDTO, type PropertyVideoMedia } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import { isValidIndianMobile, isValidPinCode, isPositiveNumber } from '../services/formValidation'
@@ -186,7 +186,12 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
         <label className="property-wizard-field"><span>{kn ? 'ಪಟ್ಟಿಯ ಶೀರ್ಷಿಕೆ' : 'Listing title'} *</span><input required minLength={3} maxLength={160} value={form.title} onChange={e => update('title', e.target.value)} placeholder={kn ? 'ಉದಾ. ಕುಮಟಾದಲ್ಲಿ ರಸ್ತೆ ಪಕ್ಕದ ಕೃಷಿ ಭೂಮಿ' : 'e.g. Road-facing agricultural land in Kumta'} /><small>{kn ? 'ಸ್ಪಷ್ಟವಾದ ಶೀರ್ಷಿಕೆ ಹೆಚ್ಚು ಗಮನ ಸೆಳೆಯುತ್ತದೆ.' : 'A clear title helps buyers understand the listing quickly.'}</small></label>
         <div className="property-area-inputs">
           <label className="property-wizard-field"><span>{kn ? 'ವಿಸ್ತೀರ್ಣ' : 'Property area'}</span><input type="number" min="0" step="0.001" value={form.landArea ?? ''} onChange={e => update('landArea', e.target.value ? Number(e.target.value) : undefined)} placeholder="e.g. 5" /></label>
-          <label className="property-wizard-field"><span>{kn ? 'ಅಳತೆಯ ಘಟಕ' : 'Area unit'}</span><select value={form.landAreaUnit || 'gunta'} onChange={e => update('landAreaUnit', e.target.value)}><option value="gunta">Gunta</option><option value="acre">Acre</option><option value="sqft">Sq. ft.</option><option value="sqyd">Sq. yd.</option></select></label>
+          <label className="property-wizard-field"><span>{kn ? 'ಅಳತೆಯ ಘಟಕ' : 'Area unit'}</span><select value={form.landAreaUnit || 'gunta'} onChange={e => update('landAreaUnit', e.target.value)}><option value="gunta">Gunta</option><option value="acre-gunta">Acre + Gunta</option><option value="acre">Acre</option><option value="sqft">Sq. ft.</option><option value="sqyd">Sq. yd.</option></select></label>
+        </div>
+        {form.landAreaUnit === 'acre-gunta' && <div className="property-area-inputs">
+          <label className="property-wizard-field"><span>{kn ? 'ಎಕರೆ' : 'Acres'}</span><input type="number" min="0" step="1" value={form.landArea ? Math.floor(form.landArea / 40) : ''} onChange={e => { const acres = Math.max(0, Number(e.target.value) || 0); const guntas = Math.max(0, Number(form.landArea || 0) % 40); update('landArea', acres * 40 + guntas) }} placeholder="e.g. 1" /></label>
+          <label className="property-wizard-field"><span>{kn ? 'ಗುಂಟೆ' : 'Guntas'}</span><input type="number" min="0" max="39.999" step="0.001" value={form.landArea == null ? '' : Math.round((form.landArea % 40) * 1000) / 1000 || ''} onChange={e => { const acres = Math.floor(Number(form.landArea || 0) / 40); const guntas = Math.max(0, Number(e.target.value) || 0); update('landArea', acres * 40 + guntas) }} placeholder="e.g. 4" /></label>
+          <small className="property-form-footnote">1 acre = 40 guntas. Example: 1 acre 4 guntas.</small>
         </div>
         <label className="property-wizard-field"><span>{kn ? 'ಆಸ್ತಿಯ ವಿವರಣೆ' : 'Description (optional)'}</span><textarea rows={5} maxLength={3000} value={form.description || ''} onChange={e => update('description', e.target.value)} placeholder={kn ? 'ರಸ್ತೆ ಸಂಪರ್ಕ, ನೀರು, ವಿದ್ಯುತ್, ದಾಖಲೆಗಳು ಮತ್ತು ಹತ್ತಿರದ ಸೌಲಭ್ಯಗಳ ಬಗ್ಗೆ ತಿಳಿಸಿ.' : 'Mention road access, water, electricity, documents, nearby facilities and other useful details.'} /><small>{(form.description || '').length}/3000</small></label>
         <div className="property-photo-uploader property-video-uploader">
@@ -238,7 +243,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
         <div className="property-review-card">
           <div className="property-review-price"><span>{form.listingType === 'Sale' ? (kn ? 'ಮಾರಾಟ ಬೆಲೆ' : 'ASKING PRICE') : (kn ? 'ಬಾಡಿಗೆ ಬೆಲೆ' : 'EXPECTED RENT')}</span><strong>₹{Number(form.price || 0).toLocaleString('en-IN')}</strong></div>
           <div><span>{kn ? 'ಆಸ್ತಿ' : 'PROPERTY'}</span><strong>{form.title}</strong><small>{form.propertyType} · {form.listingType === 'Sale' ? 'For sale' : 'For rent'}</small></div>
-          <div><span>{kn ? 'ವಿಸ್ತೀರ್ಣ' : 'AREA'}</span><strong>{form.landArea ? form.landArea + ' ' + (form.landAreaUnit || 'gunta') : (kn ? 'ನಮೂದಿಸಿಲ್ಲ' : 'Not specified')}</strong></div>
+          <div><span>{kn ? 'ವಿಸ್ತೀರ್ಣ' : 'AREA'}</span><strong>{form.landArea ? formatPropertyArea(form.landArea, form.landAreaUnit || 'gunta') : (kn ? 'ನಮೂದಿಸಿಲ್ಲ' : 'Not specified')}</strong></div>
           <div><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><strong>{form.locality}, {form.city}</strong><small>{form.pinCode || ''}{form.address ? ' · ' + form.address : ''}</small></div>
           <div><span>{kn ? 'ಸಂಪರ್ಕ ಸಂಖ್ಯೆ' : 'CONTACT NUMBER'}</span><strong>+91 {form.contactPhone}</strong></div>
           {form.description && <div><span>{kn ? 'ವಿವರಣೆ' : 'DESCRIPTION'}</span><small>{form.description}</small></div>}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { marketplaceAPI, type PropertyListing } from '../services/api'
+import { marketplaceAPI, formatPropertyArea, type PropertyListing } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import PropertyListingForm from '../components/PropertyListingForm'
@@ -177,7 +177,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               <div className="property-key-facts" aria-label="Property details">
                 <span><VisualIcon name={/land|farm|agri/i.test(item.propertyType) ? 'land' : /plot|commercial/i.test(item.propertyType) ? 'building' : 'home'} size={13} /><b>{item.propertyType}</b></span>
                 <span><VisualIcon name="pin" size={13} /><b>{[item.locality, item.city].filter(Boolean).join(', ') || 'Location not specified'}</b></span>
-                {item.landArea ? <span><VisualIcon name="land" size={13} /><b>{item.landArea} {item.landAreaUnit || ''}</b></span> : null}
+                {item.landArea ? <span><VisualIcon name="land" size={13} /><b>{formatPropertyArea(item.landArea, item.landAreaUnit)}</b></span> : null}
               </div>
               <strong className="property-listing-price"><span aria-hidden="true">₹</span>{Number(item.price).toLocaleString('en-IN')}</strong>
               <div className="property-card-meta"><span>{item.listingType === 'Rent' ? 'For rent / lease' : 'For sale'}</span><small>Ref: {item.referenceId}</small></div>
