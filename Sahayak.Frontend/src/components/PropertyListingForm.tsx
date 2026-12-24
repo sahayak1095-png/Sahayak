@@ -77,7 +77,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
     setUploadProgress({})
   }
   const [form, setForm] = useState<CreatePropertyListingDTO>({
-    title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0,
+    title: '', propertyType: 'Agricultural land', listingType: 'Sale', listedByType: 'Owner', price: 0,
     landAreaUnit: 'gunta', city: defaultCity, locality: '',
     contactPhone: getCurrentFirebaseUser()?.phoneNumber?.replace(/\D/g, '').slice(-10) || '',
     description: ''
@@ -173,6 +173,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
         <span className="new-eyebrow"><i />01 · {kn ? 'ಆಸ್ತಿ ಪ್ರಕಾರ ಮತ್ತು ಉದ್ದೇಶ' : 'PROPERTY TYPE & INTENT'}</span>
         <h3>{kn ? 'ನೀವು ಯಾವ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡುತ್ತಿದ್ದೀರಿ?' : 'What kind of property are you listing?'}</h3>
         <div className="property-type-choices">{propertyTypes.map(type => <button key={type.value} type="button" className={form.propertyType === type.value ? 'property-choice active' : 'property-choice'} onClick={() => update('propertyType', type.value)}><span>{type.icon}</span><strong>{kn ? type.kn : type.en}</strong><small>{form.propertyType === type.value ? (kn ? 'ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ' : 'Selected') : (kn ? 'ಆಯ್ಕೆಮಾಡಿ' : 'Choose')}</small></button>)}</div>
+        <div className="property-intent-choice"><span>{kn ? 'ನೀವು ಹೇಗೆ ಪಟ್ಟಿ ಮಾಡುತ್ತಿದ್ದೀರಿ?' : 'You are listing this property as'}</span><div><button type="button" className={form.listedByType === 'Owner' ? 'active' : ''} onClick={() => update('listedByType', 'Owner')}>Owner</button><button type="button" className={form.listedByType === 'Agent' ? 'active' : ''} onClick={() => update('listedByType', 'Agent')}>Agent</button></div></div>
         <div className="property-intent-choice"><span>{kn ? 'ನೀವು ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?' : 'What would you like to do?'}</span><div>
           <button type="button" className={form.listingType === 'Sale' ? 'active' : ''} onClick={() => update('listingType', 'Sale')}>{kn ? 'ಮಾರಾಟಕ್ಕೆ' : 'Sell'}</button>
           <button type="button" className={form.listingType === 'Rent' ? 'active' : ''} onClick={() => update('listingType', 'Rent')}>{kn ? 'ಬಾಡಿಗೆಗೆ' : 'Rent / lease'}</button>
