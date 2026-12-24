@@ -490,7 +490,9 @@ export interface AdminPropertyEnquiry {
 }
 export interface AdminPropertyVisit {
   id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
-  ownerFirebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; status: string; paymentStatus: string; createdAt: string;
+  ownerFirebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; status: string; paymentStatus: string;
+  meetupLocation?: string | null; meetupMapUrl?: string | null; pickupInstructions?: string | null; meetupDate?: string | null; meetupTime?: string | null;
+  createdAt: string;
 }
 
 export interface AdminServiceCategory {
