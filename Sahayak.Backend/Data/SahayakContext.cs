@@ -18,6 +18,7 @@ public class SahayakContext : DbContext
     public DbSet<PropertyListing> PropertyListings { get; set; }
     public DbSet<PropertyEnquiry> PropertyEnquiries { get; set; }
     public DbSet<PropertyVisit> PropertyVisits { get; set; }
+    public DbSet<PropertyPayment> PropertyPayments { get; set; }
     public DbSet<AdminActivityLog> AdminActivityLogs { get; set; }
     public DbSet<LandBuyerRequirement> LandBuyerRequirements { get; set; }
     public DbSet<AdminNotification> AdminNotifications { get; set; }
@@ -57,6 +58,13 @@ public class SahayakContext : DbContext
             .HasForeignKey(x => x.PropertyListingId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<PropertyVisit>().HasOne(x => x.PropertyListing).WithMany()
             .HasForeignKey(x => x.PropertyListingId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<PropertyPayment>().Property(x => x.Amount).HasPrecision(18, 2);
+        modelBuilder.Entity<PropertyPayment>().HasIndex(x => new { x.PropertyListingId, x.CustomerFirebaseUid, x.Purpose, x.Status });
+        modelBuilder.Entity<PropertyPayment>().HasIndex(x => x.PropertyVisitId);
+        modelBuilder.Entity<PropertyPayment>().HasOne<PropertyListing>().WithMany()
+            .HasForeignKey(x => x.PropertyListingId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<PropertyPayment>().HasOne<PropertyVisit>().WithMany()
+            .HasForeignKey(x => x.PropertyVisitId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<AdminActivityLog>().HasIndex(x => x.CreatedAt);
         modelBuilder.Entity<LandBuyerRequirement>().HasIndex(x => x.ReferenceId).IsUnique();
         modelBuilder.Entity<LandBuyerRequirement>().Property(x => x.LandType).HasColumnName("PropertyType");
