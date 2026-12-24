@@ -209,7 +209,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         if (minPrice.HasValue) q = q.Where(x => x.Price >= minPrice.Value);
         if (maxPrice.HasValue) q = q.Where(x => x.Price <= maxPrice.Value);
         return Ok(await q.OrderByDescending(x => x.CreatedAt).Take(100)
-            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.ImagesJson, Status = x.Status, x.CreatedAt })
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.ImagesJson, x.VideosJson, Status = x.Status, x.CreatedAt })
             .ToListAsync());
     }
 
@@ -229,7 +229,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
     public async Task<IActionResult> Property(int id)
     {
         var p = await db.PropertyListings.AsNoTracking().Where(x => x.Id == id && x.Status == "Published")
-            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.ImagesJson, x.CreatedAt })
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.ImagesJson, x.VideosJson, x.CreatedAt })
             .SingleOrDefaultAsync();
         return p == null ? NotFound() : Ok(p);
     }
@@ -246,6 +246,11 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         if (!canListProperty) return Forbid();
         if (owner == null || owner.SellerVerificationStatus != "Verified" || owner.SellerStatus != "Active")
             return StatusCode(StatusCodes.Status403Forbidden, new { message = "Your Seller or Agent account must be verified and active before you can submit a property listing." });
+        if (dto.Videos is { Count: > 4 }) return BadRequest("You can add up to 4 property videos.");
+        if (dto.Videos?.Any(v => string.IsNullOrWhiteSpace(v.Url) || string.IsNullOrWhiteSpace(v.ThumbnailUrl) ||
+            !Uri.TryCreate(v.Url, UriKind.Absolute, out var videoUri) || videoUri.Scheme != Uri.UriSchemeHttps ||
+            !Uri.TryCreate(v.ThumbnailUrl, UriKind.Absolute, out var thumbnailUri) || thumbnailUri.Scheme != Uri.UriSchemeHttps) == true)
+            return BadRequest("Each video must include a valid secure video URL and thumbnail URL.");
         var p = new PropertyListing
         {
             ReferenceId = "SH-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
@@ -253,7 +258,8 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             Description = dto.Description ?? "", Price = dto.Price, LandArea = dto.LandArea, LandAreaUnit = dto.LandAreaUnit,
             City = dto.City, Locality = dto.Locality, Address = dto.Address ?? "", PinCode = dto.PinCode ?? "",
             Latitude = dto.Latitude, Longitude = dto.Longitude, ContactPhone = dto.ContactPhone,
-            ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls), Status = "Pending"
+            ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls),
+            VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.Videos ?? new List<PropertyVideoDto>()), Status = "Pending"
         };
         db.PropertyListings.Add(p);
         await db.SaveChangesAsync();
@@ -362,7 +368,14 @@ public class CreatePropertyDto
     public double? Longitude { get; set; }
     [Required, MaxLength(20)] public string ContactPhone { get; set; } = "";
     public List<string> ImageUrls { get; set; } = new();
+    public List<PropertyVideoDto> Videos { get; set; } = new();
 }
+public class PropertyVideoDto
+{
+    [Required, MaxLength(1000)] public string Url { get; set; } = "";
+    [Required, MaxLength(1000)] public string ThumbnailUrl { get; set; } = "";
+}
+
 public class PropertyEnquiryDto
 {
     [Required, MaxLength(120)] public string Name { get; set; } = "";
