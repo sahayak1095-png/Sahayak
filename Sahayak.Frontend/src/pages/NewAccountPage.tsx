@@ -229,12 +229,13 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
           const roleMap: Record<string, RoleKey> = { Customer: 'customer', Provider: 'technician', Buyer: 'buyer', Seller: 'owner', Agent: 'agent' }
           const savedRoles = profile.roles.map(role => roleMap[role]).filter((role): role is RoleKey => Boolean(role))
           setName(profile.displayName || '')
-          const intendedRole = localStorage.getItem('sahayak-intended-role') as RoleKey | null
-          const validIntendedRole = intendedRole && ['customer', 'technician', 'buyer', 'owner', 'agent'].includes(intendedRole) ? intendedRole : null
-          setRoles(validIntendedRole && !savedRoles.includes(validIntendedRole) ? [...savedRoles, validIntendedRole] : savedRoles)
+          setRoles(savedRoles)
           setIsExistingAccount(true)
-          // Let existing users review their saved roles and add the role needed for this action.
-          setStep(2)
+          // Phone verification has already authenticated this existing customer.
+          // Continue to the originally requested destination instead of showing account creation again.
+          const destination = localStorage.getItem('sahayak-intended-page') || 'dashboard'
+          localStorage.removeItem('sahayak-intended-page')
+          onNavigate(destination)
         } catch (profileError) {
           if (profileError instanceof Error && profileError.message === 'PROFILE_NOT_FOUND') {
             setIsExistingAccount(false)
@@ -369,7 +370,6 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
                     {resendSeconds > 0 ? `${lang === 'kn' ? 'ಮತ್ತೆ ಕಳುಹಿಸಿ' : 'Resend code'} (${resendSeconds}s)` : (lang === 'kn' ? 'ಮತ್ತೆ ಕಳುಹಿಸಿ' : 'Resend code')}
                   </button>
                 </div>
-                <div className="account-demo-note">{t.demo}</div>
                 {isBusy && (
                   <div className="account-otp-loading" role="status" aria-live="polite">
                     <span className="account-otp-spinner" aria-hidden="true" />
@@ -423,7 +423,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
             <div className="account-actions">
               {step > 0 && step < 3 ? <button type="button" className="account-back" onClick={back}>← {t.back}</button> : <span />}
               {step < 2 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ದಯವಿಟ್ಟು ಕಾಯಿರಿ…' : 'Please wait…') : t.continue} <span>→</span></button>}
-              {step === 2 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ಉಳಿಸಲಾಗುತ್ತಿದೆ…' : 'Saving…') : t.create} <span>→</span></button>}
+              {step === 2 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ಉಳಿಸಲಾಗುತ್ತಿದೆ…' : 'Saving…') : (isExistingAccount ? (lang === 'kn' ? 'ಲಾಗಿನ್' : 'Login') : t.create)} <span>→</span></button>}
               {step === 3 && <button type="button" className="account-next" onClick={() => { const destination = localStorage.getItem('sahayak-intended-page') || 'dashboard'; localStorage.removeItem('sahayak-intended-page'); onNavigate(destination) }}>{t.continue} <span>→</span></button>}
             </div>
             {step === 3 && <button type="button" className="account-home-link" onClick={() => { const destination = localStorage.getItem('sahayak-intended-page') || 'dashboard'; localStorage.removeItem('sahayak-intended-page'); onNavigate(destination) }}>{t.home} →</button>}
