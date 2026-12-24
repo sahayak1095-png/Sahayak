@@ -63,7 +63,7 @@ function App() {
     const intendedPage = localStorage.getItem('sahayak-intended-page')
     if (!intendedPage) return
     localStorage.removeItem('sahayak-intended-page')
-    setCurrentPage(firebaseUser ? intendedPage : 'onboarding')
+    setCurrentPage(firebaseUser || adminAPI.isSignedIn() ? intendedPage : 'onboarding')
   }, [authReady, firebaseUser, currentPage])
 
   useEffect(() => {
@@ -93,7 +93,7 @@ function App() {
         localStorage.setItem('sahayak-intended-page', page)
         return
       }
-      if (!firebaseUser && !(page === 'dashboard' && adminAPI.isSignedIn())) {
+      if (!firebaseUser && !adminAPI.isSignedIn()) {
         localStorage.setItem('sahayak-intended-page', page)
         setPageHistory(history => [...history, currentPage])
         window.history.pushState({ sahayakPage: 'onboarding' }, '')
