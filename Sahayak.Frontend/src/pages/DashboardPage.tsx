@@ -303,7 +303,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         </div>
       </>}
 
-      {(activeRole === 'Seller' || activeRole === 'Agent') && <div className="dashboard-panel">
+      {activeRole === 'Seller' && <div className="dashboard-panel">
         <div className="dashboard-panel-heading"><div><h3>Your property listings</h3><p>Listings submitted from this account, including items awaiting review.</p></div><button className="new-btn new-btn-primary" onClick={() => onNavigate('property')}>Add property +</button></div>
         {properties.length === 0 ? <div className="dashboard-empty"><span>🏡</span><b>No property listings yet</b><p>Create your first listing. New submissions are sent for review before publication.</p></div> : <div className="dashboard-list">
           {properties.map(item => <article className="dashboard-list-item" key={item.id}><div><b>{item.title}</b><small>{item.propertyType} · {item.locality}, {item.city} · {item.referenceId}</small></div><div className="dashboard-list-meta"><strong>₹{Number(item.price).toLocaleString('en-IN')}</strong><span className={'dashboard-status ' + item.status.toLowerCase()}>{item.status}</span></div></article>)}
