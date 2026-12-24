@@ -5059,3 +5059,197 @@ footer {
   .dashboard-session-profile-option { min-height: 142px; padding: 15px; }
   .dashboard-heading-actions { justify-content: flex-start; }
 }
+
+
+/* Cross-page mobile layout safeguards: apply consistently to every route. */
+@media (max-width: 720px) {
+  .app,
+  .app > main,
+  .app-page-transition,
+  main,
+  .wrap,
+  .admin-shell,
+  .customer-dashboard,
+  .dashboard-session-profile-picker {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  main { overflow-wrap: anywhere; }
+  .wrap { padding-left: 14px; padding-right: 14px; }
+  .page-back-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+  }
+  .page-back-row button { min-height: 40px; }
+
+  /* Prevent long labels, references, addresses and user content from widening cards. */
+  .dashboard-panel,
+  .dashboard-card,
+  .admin-panel,
+  .admin-card,
+  .reg-card,
+  .items-panel,
+  .service-card,
+  .resort-listing-card,
+  .events-enquiry-panel,
+  .property-card,
+  .property-listing-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .dashboard-panel *,
+  .dashboard-card *,
+  .admin-panel *,
+  .admin-card *,
+  .reg-card *,
+  .service-card *,
+  .resort-listing-card *,
+  .events-enquiry-panel *,
+  .property-card *,
+  .property-listing-card * {
+    overflow-wrap: anywhere;
+  }
+
+  /* Keep multi-column forms usable on phones, including nested admin forms. */
+  .field-row,
+  .field-row.three,
+  .request-fields-grid,
+  .land-buyer-form-grid,
+  .events-enquiry-form,
+  .admin-visit-coordination .property-area-inputs {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .field-row > *,
+  .request-fields-grid > *,
+  .land-buyer-form-grid > *,
+  .events-enquiry-form > * {
+    min-width: 0;
+    width: 100%;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+  }
+  input,
+  select,
+  textarea {
+    min-width: 0;
+  }
+
+  /* Admin/dashboard summaries and action rows should wrap instead of clipping. */
+  .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-toolbar,
+  .dashboard-heading,
+  .dashboard-heading-actions,
+  .reg-top,
+  .reg-status,
+  .confirm-actions {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .filter-tabs {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .admin-search { min-width: 0; width: 100%; flex: 1 1 100%; }
+  .reg-status select { max-width: 100%; margin-left: 0; }
+  .customer-dashboard .customer-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .customer-dashboard .customer-hero-visual { display: none; }
+  .customer-dashboard .customer-shortcuts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Tables remain readable and scroll within their own region, never the whole page. */
+  table,
+  .dashboard-table,
+  .admin-table,
+  .table-responsive {
+    max-width: 100%;
+  }
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .table-responsive,
+  .dashboard-table-wrap,
+  .admin-table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Popups and media fit the visible phone viewport and respect safe areas. */
+  [role="dialog"],
+  .modal,
+  .modal-content,
+  .modal-panel,
+  .popup,
+  .popup-content {
+    box-sizing: border-box;
+    max-width: calc(100vw - 20px);
+  }
+  .property-video-modal { padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)); }
+  .property-video-modal-content { width: 100%; }
+  .property-video-modal-close { top: 8px; right: 8px; }
+  img,
+  video,
+  iframe {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .nav { padding-left: 10px; padding-right: 10px; }
+  .nav > .brand { min-width: 0; }
+  .nav .brand-name { font-size: clamp(18px, 5.5vw, 24px); }
+  .nav .brand-sub { font-size: 9px; }
+  .brand-logo,
+  .brand-mark { flex: 0 0 34px; width: 34px; height: 34px; }
+  .hero,
+  .section-head,
+  .items-panel,
+  .confirm-card,
+  .reg-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .confirm-card { padding: 28px 16px; border-radius: 18px; }
+  .timeline { gap: 4px; }
+  .tl-label { font-size: 10px; overflow-wrap: anywhere; }
+  .items-panel { padding: 14px; }
+  .admin-stats { gap: 8px; }
+  .astat { min-width: 0; padding: 11px; }
+  .astat b { font-size: 19px; }
+  .property-video-gallery,
+  .resort-listing-gallery {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .customer-dashboard .dashboard-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .customer-dashboard .dashboard-profile-chip { align-self: flex-start; }
+}
+
+@media (max-width: 380px) {
+  .wrap { padding-left: 10px; padding-right: 10px; }
+  .page-back-row { padding-left: 10px; padding-right: 10px; }
+  .admin-stats { grid-template-columns: minmax(0, 1fr); }
+  .nav .brand-sub { display: none; }
+  .confirm-actions > *,
+  .hero-actions > * { width: 100%; }
+}
