@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
-import { marketplaceAPI, type SavedAccountAddress } from '../services/api'
+import { adminAPI, marketplaceAPI, type SavedAccountAddress } from '../services/api'
 import { getCurrentFirebaseUser, signOutCurrentUser } from '../services/firebaseAuth'
 
 type AccountProfile = { displayName: string; phone: string; preferredLanguage: string; roles: string[] }
@@ -34,6 +34,14 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
     const load = async () => {
       try {
         const user = getCurrentFirebaseUser()
+        if (!user && adminAPI.isSignedIn()) {
+          if (active) setIsAdmin(true)
+          try {
+            const saved = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')
+            if (active) setAddress(saved)
+          } catch { if (active) setAddress(null) }
+          return
+        }
         if (!user) { onNavigate('onboarding'); return }
         const token = await user.getIdTokenResult(true)
         if (token.claims.admin === true) {
@@ -115,8 +123,11 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
   }
 
   const logout = async () => {
-    try { await signOutCurrentUser(); onNavigate('home') }
-    catch { setError('Unable to sign out. Please try again.') }
+    try {
+      if (adminAPI.isSignedIn() && !getCurrentFirebaseUser()) adminAPI.logout()
+      else await signOutCurrentUser()
+      onNavigate('home')
+    } catch { setError('Unable to sign out. Please try again.') }
   }
 
   if (loading) return <section className="new-inner-page"><div className="profile-shell"><p>{kn ? 'ಪ್ರೊಫೈಲ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ…' : 'Loading your profile…'}</p></div></section>
