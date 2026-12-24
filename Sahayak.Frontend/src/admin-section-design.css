@@ -766,3 +766,62 @@
     justify-content: flex-start;
   }
 }
+
+
+/* Compact the shared admin popup shell consistently across every module. */
+.admin-workspace-content-modal .admin-section-modal-heading {
+  min-height: 0;
+  margin-bottom: 12px;
+  padding: 14px 20px;
+  gap: 12px;
+}
+.admin-workspace-content-modal .admin-section-modal-heading > div > span {
+  margin-bottom: 5px;
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+.admin-workspace-content-modal .admin-section-modal-heading h2 {
+  font-size: clamp(21px, 3.5vw, 27px);
+  line-height: 1.18;
+}
+.admin-workspace-content-modal .admin-section-modal-close {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 20px;
+}
+.admin-workspace-content-modal > :not(.admin-section-modal-heading) {
+  margin-right: 20px;
+  margin-left: 20px;
+}
+.admin-workspace-content-modal .dashboard-panel,
+.admin-workspace-content-modal .admin-accounts-panel,
+.admin-workspace-content-modal .admin-resort-payments {
+  gap: 11px;
+}
+@media (max-width: 700px) {
+  .admin-workspace-content-modal .admin-section-modal-heading {
+    min-height: 0;
+    margin-bottom: 9px;
+    padding: 12px 14px;
+    gap: 9px;
+  }
+  .admin-workspace-content-modal .admin-section-modal-heading > div > span {
+    margin-bottom: 4px;
+    font-size: 9px;
+  }
+  .admin-workspace-content-modal .admin-section-modal-heading h2 {
+    font-size: clamp(20px, 5.5vw, 25px);
+  }
+  .admin-workspace-content-modal .admin-section-modal-close {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 7px;
+    font-size: 19px;
+  }
+  .admin-workspace-content-modal > :not(.admin-section-modal-heading) {
+    margin-right: 14px;
+    margin-left: 14px;
+  }
+}
