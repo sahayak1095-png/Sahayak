@@ -917,6 +917,7 @@ export interface AdminPropertyListing {
   title: string;
   propertyType: string;
   listingType: string;
+  listedByType?: string;
   price: number;
   landArea?: number | null;
   landAreaUnit?: string | null;
