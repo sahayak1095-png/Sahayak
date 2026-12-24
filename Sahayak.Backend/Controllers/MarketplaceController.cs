@@ -397,7 +397,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var listedByType = string.IsNullOrWhiteSpace(dto.ListedByType) ? "Owner" : dto.ListedByType;
         if (listedByType is not ("Owner" or "Agent")) return BadRequest("Choose whether you are listing as Owner or Agent.");
         if (owner == null || owner.SellerVerificationStatus != "Verified" || owner.SellerStatus != "Active")
-            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Your Seller or Agent account must be verified and active before you can submit a property listing." });
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Your Seller account must be verified and active before you can submit a property listing." });
         if (dto.Videos is { Count: > 4 }) return BadRequest("You can add up to 4 property videos.");
         if (dto.Videos?.Any(v => string.IsNullOrWhiteSpace(v.Url) || string.IsNullOrWhiteSpace(v.ThumbnailUrl) ||
             !Uri.TryCreate(v.Url, UriKind.Absolute, out var videoUri) || videoUri.Scheme != Uri.UriSchemeHttps ||
