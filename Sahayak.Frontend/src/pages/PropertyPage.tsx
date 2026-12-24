@@ -10,12 +10,20 @@ import { showToast } from '../services/uiFeedback'
 
 interface PropertyPageProps { onNavigate: (page: string) => void; selectedLocation: string }
 
-interface PropertyVideoItem { url: string; thumbnailUrl: string }
+interface PropertyVideoItem { url: string; thumbnailUrl?: string }
 
 function listingVideos(value?: string): PropertyVideoItem[] {
   try {
     const parsed: unknown = JSON.parse(value || '[]')
-    return Array.isArray(parsed) ? parsed.filter((item): item is PropertyVideoItem => !!item && typeof item === 'object' && typeof (item as PropertyVideoItem).url === 'string' && typeof (item as PropertyVideoItem).thumbnailUrl === 'string' && /^https:\/\//i.test((item as PropertyVideoItem).url) && /^https:\/\//i.test((item as PropertyVideoItem).thumbnailUrl)).slice(0, 4) : []
+    if (!Array.isArray(parsed)) return []
+    return parsed.flatMap(item => {
+      const record = typeof item === 'string' ? { url: item } : item && typeof item === 'object' ? item as Record<string, unknown> : null
+      if (!record) return []
+      const url = typeof record.url === 'string' ? record.url : typeof record.videoUrl === 'string' ? record.videoUrl : ''
+      const thumbnailUrl = typeof record.thumbnailUrl === 'string' ? record.thumbnailUrl : typeof record.thumbnail === 'string' ? record.thumbnail : undefined
+      if (!/^https?:\/\//i.test(url)) return []
+      return [{ url, thumbnailUrl: thumbnailUrl && /^https?:\/\//i.test(thumbnailUrl) ? thumbnailUrl : undefined }]
+    }).slice(0, 4)
   } catch { return [] }
 }
 
@@ -66,6 +74,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [galleryIndex, setGalleryIndex] = useState<Record<number, number>>({})
   const [playingVideo, setPlayingVideo] = useState<PropertyVideoItem | null>(null)
+  const [videoPlaybackError, setVideoPlaybackError] = useState(false)
   const [failedImageUrls, setFailedImageUrls] = useState<string[]>([])
   useEffect(() => {
     if (!selectedListing) { setPaymentSettings(null); return }
@@ -175,8 +184,8 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
                 <button type="button" className={`property-favourite-button ${favorites.includes(item.id) ? 'saved' : ''}`} aria-label={favorites.includes(item.id) ? 'Remove saved property' : 'Save property'} onClick={() => toggleFavorite(item.id)}>{favorites.includes(item.id) ? '♥' : '♡'}</button>
               </div>
               {item.isUnlocked && videos.length > 0 && <div className="property-video-gallery" aria-label={item.title + ' property videos'}>
-                {videos.map((video, index) => <button type="button" className="property-video-thumbnail" key={video.url} onClick={() => setPlayingVideo(video)} aria-label={`Play property video ${index + 1}`}>
-                  <img src={video.thumbnailUrl} alt={`Property video thumbnail ${index + 1}`} loading="lazy" />
+                {videos.map((video, index) => <button type="button" className="property-video-thumbnail" key={video.url} onClick={() => { setVideoPlaybackError(false); setPlayingVideo(video) }} aria-label={`Play property video ${index + 1}`}>
+                  {video.thumbnailUrl ? <img src={video.thumbnailUrl} alt={`Property video thumbnail ${index + 1}`} loading="lazy" /> : <span className="property-video-thumbnail-fallback" aria-hidden="true">▶</span>}
                   <span aria-hidden="true">▶</span><small>Video {index + 1}</small>
                 </button>)}
               </div>}
@@ -269,7 +278,8 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
       {playingVideo && <div className="property-video-modal" role="dialog" aria-modal="true" aria-label="Property video player" onClick={() => setPlayingVideo(null)}>
         <div className="property-video-modal-content" onClick={event => event.stopPropagation()}>
           <button type="button" className="property-video-modal-close" onClick={() => setPlayingVideo(null)} aria-label="Close video">×</button>
-          <video src={playingVideo.url} poster={playingVideo.thumbnailUrl} controls autoPlay playsInline />
+          <video key={playingVideo.url} src={playingVideo.url} poster={playingVideo.thumbnailUrl} controls autoPlay playsInline preload="metadata" onError={() => setVideoPlaybackError(true)} />
+          {videoPlaybackError && <p className="property-video-playback-error" role="alert">This video format could not be played on this device. Please upload a standard MP4 encoded with H.264 video and AAC audio.</p>}
         </div>
       </div>}
     </div>
