@@ -65,6 +65,26 @@ public class DashboardController(SahayakContext db) : ControllerBase
         return Ok(rows);
     }
 
+    [HttpGet("my-property-unlocks")]
+    public async Task<IActionResult> MyPropertyUnlocks()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var rows = await db.PropertyPayments.AsNoTracking()
+            .Where(x => x.CustomerFirebaseUid == uid && x.Purpose == "Unlock")
+            .OrderByDescending(x => x.UpdatedAt)
+            .Take(100)
+            .Select(x => new
+            {
+                x.Id, x.PropertyListingId,
+                PropertyTitle = x.PropertyListing.Title,
+                PropertyReference = x.PropertyListing.ReferenceId,
+                x.Amount, x.Status, x.AdminNote, x.CreatedAt, x.UpdatedAt
+            })
+            .ToListAsync();
+        return Ok(rows);
+    }
+
     [HttpGet("my-property-visits")]
     public async Task<IActionResult> MyPropertyVisits()
     {
