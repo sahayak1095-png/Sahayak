@@ -31,6 +31,13 @@ function listingImages(value: string): string[] {
   try { const parsed = JSON.parse(value || '[]'); return Array.isArray(parsed) ? parsed.filter((url): url is string => typeof url === 'string' && (url.startsWith('https://') || url.startsWith('http://'))) : [] } catch { return [] }
 }
 
+function descriptionPoints(value?: string): string[] {
+  return (value || '')
+    .split(/\r?\n|[•·▪]\s*/)
+    .map(point => point.trim())
+    .filter(Boolean)
+}
+
 const propertyTypes = ['All properties', 'Residential plots', 'Agricultural land', 'Houses', 'Commercial']
 const locations = ['All locations', 'Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Ankola']
 const propertyCards: { icon: VisualIconName; title: string; sub: string; filter: string }[] = [
@@ -200,7 +207,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               </div>
               {item.isUnlocked && item.price != null ? <strong className="property-listing-price"><span aria-hidden="true">₹</span>{Number(item.price).toLocaleString('en-IN')}</strong> : <strong className="property-listing-price property-price-locked">Price available after unlock</strong>}
               <div className="property-card-meta"><span>{item.listingType === 'Rent' ? 'For rent / lease' : 'For sale'}</span><small>Ref: {item.referenceId}</small></div>
-              {item.unlockStatus === 'Pending' && <div className="property-unlock-pending-tag" role="status"><span aria-hidden="true">◷</span><span><b>Unlock payment submitted</b><small>Pending for Admin approval</small></span></div>}{item.isUnlocked ? <><ul className="property-card-description">{(item.description?.trim() || 'The seller has not added a detailed description yet.').split(/\r?\n|[•·▪]\s*|\s*[;|]\s*|(?<=[.!?])\s+|(?<=\b(?:km|m))\s+(?=[A-Z])/i).map(value => value.trim()).filter(Boolean).slice(0, 4).map((detail, index) => <li key={index}>{detail}</li>)}</ul><details className="property-card-details"><summary>Read full description</summary><p>{item.description?.trim() || 'The seller has not added a detailed description yet.'}</p></details></> : <div className="property-locked-details"><VisualIcon name="shield" size={15} /> Full description, exact price and media are available after Admin-approved unlock.</div>}
+              {item.unlockStatus === 'Pending' && <div className="property-unlock-pending-tag" role="status"><span aria-hidden="true">◷</span><span><b>Unlock payment submitted</b><small>Pending for Admin approval</small></span></div>}{item.isUnlocked ? <><ul className="property-card-description">{(descriptionPoints(item.description).length ? descriptionPoints(item.description) : ['The seller has not added a detailed description yet.']).slice(0, 4).map((detail, index) => <li key={index}>{detail}</li>)}</ul><details className="property-card-details"><summary>Read full description</summary><ul className="property-description-points">{(descriptionPoints(item.description).length ? descriptionPoints(item.description) : ['The seller has not added a detailed description yet.']).map((detail, index) => <li key={index}>{detail}</li>)}</ul></details></> : <div className="property-locked-details"><VisualIcon name="shield" size={15} /> Full description, exact price and media are available after Admin-approved unlock.</div>}
               <div className="property-card-actions">
                 
                 {!item.isUnlocked && <button type="button" className="new-btn new-btn-primary" onClick={() => { if (item.unlockStatus === 'Pending') { setReloadKey(value => value + 1); return } if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('unlock'); setInterestNotice(''); setInterestPaymentReference(''); setInterestPaymentScreenshot(null) }}>{item.unlockStatus === 'Pending' ? 'Check unlock status' : 'Unlock details · ₹49'}</button>}
