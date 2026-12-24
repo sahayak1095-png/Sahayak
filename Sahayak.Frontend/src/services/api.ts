@@ -438,6 +438,7 @@ export interface PropertyListing {
   title: string;
   propertyType: string;
   listingType: string;
+  listedByType?: 'Owner' | 'Agent' | 'Admin' | string;
   description?: string | null;
   price?: number | null;
   isUnlocked?: boolean;
@@ -459,6 +460,7 @@ export interface CreatePropertyListingDTO {
 title: string;
   propertyType: string;
   listingType: string;
+  listedByType?: 'Owner' | 'Agent';
   description?: string;
   price: number;
   landArea?: number;
