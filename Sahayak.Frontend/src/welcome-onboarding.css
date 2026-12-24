@@ -119,3 +119,242 @@
 
 .sahayak-welcome-submit:disabled { opacity:.72; cursor:wait; transform:none; }
 .sahayak-welcome-success { display:flex; align-items:center; justify-content:center; min-height:54px; padding:12px; border:1px solid #b8e2c7; border-radius:13px; background:#effaf2; color:#176b37; font-size:13px; font-weight:750; text-align:center; line-height:1.5; }
+
+
+/* Single-form user/admin login selector with touch swipe support. */
+.account-login-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 54px;
+  margin: 0 0 22px;
+  padding: 5px;
+  overflow: hidden;
+  border: 1px solid #dbe6f4;
+  border-radius: 16px;
+  background: #edf3fb;
+  isolation: isolate;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.account-login-switch-thumb {
+  position: absolute;
+  z-index: -1;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 7px);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0877df, #1454ad);
+  box-shadow: 0 5px 14px rgba(20, 84, 173, .22);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), background .28s ease;
+}
+.account-login-switch-thumb.is-admin { transform: translateX(100%); background: linear-gradient(135deg, #263f67, #172b4d); }
+.account-login-switch button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #52657e;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color .2s ease, transform .2s ease;
+}
+.account-login-switch button.is-active { color: #fff; }
+.account-login-switch button:active { transform: scale(.97); }
+.account-login-switch button:focus-visible { outline: 2px solid #f6c453; outline-offset: 2px; }
+@media (max-width: 480px) {
+  .account-login-switch { min-height: 50px; margin-bottom: 18px; }
+  .account-login-switch button { min-height: 40px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-login-switch-thumb, .account-login-switch button { transition: none; }
+}
+
+
+/* Mobile-first account login and OTP layout refinements. */
+.account-page,
+.account-page .account-hero,
+.account-page .account-container,
+.account-page .account-card,
+.account-page .account-step {
+  min-width: 0;
+}
+.account-page { overflow-x: clip; }
+.account-page input,
+.account-page button { max-width: 100%; }
+.account-page .account-input,
+.account-page .account-phone-field { box-sizing: border-box; }
+.account-page #recaptcha-container { max-width: 100%; overflow: hidden; }
+.account-page #recaptcha-container iframe { max-width: 100%; }
+
+@media (max-width: 560px) {
+  .account-page { min-height: calc(100svh - 64px); }
+  .account-page .account-hero {
+    padding: 22px 12px max(28px, env(safe-area-inset-bottom));
+    background:
+      radial-gradient(circle at 95% 3%, rgba(29,114,104,.10), transparent 31%),
+      linear-gradient(155deg, #f8f7f1 0%, #eef3f3 58%, #f7f9fb 100%);
+  }
+  .account-page .account-hero-glow { display: none; }
+  .account-page .account-container {
+    width: 100%;
+    max-width: 480px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .account-page .account-intro {
+    width: 100%;
+    max-width: none;
+    text-align: center;
+    padding: 0 4px;
+  }
+  .account-page .account-eyebrow {
+    max-width: 100%;
+    justify-content: center;
+    white-space: normal;
+    line-height: 1.4;
+    padding: 7px 11px;
+    font-size: 9px;
+    letter-spacing: .075em;
+  }
+  .account-page .account-intro h1 {
+    margin: 13px 0 7px;
+    font-size: clamp(29px, 8vw, 35px);
+    line-height: 1.08;
+    letter-spacing: -.035em;
+  }
+  .account-page .account-intro > p {
+    max-width: 390px;
+    margin: 0 auto;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .account-page .account-trust {
+    justify-content: center;
+    gap: 6px 13px;
+    margin-top: 11px;
+    font-size: 10px;
+  }
+  .account-page .account-card {
+    width: 100%;
+    max-width: 100%;
+    padding: 17px 15px 18px;
+    border-radius: 20px;
+    box-shadow: 0 14px 38px rgba(15,61,57,.10);
+  }
+  .account-page .account-login-switch {
+    min-height: 48px;
+    margin-bottom: 17px;
+    border-radius: 14px;
+  }
+  .account-page .account-login-switch button {
+    min-height: 38px;
+    gap: 5px;
+    padding: 7px 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .account-page .account-progress { margin: 8px 0 22px; }
+  .account-page .account-step-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 12px;
+    border-radius: 13px;
+    font-size: 20px;
+  }
+  .account-page .account-step h2 {
+    margin-bottom: 6px;
+    font-size: 20px;
+    line-height: 1.22;
+  }
+  .account-page .account-step > p {
+    margin-bottom: 17px;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .account-page .account-label { margin: 13px 0 6px; font-size: 12px; }
+  .account-page .account-input,
+  .account-page .account-phone-field {
+    min-height: 48px;
+    border-radius: 11px;
+    font-size: 14px;
+  }
+  .account-page .account-phone-field { gap: 9px; padding: 0 12px; }
+  .account-page .account-phone-field > span { padding-right: 10px; }
+  .account-page .account-otp-input {
+    width: 100%;
+    max-width: 100%;
+    min-height: 52px;
+    text-align: center;
+    letter-spacing: .42em;
+    font-size: 21px;
+  }
+  .account-page .account-otp-resend-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 11px;
+  }
+  .account-page .account-demo-note { margin-top: 12px; padding: 10px 11px; font-size: 10px; }
+  .account-page .account-actions {
+    width: 100%;
+    gap: 9px;
+    margin-top: 20px;
+  }
+  .account-page .account-actions > span { flex: 1; }
+  .account-page .account-next {
+    flex: 1;
+    min-width: 0;
+    min-height: 47px;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 12px;
+    border-radius: 11px;
+    font-size: 12px;
+    white-space: normal;
+  }
+  .account-page .account-back {
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .account-page .account-error { overflow-wrap: anywhere; font-size: 11px; }
+  .account-page .account-choice { min-width: 0; }
+  .account-page .account-choice-copy { overflow-wrap: anywhere; }
+  .account-page .account-summary > div { min-width: 0; padding: 11px 12px; }
+}
+
+@media (max-width: 360px) {
+  .account-page .account-hero { padding-right: 9px; padding-left: 9px; }
+  .account-page .account-card { padding-right: 12px; padding-left: 12px; }
+  .account-page .account-login-switch button { font-size: 11px; }
+  .account-page .account-trust { font-size: 9px; }
+  .account-page .account-next { font-size: 11px; }
+}
+
+@media (max-height: 720px) and (max-width: 560px) {
+  .account-page .account-hero { padding-top: 14px; }
+  .account-page .account-intro h1 { margin-top: 9px; font-size: 29px; }
+  .account-page .account-trust { margin-top: 7px; }
+  .account-page .account-container { gap: 13px; }
+}

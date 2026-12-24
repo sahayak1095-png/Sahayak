@@ -23,6 +23,34 @@ namespace Sahayak.Backend.Migrations
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
 
+            modelBuilder.Entity("Sahayak.Backend.Models.PropertyPayment", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<decimal>("Amount").HasPrecision(18, 2).HasColumnType("numeric(18,2)");
+                    b.Property<string>("AdminNote").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("CustomerFirebaseUid").IsRequired().HasMaxLength(128).HasColumnType("character varying(128)");
+                    b.Property<string>("CustomerName").IsRequired().HasMaxLength(120).HasColumnType("character varying(120)");
+                    b.Property<string>("Phone").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<int>("PropertyListingId").HasColumnType("integer");
+                    b.Property<int?>("PropertyVisitId").HasColumnType("integer");
+                    b.Property<string>("PaymentScreenshotUrl").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<string>("Purpose").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                    b.Property<string>("ReviewedByFirebaseUid").HasMaxLength(128).HasColumnType("character varying(128)");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(24).HasColumnType("character varying(24)");
+                    b.Property<string>("UpiTransactionReference").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.HasIndex("PropertyVisitId");
+                    b.HasIndex("PropertyListingId", "CustomerFirebaseUid", "Purpose", "Status");
+                    b.HasOne("Sahayak.Backend.Models.PropertyListing", "PropertyListing").WithMany().HasForeignKey("PropertyListingId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("Sahayak.Backend.Models.PropertyVisit", "PropertyVisit").WithMany().HasForeignKey("PropertyVisitId").OnDelete(DeleteBehavior.Cascade);
+                    b.Navigation("PropertyListing");
+                    b.Navigation("PropertyVisit");
+                    b.ToTable("PropertyPayments");
+                });
+
             modelBuilder.Entity("Sahayak.Backend.Models.FamousPlace", b =>
                 {
                     b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
