@@ -96,6 +96,7 @@ public class PropertyVisit
     [MaxLength(1000)] public string? PickupInstructions { get; set; }
     public DateTime? MeetupDate { get; set; }
     [MaxLength(40)] public string? MeetupTime { get; set; }
+    [MaxLength(128)] public string? AssignedAgentFirebaseUid { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public PropertyListing? PropertyListing { get; set; }
 }
