@@ -11,6 +11,13 @@ function propertyPhotoUrls(imagesJson: string): string[] {
   } catch { return [] }
 }
 
+function propertyVideos(value?: string): Array<{ url: string; thumbnailUrl: string }> {
+  try {
+    const parsed: unknown = JSON.parse(value || '[]')
+    return Array.isArray(parsed) ? parsed.filter((item): item is { url: string; thumbnailUrl: string } => !!item && typeof item === 'object' && typeof (item as { url?: unknown }).url === 'string' && typeof (item as { thumbnailUrl?: unknown }).thumbnailUrl === 'string' && /^https:\/\//i.test((item as { url: string }).url) && /^https:\/\//i.test((item as { thumbnailUrl: string }).thumbnailUrl)).slice(0, 4) : []
+  } catch { return [] }
+}
+
 export default function AdminPropertyManagementPage() {
   const [items, setItems] = useState<AdminPropertyListing[]>([])
   const [enquiries, setEnquiries] = useState<AdminPropertyEnquiry[]>([])
@@ -165,6 +172,7 @@ export default function AdminPropertyManagementPage() {
           <div className="admin-account-main"><span className="admin-account-avatar">⌂</span><div className="admin-account-info">
             <b>{item.title}</b><small>{item.propertyType} · {item.listingType} · {item.locality}, {item.city}</small>
             {propertyPhotoUrls(item.imagesJson).length > 0 && <div className="admin-property-review-photos" aria-label="Submitted property photos">{propertyPhotoUrls(item.imagesJson).map((url, index) => <a key={`${item.id}-${index}`} href={url} target="_blank" rel="noreferrer"><img src={url} alt={`${item.title} photo ${index + 1}`} loading="lazy" decoding="async" /></a>)}</div>}
+            {propertyVideos(item.videosJson).length > 0 && <div className="admin-property-review-videos" aria-label="Submitted property videos">{propertyVideos(item.videosJson).map((video, index) => <video key={video.url} src={video.url} poster={video.thumbnailUrl} controls preload="metadata" playsInline aria-label={`${item.title} video ${index + 1}`} />)}</div>}
             {item.description?.trim() && <small className="admin-property-review-description">{item.description}</small>}
             <small>{item.referenceId} · Owner: {item.ownerName} {item.ownerPhone ? `· ${item.ownerPhone}` : ''}</small>
             <small>₹{Number(item.price).toLocaleString('en-IN')}{item.landArea ? ` · ${item.landArea} ${item.landAreaUnit || ''}` : ''}</small>
