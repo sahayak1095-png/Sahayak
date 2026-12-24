@@ -276,7 +276,7 @@ export default function AdminManagementPage() {
           <div className="admin-management-filters">
             <input aria-label="Search registered users" value={userSearch} onChange={e => setUserSearch(e.target.value)} placeholder="Search name, mobile, role or account ID…" />
             <select aria-label="Filter users by role" value={userRoleFilter} onChange={e => setUserRoleFilter(e.target.value)}>
-              {['All', 'Customer', 'Provider', 'Seller', 'Agent', 'Buyer'].map(role => <option key={role}>{role}</option>)}
+              {['All', 'Customer', 'Provider', 'Seller', 'Buyer'].map(role => <option key={role}>{role}</option>)}
             </select>
           </div>
           {loading ? <div className="sy-inline-loading" role="status">Loading registered users…</div> : visibleUsers.length ? <div className="admin-data-table-wrap"><table className="admin-data-table">
