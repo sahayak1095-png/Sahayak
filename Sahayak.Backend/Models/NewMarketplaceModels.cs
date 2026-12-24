@@ -49,6 +49,7 @@ public class PropertyListing
     [Required, MaxLength(160)] public string Title { get; set; } = string.Empty;
     [Required, MaxLength(40)] public string PropertyType { get; set; } = string.Empty;
     [Required, MaxLength(20)] public string ListingType { get; set; } = "Sale";
+    [Required, MaxLength(20)] public string ListedByType { get; set; } = "Owner";
     [MaxLength(3000)] public string Description { get; set; } = string.Empty;
     public decimal Price { get; set; }
     public decimal? LandArea { get; set; }
@@ -91,6 +92,12 @@ public class PropertyVisit
     [MaxLength(40)] public string PreferredTime { get; set; } = string.Empty;
     [MaxLength(20)] public string Status { get; set; } = "Requested";
     [MaxLength(30)] public string PaymentStatus { get; set; } = "Payment Pending";
+    [MaxLength(300)] public string? MeetupLocation { get; set; }
+    [MaxLength(1000)] public string? MeetupMapUrl { get; set; }
+    [MaxLength(1000)] public string? PickupInstructions { get; set; }
+    public DateTime? MeetupDate { get; set; }
+    [MaxLength(40)] public string? MeetupTime { get; set; }
+    [MaxLength(128)] public string? AssignedAgentFirebaseUid { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public PropertyListing? PropertyListing { get; set; }
 }

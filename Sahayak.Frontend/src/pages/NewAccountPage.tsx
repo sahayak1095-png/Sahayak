@@ -4,7 +4,7 @@ import { sendPhoneVerification, verifyPhoneCode } from '../services/firebaseAuth
 import { adminAPI, marketplaceAPI } from '../services/api'
 import { isValidIndianMobile } from '../services/formValidation'
 
-type RoleKey = 'customer' | 'technician' | 'buyer' | 'owner' | 'agent'
+type RoleKey = 'customer' | 'technician' | 'buyer' | 'owner'
 
 const copy = {
   en: {
@@ -33,7 +33,7 @@ const copy = {
     everyday: 'Everyday Services',
     everydayDesc: 'Book trusted help for home and everyday tasks, or offer your services as a technician.',
     property: 'Property',
-    propertyDesc: 'Discover properties, buy or sell, list your property, or work as an agent.',
+    propertyDesc: 'Discover properties, buy or sell, or list properties as an owner or agent.',
     selected: 'Selected',
     roleTitle: 'Set up your roles',
     roleSub: 'Select all the roles that apply. Your account can support more than one role.',
@@ -45,10 +45,8 @@ const copy = {
     propertyRoles: 'Property roles',
     buyer: 'Buyer',
     buyerDesc: 'I am looking to buy a property.',
-    owner: 'Seller / property owner',
-    ownerDesc: 'I want to list or sell a property I own.',
-    agent: 'Agent / broker',
-    agentDesc: 'I help clients buy, sell or find properties.',
+    owner: 'Seller',
+    ownerDesc: 'I want to list properties as an owner or agent.',
     finishTitle: 'Your Sahayak account is ready',
     finishSub: 'Your verified mobile number and selected roles will be saved to your Sahayak account.',
     account: 'Account details',
@@ -102,9 +100,8 @@ const copy = {
     propertyRoles: 'ಆಸ್ತಿ ವಿಭಾಗದ ಪಾತ್ರಗಳು',
     buyer: 'ಖರೀದಿದಾರ',
     buyerDesc: 'ನಾನು ಆಸ್ತಿ ಖರೀದಿಸಲು ಹುಡುಕುತ್ತಿದ್ದೇನೆ.',
-    owner: 'ಮಾರಾಟಗಾರ / ಆಸ್ತಿ ಮಾಲೀಕ',
+    owner: 'ಮಾರಾಟಗಾರ',
     ownerDesc: 'ನನ್ನ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡಲು ಅಥವಾ ಮಾರಾಟ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ.',
-    agent: 'ಏಜೆಂಟ್ / ಬ್ರೋಕರ್',
     agentDesc: 'ಗ್ರಾಹಕರಿಗೆ ಆಸ್ತಿ ಖರೀದಿ, ಮಾರಾಟ ಅಥವಾ ಹುಡುಕಲು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.',
     finishTitle: 'ನಿಮ್ಮ ಸಹಾಯಕ ಖಾತೆ ಸಿದ್ಧವಾಗುತ್ತಿದೆ',
     finishSub: 'ನಿಮ್ಮ ಪರಿಶೀಲಿಸಿದ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಆಯ್ಕೆಮಾಡಿದ ಪಾತ್ರಗಳನ್ನು ನಿಮ್ಮ ಸಹಾಯಕ ಖಾತೆಯಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ.',
@@ -132,7 +129,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const [name, setName] = useState(() => localStorage.getItem('sahayak-guest-name') || '')
   const [roles, setRoles] = useState<RoleKey[]>(() => {
     const intendedRole = localStorage.getItem('sahayak-intended-role') as RoleKey | null
-    return intendedRole && ['customer', 'technician', 'buyer', 'owner', 'agent'].includes(intendedRole) ? [intendedRole] : []
+    return intendedRole && ['customer', 'technician', 'buyer', 'owner'].includes(intendedRole) ? [intendedRole] : []
   })
   const [error, setError] = useState('')
   const [isBusy, setIsBusy] = useState(false)
@@ -226,7 +223,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
         }
         try {
           const profile = await marketplaceAPI.getMyProfile()
-          const roleMap: Record<string, RoleKey> = { Customer: 'customer', Provider: 'technician', Buyer: 'buyer', Seller: 'owner', Agent: 'agent' }
+          const roleMap: Record<string, RoleKey> = { Customer: 'customer', Provider: 'technician', Buyer: 'buyer', Seller: 'owner', Agent: 'owner' }
           const savedRoles = profile.roles.map(role => roleMap[role]).filter((role): role is RoleKey => Boolean(role))
           setName(profile.displayName || '')
           setRoles(savedRoles)
@@ -260,7 +257,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
       if (roles.length === 0) { setError(lang === 'kn' ? 'ಕನಿಷ್ಠ ಒಂದು ಖಾತೆ ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Select at least one account role to continue.'); return }
       setIsBusy(true)
       try {
-        const backendRoles = roles.map(role => ({ customer: 'Customer', technician: 'Provider', buyer: 'Buyer', owner: 'Seller', agent: 'Agent' }[role]))
+        const backendRoles = roles.map(role => ({ customer: 'Customer', technician: 'Provider', buyer: 'Buyer', owner: 'Seller' }[role]))
         await marketplaceAPI.saveUser({ phone: '+91' + phone, displayName: name.trim(), preferredLanguage: lang, roles: backendRoles })
         setStep(3)
       } catch (cause) {
@@ -279,10 +276,9 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
     { key: 'technician', title: t.technician, description: t.technicianDesc, icon: '🧰' },
     { key: 'buyer', title: t.buyer, description: t.buyerDesc, icon: '🔎' },
     { key: 'owner', title: t.owner, description: t.ownerDesc, icon: '🏡' },
-    { key: 'agent', title: t.agent, description: t.agentDesc, icon: '🤝' }
   ]
 
-  const moduleNames = [...(roles.some(role => role === 'customer' || role === 'technician') ? [t.everyday] : []), ...(roles.some(role => role === 'buyer' || role === 'owner' || role === 'agent') ? [t.property] : [])]
+  const moduleNames = [...(roles.some(role => role === 'customer' || role === 'technician') ? [t.everyday] : []), ...(roles.some(role => role === 'buyer' || role === 'owner') ? [t.property] : [])]
   const roleNames = roles.map(item => roleOptions.find(option => option.key === item)?.title ?? item)
   const progress = Math.round(((step + 1) / 4) * 100)
 

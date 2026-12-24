@@ -438,6 +438,7 @@ export interface PropertyListing {
   title: string;
   propertyType: string;
   listingType: string;
+  listedByType?: 'Owner' | 'Agent' | 'Admin' | string;
   description?: string | null;
   price?: number | null;
   isUnlocked?: boolean;
@@ -459,6 +460,7 @@ export interface CreatePropertyListingDTO {
 title: string;
   propertyType: string;
   listingType: string;
+  listedByType?: 'Owner' | 'Agent';
   description?: string;
   price: number;
   landArea?: number;
@@ -490,7 +492,22 @@ export interface AdminPropertyEnquiry {
 }
 export interface AdminPropertyVisit {
   id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
-  ownerFirebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; status: string; paymentStatus: string; createdAt: string;
+  ownerFirebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; status: string; paymentStatus: string;
+  assignedAgentFirebaseUid?: string | null; assignedAgentName?: string | null;
+  meetupLocation?: string | null; meetupMapUrl?: string | null; pickupInstructions?: string | null; meetupDate?: string | null; meetupTime?: string | null;
+  createdAt: string;
+}
+export interface AdminPropertyAgent { firebaseUid: string; name: string; phone: string; }
+export interface AgentPropertyVisit {
+  id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
+  name: string; phone?: string | null; isAssignedToMe: boolean; assignedAgentFirebaseUid?: string | null;
+  preferredDate: string; preferredTime: string; status: string; paymentStatus: string;
+  meetupLocation?: string | null; meetupMapUrl?: string | null; pickupInstructions?: string | null;
+  meetupDate?: string | null; meetupTime?: string | null; createdAt: string;
+}
+export interface AgentPropertyUnlock {
+  id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
+  customerName: string; customerPhone: string; amount: number; status: string; createdAt: string;
 }
 
 export interface AdminServiceCategory {
@@ -645,7 +662,7 @@ export const marketplaceAPI = {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
-    if (response.status === 403) { const body = await response.json().catch(() => null); throw new Error(body?.message || 'Only active, admin-verified Sellers or Agents can submit property listings.'); }
+    if (response.status === 403) { const body = await response.json().catch(() => null); throw new Error(body?.message || 'Only active, admin-verified Seller accounts can submit property listings.'); }
     if (!response.ok) throw new Error('Failed to submit property listing');
     return response.json();
   },
@@ -752,7 +769,7 @@ export async function uploadPropertyImage(file: File, onProgress?: (percent: num
     body: JSON.stringify({ fileName: uploadFile.name, contentType: uploadFile.type, sizeBytes: uploadFile.size })
   })
   if (!ticketResponse.ok) {
-    if (ticketResponse.status === 403) throw new Error('Your account needs the Seller or Agent role to upload property photos.')
+    if (ticketResponse.status === 403) throw new Error('Your account needs the Seller role to upload property photos.')
     const detail = await ticketResponse.text()
     throw new Error(detail || 'Unable to prepare property photo upload.')
   }
@@ -858,6 +875,11 @@ export interface DashboardPropertyActivity {
   mapLocality?: string | null;
   mapCity?: string | null;
   mapPinCode?: string | null;
+  meetupLocation?: string | null;
+  meetupMapUrl?: string | null;
+  pickupInstructions?: string | null;
+  meetupDate?: string | null;
+  meetupTime?: string | null;
   createdAt: string;
   preferredDate?: string;
   preferredTime?: string;
@@ -870,6 +892,20 @@ export interface DashboardPropertyUnlock {
   propertyReference: string;
   amount: number;
   status: string;
+  propertyType?: string | null;
+  listingType?: string | null;
+  listedByType?: string | null;
+  price?: number | null;
+  landArea?: number | null;
+  landAreaUnit?: string | null;
+  locality?: string | null;
+  city?: string | null;
+  address?: string | null;
+  pinCode?: string | null;
+  description?: string | null;
+  contactPhone?: string | null;
+  imagesJson?: string | null;
+  videosJson?: string | null;
   adminNote?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -881,6 +917,7 @@ export interface AdminPropertyListing {
   title: string;
   propertyType: string;
   listingType: string;
+  listedByType?: string;
   price: number;
   landArea?: number | null;
   landAreaUnit?: string | null;
@@ -931,6 +968,14 @@ export const dashboardAPI = {
   },
   getAdminPropertyEnquiries: () => dashboardGet<AdminPropertyEnquiry[]>('admin/property-enquiries'),
   getAdminPropertyVisits: () => dashboardGet<AdminPropertyVisit[]>('admin/property-visits'),
+  getAdminPropertyAgents: () => dashboardGet<AdminPropertyAgent[]>('admin/property-agents'),
+  assignAdminPropertyVisit: async (id: number, agentFirebaseUid: string | null) => {
+    const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/assignment`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ agentFirebaseUid }) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to assign property visit.');
+    return response.json() as Promise<{ id: number; assignedAgentFirebaseUid?: string | null; assignedAgentName?: string | null }>;
+  },
+  getAgentPropertyVisits: () => dashboardGet<AgentPropertyVisit[]>('agent/property-visits'),
+  getAgentPropertyUnlocks: () => dashboardGet<AgentPropertyUnlock[]>('agent/property-unlocks'),
   updateAdminPropertyEnquiryStatus: async (id: number, status: 'New' | 'Contacted' | 'Closed') => {
     const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-enquiries/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
     if (!response.ok) throw new Error('Unable to update property enquiry.');
@@ -940,6 +985,11 @@ export const dashboardAPI = {
     const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/payment-status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
     if (!response.ok) throw new Error('Unable to update property visit payment status.');
     return response.json() as Promise<{ id: number; paymentStatus: string }>;
+  },
+  updateAdminPropertyVisitCoordination: async (id: number, details: { meetupLocation: string; meetupMapUrl?: string; pickupInstructions: string; meetupDate: string; meetupTime: string }) => {
+    const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/coordination`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(details) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to save meetup and pickup details.');
+    return response.json() as Promise<{ id: number; meetupLocation: string; meetupMapUrl?: string; pickupInstructions: string; meetupDate: string; meetupTime: string }>;
   },
   updateAdminPropertyVisitStatus: async (id: number, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
     const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });

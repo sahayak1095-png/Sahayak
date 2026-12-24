@@ -17,10 +17,11 @@ interface BookingRecord {
   updatedAt: string
   detail: string[]
   mapDestination?: string
+  mapUrl?: string
   raw: ServiceRequest | ResortBooking | ActivityBooking | DashboardPropertyActivity | DashboardPropertyUnlock
 }
 
-const dateLabel = (value?: string) => value ? new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Not scheduled'
+const dateLabel = (value?: string | null) => value ? new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Not scheduled'
 const money = (value?: number) => value === undefined ? 'Amount not available' : '₹' + value.toLocaleString('en-IN', { maximumFractionDigits: 2 })
 const isCancelled = (status: string) => /cancel/i.test(status)
 const isCompleted = (status: string) => /completed|closed/i.test(status)
@@ -32,6 +33,18 @@ function statusLabel(row: BookingRecord) {
     if (item.status === 'Approved') return 'Property unlocked'
     if (item.status === 'Rejected') return 'Unlock payment rejected'
     return 'Unlock payment pending approval'
+  }
+  if (row.kind === 'Property visit') {
+    const item = row.raw as DashboardPropertyActivity
+    const visitStatus = item.status || 'Requested'
+    if (item.paymentStatus === 'Payment Approved') {
+      return /confirm/i.test(visitStatus)
+        ? 'Payment approved · Visit confirmed'
+        : 'Payment approved · Visit requested'
+    }
+    if (item.paymentStatus === 'Payment Rejected') return 'Visit payment rejected'
+    if (item.paymentStatus === 'Payment Pending') return 'Payment verification pending · Visit requested'
+    return visitStatus
   }
   if (row.kind === 'Resort') {
     const item = row.raw as ResortBooking
@@ -52,8 +65,9 @@ function toRecords(services: ServiceRequest[], resorts: ResortBooking[], activit
     ...visits.map(item => {
       const confirmed = /confirm/i.test(item.status || '') && item.paymentStatus === 'Payment Approved' && !!item.mapAddress?.trim()
       const fullAddress = [item.mapAddress, item.mapLocality, item.mapCity, item.mapPinCode].filter(Boolean).join(', ')
-      const location = confirmed ? fullAddress : 'Shared after payment approval and visit confirmation'
-      return { key: 'visit-' + item.id, reference: item.propertyReference, kind: 'Property visit' as const, title: item.propertyTitle, subtitle: 'Property visit · ' + (item.paymentStatus || 'Payment Pending'), date: item.preferredDate || item.createdAt, location, status: item.status, updatedAt: item.createdAt, mapDestination: confirmed ? fullAddress : undefined, detail: ['Property: ' + item.propertyTitle, 'Reference: ' + item.propertyReference, 'Visit status: ' + item.status, 'Payment status: ' + item.paymentStatus, 'Property address: ' + location, 'Requested date: ' + dateLabel(item.preferredDate), 'Preferred time: ' + (item.preferredTime || 'To be coordinated'), 'Message: ' + (item.message || 'None')], raw: item }
+      const meetupReady = item.paymentStatus === 'Payment Approved' && !!item.meetupLocation && !!item.pickupInstructions && !!item.meetupDate && !!item.meetupTime
+      const location = meetupReady ? item.meetupLocation! : confirmed ? fullAddress : 'Meetup details will appear after admin coordination'
+      return { key: 'visit-' + item.id, reference: item.propertyReference, kind: 'Property visit' as const, title: item.propertyTitle, subtitle: 'Property visit · ' + (item.paymentStatus || 'Payment Pending'), date: item.meetupDate || item.preferredDate || item.createdAt, location, status: item.status, updatedAt: item.createdAt, mapDestination: meetupReady ? item.meetupLocation! : confirmed ? fullAddress : undefined, mapUrl: meetupReady ? item.meetupMapUrl || undefined : undefined, detail: ['Property: ' + item.propertyTitle, 'Reference: ' + item.propertyReference, 'Visit status: ' + item.status, 'Payment status: ' + item.paymentStatus, 'Meetup location: ' + (item.meetupLocation || 'Awaiting admin details'), 'Meetup map: ' + (item.meetupMapUrl || 'Not provided'), 'Pickup instructions: ' + (item.pickupInstructions || 'Awaiting admin details'), 'Confirmed date: ' + dateLabel(item.meetupDate), 'Confirmed time: ' + (item.meetupTime || 'Awaiting admin details'), 'Property address: ' + location, 'Requested date: ' + dateLabel(item.preferredDate), 'Preferred time: ' + (item.preferredTime || 'To be coordinated'), 'Message: ' + (item.message || 'None')], raw: item }
     }),
     ...unlocks.map(item => ({
       key: 'unlock-' + item.id,
@@ -99,7 +113,7 @@ export default function MyBookingsCentre() {
     const visits = results[3].status === 'fulfilled' ? results[3].value as DashboardPropertyActivity[] : []
     const unlocks = results[4].status === 'fulfilled' ? results[4].value as DashboardPropertyUnlock[] : []
     const directory = results[5].status === 'fulfilled' ? results[5].value as ResortListing[] : []
-    setRows(toRecords(services, resorts, activities, visits, unlocks, directory).sort((a, b) => new Date(b.updatedAt || b.date).getTime() - new Date(a.updatedAt || a.date).getTime()))
+    setRows(toRecords(services, resorts, activities, visits, unlocks, directory).filter(row => row.kind !== 'Property visit' && row.kind !== 'Property unlock').sort((a, b) => new Date(b.updatedAt || b.date).getTime() - new Date(a.updatedAt || a.date).getTime()))
     setErrors(failures)
     setLoading(false); setRefreshing(false)
   }, [])
@@ -128,7 +142,7 @@ export default function MyBookingsCentre() {
   })
 
   return <section className="customer-bookings-panel sy-my-bookings-centre" id="my-bookings-centre">
-    <div className="customer-bookings-heading"><div><span className="customer-section-kicker">YOUR SAHA-YAK ACTIVITY</span><h3>{guestName ? `Hello, ${guestName} 👋` : 'My bookings'}</h3><p>Services, stays, activities and property visits together in one place.</p></div><button type="button" className="customer-refresh-button" onClick={() => void load(true)} disabled={refreshing}><span className={refreshing ? 'is-spinning' : ''}>↻</span> {refreshing ? 'Updating…' : 'Refresh'}</button></div>
+    <div className="customer-bookings-heading"><div><span className="customer-section-kicker">YOUR SAHA-YAK ACTIVITY</span><h3>{guestName ? `Hello, ${guestName} 👋` : 'My bookings'}</h3><p>Your service, stay and activity bookings together in one place.</p></div><button type="button" className="customer-refresh-button" onClick={() => void load(true)} disabled={refreshing}><span className={refreshing ? 'is-spinning' : ''}>↻</span> {refreshing ? 'Updating…' : 'Refresh'}</button></div>
     <div className="sy-bookings-summary"><div><b>{rows.length}</b><span>Total bookings</span></div><div><b>{counts.Pending}</b><span>Pending</span></div><div><b>{counts.Completed}</b><span>Completed</span></div></div>
     <div className="sy-bookings-filters" role="group" aria-label="Filter bookings">
       {(['All', 'Upcoming', 'Pending', 'Completed', 'Cancelled'] as BookingFilter[]).map(value => <button type="button" key={value} className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}<span>{counts[value]}</span></button>)}
@@ -142,11 +156,11 @@ export default function MyBookingsCentre() {
           <div className="sy-unified-booking-main"><span className="sy-unified-booking-type">{row.kind}</span><span className={'sy-unified-booking-status ' + state}>{status}</span></div>
           <h4>{row.title}</h4><p>{row.subtitle}</p>
           <div className="sy-unified-booking-meta"><span><small>Booking ID</small><b>{row.reference}</b></span><span><small>Date</small><b>{dateLabel(row.date)}</b></span><span><small>Location</small><b>{row.location || 'Details pending'}</b></span>{row.amount !== undefined && <span><small>Amount</small><b>{money(row.amount)}</b></span>}</div>
-          <div className="sy-unified-booking-actions"><button type="button" className="new-btn new-btn-secondary" onClick={() => setSelected(row)}>View details</button>{row.mapDestination && <a href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(row.mapDestination)} target="_blank" rel="noreferrer">Get exact directions ↗</a>}<a href="tel:8884721366">Contact support</a></div>
+          <div className="sy-unified-booking-actions"><button type="button" className="new-btn new-btn-secondary" onClick={() => setSelected(row)}>View details</button>{row.mapUrl ? <a href={row.mapUrl} target="_blank" rel="noreferrer">Open meetup map ↗</a> : row.mapDestination && <a href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(row.mapDestination)} target="_blank" rel="noreferrer">Get exact directions ↗</a>}<a href="tel:8884721366">Contact support</a></div>
         </article>
       })}</div> : <div className="customer-filter-empty"><b>{filter === 'All' ? 'No bookings yet' : 'No ' + filter.toLowerCase() + ' bookings'}</b><span>Your bookings will appear here as soon as you make a request.</span></div>}
     <Dialog open={!!selected} title={selected ? selected.kind + ' booking details' : 'Booking details'} onClose={() => setSelected(null)} className="sy-booking-detail-dialog">
-      {selected && <div className="sy-booking-detail-content"><span className="sy-unified-booking-type">{selected.kind}</span><h3>{selected.title}</h3><b className={'sy-unified-booking-status ' + (isCancelled(statusLabel(selected)) ? 'cancelled' : isCompleted(statusLabel(selected)) ? 'completed' : 'pending')}>{statusLabel(selected)}</b><p className="sy-booking-detail-reference">{selected.reference}</p><div className="sy-booking-detail-grid">{selected.detail.map(line => { const split = line.indexOf(':'); return <div key={line}><small>{split > -1 ? line.slice(0, split) : 'Details'}</small><b>{split > -1 ? line.slice(split + 1).trim() : line}</b></div> })}</div><div className="sy-unified-booking-actions">{selected.mapDestination && <a href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(selected.mapDestination)} target="_blank" rel="noreferrer">Get exact directions ↗</a>}<a href="tel:8884721366">Call Saha-yak support</a><button type="button" className="new-btn new-btn-secondary" onClick={() => setSelected(null)}>Close</button></div></div>}
+      {selected && <div className="sy-booking-detail-content"><span className="sy-unified-booking-type">{selected.kind}</span><h3>{selected.title}</h3><b className={'sy-unified-booking-status ' + (isCancelled(statusLabel(selected)) ? 'cancelled' : isCompleted(statusLabel(selected)) ? 'completed' : 'pending')}>{statusLabel(selected)}</b><p className="sy-booking-detail-reference">{selected.reference}</p><div className="sy-booking-detail-grid">{selected.detail.map(line => { const split = line.indexOf(':'); return <div key={line}><small>{split > -1 ? line.slice(0, split) : 'Details'}</small><b>{split > -1 ? line.slice(split + 1).trim() : line}</b></div> })}</div><div className="sy-unified-booking-actions">{selected.mapUrl ? <a href={selected.mapUrl} target="_blank" rel="noreferrer">Open meetup map ↗</a> : selected.mapDestination && <a href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(selected.mapDestination)} target="_blank" rel="noreferrer">Get exact directions ↗</a>}<a href="tel:8884721366">Call Saha-yak support</a><button type="button" className="new-btn new-btn-secondary" onClick={() => setSelected(null)}>Close</button></div></div>}
     </Dialog>
   </section>
 }
