@@ -244,8 +244,14 @@ export const requestsAPI = {
       headers: await authHeaders(),
       body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to create request');
-    return response.json();
+    const body = await response.text();
+    if (!response.ok) {
+      let detail = body;
+      try { const parsed = JSON.parse(body); detail = parsed.detail || parsed.message || parsed.title || body; } catch { /* Keep plain-text API errors. */ }
+      throw new Error(detail || `Failed to create request (HTTP ${response.status}). Please try again.`);
+    }
+    try { return JSON.parse(body) as ServiceRequest; }
+    catch { throw new Error('The server response could not be read. Please contact Saha-yak before submitting again.'); }
   },
 
   getMine: async (): Promise<ServiceRequest[]> => {

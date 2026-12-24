@@ -43,7 +43,7 @@ public class RequestsController : ControllerBase
     [HttpPost("create")]
     public async Task<ActionResult<ServiceRequestDto>> CreateRequest([FromBody] CreateServiceRequestDto dto)
     {
-        var verifiedPhone = User.FindFirst("phone_number")?.Value;
+        var verifiedPhone = User.FindFirst("phone_number")?.Value ?? User.FindFirst(System.Security.Claims.ClaimTypes.MobilePhone)?.Value;
         var verifiedDigits = new string((verifiedPhone ?? string.Empty).Where(char.IsDigit).ToArray());
         var suppliedDigits = new string((dto.Phone ?? string.Empty).Where(char.IsDigit).ToArray());
         if (verifiedDigits.Length < 10 || suppliedDigits.Length < 10 ||
