@@ -769,7 +769,7 @@ export async function uploadPropertyImage(file: File, onProgress?: (percent: num
     body: JSON.stringify({ fileName: uploadFile.name, contentType: uploadFile.type, sizeBytes: uploadFile.size })
   })
   if (!ticketResponse.ok) {
-    if (ticketResponse.status === 403) throw new Error('Your account needs the Seller or Agent role to upload property photos.')
+    if (ticketResponse.status === 403) throw new Error('Your account needs the Seller role to upload property photos.')
     const detail = await ticketResponse.text()
     throw new Error(detail || 'Unable to prepare property photo upload.')
   }
