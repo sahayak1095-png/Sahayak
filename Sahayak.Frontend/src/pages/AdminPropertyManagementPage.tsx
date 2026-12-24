@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { dashboardAPI, landBuyerRequirementsAPI, type AdminLandBuyerRequirement, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit } from '../services/api'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { dashboardAPI, landBuyerRequirementsAPI, marketplaceAPI, formatPropertyArea, type AdminLandBuyerRequirement, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit, type CreatePropertyListingDTO } from '../services/api'
 
 type PropertyFilter = 'All' | 'Pending' | 'Published' | 'Rejected' | 'NeedsChanges'
 type PropertyTab = 'listings' | 'enquiries' | 'visits' | 'buyerRequirements'
@@ -30,6 +30,12 @@ export default function AdminPropertyManagementPage() {
   const [busyId, setBusyId] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [showAddProperty, setShowAddProperty] = useState(false)
+  const [savingNewProperty, setSavingNewProperty] = useState(false)
+  const [newProperty, setNewProperty] = useState<CreatePropertyListingDTO>({
+    title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0,
+    landAreaUnit: 'acre-gunta', city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published'
+  })
 
   const load = useCallback(async () => {
     setLoading(true); setError('')
@@ -69,6 +75,19 @@ export default function AdminPropertyManagementPage() {
       setNotice(`${item.referenceId} updated to ${status}.`)
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update this listing.') }
     finally { setBusyId(null) }
+  }
+
+  const createProperty = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setSavingNewProperty(true); setError(''); setNotice('')
+    try {
+      const result = await marketplaceAPI.createAdminProperty(newProperty)
+      setNotice(`Property ${result.referenceId} created successfully.`)
+      setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0, landAreaUnit: 'acre-gunta', city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published' })
+      setShowAddProperty(false)
+      await load()
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to create property.') }
+    finally { setSavingNewProperty(false) }
   }
 
   const updateEnquiry = async (item: AdminPropertyEnquiry, status: 'New' | 'Contacted' | 'Closed') => {
@@ -145,7 +164,30 @@ export default function AdminPropertyManagementPage() {
   }
 
   return <div className="dashboard-panel admin-accounts-panel">
-    <div className="dashboard-panel-heading"><div><h3>Property management</h3><p>Review listings, customer enquiries and property visit requests.</p></div><button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading || busyId !== null}>{loading ? 'Refreshing…' : '↻ Refresh'}</button></div>
+    <div className="dashboard-panel-heading"><div><h3>Property management</h3><p>Review listings, customer enquiries and property visit requests.</p></div><div className="admin-account-actions"><button className="new-btn new-btn-primary" onClick={() => setShowAddProperty(value => !value)}>{showAddProperty ? 'Close form' : '+ Add property'}</button><button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading || busyId !== null}>{loading ? 'Refreshing…' : '↻ Refresh'}</button></div></div>
+    {showAddProperty && <form className="property-listing-form" onSubmit={createProperty}>
+      <h3>Add property directly</h3><p>Admin-created listings can be published immediately or saved as pending.</p>
+      <div className="property-area-inputs">
+        <label className="property-wizard-field"><span>Listing title *</span><input required minLength={3} maxLength={160} value={newProperty.title} onChange={e => setNewProperty(v => ({ ...v, title: e.target.value }))} /></label>
+        <label className="property-wizard-field"><span>Property type *</span><select value={newProperty.propertyType} onChange={e => setNewProperty(v => ({ ...v, propertyType: e.target.value }))}><option>Agricultural land</option><option>Residential plots</option><option>Houses</option><option>Commercial</option></select></label>
+        <label className="property-wizard-field"><span>Listing purpose</span><select value={newProperty.listingType} onChange={e => setNewProperty(v => ({ ...v, listingType: e.target.value }))}><option value="Sale">Sale</option><option value="Rent">Rent</option></select></label>
+        <label className="property-wizard-field"><span>Price (₹) *</span><input required type="number" min="1" value={newProperty.price || ''} onChange={e => setNewProperty(v => ({ ...v, price: Number(e.target.value) }))} /></label>
+      </div>
+      <div className="property-area-inputs">
+        <label className="property-wizard-field"><span>Acres</span><input type="number" min="0" step="1" value={newProperty.landArea ? Math.floor(newProperty.landArea / 40) : ''} onChange={e => setNewProperty(v => ({ ...v, landArea: Math.max(0, Number(e.target.value) || 0) * 40 + (Number(v.landArea || 0) % 40), landAreaUnit: 'acre-gunta' }))} /></label>
+        <label className="property-wizard-field"><span>Additional guntas (0–39.999)</span><input type="number" min="0" max="39.999" step="0.001" value={newProperty.landArea == null ? '' : Math.round((newProperty.landArea % 40) * 1000) / 1000 || ''} onChange={e => setNewProperty(v => ({ ...v, landArea: Math.floor(Number(v.landArea || 0) / 40) * 40 + Math.max(0, Number(e.target.value) || 0), landAreaUnit: 'acre-gunta' }))} /></label>
+        <small>1 acre = 40 guntas. Example: 1 acre 4 guntas.</small>
+      </div>
+      <div className="property-area-inputs">
+        <label className="property-wizard-field"><span>City / town *</span><input required value={newProperty.city} onChange={e => setNewProperty(v => ({ ...v, city: e.target.value }))} /></label>
+        <label className="property-wizard-field"><span>Locality / village *</span><input required value={newProperty.locality} onChange={e => setNewProperty(v => ({ ...v, locality: e.target.value }))} /></label>
+        <label className="property-wizard-field"><span>Contact mobile *</span><input required type="tel" maxLength={20} value={newProperty.contactPhone} onChange={e => setNewProperty(v => ({ ...v, contactPhone: e.target.value }))} /></label>
+        <label className="property-wizard-field"><span>Full address</span><input value={newProperty.address || ''} onChange={e => setNewProperty(v => ({ ...v, address: e.target.value }))} /></label>
+      </div>
+      <label className="property-wizard-field"><span>Description</span><textarea rows={3} maxLength={3000} value={newProperty.description || ''} onChange={e => setNewProperty(v => ({ ...v, description: e.target.value }))} /></label>
+      <label className="property-wizard-field"><span>Publish status</span><select value={newProperty.status || 'Published'} onChange={e => setNewProperty(v => ({ ...v, status: e.target.value }))}><option value="Published">Publish now</option><option value="Pending">Save as pending</option></select></label>
+      <div className="admin-account-actions"><button type="submit" className="new-btn new-btn-primary" disabled={savingNewProperty}>{savingNewProperty ? 'Saving…' : 'Create property'}</button></div>
+    </form>}
     <div className="admin-property-tabs" role="tablist" aria-label="Property management sections">
       <button role="tab" aria-selected={tab === 'listings'} className={tab === 'listings' ? 'active' : ''} onClick={() => setTab('listings')}>Listings <span>{items.length}</span></button>
       <button role="tab" aria-selected={tab === 'enquiries'} className={tab === 'enquiries' ? 'active' : ''} onClick={() => setTab('enquiries')}>Enquiries <span>{enquiries.length}</span></button>
@@ -175,7 +217,7 @@ export default function AdminPropertyManagementPage() {
             {propertyVideos(item.videosJson).length > 0 && <div className="admin-property-review-videos" aria-label="Submitted property videos">{propertyVideos(item.videosJson).map((video, index) => <video key={video.url} src={video.url} poster={video.thumbnailUrl} controls preload="metadata" playsInline aria-label={`${item.title} video ${index + 1}`} />)}</div>}
             {item.description?.trim() && <small className="admin-property-review-description">{item.description}</small>}
             <small>{item.referenceId} · Owner: {item.ownerName} {item.ownerPhone ? `· ${item.ownerPhone}` : ''}</small>
-            <small>₹{Number(item.price).toLocaleString('en-IN')}{item.landArea ? ` · ${item.landArea} ${item.landAreaUnit || ''}` : ''}</small>
+            <small>₹{Number(item.price).toLocaleString('en-IN')}{item.landArea ? ` · ${formatPropertyArea(item.landArea, item.landAreaUnit)}` : ''}</small>
           </div></div>
           <div className="admin-account-controls"><span className={`dashboard-status ${item.status.toLowerCase()}`}>{item.status === 'NeedsChanges' ? 'Needs changes' : item.status}</span>
             <div className="admin-account-actions">
@@ -201,7 +243,7 @@ export default function AdminPropertyManagementPage() {
     </> : <>
       <div className="dashboard-panel-heading"><div><h3>Property buyer enquiries</h3><p>Public land, house and apartment enquiries submitted from the home page. No OTP or login required.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading buyer requirements…</p> : buyerRequirements.length ? <div className="dashboard-list">{buyerRequirements.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
-        <div className="admin-account-info"><b>{item.name} <small>· {item.referenceId}</small></b><small>Mobile: {item.phone}{item.whatsApp ? ` · WhatsApp: ${item.whatsApp}` : ''}</small><small>Location: {item.preferredLocation} · Property: {item.landType}</small><small>Area / built-up: {item.landArea ? `${item.landArea} ${item.landAreaUnit || ''}` : 'Not specified'} · Budget: {item.budget || 'Not specified'}</small><small>Purpose: {item.purpose || 'Not specified'} · Submitted {new Date(item.createdAt).toLocaleString('en-IN')}</small>{item.notes && <small>Notes: {item.notes}</small>}</div>
+        <div className="admin-account-info"><b>{item.name} <small>· {item.referenceId}</small></b><small>Mobile: {item.phone}{item.whatsApp ? ` · WhatsApp: ${item.whatsApp}` : ''}</small><small>Location: {item.preferredLocation} · Property: {item.landType}</small><small>Area / built-up: {item.landArea ? `${formatPropertyArea(item.landArea, item.landAreaUnit)}` : 'Not specified'} · Budget: {item.budget || 'Not specified'}</small><small>Purpose: {item.purpose || 'Not specified'} · Submitted {new Date(item.createdAt).toLocaleString('en-IN')}</small>{item.notes && <small>Notes: {item.notes}</small>}</div>
         <div className="admin-account-controls"><select aria-label={`Land buyer lead status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateBuyerRequirement(item, e.target.value as 'New' | 'Contacted' | 'Interested' | 'Closed')}>{['New', 'Contacted', 'Interested', 'Closed'].map(x => <option key={x}>{x}</option>)}</select><a href={`https://wa.me/${item.whatsApp || item.phone}`} target="_blank" rel="noreferrer" className="new-btn new-btn-secondary">WhatsApp</a><button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id} onClick={() => void removeBuyerRequirement(item)}>Delete</button></div>
       </article>)}</div> : <div className="dashboard-empty"><b>No property buyer enquiries yet</b><p>New submissions from the home page will appear here.</p></div>}
     </>}
