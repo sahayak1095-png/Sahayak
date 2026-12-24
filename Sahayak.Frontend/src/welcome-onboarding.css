@@ -119,3 +119,68 @@
 
 .sahayak-welcome-submit:disabled { opacity:.72; cursor:wait; transform:none; }
 .sahayak-welcome-success { display:flex; align-items:center; justify-content:center; min-height:54px; padding:12px; border:1px solid #b8e2c7; border-radius:13px; background:#effaf2; color:#176b37; font-size:13px; font-weight:750; text-align:center; line-height:1.5; }
+
+
+/* Single-form user/admin login selector with touch swipe support. */
+.account-login-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 54px;
+  margin: 0 0 22px;
+  padding: 5px;
+  overflow: hidden;
+  border: 1px solid #dbe6f4;
+  border-radius: 16px;
+  background: #edf3fb;
+  isolation: isolate;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.account-login-switch-thumb {
+  position: absolute;
+  z-index: -1;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 7px);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0877df, #1454ad);
+  box-shadow: 0 5px 14px rgba(20, 84, 173, .22);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), background .28s ease;
+}
+.account-login-switch-thumb.is-admin { transform: translateX(100%); background: linear-gradient(135deg, #263f67, #172b4d); }
+.account-login-switch button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #52657e;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color .2s ease, transform .2s ease;
+}
+.account-login-switch button.is-active { color: #fff; }
+.account-login-switch button:active { transform: scale(.97); }
+.account-login-switch button:focus-visible { outline: 2px solid #f6c453; outline-offset: 2px; }
+@media (max-width: 480px) {
+  .account-login-switch { min-height: 50px; margin-bottom: 18px; }
+  .account-login-switch button { min-height: 40px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-login-switch-thumb, .account-login-switch button { transition: none; }
+}
