@@ -102,7 +102,6 @@ const copy = {
     buyerDesc: 'ನಾನು ಆಸ್ತಿ ಖರೀದಿಸಲು ಹುಡುಕುತ್ತಿದ್ದೇನೆ.',
     owner: 'ಮಾರಾಟಗಾರ / ಆಸ್ತಿ ಮಾಲೀಕ',
     ownerDesc: 'ನನ್ನ ಆಸ್ತಿಯನ್ನು ಪಟ್ಟಿ ಮಾಡಲು ಅಥವಾ ಮಾರಾಟ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ.',
-    agent: 'ಏಜೆಂಟ್ / ಬ್ರೋಕರ್',
     agentDesc: 'ಗ್ರಾಹಕರಿಗೆ ಆಸ್ತಿ ಖರೀದಿ, ಮಾರಾಟ ಅಥವಾ ಹುಡುಕಲು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.',
     finishTitle: 'ನಿಮ್ಮ ಸಹಾಯಕ ಖಾತೆ ಸಿದ್ಧವಾಗುತ್ತಿದೆ',
     finishSub: 'ನಿಮ್ಮ ಪರಿಶೀಲಿಸಿದ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಆಯ್ಕೆಮಾಡಿದ ಪಾತ್ರಗಳನ್ನು ನಿಮ್ಮ ಸಹಾಯಕ ಖಾತೆಯಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ.',
@@ -130,7 +129,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const [name, setName] = useState(() => localStorage.getItem('sahayak-guest-name') || '')
   const [roles, setRoles] = useState<RoleKey[]>(() => {
     const intendedRole = localStorage.getItem('sahayak-intended-role') as RoleKey | null
-    return intendedRole && ['customer', 'technician', 'buyer', 'owner', 'agent'].includes(intendedRole) ? [intendedRole] : []
+    return intendedRole && ['customer', 'technician', 'buyer', 'owner'].includes(intendedRole) ? [intendedRole] : []
   })
   const [error, setError] = useState('')
   const [isBusy, setIsBusy] = useState(false)
@@ -277,7 +276,6 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
     { key: 'technician', title: t.technician, description: t.technicianDesc, icon: '🧰' },
     { key: 'buyer', title: t.buyer, description: t.buyerDesc, icon: '🔎' },
     { key: 'owner', title: t.owner, description: t.ownerDesc, icon: '🏡' },
-    { key: 'agent', title: t.agent, description: t.agentDesc, icon: '🤝' }
   ]
 
   const moduleNames = [...(roles.some(role => role === 'customer' || role === 'technician') ? [t.everyday] : []), ...(roles.some(role => role === 'buyer' || role === 'owner') ? [t.property] : [])]
