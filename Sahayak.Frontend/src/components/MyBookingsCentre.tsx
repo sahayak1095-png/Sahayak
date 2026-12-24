@@ -21,7 +21,7 @@ interface BookingRecord {
   raw: ServiceRequest | ResortBooking | ActivityBooking | DashboardPropertyActivity | DashboardPropertyUnlock
 }
 
-const dateLabel = (value?: string) => value ? new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Not scheduled'
+const dateLabel = (value?: string | null) => value ? new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Not scheduled'
 const money = (value?: number) => value === undefined ? 'Amount not available' : '₹' + value.toLocaleString('en-IN', { maximumFractionDigits: 2 })
 const isCancelled = (status: string) => /cancel/i.test(status)
 const isCompleted = (status: string) => /completed|closed/i.test(status)
