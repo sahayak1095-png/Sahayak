@@ -461,7 +461,6 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var status = string.IsNullOrWhiteSpace(dto.Status) ? listing.Status : dto.Status;
         if (status is not ("Published" or "Pending" or "Rejected" or "NeedsChanges"))
             return BadRequest("Unsupported property status.");
-        listing.ListedByType = "Admin";
         listing.Title = dto.Title.Trim();
         listing.PropertyType = dto.PropertyType;
         listing.ListingType = dto.ListingType;
