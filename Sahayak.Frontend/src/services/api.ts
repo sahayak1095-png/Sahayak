@@ -858,6 +858,11 @@ export interface DashboardPropertyActivity {
   mapLocality?: string | null;
   mapCity?: string | null;
   mapPinCode?: string | null;
+  meetupLocation?: string | null;
+  meetupMapUrl?: string | null;
+  pickupInstructions?: string | null;
+  meetupDate?: string | null;
+  meetupTime?: string | null;
   createdAt: string;
   preferredDate?: string;
   preferredTime?: string;
@@ -940,6 +945,11 @@ export const dashboardAPI = {
     const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/payment-status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
     if (!response.ok) throw new Error('Unable to update property visit payment status.');
     return response.json() as Promise<{ id: number; paymentStatus: string }>;
+  },
+  updateAdminPropertyVisitCoordination: async (id: number, details: { meetupLocation: string; meetupMapUrl?: string; pickupInstructions: string; meetupDate: string; meetupTime: string }) => {
+    const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/coordination`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(details) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to save meetup and pickup details.');
+    return response.json() as Promise<{ id: number; meetupLocation: string; meetupMapUrl?: string; pickupInstructions: string; meetupDate: string; meetupTime: string }>;
   },
   updateAdminPropertyVisitStatus: async (id: number, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
     const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
