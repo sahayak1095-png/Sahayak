@@ -33,11 +33,11 @@ public partial class UnifySellerRoleAndAddPropertyListedByType : Migration
                 WHERE u."FirebaseUid" = p."OwnerFirebaseUid"
             );
 
-            DELETE FROM "MarketplaceUserRoles" legacy
-            USING "MarketplaceUserRoles" seller
+            DELETE FROM "MarketplaceUserRoles" AS legacy
+            USING "MarketplaceUserRoles" AS seller
             WHERE legacy."Role" = 'Agent'
               AND seller."Role" = 'Seller'
-              AND legacy."UserId" = seller."UserId';
+              AND legacy."UserId" = seller."UserId";
 
             UPDATE "MarketplaceUserRoles"
             SET "Role" = 'Seller'
