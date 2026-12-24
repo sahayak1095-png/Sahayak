@@ -91,6 +91,11 @@ public class PropertyVisit
     [MaxLength(40)] public string PreferredTime { get; set; } = string.Empty;
     [MaxLength(20)] public string Status { get; set; } = "Requested";
     [MaxLength(30)] public string PaymentStatus { get; set; } = "Payment Pending";
+    [MaxLength(300)] public string? MeetupLocation { get; set; }
+    [MaxLength(1000)] public string? MeetupMapUrl { get; set; }
+    [MaxLength(1000)] public string? PickupInstructions { get; set; }
+    public DateTime? MeetupDate { get; set; }
+    [MaxLength(40)] public string? MeetupTime { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public PropertyListing? PropertyListing { get; set; }
 }
