@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { dashboardAPI, landBuyerRequirementsAPI, marketplaceAPI, resortsAPI, formatPropertyArea, createPropertyVideoThumbnail, type AdminLandBuyerRequirement, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit, type AdminPropertyPayment, type CreatePropertyListingDTO, type PropertyVideoMedia } from '../services/api'
+import { dashboardAPI, landBuyerRequirementsAPI, marketplaceAPI, resortsAPI, formatPropertyArea, createPropertyVideoThumbnail, type AdminLandBuyerRequirement, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit, type AdminPropertyAgent, type AdminPropertyPayment, type CreatePropertyListingDTO, type PropertyVideoMedia } from '../services/api'
 
 type PropertyFilter = 'All' | 'Pending' | 'Published' | 'Rejected' | 'NeedsChanges'
 type PropertyTab = 'listings' | 'enquiries' | 'visits' | 'payments' | 'buyerRequirements'
@@ -22,6 +22,7 @@ export default function AdminPropertyManagementPage() {
   const [items, setItems] = useState<AdminPropertyListing[]>([])
   const [enquiries, setEnquiries] = useState<AdminPropertyEnquiry[]>([])
   const [visits, setVisits] = useState<AdminPropertyVisit[]>([])
+  const [agents, setAgents] = useState<AdminPropertyAgent[]>([])
   const [payments, setPayments] = useState<AdminPropertyPayment[]>([])
   const [buyerRequirements, setBuyerRequirements] = useState<AdminLandBuyerRequirement[]>([])
   const [tab, setTab] = useState<PropertyTab>('listings')
@@ -45,14 +46,15 @@ export default function AdminPropertyManagementPage() {
   const load = useCallback(async () => {
     setLoading(true); setError('')
     try {
-      const [propertyRows, enquiryRows, visitRows, paymentRows, requirementRows] = await Promise.all([
+      const [propertyRows, enquiryRows, visitRows, paymentRows, requirementRows, agentRows] = await Promise.all([
         dashboardAPI.getAdminProperties(),
         dashboardAPI.getAdminPropertyEnquiries().catch(() => []),
         dashboardAPI.getAdminPropertyVisits().catch(() => []),
         marketplaceAPI.getAdminPropertyPayments().catch(() => []),
-        dashboardAPI.getAdminLandBuyerRequirements().catch(() => [])
+        dashboardAPI.getAdminLandBuyerRequirements().catch(() => []),
+        dashboardAPI.getAdminPropertyAgents().catch(() => [])
       ])
-      setItems(propertyRows); setEnquiries(enquiryRows); setVisits(visitRows); setPayments(paymentRows); setBuyerRequirements(requirementRows)
+      setItems(propertyRows); setEnquiries(enquiryRows); setVisits(visitRows); setPayments(paymentRows); setBuyerRequirements(requirementRows); setAgents(agentRows)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load property management data.')
     } finally { setLoading(false) }
@@ -230,6 +232,16 @@ export default function AdminPropertyManagementPage() {
     finally { setBusyId(null) }
   }
 
+  const assignVisit = async (item: AdminPropertyVisit, agentFirebaseUid: string) => {
+    setBusyId(item.id); setError(''); setNotice('')
+    try {
+      const result = await dashboardAPI.assignAdminPropertyVisit(item.id, agentFirebaseUid || null)
+      setVisits(current => current.map(x => x.id === item.id ? { ...x, assignedAgentFirebaseUid: result.assignedAgentFirebaseUid || null, assignedAgentName: result.assignedAgentName || null } : x))
+      setNotice(agentFirebaseUid ? `Visit for ${item.propertyReference} assigned to ${result.assignedAgentName || 'agent'}.` : `Visit for ${item.propertyReference} retained by Admin.`)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to assign visiting responsibility.') }
+    finally { setBusyId(null) }
+  }
+
   const updateVisit = async (item: AdminPropertyVisit, status: 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled') => {
     setBusyId(item.id); setError(''); setNotice('')
     try {
@@ -354,6 +366,7 @@ export default function AdminPropertyManagementPage() {
       <div className="dashboard-panel-heading"><div><h3>Property visit requests</h3><p>Coordinate requested visits with property owners and customers.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading visit requests…</p> : visits.length ? <div className="dashboard-list">{visits.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
         <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>Preferred: {new Date(item.preferredDate).toLocaleDateString('en-IN')} · {item.preferredTime}</small><small>Requested {new Date(item.createdAt).toLocaleString('en-IN')}</small><small>Payment: <b>{item.paymentStatus || 'Payment Pending'}</b></small>
+          {item.paymentStatus === 'Payment Approved' && <div className="admin-visit-coordination"><b>Visiting responsibility</b><label>Assign to<select value={item.assignedAgentFirebaseUid || ''} disabled={busyId === item.id} onChange={e => void assignVisit(item, e.target.value)}><option value="">Keep with Admin</option>{agents.map(agent => <option key={agent.firebaseUid} value={agent.firebaseUid}>{agent.name} · {agent.phone}</option>)}</select></label><small>{item.assignedAgentFirebaseUid ? `Assigned to ${item.assignedAgentName || agents.find(a => a.firebaseUid === item.assignedAgentFirebaseUid)?.name || 'agent'} — customer mobile visible to this agent only.` : 'Handled by Admin — customer mobile remains hidden from agents.'}</small></div>}
           {item.paymentStatus === 'Payment Approved' && (() => {
             const draft = visitDrafts[item.id] || { meetupLocation: item.meetupLocation || '', meetupMapUrl: item.meetupMapUrl || '', pickupInstructions: item.pickupInstructions || '', meetupDate: item.meetupDate ? item.meetupDate.slice(0, 10) : item.preferredDate?.slice(0, 10) || '', meetupTime: item.meetupTime || item.preferredTime || '' }
             const change = (key: keyof typeof draft, value: string) => setVisitDrafts(current => ({ ...current, [item.id]: { ...draft, [key]: value } }))
