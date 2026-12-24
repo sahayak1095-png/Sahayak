@@ -4809,13 +4809,13 @@ footer {
 
 /* Property unlock / visit flow: centered modal rather than an inline form. */
 .property-interest-modal {
-  position:fixed; z-index:10020; inset:0; display:grid; place-items:center;
-  padding:18px; overflow-y:auto; background:rgba(9,24,39,.68);
+  position:fixed; z-index:10020; inset:0; display:grid; place-items:start center; align-content:start;
+  padding:max(12px, env(safe-area-inset-top)) 18px 18px; overflow-y:auto; background:rgba(9,24,39,.68);
   backdrop-filter:blur(7px); animation:propertyModalFade .18s ease-out;
 }
-.property-interest-panel {
-  width:min(680px,100%); max-height:min(90dvh,820px); overflow-y:auto;
-  margin:0; padding:clamp(18px,3vw,28px); border:1px solid #dce6ef;
+.property-interest-modal .property-interest-panel {
+  width:min(680px,100%); max-height:min(calc(100dvh - 30px),820px); overflow-y:auto;
+  margin:0 auto; padding:clamp(18px,3vw,28px); border:1px solid #dce6ef;
   border-radius:22px; background:#fff; box-shadow:0 28px 90px rgba(5,20,36,.28);
 }
 .property-interest-panel .dashboard-panel-heading {
@@ -4852,8 +4852,8 @@ footer {
 .property-unlock-pending-tag small { color:#9a6b26; font-size:10px; }
 @keyframes propertyModalFade { from { opacity:0; } to { opacity:1; } }
 @media(max-width:600px) {
-  .property-interest-modal { align-items:end; padding:8px; }
-  .property-interest-panel { max-height:92dvh; padding:17px 14px calc(16px + env(safe-area-inset-bottom)); border-radius:20px 20px 14px 14px; }
+  .property-interest-modal { place-items:start center; align-content:start; padding:max(8px, env(safe-area-inset-top)) 8px 8px; }
+  .property-interest-modal .property-interest-panel { max-height:calc(100dvh - 16px); padding:17px 14px calc(16px + env(safe-area-inset-bottom)); border-radius:20px 20px 14px 14px; }
   .property-interest-panel .request-fields-grid { grid-template-columns:1fr; gap:11px; }
   .property-interest-panel .request-field-wide { grid-column:auto; }
 }

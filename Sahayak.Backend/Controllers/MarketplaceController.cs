@@ -529,6 +529,20 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             return BadRequest("Upload a valid visit payment screenshot using the Saha-yak payment proof uploader.");
         var listing = await db.PropertyListings.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.Status == "Published");
         if (listing == null) return NotFound();
+
+        // A previous request may have committed the visit/payment but failed while
+        // serializing the response. Reuse that submission when the customer retries.
+        var transactionReference = dto.UpiTransactionReference.Trim();
+        var existingPayment = await db.PropertyPayments.AsNoTracking().FirstOrDefaultAsync(x =>
+            x.PropertyListingId == id && x.CustomerFirebaseUid == uid &&
+            x.Purpose == "Visit" && x.UpiTransactionReference == transactionReference);
+        if (existingPayment?.PropertyVisitId is int existingVisitId)
+        {
+            var existingVisit = await db.PropertyVisits.AsNoTracking().SingleOrDefaultAsync(x => x.Id == existingVisitId);
+            if (existingVisit != null)
+                return Ok(new { existingVisit.Id, visitStatus = existingVisit.Status, visitPaymentStatus = existingVisit.PaymentStatus, existingVisit.CreatedAt, paymentStatus = existingPayment.Status, alreadySubmitted = true });
+        }
+
         var v = new PropertyVisit
         {
             PropertyListingId = id, VisitorFirebaseUid = uid, Name = dto.Name, Phone = verifiedPhone!,
@@ -546,7 +560,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         db.AdminNotifications.Add(new AdminNotification { Title = "Property visit payment submitted", Message = $"{v.Name} submitted ₹499 visit payment for {listing.Title} ({listing.ReferenceId}).", Type = "PropertyVisit", RelatedEntityId = v.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
         await adminNotifier.SendAsync("Property visit payment submitted", $"{v.Name} submitted ₹499 for a visit to {listing.Title}.", listing.ReferenceId);
-        return Ok(new { v.Id, v.Status, v.PaymentStatus, v.CreatedAt, paymentStatus = payment.Status });
+        return Ok(new { v.Id, visitStatus = v.Status, visitPaymentStatus = v.PaymentStatus, v.CreatedAt, paymentStatus = payment.Status });
     }
 }
 
