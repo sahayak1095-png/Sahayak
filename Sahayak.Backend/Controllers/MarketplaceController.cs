@@ -279,13 +279,22 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
     }
 
     [HttpGet("property-payment-settings")]
-    public IActionResult PropertyPaymentSettings() => Ok(new {
-        payeeName = configuration["PROPERTY_PAYMENT_PAYEE_NAME"] ?? "",
-        upiId = configuration["PROPERTY_PAYMENT_UPI_ID"] ?? "",
-        qrImageUrl = configuration["PROPERTY_PAYMENT_QR_IMAGE_URL"] ?? "",
-        unlockAmount = 49,
-        visitAmount = 499
-    });
+    public async Task<IActionResult> PropertyPaymentSettings()
+    {
+        // Keep property unlock/visit payments aligned with the payment details
+        // already managed by admins for resort bookings.
+        var settings = await db.ResortPaymentSettings.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Id == 1);
+
+        return Ok(new
+        {
+            payeeName = settings?.PayeeName ?? "Saha-yak",
+            upiId = settings?.UpiId ?? "",
+            qrImageUrl = settings?.QrImageUrl ?? "",
+            unlockAmount = 49,
+            visitAmount = 499
+        });
+    }
 
     [Authorize]
     [HttpPost("properties/{id:int}/unlock")]
