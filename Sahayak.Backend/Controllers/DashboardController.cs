@@ -80,6 +80,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
                 x.Id, x.PropertyListingId,
                 PropertyTitle = x.PropertyListing.Title,
                 PropertyReference = x.PropertyListing.ReferenceId,
+                ListedByType = x.Status == "Approved" ? x.PropertyListing.ListedByType : null,
                 PropertyType = x.Status == "Approved" ? x.PropertyListing.PropertyType : null,
                 ListingType = x.Status == "Approved" ? x.PropertyListing.ListingType : null,
                 Price = x.Status == "Approved" ? (decimal?)x.PropertyListing.Price : null,
