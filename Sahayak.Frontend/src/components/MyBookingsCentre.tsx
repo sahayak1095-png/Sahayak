@@ -113,7 +113,7 @@ export default function MyBookingsCentre() {
     const visits = results[3].status === 'fulfilled' ? results[3].value as DashboardPropertyActivity[] : []
     const unlocks = results[4].status === 'fulfilled' ? results[4].value as DashboardPropertyUnlock[] : []
     const directory = results[5].status === 'fulfilled' ? results[5].value as ResortListing[] : []
-    setRows(toRecords(services, resorts, activities, visits, unlocks, directory).sort((a, b) => new Date(b.updatedAt || b.date).getTime() - new Date(a.updatedAt || a.date).getTime()))
+    setRows(toRecords(services, resorts, activities, visits, unlocks, directory).filter(row => row.kind !== 'Property visit' && row.kind !== 'Property unlock').sort((a, b) => new Date(b.updatedAt || b.date).getTime() - new Date(a.updatedAt || a.date).getTime()))
     setErrors(failures)
     setLoading(false); setRefreshing(false)
   }, [])
@@ -142,7 +142,7 @@ export default function MyBookingsCentre() {
   })
 
   return <section className="customer-bookings-panel sy-my-bookings-centre" id="my-bookings-centre">
-    <div className="customer-bookings-heading"><div><span className="customer-section-kicker">YOUR SAHA-YAK ACTIVITY</span><h3>{guestName ? `Hello, ${guestName} 👋` : 'My bookings'}</h3><p>Services, stays, activities and property visits together in one place.</p></div><button type="button" className="customer-refresh-button" onClick={() => void load(true)} disabled={refreshing}><span className={refreshing ? 'is-spinning' : ''}>↻</span> {refreshing ? 'Updating…' : 'Refresh'}</button></div>
+    <div className="customer-bookings-heading"><div><span className="customer-section-kicker">YOUR SAHA-YAK ACTIVITY</span><h3>{guestName ? `Hello, ${guestName} 👋` : 'My bookings'}</h3><p>Your service, stay and activity bookings together in one place.</p></div><button type="button" className="customer-refresh-button" onClick={() => void load(true)} disabled={refreshing}><span className={refreshing ? 'is-spinning' : ''}>↻</span> {refreshing ? 'Updating…' : 'Refresh'}</button></div>
     <div className="sy-bookings-summary"><div><b>{rows.length}</b><span>Total bookings</span></div><div><b>{counts.Pending}</b><span>Pending</span></div><div><b>{counts.Completed}</b><span>Completed</span></div></div>
     <div className="sy-bookings-filters" role="group" aria-label="Filter bookings">
       {(['All', 'Upcoming', 'Pending', 'Completed', 'Cancelled'] as BookingFilter[]).map(value => <button type="button" key={value} className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}<span>{counts[value]}</span></button>)}
