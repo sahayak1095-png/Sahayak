@@ -57,7 +57,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var user = await db.MarketplaceUsers.Include(x => x.Roles).SingleOrDefaultAsync(x => x.FirebaseUid == uid);
         var isNewCustomer = user == null;
         if (user == null) { user = new MarketplaceUser { FirebaseUid = uid }; db.MarketplaceUsers.Add(user); }
-        var verifiedPhone = User.FindFirst("phone_number")?.Value;
+        var verifiedPhone = User.FindFirst("phone_number")?.Value ?? User.FindFirst(ClaimTypes.MobilePhone)?.Value;
         if (string.IsNullOrWhiteSpace(verifiedPhone) ||
             !string.Equals(verifiedPhone, dto.Phone, StringComparison.Ordinal))
             return BadRequest("The profile phone number must match the Firebase-verified phone number.");
