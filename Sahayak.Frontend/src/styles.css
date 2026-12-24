@@ -5039,3 +5039,23 @@ footer {
 @media (max-width: 600px) {
   .admin-visit-coordination .property-area-inputs { grid-template-columns: 1fr; }
 }
+
+
+/* Session-only dashboard profile chooser */
+.dashboard-heading-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.dashboard-session-profile-picker { max-width: 980px; }
+.dashboard-session-profile-picker > .dashboard-panel { margin-top: 22px; }
+.dashboard-session-profile-picker > .dashboard-panel > h2 { margin: 0 0 6px; font-size: clamp(1.2rem, 2.5vw, 1.55rem); }
+.dashboard-session-profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 18px; }
+.dashboard-session-profile-option { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-height: 178px; padding: 18px; border: 1px solid var(--border-color, #dbe3ef); border-radius: 14px; color: var(--text-primary, #172033); background: var(--surface, #fff); text-align: left; cursor: pointer; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.dashboard-session-profile-option:hover, .dashboard-session-profile-option:focus-visible { transform: translateY(-2px); border-color: var(--primary, #3478c8); box-shadow: 0 8px 24px rgba(30, 64, 110, .1); outline: none; }
+.dashboard-session-profile-option > span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--surface-soft, #eef4fb); font-size: 1.45rem; }
+.dashboard-session-profile-option > strong { font-size: 1rem; }
+.dashboard-session-profile-option > small { color: var(--text-secondary, #687386); line-height: 1.45; }
+.dashboard-session-profile-option > b { margin-top: auto; color: var(--primary, #2867b2); font-size: .88rem; }
+@media (max-width: 600px) {
+  .dashboard-session-profile-picker .dashboard-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .dashboard-session-profile-grid { grid-template-columns: 1fr; gap: 10px; }
+  .dashboard-session-profile-option { min-height: 142px; padding: 15px; }
+  .dashboard-heading-actions { justify-content: flex-start; }
+}
