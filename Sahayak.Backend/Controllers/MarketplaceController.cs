@@ -437,6 +437,41 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
     }
 
     [Authorize]
+    [HttpPut("admin/properties/{id:int}")]
+    public async Task<IActionResult> UpdateAdminProperty(int id, CreatePropertyDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (dto.Price <= 0 || string.IsNullOrWhiteSpace(dto.ContactPhone) ||
+            string.IsNullOrWhiteSpace(dto.Title) || string.IsNullOrWhiteSpace(dto.City) ||
+            string.IsNullOrWhiteSpace(dto.Locality)) return BadRequest("Complete the required property details.");
+        if (dto.Videos is { Count: > 4 }) return BadRequest("You can add up to 4 property videos.");
+        var listing = await db.PropertyListings.SingleOrDefaultAsync(x => x.Id == id);
+        if (listing == null) return NotFound();
+        var status = string.IsNullOrWhiteSpace(dto.Status) ? listing.Status : dto.Status;
+        if (status is not ("Published" or "Pending" or "Rejected" or "NeedsChanges"))
+            return BadRequest("Unsupported property status.");
+        listing.Title = dto.Title.Trim();
+        listing.PropertyType = dto.PropertyType;
+        listing.ListingType = dto.ListingType;
+        listing.Description = dto.Description ?? "";
+        listing.Price = dto.Price;
+        listing.LandArea = dto.LandArea;
+        listing.LandAreaUnit = dto.LandAreaUnit;
+        listing.City = dto.City.Trim();
+        listing.Locality = dto.Locality.Trim();
+        listing.Address = dto.Address ?? "";
+        listing.PinCode = dto.PinCode ?? "";
+        listing.ContactPhone = dto.ContactPhone.Trim();
+        listing.ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls ?? new List<string>());
+        listing.VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.Videos ?? new List<PropertyVideoDto>());
+        listing.Status = status;
+        listing.UpdatedAt = DateTime.UtcNow;
+        AddAdminActivity("Updated property listing", "PropertyListing", listing.ReferenceId, $"Admin updated {listing.Title}");
+        await db.SaveChangesAsync();
+        return Ok(new { listing.Id, listing.ReferenceId, listing.Status, listing.UpdatedAt });
+    }
+
+    [Authorize]
     [HttpPut("properties/{id:int}/moderation")]
     public async Task<IActionResult> ModerateProperty(int id, ModeratePropertyDto dto)
     {
