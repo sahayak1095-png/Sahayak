@@ -459,3 +459,50 @@
   .account-page.account-page-compact-login .account-card { padding-top: 8px; padding-bottom: 8px; }
   .account-page.account-page-compact-login .account-actions { margin-top: 7px; }
 }
+
+
+/* Animated multicolour brand title and inline login-step icons. */
+.account-page .account-intro h1 {
+  display: inline-block;
+  background: linear-gradient(100deg,#0756a8 0%,#0a9bd7 22%,#7656d9 44%,#e34f9b 65%,#e18a27 82%,#0756a8 100%);
+  background-size: 260% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sahayak-brand-spectrum 6s ease-in-out infinite;
+}
+.account-page .account-step-heading-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.account-page .account-step-heading-icon {
+  display: inline-grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #d6e7f8;
+  border-radius: 11px;
+  background: linear-gradient(145deg,#edf7ff,#dceeff);
+  box-shadow: 0 3px 9px rgba(19,91,159,.1);
+  font-size: 18px;
+}
+@keyframes sahayak-brand-spectrum {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@media (max-width:700px) {
+  .account-page.account-page-compact-login .account-step-heading-icon {
+    flex-basis: 29px;
+    width: 29px;
+    height: 29px;
+    border-radius: 9px;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-page .account-intro h1 { animation: none; background-position: 50% 50%; }
+}
