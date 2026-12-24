@@ -44,6 +44,10 @@ namespace Sahayak.Backend.Migrations
                     b.HasKey("Id");
                     b.HasIndex("PropertyVisitId");
                     b.HasIndex("PropertyListingId", "CustomerFirebaseUid", "Purpose", "Status");
+                    b.HasOne("Sahayak.Backend.Models.PropertyListing", "PropertyListing").WithMany().HasForeignKey("PropertyListingId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("Sahayak.Backend.Models.PropertyVisit", "PropertyVisit").WithMany().HasForeignKey("PropertyVisitId").OnDelete(DeleteBehavior.Cascade);
+                    b.Navigation("PropertyListing");
+                    b.Navigation("PropertyVisit");
                     b.ToTable("PropertyPayments");
                 });
 
