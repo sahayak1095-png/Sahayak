@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useLanguage } from '../contexts/LanguageContext'
 import { getCurrentFirebaseUser, signOutCurrentUser, subscribeToAuthState } from '../services/firebaseAuth'
 import type { User } from 'firebase/auth'
-import { marketplaceAPI, type SavedAccountAddress } from '../services/api'
+import { adminAPI, marketplaceAPI, type SavedAccountAddress } from '../services/api'
 
 interface NavigationProps {
   currentPage: string
@@ -219,7 +219,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
   const locationPanelRef = useRef<HTMLDivElement>(null)
   const [signedInUser, setSignedInUser] = useState<User | null>(() => getCurrentFirebaseUser())
   const [accountRoles, setAccountRoles] = useState<string[]>([])
-  const [adminAccount, setAdminAccount] = useState(false)
+  const [adminAccount, setAdminAccount] = useState(() => adminAPI.isSignedIn())
   const [locationOpen, setLocationOpen] = useState(false)
   const [isMobileViewport, setIsMobileViewport] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches)
 
@@ -283,11 +283,15 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
 
   useEffect(() => {
     let active = true
+    const syncAdminSession = () => setAdminAccount(adminAPI.isSignedIn())
+    window.addEventListener('sahayak-admin-authenticated', syncAdminSession)
+    window.addEventListener('sahayak-admin-logged-out', syncAdminSession)
     const unsubscribe = subscribeToAuthState(user => {
       setSignedInUser(user)
       setAccountRoles([])
-      setAdminAccount(false)
-      if (!user) return
+      const hasUsernamePasswordAdminSession = adminAPI.isSignedIn()
+      setAdminAccount(hasUsernamePasswordAdminSession)
+      if (hasUsernamePasswordAdminSession || !user) return
       void (async () => {
         try {
           const token = await user.getIdTokenResult(true)
@@ -300,7 +304,12 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         }
       })()
     })
-    return () => { active = false; unsubscribe() }
+    return () => {
+      active = false
+      unsubscribe()
+      window.removeEventListener('sahayak-admin-authenticated', syncAdminSession)
+      window.removeEventListener('sahayak-admin-logged-out', syncAdminSession)
+    }
   }, [])
 
   useEffect(() => {
@@ -328,7 +337,12 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
 
   const handleAccountSignOut = async () => {
     try {
-      await signOutCurrentUser()
+      if (adminAPI.isSignedIn()) {
+        adminAPI.logout()
+        window.dispatchEvent(new Event('sahayak-admin-logged-out'))
+      } else {
+        await signOutCurrentUser()
+      }
       localStorage.removeItem('sahayak-guest-name')
       window.dispatchEvent(new Event('sahayak-guest-name-cleared'))
       setAccountMenuOpen(false)
@@ -858,8 +872,8 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
                     </button>
                     {accountMenuOpen && <div className="account-dropdown" role="menu" aria-label={lang === 'kn' ? 'ಖಾತೆ ಮೆನು' : 'Account menu'}>
                       <div className="account-dropdown-topbar"><strong>{lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}</strong><button type="button" aria-label={lang === 'kn' ? 'ಮುಚ್ಚಿ' : 'Close account menu'} onClick={() => setAccountMenuOpen(false)}>×</button></div>
-                      {signedInUser ? <>
-                        <div className="account-dropdown-identity"><span className="account-menu-avatar large">{(signedInUser.displayName?.trim().charAt(0) || 'S').toUpperCase()}</span><span><strong>{signedInUser.displayName || (lang === 'kn' ? 'ಸಹಾಯಕ ಬಳಕೆದಾರ' : 'Saha-yak member')}</strong><small>{signedInUser.phoneNumber || signedInUser.email || ''}</small></span></div>
+                      {signedInUser || adminAccount ? <>
+                        <div className="account-dropdown-identity"><span className="account-menu-avatar large">{(signedInUser?.displayName?.trim().charAt(0) || 'A').toUpperCase()}</span><span><strong>{signedInUser?.displayName || (adminAccount ? 'Saha-yak Admin' : (lang === 'kn' ? 'ಸಹಾಯಕ ಬಳಕೆದಾರ' : 'Saha-yak member'))}</strong><small>{signedInUser?.phoneNumber || signedInUser?.email || (adminAccount ? 'Administrator' : '')}</small></span></div>
                         <button role="menuitem" className="account-dropdown-item" onClick={() => handleNavigate('profile')}><span>◉</span><span><strong>{lang === 'kn' ? 'ನನ್ನ ಪ್ರೊಫೈಲ್' : 'My profile'}</strong><small>{lang === 'kn' ? 'ವಿವರಗಳು ಮತ್ತು ಪಾತ್ರಗಳನ್ನು ನಿರ್ವಹಿಸಿ' : 'Personal details and account roles'}</small></span></button>
                         {accountRoles.includes('Customer') && <button role="menuitem" className="account-dropdown-item" onClick={openMyBookings}><span>▤</span><span><strong>{lang === 'kn' ? 'ನನ್ನ ಬುಕ್ಕಿಂಗ್‌ಗಳು' : 'My bookings'}</strong><small>{lang === 'kn' ? 'ವಾಸ್ತವ್ಯ ವಿವರಗಳು ಮತ್ತು ಪಾವತಿ ಸ್ಥಿತಿ' : 'Stay details and payment confirmation'}</small></span></button>}
                         <div className="account-dropdown-section">{lang === 'kn' ? 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗಳು' : 'YOUR WORKSPACES'}</div>
@@ -981,8 +995,8 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
         <nav className="sy-mobile-tabbar" aria-label={lang === 'kn' ? 'ಕೆಳಗಿನ ನ್ಯಾವಿಗೇಶನ್' : 'Quick navigation'}>
           <button type="button" className={currentPage === 'home' ? 'active' : ''} aria-current={currentPage === 'home' ? 'page' : undefined} onClick={() => { setExploreMenuOpen(false); handleNavigate('home') }}><span aria-hidden="true">⌂</span><small>{lang === 'kn' ? 'ಮುಖಪುಟ' : 'Home'}</small></button>
           <button type="button" className={['places','services','property','resorts','events','activities'].includes(currentPage) || exploreMenuOpen ? 'active' : ''} aria-expanded={exploreMenuOpen} aria-haspopup="menu" onClick={() => setExploreMenuOpen(open => !open)}><span aria-hidden="true">⌕</span><small>{lang === 'kn' ? 'ಅನ್ವೇಷಿಸಿ' : 'Explore'} <span aria-hidden="true">⌄</span></small></button>
-          <button type="button" className={['dashboard','request'].includes(currentPage) ? 'active' : ''} aria-current={['dashboard','request'].includes(currentPage) ? 'page' : undefined} onClick={() => { setExploreMenuOpen(false); signedInUser ? openMyBookings() : handleNavigate('onboarding') }}><span aria-hidden="true">▤</span><small>{lang === 'kn' ? 'ಬುಕಿಂಗ್' : 'Bookings'}</small></button>
-          <button type="button" className={currentPage === 'profile' ? 'active' : ''} aria-current={currentPage === 'profile' ? 'page' : undefined} onClick={() => { setExploreMenuOpen(false); handleNavigate(signedInUser ? 'profile' : 'onboarding') }}><span aria-hidden="true">◉</span><small>{lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}</small></button>
+          <button type="button" className={['dashboard','request'].includes(currentPage) ? 'active' : ''} aria-current={['dashboard','request'].includes(currentPage) ? 'page' : undefined} onClick={() => { setExploreMenuOpen(false); signedInUser ? openMyBookings() : adminAccount ? openWorkspace() : handleNavigate('onboarding') }}><span aria-hidden="true">▤</span><small>{lang === 'kn' ? 'ಬುಕಿಂಗ್' : 'Bookings'}</small></button>
+          <button type="button" className={currentPage === 'profile' ? 'active' : ''} aria-current={currentPage === 'profile' ? 'page' : undefined} onClick={() => { setExploreMenuOpen(false); handleNavigate(signedInUser || adminAccount ? 'profile' : 'onboarding') }}><span aria-hidden="true">◉</span><small>{lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}</small></button>
         </nav>
       </>,
       document.body
