@@ -16,6 +16,15 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
     private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
     private bool IsAdmin => User.HasClaim("admin", "true");
 
+    private bool IsValidPropertyPaymentProofUrl(string? value)
+    {
+        var publicBaseUrl = configuration["R2_PUBLIC_BASE_URL"]?.TrimEnd('/');
+        return !string.IsNullOrWhiteSpace(publicBaseUrl) &&
+            Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
+            uri.Scheme == Uri.UriSchemeHttps &&
+            value!.StartsWith(publicBaseUrl + "/property-payment-proofs/", StringComparison.OrdinalIgnoreCase);
+    }
+
     private void AddAdminActivity(string action, string entityType, string entityId, string summary)
     {
         var actor = FirebaseUid;
@@ -211,13 +220,18 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, Status = x.Status, x.CreatedAt })
             .ToListAsync();
         var uid = FirebaseUid;
-        var paymentStatuses = string.IsNullOrWhiteSpace(uid)
-            ? new Dictionary<int, string>()
-            : await db.PropertyPayments.AsNoTracking()
+        var paymentStatuses = new Dictionary<int, string>();
+        if (!string.IsNullOrWhiteSpace(uid))
+        {
+            var paymentRows = await db.PropertyPayments.AsNoTracking()
                 .Where(x => x.CustomerFirebaseUid == uid && x.Purpose == "Unlock")
+                .OrderByDescending(x => x.UpdatedAt)
+                .Select(x => new { x.PropertyListingId, x.Status })
+                .ToListAsync();
+            paymentStatuses = paymentRows
                 .GroupBy(x => x.PropertyListingId)
-                .Select(g => new { PropertyListingId = g.Key, Status = g.OrderByDescending(x => x.UpdatedAt).Select(x => x.Status).First() })
-                .ToDictionaryAsync(x => x.PropertyListingId, x => x.Status);
+                .ToDictionary(g => g.Key, g => g.First().Status);
+        }
         return Ok(rows.Select(x =>
         {
             var status = paymentStatuses.GetValueOrDefault(x.Id);
@@ -286,8 +300,8 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             return BadRequest("The contact number must match the Firebase-verified mobile number.");
         if (string.IsNullOrWhiteSpace(dto.UpiTransactionReference) || string.IsNullOrWhiteSpace(dto.PaymentScreenshotUrl))
             return BadRequest("Enter the UPI transaction reference and upload the payment screenshot.");
-        if (!Uri.TryCreate(dto.PaymentScreenshotUrl, UriKind.Absolute, out var proofUri) || proofUri.Scheme != Uri.UriSchemeHttps)
-            return BadRequest("Upload a valid payment screenshot.");
+        if (!IsValidPropertyPaymentProofUrl(dto.PaymentScreenshotUrl))
+            return BadRequest("Upload a valid payment screenshot using the Saha-yak payment proof uploader.");
         var listing = await db.PropertyListings.SingleOrDefaultAsync(x => x.Id == id && x.Status == "Published");
         if (listing == null) return NotFound();
         var existing = await db.PropertyPayments.FirstOrDefaultAsync(x => x.PropertyListingId == id && x.CustomerFirebaseUid == uid && x.Purpose == "Unlock");
@@ -336,6 +350,8 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         if (dto.Status != "Approved" && dto.Status != "Rejected") return BadRequest("Payment status must be Approved or Rejected.");
         var payment = await db.PropertyPayments.SingleOrDefaultAsync(x => x.Id == id);
         if (payment == null) return NotFound();
+        if (payment.Status == "Approved" && dto.Status != "Approved")
+            return Conflict("An approved property payment cannot be reversed. Customer unlock access is permanent.");
         payment.Status = dto.Status;
         payment.AdminNote = string.IsNullOrWhiteSpace(dto.AdminNote) ? null : dto.AdminNote.Trim();
         payment.ReviewedByFirebaseUid = FirebaseUid;
@@ -465,8 +481,8 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         if (!unlocked) return StatusCode(StatusCodes.Status403Forbidden, new { message = "A ₹49 property unlock must be approved before you can book a visit." });
         if (string.IsNullOrWhiteSpace(dto.UpiTransactionReference) || string.IsNullOrWhiteSpace(dto.PaymentScreenshotUrl))
             return BadRequest("The separate ₹499 visit payment reference and screenshot are required.");
-        if (!Uri.TryCreate(dto.PaymentScreenshotUrl, UriKind.Absolute, out var proofUri) || proofUri.Scheme != Uri.UriSchemeHttps)
-            return BadRequest("Upload a valid visit payment screenshot.");
+        if (!IsValidPropertyPaymentProofUrl(dto.PaymentScreenshotUrl))
+            return BadRequest("Upload a valid visit payment screenshot using the Saha-yak payment proof uploader.");
         var listing = await db.PropertyListings.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.Status == "Published");
         if (listing == null) return NotFound();
         var v = new PropertyVisit
