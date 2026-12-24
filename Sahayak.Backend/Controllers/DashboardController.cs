@@ -94,7 +94,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .Where(x => x.VisitorFirebaseUid == uid)
             .OrderByDescending(x => x.CreatedAt)
             .Take(100)
-            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, MapAddress = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.Address : null, MapLocality = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.Locality : null, MapCity = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.City : null, MapPinCode = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.PinCode : null, x.CreatedAt })
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, x.MeetupLocation, x.MeetupMapUrl, x.PickupInstructions, x.MeetupDate, x.MeetupTime, MapAddress = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.Address : null, MapLocality = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.Locality : null, MapCity = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.City : null, MapPinCode = x.PaymentStatus == "Payment Approved" && x.Status == "Confirmed" ? x.PropertyListing!.PinCode : null, x.CreatedAt })
             .ToListAsync();
         return Ok(rows);
     }
@@ -122,7 +122,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .Where(x => x.PropertyListing!.OwnerFirebaseUid == uid)
             .OrderByDescending(x => x.CreatedAt)
             .Take(100)
-            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, x.CreatedAt })
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, x.MeetupLocation, x.MeetupMapUrl, x.PickupInstructions, x.MeetupDate, x.MeetupTime, x.CreatedAt })
             .ToListAsync();
         return Ok(rows);
     }
@@ -198,6 +198,30 @@ public class DashboardController(SahayakContext db) : ControllerBase
         return Ok(new { item.Id, item.PaymentStatus });
     }
 
+    [HttpPut("admin/property-visits/{id:int}/coordination")]
+    public async Task<IActionResult> UpdateAdminPropertyVisitCoordination(int id, [FromBody] AdminPropertyVisitCoordinationDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        var item = await db.PropertyVisits.FindAsync(id);
+        if (item == null) return NotFound();
+        if (item.PaymentStatus != "Payment Approved")
+            return BadRequest("Approve the separate ₹499 property visit payment before adding meetup details.");
+        if (string.IsNullOrWhiteSpace(dto.MeetupLocation) || string.IsNullOrWhiteSpace(dto.PickupInstructions) ||
+            dto.MeetupDate == null || string.IsNullOrWhiteSpace(dto.MeetupTime))
+            return BadRequest("Meetup location, pickup instructions, confirmed date and time are required.");
+        if (!string.IsNullOrWhiteSpace(dto.MeetupMapUrl) &&
+            (!Uri.TryCreate(dto.MeetupMapUrl, UriKind.Absolute, out var mapUri) || (mapUri.Scheme != Uri.UriSchemeHttps && mapUri.Scheme != Uri.UriSchemeHttp)))
+            return BadRequest("Enter a valid Google Maps or map link.");
+        item.MeetupLocation = dto.MeetupLocation.Trim();
+        item.MeetupMapUrl = string.IsNullOrWhiteSpace(dto.MeetupMapUrl) ? null : dto.MeetupMapUrl.Trim();
+        item.PickupInstructions = dto.PickupInstructions.Trim();
+        item.MeetupDate = DateTime.SpecifyKind(dto.MeetupDate.Value.Date, DateTimeKind.Utc);
+        item.MeetupTime = dto.MeetupTime.Trim();
+        AddAdminActivity("Updated property visit meetup", "PropertyVisit", id.ToString(), $"Meetup and pickup details updated for property visit #{id}");
+        await db.SaveChangesAsync();
+        return Ok(new { item.Id, item.MeetupLocation, item.MeetupMapUrl, item.PickupInstructions, item.MeetupDate, item.MeetupTime });
+    }
+
     [HttpPut("admin/property-visits/{id:int}/status")]
     public async Task<IActionResult> UpdateAdminPropertyVisitStatus(int id, [FromBody] AdminPropertyActivityStatusDto dto)
     {
@@ -207,6 +231,8 @@ public class DashboardController(SahayakContext db) : ControllerBase
         if (item == null) return NotFound();
         if ((dto.Status == "Confirmed" || dto.Status == "Completed") && item.PaymentStatus != "Payment Approved")
             return BadRequest("Approve the separate ₹499 property visit payment before confirming or completing this visit.");
+        if (dto.Status == "Confirmed" && (string.IsNullOrWhiteSpace(item.MeetupLocation) || item.MeetupDate == null || string.IsNullOrWhiteSpace(item.MeetupTime) || string.IsNullOrWhiteSpace(item.PickupInstructions)))
+            return BadRequest("Add the meetup location, pickup instructions, confirmed date and time before confirming this visit.");
         item.Status = dto.Status;
         AddAdminActivity("Updated property visit", "PropertyVisit", id.ToString(), $"Property visit #{id} changed to {dto.Status}");
         await db.SaveChangesAsync();
@@ -218,3 +244,12 @@ public class ProviderAvailabilityDto { public bool IsAvailable { get; set; } }
 
 
 public class AdminPropertyActivityStatusDto { public string Status { get; set; } = string.Empty; }
+
+public class AdminPropertyVisitCoordinationDto
+{
+    [Required, MaxLength(300)] public string MeetupLocation { get; set; } = string.Empty;
+    [MaxLength(1000)] public string? MeetupMapUrl { get; set; }
+    [Required, MaxLength(1000)] public string PickupInstructions { get; set; } = string.Empty;
+    public DateTime? MeetupDate { get; set; }
+    [Required, MaxLength(40)] public string MeetupTime { get; set; } = string.Empty;
+}
