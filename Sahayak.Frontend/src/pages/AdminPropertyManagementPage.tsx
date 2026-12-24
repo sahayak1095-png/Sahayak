@@ -145,15 +145,6 @@ export default function AdminPropertyManagementPage() {
     finally { setBusyId(null) }
   }
 
-  const updateVisitPayment = async (item: AdminPropertyVisit, paymentStatus: 'Payment Pending' | 'Payment Approved' | 'Payment Rejected') => {
-    setBusyId(item.id); setError(''); setNotice('')
-    try {
-      await dashboardAPI.updateAdminPropertyVisitPaymentStatus(item.id, paymentStatus)
-      setVisits(current => current.map(x => x.id === item.id ? { ...x, paymentStatus } : x))
-      setNotice(`Payment for visit ${item.propertyReference} updated to ${paymentStatus}.`)
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update visit payment.') }
-    finally { setBusyId(null) }
-  }
 
   const reviewPayment = async (item: AdminPropertyPayment, status: 'Approved' | 'Rejected') => {
     setBusyId(item.id); setError(''); setNotice('')
