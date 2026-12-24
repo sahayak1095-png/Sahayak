@@ -79,8 +79,48 @@ function ConfirmLocationMap({ latitude, longitude, onMove, lang, initialZoom = 1
   const mapElement = useRef<HTMLDivElement>(null)
   const mapInstance = useRef<any>(null)
   const markerInstance = useRef<any>(null)
+  const accuracyCircle = useRef<any>(null)
   const onMoveRef = useRef(onMove)
+  const [locating, setLocating] = useState(false)
+  const [locateError, setLocateError] = useState('')
   onMoveRef.current = onMove
+
+  const locateOnGoogleMap = () => {
+    if (!navigator.geolocation) {
+      setLocateError(lang === 'kn' ? 'ಈ ಸಾಧನದಲ್ಲಿ GPS ಲಭ್ಯವಿಲ್ಲ.' : 'Location is not available on this device.')
+      return
+    }
+    setLocating(true)
+    setLocateError('')
+    navigator.geolocation.getCurrentPosition(position => {
+      const point = { lat: position.coords.latitude, lng: position.coords.longitude }
+      mapInstance.current?.panTo(point)
+      mapInstance.current?.setZoom(18)
+      markerInstance.current?.setPosition(point)
+      if (accuracyCircle.current) accuracyCircle.current.setMap(null)
+      const maps = (window as any).google?.maps
+      if (maps && mapInstance.current) {
+        accuracyCircle.current = new maps.Circle({
+          map: mapInstance.current,
+          center: point,
+          radius: Math.max(position.coords.accuracy || 0, 8),
+          strokeColor: '#2563eb',
+          strokeOpacity: 0.7,
+          strokeWeight: 1,
+          fillColor: '#3b82f6',
+          fillOpacity: 0.12,
+          clickable: false
+        })
+      }
+      onMoveRef.current(point.lat, point.lng)
+      setLocating(false)
+    }, error => {
+      setLocating(false)
+      setLocateError(error.code === 1
+        ? (lang === 'kn' ? 'ಸ್ಥಳ ಅನುಮತಿ ನೀಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Allow location permission and try again.')
+        : (lang === 'kn' ? 'GPS ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Could not get a GPS fix. Please try again.'))
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 })
+  }
 
   useEffect(() => {
     let active = true
@@ -92,9 +132,10 @@ function ConfirmLocationMap({ latitude, longitude, onMove, lang, initialZoom = 1
       const map = new maps.Map(mapElement.current, {
         center,
         zoom: initialZoom,
-        mapTypeControl: false,
-        streetViewControl: false,
-        fullscreenControl: false,
+        mapTypeControl: true,
+        streetViewControl: true,
+        fullscreenControl: true,
+        zoomControl: true,
         clickableIcons: false,
         gestureHandling: 'greedy'
       })
@@ -119,6 +160,7 @@ function ConfirmLocationMap({ latitude, longitude, onMove, lang, initialZoom = 1
       active = false
       mapClickListener?.remove?.()
       markerDragListener?.remove?.()
+      accuracyCircle.current?.setMap?.(null)
       mapInstance.current = null
       markerInstance.current = null
     }
@@ -131,9 +173,13 @@ function ConfirmLocationMap({ latitude, longitude, onMove, lang, initialZoom = 1
     mapInstance.current.panTo(point)
   }, [latitude, longitude])
 
-  return <div className="location-map-wrap">
+  return <div className="location-map-wrap" style={{ position: 'relative' }}>
     <div className="location-map" ref={mapElement} role="application" aria-label={lang === 'kn' ? 'ಗೂಗಲ್ ನಕ್ಷೆ. ಪಿನ್ ಸರಿಸಲು ಎಳೆಯಿರಿ ಅಥವಾ ನಕ್ಷೆಯನ್ನು ಒತ್ತಿರಿ.' : 'Google Map. Drag the pin or tap the map to adjust your location.'} />
-    <small>{lang === 'kn' ? 'ಗೂಗಲ್ ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಎಳೆಯಿರಿ ಅಥವಾ ಒತ್ತಿ ಸ್ಥಳ ಸರಿಪಡಿಸಿ.' : 'Drag the Google Maps pin or tap the map to fine-tune your exact location.'}</small>
+    <button type="button" onClick={locateOnGoogleMap} disabled={locating} aria-label={lang === 'kn' ? 'ನನ್ನ ಪ್ರಸ್ತುತ ಸ್ಥಳ ತೋರಿಸಿ' : 'Show my current location on Google Maps'} style={{ position: 'absolute', right: 12, top: 12, zIndex: 2, border: '1px solid #dbe3ee', borderRadius: 10, background: '#fff', color: '#1d4ed8', padding: '10px 12px', boxShadow: '0 2px 8px rgba(15,23,42,.18)', fontWeight: 600, cursor: locating ? 'wait' : 'pointer' }}>
+      {locating ? '◌' : '◎'} {lang === 'kn' ? 'ನನ್ನ ಸ್ಥಳ' : 'My location'}
+    </button>
+    {locateError && <small role="status" style={{ display: 'block', color: '#b91c1c', marginTop: 6 }}>{locateError}</small>}
+    <small>{lang === 'kn' ? 'ಗೂಗಲ್ ನಕ್ಷೆಯಲ್ಲಿ ಪಿನ್ ಎಳೆಯಿರಿ ಅಥವಾ ಒತ್ತಿ ಸ್ಥಳ ಸರಿಪಡಿಸಿ. ನನ್ನ ಸ್ಥಳ ಒತ್ತಿದರೆ GPS ಸ್ಥಾನಕ್ಕೆ ಮರಳಬಹುದು.' : 'Use My location to jump to your live GPS position, then drag the pin or tap the map to fine-tune it.'}</small>
   </div>
 }
 
