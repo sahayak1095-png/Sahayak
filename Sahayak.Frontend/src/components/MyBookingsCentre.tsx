@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Dialog from './Dialog'
-import { activitiesAPI, dashboardAPI, requestsAPI, resortBookingsAPI, resortsAPI, type ActivityBooking, type DashboardPropertyActivity, type ResortBooking, type ResortListing, type ServiceRequest } from '../services/api'
+import { activitiesAPI, dashboardAPI, requestsAPI, resortBookingsAPI, resortsAPI, type ActivityBooking, type DashboardPropertyActivity, type DashboardPropertyUnlock, type ResortBooking, type ResortListing, type ServiceRequest } from '../services/api'
 
 type BookingKind = 'Service' | 'Resort' | 'Activity' | 'Property visit' | 'Property unlock'
 type BookingFilter = 'All' | 'Upcoming' | 'Pending' | 'Completed' | 'Cancelled'
@@ -17,7 +17,7 @@ interface BookingRecord {
   updatedAt: string
   detail: string[]
   mapDestination?: string
-  raw: ServiceRequest | ResortBooking | ActivityBooking | DashboardPropertyActivity
+  raw: ServiceRequest | ResortBooking | ActivityBooking | DashboardPropertyActivity | DashboardPropertyUnlock
 }
 
 const dateLabel = (value?: string) => value ? new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Not scheduled'
