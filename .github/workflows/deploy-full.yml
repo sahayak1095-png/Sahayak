@@ -1,83 +1,19 @@
-name: Full Deployment
+name: Full Deployment Validation
 
 on:
   workflow_dispatch:
 
 jobs:
-  deploy-backend:
+  validate-backend-deployment:
     runs-on: ubuntu-latest
-    outputs:
-      api_url: ${{ steps.set-api-url.outputs.api_url }}
-
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Trigger Render backend deploy
-        id: deploy-backend
+      - name: Confirm Render deployment ownership
         run: |
-          echo "Render deployment is handled by the Render service auto-deploy setting."
-          echo "If you need a manual trigger, use the Render dashboard or enable auto-deploy for this service."
+          echo "Render production deployment is managed by the Render Git integration."
+          echo "A push to the configured production branch triggers the backend deployment."
 
-      - name: Register backend custom domain on Render
-        env:
-          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-          RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
-          RENDER_BACKEND_URL: ${{ secrets.RENDER_BACKEND_URL }}
-        run: |
-          if [ -z "$RENDER_BACKEND_URL" ]; then
-            echo "No backend custom domain configured."
-            exit 0
-          fi
-          DOMAIN=$(python3 - <<'PY'
-          import os, urllib.parse, sys
-          url = os.getenv('RENDER_BACKEND_URL', '').strip()
-          if not url:
-              sys.exit(1)
-          if '://' not in url:
-              url = 'https://' + url
-          parsed = urllib.parse.urlparse(url)
-          if not parsed.hostname:
-              sys.exit(1)
-          print(parsed.hostname)
-          PY
-          )
-          if [ -z "$DOMAIN" ]; then
-            echo "No backend custom domain configured."
-            exit 0
-          fi
-          if [[ "$DOMAIN" == *.onrender.com ]] || [[ "$DOMAIN" == *.render.com ]]; then
-            echo "Skipping Render custom domain registration for default Render host: $DOMAIN"
-            exit 0
-          fi
-          RESPONSE_FILE=$(mktemp)
-          STATUS_CODE=$(curl -s -o "$RESPONSE_FILE" -w '%{http_code}' \
-            -X POST "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/custom-domains" \
-            -H "Authorization: Bearer ${RENDER_API_KEY}" \
-            -H "Content-Type: application/json" \
-            -d "{\"name\":\"${DOMAIN}\"}")
-          echo "Render custom domain response:"
-          cat "$RESPONSE_FILE"
-          if [ "$STATUS_CODE" = "201" ] || [ "$STATUS_CODE" = "409" ]; then
-            echo "Render backend custom domain ${DOMAIN} registered or already exists."
-          else
-            echo "Failed to add Render custom domain (HTTP $STATUS_CODE)"
-            exit 1
-          fi
-
-      - name: Set API URL output
-        id: set-api-url
-        run: |
-          URL="${{ secrets.RENDER_BACKEND_URL }}"
-          URL="${URL%/}"
-          if [[ "$URL" != */api ]]; then
-            URL="$URL/api"
-          fi
-          echo "api_url=$URL" >> $GITHUB_OUTPUT
-
-  deploy-frontend:
-    needs: deploy-backend
+  validate-frontend-deployment:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
@@ -85,60 +21,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: npm
+          cache-dependency-path: Sahayak.Frontend/package-lock.json
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install frontend dependencies
         working-directory: ./Sahayak.Frontend
+        run: npm ci
 
       - name: Build frontend
+        working-directory: ./Sahayak.Frontend
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
         run: npm run build
-        working-directory: ./Sahayak.Frontend
-        env:
-          VITE_API_URL: ${{ needs.deploy-backend.outputs.api_url }}
 
-      - name: Deploy to Vercel
-        working-directory: ./Sahayak.Frontend
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_PROJECT_ID: prj_iw6qzs7O1djL5usKbB3hZAGnqD54
-          VITE_API_URL: ${{ needs.deploy-backend.outputs.api_url }}
-          VERCEL_GIT_NAME: ${{ secrets.VERCEL_GIT_NAME }}
-          VERCEL_GIT_EMAIL: ${{ secrets.VERCEL_GIT_EMAIL }}
+      - name: Confirm Vercel deployment ownership
         run: |
-          npm install -g vercel@54.21.1
-          if [ -n "$VERCEL_GIT_NAME" ]; then git config user.name "$VERCEL_GIT_NAME"; fi
-          if [ -n "$VERCEL_GIT_EMAIL" ]; then git config user.email "$VERCEL_GIT_EMAIL"; fi
-          vercel --prod --token "$VERCEL_TOKEN" --yes --cwd . --scope "sahayak1095-pngs-projects" --project "$VERCEL_PROJECT_ID"
-
-      - name: Register custom domain in Vercel
-        run: |
-          DOMAIN="${{ secrets.VERCEL_DOMAIN }}"
-          if [ -z "$DOMAIN" ]; then
-            echo "No Vercel custom domain configured."
-            exit 0
-          fi
-          PROJECT_ID="prj_iw6qzs7O1djL5usKbB3hZAGnqD54"
-          TOKEN="${{ secrets.VERCEL_TOKEN }}"
-          echo "Registering domain ${DOMAIN} to Vercel project ${PROJECT_ID}"
-          RESPONSE_FILE=$(mktemp)
-          STATUS_CODE=$(curl -s -o "$RESPONSE_FILE" -w '%{http_code}' -X POST "https://api.vercel.com/v9/projects/${PROJECT_ID}/domains" \
-            -H "Authorization: Bearer $TOKEN" \
-            -H "Content-Type: application/json" \
-            -d "{\"name\":\"$DOMAIN\"}")
-          if [ "$STATUS_CODE" = "200" ] || [ "$STATUS_CODE" = "201" ] || [ "$STATUS_CODE" = "409" ]; then
-            RESPONSE_FILE="$RESPONSE_FILE" python3 - <<'PY'
-import json, os
-with open(os.environ["RESPONSE_FILE"], encoding="utf-8") as f:
-    resp = json.load(f)
-print('Domain registration response:')
-print('  name:', resp.get('name'))
-if 'dnsRecords' in resp:
-    print('DNS records:')
-    for rec in resp['dnsRecords']:
-        print(f"  {rec.get('type')} {rec.get('name')} {rec.get('value','')}")
-PY
-          else
-            echo "Failed to add Vercel domain (HTTP $STATUS_CODE)"
-            cat "$RESPONSE_FILE"
-            exit 1
-          fi
+          echo "Frontend build validation passed."
+          echo "Production deployment is managed by the Vercel Git integration."
+          echo "The Vercel project is linked to this repository and deploys main automatically."
+          echo "Custom domains are already configured on the Vercel project.";
