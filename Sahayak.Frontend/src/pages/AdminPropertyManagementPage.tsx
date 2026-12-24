@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { dashboardAPI, landBuyerRequirementsAPI, marketplaceAPI, formatPropertyArea, type AdminLandBuyerRequirement, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit, type AdminPropertyPayment, type CreatePropertyListingDTO } from '../services/api'
+import { dashboardAPI, landBuyerRequirementsAPI, marketplaceAPI, resortsAPI, formatPropertyArea, createPropertyVideoThumbnail, type AdminLandBuyerRequirement, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit, type AdminPropertyPayment, type CreatePropertyListingDTO, type PropertyVideoMedia } from '../services/api'
 
 type PropertyFilter = 'All' | 'Pending' | 'Published' | 'Rejected' | 'NeedsChanges'
 type PropertyTab = 'listings' | 'enquiries' | 'visits' | 'payments' | 'buyerRequirements'
@@ -33,6 +33,9 @@ export default function AdminPropertyManagementPage() {
   const [notice, setNotice] = useState('')
   const [showAddProperty, setShowAddProperty] = useState(false)
   const [savingNewProperty, setSavingNewProperty] = useState(false)
+  const [editingPropertyId, setEditingPropertyId] = useState<number | null>(null)
+  const [uploadingMedia, setUploadingMedia] = useState(false)
+  const [mediaProgress, setMediaProgress] = useState(0)
   const [newProperty, setNewProperty] = useState<CreatePropertyListingDTO>({
     title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0,
     landAreaUnit: 'acre-gunta', city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published'
@@ -83,14 +86,64 @@ export default function AdminPropertyManagementPage() {
     event.preventDefault()
     setSavingNewProperty(true); setError(''); setNotice('')
     try {
-      const result = await marketplaceAPI.createAdminProperty(newProperty)
-      setNotice(`Property ${result.referenceId} created successfully.`)
-      setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0, landAreaUnit: 'acre-gunta', city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published' })
+      const payload = { ...newProperty, imageUrls: newProperty.imageUrls || [], videos: newProperty.videos || [] }
+      const result = editingPropertyId
+        ? await marketplaceAPI.updateAdminProperty(editingPropertyId, payload)
+        : await marketplaceAPI.createAdminProperty(payload)
+      setNotice(editingPropertyId ? `Property ${result.referenceId} updated successfully.` : `Property ${result.referenceId} created successfully.`)
+      setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0, landAreaUnit: 'acre-gunta', city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published', imageUrls: [], videos: [] })
+      setEditingPropertyId(null)
       setShowAddProperty(false)
       await load()
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to create property.') }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to save property.') }
     finally { setSavingNewProperty(false) }
   }
+
+  const editProperty = (item: AdminPropertyListing) => {
+    setEditingPropertyId(item.id)
+    setNewProperty({
+      title: item.title, propertyType: item.propertyType, listingType: item.listingType, price: Number(item.price),
+      landArea: item.landArea ?? undefined, landAreaUnit: item.landAreaUnit || 'acre-gunta',
+      city: item.city, locality: item.locality, address: item.address || '', pinCode: item.pinCode || '',
+      contactPhone: item.contactPhone || item.ownerPhone || '', description: item.description || '', status: item.status,
+      imageUrls: propertyPhotoUrls(item.imagesJson), videos: propertyVideos(item.videosJson)
+    })
+    setShowAddProperty(true)
+    setError(''); setNotice('')
+  }
+
+  const uploadPropertyPhotos = async (files: FileList | null) => {
+    if (!files?.length) return
+    setUploadingMedia(true); setMediaProgress(0); setError('')
+    try {
+      const uploaded: string[] = []
+      for (const file of Array.from(files)) uploaded.push(await resortsAPI.uploadAdminMedia(file, setMediaProgress))
+      setNewProperty(value => ({ ...value, imageUrls: [...(value.imageUrls || []), ...uploaded] }))
+      setNotice(`${uploaded.length} property photo(s) uploaded.`)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to upload property photos.') }
+    finally { setUploadingMedia(false); setMediaProgress(0) }
+  }
+
+  const uploadPropertyVideos = async (files: FileList | null) => {
+    if (!files?.length) return
+    setUploadingMedia(true); setMediaProgress(0); setError('')
+    try {
+      const uploaded: PropertyVideoMedia[] = []
+      for (const file of Array.from(files)) {
+        if (file.type !== 'video/mp4') throw new Error('Please select MP4 videos only.')
+        const videoUrl = await resortsAPI.uploadAdminMedia(file, setMediaProgress)
+        const thumbnailFile = await createPropertyVideoThumbnail(file)
+        const thumbnailUrl = await resortsAPI.uploadAdminMedia(thumbnailFile)
+        uploaded.push({ url: videoUrl, thumbnailUrl })
+      }
+      setNewProperty(value => ({ ...value, videos: [...(value.videos || []), ...uploaded].slice(0, 4) }))
+      setNotice(`${uploaded.length} property video(s) uploaded.`)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to upload property videos.') }
+    finally { setUploadingMedia(false); setMediaProgress(0) }
+  }
+
+  const removePropertyPhoto = (url: string) => setNewProperty(value => ({ ...value, imageUrls: (value.imageUrls || []).filter(item => item !== url) }))
+  const removePropertyVideo = (url: string) => setNewProperty(value => ({ ...value, videos: (value.videos || []).filter(item => item.url !== url) }))
 
   const updateEnquiry = async (item: AdminPropertyEnquiry, status: 'New' | 'Contacted' | 'Closed') => {
     setBusyId(item.id); setError(''); setNotice('')
@@ -170,9 +223,9 @@ export default function AdminPropertyManagementPage() {
   }
 
   return <div className="dashboard-panel admin-accounts-panel">
-    <div className="dashboard-panel-heading"><div><h3>Property management</h3><p>Review listings, customer enquiries and property visit requests.</p></div><div className="admin-account-actions"><button className="new-btn new-btn-primary" onClick={() => setShowAddProperty(value => !value)}>{showAddProperty ? 'Close form' : '+ Add property'}</button><button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading || busyId !== null}>{loading ? 'Refreshing…' : '↻ Refresh'}</button></div></div>
+    <div className="dashboard-panel-heading"><div><h3>Property management</h3><p>Review listings, customer enquiries and property visit requests.</p></div><div className="admin-account-actions"><button className="new-btn new-btn-primary" onClick={() => { if (showAddProperty) { setShowAddProperty(false); setEditingPropertyId(null) } else { setEditingPropertyId(null); setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0, landAreaUnit: 'acre-gunta', city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published', imageUrls: [], videos: [] }); setShowAddProperty(true) } }}>{showAddProperty ? 'Close form' : '+ Add property'}</button><button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading || busyId !== null}>{loading ? 'Refreshing…' : '↻ Refresh'}</button></div></div>
     {showAddProperty && <form className="property-listing-form" onSubmit={createProperty}>
-      <h3>Add property directly</h3><p>Admin-created listings can be published immediately or saved as pending.</p>
+      <h3>{editingPropertyId ? 'Edit property details' : 'Add property directly'}</h3><p>{editingPropertyId ? 'Update listing information, photos and videos. Changes are saved immediately.' : 'Add complete property details, photos and videos before publishing.'}</p>
       <div className="property-area-inputs">
         <label className="property-wizard-field"><span>Listing title *</span><input required minLength={3} maxLength={160} value={newProperty.title} onChange={e => setNewProperty(v => ({ ...v, title: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Property type *</span><select value={newProperty.propertyType} onChange={e => setNewProperty(v => ({ ...v, propertyType: e.target.value }))}><option>Agricultural land</option><option>Residential plots</option><option>Houses</option><option>Commercial</option></select></label>
@@ -191,8 +244,13 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>Full address</span><input value={newProperty.address || ''} onChange={e => setNewProperty(v => ({ ...v, address: e.target.value }))} /></label>
       </div>
       <label className="property-wizard-field"><span>Description</span><textarea rows={3} maxLength={3000} value={newProperty.description || ''} onChange={e => setNewProperty(v => ({ ...v, description: e.target.value }))} /></label>
-      <label className="property-wizard-field"><span>Publish status</span><select value={newProperty.status || 'Published'} onChange={e => setNewProperty(v => ({ ...v, status: e.target.value }))}><option value="Published">Publish now</option><option value="Pending">Save as pending</option></select></label>
-      <div className="admin-account-actions"><button type="submit" className="new-btn new-btn-primary" disabled={savingNewProperty}>{savingNewProperty ? 'Saving…' : 'Create property'}</button></div>
+      <label className="property-wizard-field"><span>Property photos (JPG, PNG, WebP · max 8 MB each)</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingMedia} onChange={e => { void uploadPropertyPhotos(e.target.files); e.currentTarget.value = '' }} /></label>
+      {(newProperty.imageUrls || []).length > 0 && <div className="admin-property-review-photos">{(newProperty.imageUrls || []).map(url => <span key={url}><img src={url} alt="Property" /><button type="button" onClick={() => removePropertyPhoto(url)}>Remove</button></span>)}</div>}
+      <label className="property-wizard-field"><span>Property videos (MP4 · max 100 MB each · up to 4)</span><input type="file" accept="video/mp4,.mp4" multiple disabled={uploadingMedia || (newProperty.videos || []).length >= 4} onChange={e => { void uploadPropertyVideos(e.target.files); e.currentTarget.value = '' }} /></label>
+      {(newProperty.videos || []).length > 0 && <div className="admin-property-review-videos">{(newProperty.videos || []).map(video => <span key={video.url}><video src={video.url} poster={video.thumbnailUrl} controls preload="metadata" /><button type="button" onClick={() => removePropertyVideo(video.url)}>Remove</button></span>)}</div>}
+      {uploadingMedia && <small role="status">Uploading media… {mediaProgress}%</small>}
+      <label className="property-wizard-field"><span>Publish status</span><select value={newProperty.status || 'Published'} onChange={e => setNewProperty(v => ({ ...v, status: e.target.value }))}><option value="Published">Publish now</option><option value="Pending">Save as pending</option><option value="Rejected">Rejected</option><option value="NeedsChanges">Needs changes</option></select></label>
+      <div className="admin-account-actions"><button type="submit" className="new-btn new-btn-primary" disabled={savingNewProperty || uploadingMedia}>{savingNewProperty ? 'Saving…' : editingPropertyId ? 'Save changes' : 'Create property'}</button><button type="button" className="new-btn new-btn-secondary" onClick={() => { setShowAddProperty(false); setEditingPropertyId(null) }}>Cancel</button></div>
     </form>}
     <div className="admin-property-tabs" role="tablist" aria-label="Property management sections">
       <button role="tab" aria-selected={tab === 'listings'} className={tab === 'listings' ? 'active' : ''} onClick={() => setTab('listings')}>Listings <span>{items.length}</span></button>
@@ -231,6 +289,7 @@ export default function AdminPropertyManagementPage() {
               {item.status !== 'Published' && <button className="new-btn new-btn-primary" disabled={busyId !== null} onClick={() => void moderate(item, 'Published')}>{busyId === item.id ? 'Saving…' : 'Publish'}</button>}
               {item.status !== 'Rejected' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void moderate(item, 'Rejected')}>Reject</button>}
               {item.status === 'Pending' && <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void moderate(item, 'NeedsChanges')}>Needs changes</button>}
+              <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => editProperty(item)}>Edit details</button>
               <button className="new-btn new-btn-secondary" disabled={busyId !== null} onClick={() => void removeListing(item)}>Delete</button>
             </div>
           </div>
