@@ -624,3 +624,173 @@ input[type="checkbox"],input[type="radio"] { accent-color: #C97832; }
   }
   .admin-section-modal-close { min-height: 36px; padding: 6px 9px; }
 }
+
+/* Compact density pass for every admin submodule dialog and its nested forms.
+   Keeps the same visual hierarchy while removing oversized padding and gaps. */
+.admin-workspace-content-modal {
+  padding: 14px;
+}
+.admin-workspace-content-modal .dashboard-panel,
+.admin-workspace-content-modal .admin-accounts-panel,
+.admin-workspace-content-modal .admin-resort-payments {
+  gap: 10px;
+}
+.admin-workspace-content-modal .dashboard-panel {
+  margin-bottom: 8px;
+  padding: 12px;
+}
+.admin-workspace-content-modal .dashboard-panel-heading {
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.admin-workspace-content-modal .dashboard-panel-heading h3 {
+  margin-bottom: 2px;
+  font-size: 17px;
+}
+.admin-workspace-content-modal .dashboard-panel-heading p {
+  font-size: 11px;
+  line-height: 1.4;
+}
+.admin-workspace-content-modal .dashboard-card-grid {
+  gap: 9px;
+}
+.admin-workspace-content-modal .dashboard-card-grid .dashboard-card,
+.admin-workspace-content-modal .dashboard-card {
+  padding: 12px;
+  border-radius: 12px;
+}
+.admin-workspace-content-modal .dashboard-card strong {
+  margin-top: 3px;
+  font-size: 21px;
+}
+.admin-workspace-content-modal .dashboard-list {
+  gap: 7px;
+}
+.admin-workspace-content-modal .dashboard-list-item,
+.admin-workspace-content-modal .admin-account-row {
+  padding: 10px 12px;
+  gap: 9px;
+  border-radius: 11px;
+}
+.admin-workspace-content-modal .admin-account-info > b,
+.admin-workspace-content-modal .admin-account-info > strong {
+  margin-bottom: 2px;
+  font-size: 13px;
+}
+.admin-workspace-content-modal .admin-account-info > small,
+.admin-workspace-content-modal .admin-account-info > p {
+  font-size: 11px;
+  line-height: 1.4;
+}
+.admin-workspace-content-modal .admin-account-controls,
+.admin-workspace-content-modal .admin-account-actions {
+  gap: 6px;
+}
+.admin-workspace-content-modal .admin-management-filters {
+  gap: 8px;
+  padding: 8px;
+  border-radius: 11px;
+}
+.admin-workspace-content-modal input:not([type="checkbox"]):not([type="radio"]),
+.admin-workspace-content-modal select,
+.admin-workspace-content-modal textarea {
+  min-height: 36px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.admin-workspace-content-modal textarea {
+  min-height: 68px;
+}
+.admin-workspace-content-modal .new-btn {
+  min-height: 34px;
+  padding: 7px 10px;
+  font-size: 11px;
+}
+.admin-workspace-content-modal .dashboard-empty {
+  padding: 18px 12px;
+  border-radius: 12px;
+}
+.admin-workspace-content-modal .admin-data-table-wrap {
+  padding: 5px;
+  border-radius: 11px;
+}
+.admin-workspace-content-modal .admin-data-table {
+  border-spacing: 0 4px;
+}
+.admin-workspace-content-modal .admin-data-table thead th {
+  padding: 7px 9px;
+}
+.admin-workspace-content-modal .admin-data-table tbody td {
+  padding: 8px 9px;
+}
+.admin-workspace-content-modal form {
+  gap: 9px;
+}
+.admin-workspace-content-modal .property-listing-form,
+.admin-workspace-content-modal .admin-resort-form,
+.admin-workspace-content-modal .admin-catalogue-form {
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+}
+.admin-workspace-content-modal .property-area-inputs,
+.admin-workspace-content-modal .admin-resort-form-grid {
+  gap: 9px;
+}
+.admin-workspace-content-modal .admin-section-modal-heading {
+  top: -14px;
+  margin: -14px -14px 12px;
+  padding: 11px 14px;
+}
+.admin-workspace-content-modal .admin-section-modal-heading h2 {
+  font-size: 19px;
+}
+.admin-workspace-content-modal .admin-section-tabs,
+.admin-workspace-content-modal .admin-property-tabs {
+  gap: 6px;
+}
+.admin-workspace-content-modal .admin-section-tabs button,
+.admin-workspace-content-modal .admin-property-tabs button {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+@media (max-width: 700px) {
+  .admin-workspace-content-modal {
+    padding: 10px;
+  }
+  .admin-workspace-content-modal .dashboard-panel,
+  .admin-workspace-content-modal .admin-accounts-panel,
+  .admin-workspace-content-modal .admin-resort-payments {
+    gap: 9px;
+  }
+  .admin-workspace-content-modal .dashboard-panel {
+    padding: 10px;
+  }
+  .admin-workspace-content-modal .dashboard-card-grid .dashboard-card,
+  .admin-workspace-content-modal .dashboard-card {
+    padding: 10px;
+  }
+  .admin-workspace-content-modal .dashboard-list-item,
+  .admin-workspace-content-modal .admin-account-row {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+  .admin-workspace-content-modal .admin-section-modal-heading {
+    top: -10px;
+    margin: -10px -10px 10px;
+    padding: 10px;
+  }
+}
+@media (max-width: 420px) {
+  .admin-workspace-content-modal .dashboard-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-workspace-content-modal .admin-management-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-workspace-content-modal .admin-management-filters input {
+    grid-column: auto;
+  }
+}
