@@ -87,6 +87,7 @@ function App() {
 
   const navigate = (page: string) => {
     if (page === currentPage) return
+    if (page === 'request') localStorage.setItem('sahayak-intended-role', 'customer')
     if (['request', 'dashboard'].includes(page)) {
       if (!authReady) {
         localStorage.setItem('sahayak-intended-page', page)
