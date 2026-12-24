@@ -4672,6 +4672,9 @@ footer {
 .property-video-modal { position: fixed; z-index: 10000; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(0,0,0,.82); }
 .property-video-modal-content { position: relative; width: min(960px, 100%); }
 .property-video-modal-content video { display: block; width: 100%; max-height: 82vh; background: #000; border-radius: 12px; }
+.property-listed-by-tag { display: inline-flex; align-items: center; width: fit-content; margin: .35rem 0 .5rem; padding: .2rem .55rem; border-radius: 999px; color: #24533d; background: #e7f4ec; font-size: .72rem; font-weight: 700; letter-spacing: .01em; }
+.property-listed-by-agent { color: #6b4c16; background: #fff2d8; }
+.property-listed-by-admin { color: #344d78; background: #e8efff; }
 .property-video-modal-close { position: absolute; z-index: 1; top: -42px; right: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; color: #fff; background: rgba(255,255,255,.18); font-size: 1.5rem; cursor: pointer; }
 .admin-property-review-videos { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .65rem; }
 .admin-property-review-videos video { width: min(220px, 100%); max-height: 150px; border-radius: 8px; background: #111; }
