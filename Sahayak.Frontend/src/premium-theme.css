@@ -853,3 +853,207 @@ input[type="checkbox"],input[type="radio"] { accent-color: #C97832; }
     grid-column: auto;
   }
 }
+
+
+/* Login and popup polish: enforce readable contrast on every surface. */
+.account-page,
+.account-hero,
+.account-card,
+.account-step,
+.account-login-switch {
+  color: #17324A;
+}
+.account-page .account-intro h1,
+.account-page .account-step h2,
+.account-page .account-role-group h3 {
+  color: #153653;
+}
+.account-page .account-intro > p,
+.account-page .account-step > p,
+.account-page .account-trust,
+.account-page .account-progress-head {
+  color: #4D6275;
+}
+.account-page .account-label {
+  color: #23445F;
+}
+.account-page .account-input,
+.account-page .account-phone-field,
+.account-page .account-phone-field input {
+  color: #17324A;
+  background-color: #FFFFFF;
+}
+.account-page .account-input::placeholder,
+.account-page .account-phone-field input::placeholder {
+  color: #687D90;
+  opacity: 1;
+}
+.account-page .account-choice {
+  color: #17324A;
+  background: #FFFFFF;
+}
+.account-page .account-choice-copy strong,
+.account-page .account-choice-check {
+  color: #174F80;
+}
+.account-page .account-choice-copy small {
+  color: #52697D;
+}
+.account-page .account-login-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 20px;
+  border: 1px solid #D4E0EA;
+  border-radius: 14px;
+  background: #EDF3F8;
+}
+.account-page .account-login-switch button {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #36536C;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.account-page .account-login-switch button.is-active {
+  background: #174F80;
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(18,55,88,.18);
+}
+.account-page .account-login-switch-thumb {
+  display: none;
+}
+.account-page .account-progress {
+  margin-bottom: 18px;
+}
+.account-page .account-step-icon {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 12px;
+  color: #174F80;
+  background: #E8F1F9;
+}
+.account-page .account-step > p {
+  margin-bottom: 16px;
+}
+.account-page .account-label {
+  margin-top: 12px;
+}
+.account-page .account-actions {
+  margin-top: 18px;
+}
+.account-page .account-next {
+  color: #FFFFFF;
+  background: linear-gradient(120deg, #246DA8, #174F80);
+  box-shadow: 0 7px 16px rgba(23,79,128,.18);
+}
+.account-page .account-back,
+.account-page .account-home-link {
+  color: #36536C;
+}
+.account-page .account-error {
+  color: #922D25;
+  background: #FFF0ED;
+}
+.account-page .account-demo-note {
+  color: #654B17;
+  background: #FFF6DF;
+}
+.account-page .account-profile-note {
+  color: #38566E;
+  background: #EFF5FA;
+}
+.account-page .account-progress span {
+  background: linear-gradient(90deg, #2E7DB8, #65A6D6);
+}
+
+/* Dialogs fit the viewport without a nested scroll bar on common phone sizes. */
+.sahayak-modal-backdrop {
+  padding: 12px;
+}
+.sahayak-modal {
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  max-height: calc(100dvh - 24px);
+  padding: 20px 22px;
+  overflow: hidden;
+}
+.sahayak-modal-close {
+  z-index: 3;
+}
+.sahayak-modal :is(h1,h2,h3,h4) {
+  color: #17324A;
+}
+.sahayak-modal :is(p,label,small,.muted,.description) {
+  color: #52697D;
+}
+.sahayak-modal :is(input,select,textarea) {
+  color: #17324A;
+  background-color: #FFFFFF;
+}
+.sahayak-modal :is(input,select,textarea)::placeholder {
+  color: #687D90;
+  opacity: 1;
+}
+@media (max-width: 640px) {
+  .account-hero {
+    padding: 28px 12px 34px;
+  }
+  .account-container {
+    gap: 18px;
+  }
+  .account-intro h1 {
+    margin: 12px 0 8px;
+    font-size: clamp(30px, 8vw, 38px);
+  }
+  .account-intro > p {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .account-trust {
+    margin-top: 12px;
+  }
+  .account-card {
+    padding: 16px 14px;
+    border-radius: 17px;
+  }
+  .account-page .account-login-switch {
+    margin-bottom: 14px;
+  }
+  .account-page .account-step h2 {
+    font-size: 19px;
+  }
+  .account-page .account-step > p {
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+  .account-page .account-label {
+    margin: 9px 0 5px;
+  }
+  .account-page .account-input,
+  .account-page .account-phone-field {
+    min-height: 44px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .account-page .account-actions {
+    margin-top: 14px;
+  }
+  .sahayak-modal-backdrop {
+    padding: 8px;
+  }
+  .sahayak-modal {
+    max-height: calc(100dvh - 16px);
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+}
