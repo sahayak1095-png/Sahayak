@@ -863,6 +863,18 @@ export interface DashboardPropertyActivity {
   preferredTime?: string;
 }
 
+export interface DashboardPropertyUnlock {
+  id: number;
+  propertyListingId: number;
+  propertyTitle: string;
+  propertyReference: string;
+  amount: number;
+  status: string;
+  adminNote?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AdminPropertyListing {
   id: number;
   referenceId: string;
@@ -907,6 +919,7 @@ export const dashboardAPI = {
   },
   getMyPropertyEnquiries: () => dashboardGet<DashboardPropertyActivity[]>('my-property-enquiries'),
   getMyPropertyVisits: () => dashboardGet<DashboardPropertyActivity[]>('my-property-visits'),
+  getMyPropertyUnlocks: () => dashboardGet<DashboardPropertyUnlock[]>('my-property-unlocks'),
   getReceivedPropertyEnquiries: () => dashboardGet<DashboardPropertyActivity[]>('received-property-enquiries'),
   getReceivedPropertyVisits: () => dashboardGet<DashboardPropertyActivity[]>('received-property-visits'),
   getAdminProperties: () => dashboardGet<AdminPropertyListing[]>('admin/properties'),
