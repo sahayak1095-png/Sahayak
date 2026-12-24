@@ -4857,3 +4857,141 @@ footer {
   .property-interest-panel .request-fields-grid { grid-template-columns:1fr; gap:11px; }
   .property-interest-panel .request-field-wide { grid-column:auto; }
 }
+
+
+/* Compact login view: keep the customer/admin sign-in experience within the viewport. */
+.account-page-compact-login {
+  min-height: 100svh;
+}
+.account-page-compact-login .account-hero {
+  min-height: 100svh;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: clamp(12px, 2.5vh, 28px) clamp(14px, 3vw, 32px);
+}
+.account-page-compact-login .account-container {
+  width: 100%;
+  max-width: 1040px;
+  grid-template-columns: minmax(0, .78fr) minmax(360px, 1fr);
+  gap: clamp(22px, 4vw, 56px);
+}
+.account-page-compact-login .account-intro h1 {
+  margin: 12px 0 10px;
+  font-size: clamp(30px, 4vw, 48px);
+}
+.account-page-compact-login .account-intro > p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.account-page-compact-login .account-trust {
+  margin-top: 16px;
+  gap: 8px 14px;
+}
+.account-page-compact-login .account-card {
+  padding: clamp(16px, 2.2vw, 24px);
+  border-radius: 20px;
+}
+.account-page-compact-login .account-login-switch {
+  margin-bottom: 14px;
+}
+.account-page-compact-login .account-progress {
+  margin: 8px 0 18px;
+}
+.account-page-compact-login .account-step-icon {
+  width: 38px;
+  height: 38px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  font-size: 19px;
+}
+.account-page-compact-login .account-step h2 {
+  font-size: 21px;
+}
+.account-page-compact-login .account-step > p {
+  margin-bottom: 14px;
+  line-height: 1.45;
+}
+.account-page-compact-login .account-label {
+  margin: 11px 0 6px;
+}
+.account-page-compact-login .account-input,
+.account-page-compact-login .account-phone-field {
+  min-height: 44px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+.account-page-compact-login .account-actions {
+  margin-top: 16px;
+}
+.account-page-compact-login .account-next {
+  min-height: 43px;
+}
+@media (max-width: 900px) {
+  .account-page-compact-login .account-hero {
+    justify-content: center;
+    padding: 12px 14px;
+  }
+  .account-page-compact-login .account-container {
+    max-width: 560px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .account-page-compact-login .account-intro {
+    text-align: center;
+    max-width: none;
+  }
+  .account-page-compact-login .account-eyebrow {
+    padding: 6px 10px;
+    font-size: 9px;
+  }
+  .account-page-compact-login .account-intro h1 {
+    margin: 8px 0 5px;
+    font-size: clamp(26px, 6vw, 36px);
+  }
+  .account-page-compact-login .account-intro > p {
+    max-width: 460px;
+    margin: 0 auto;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .account-page-compact-login .account-trust {
+    justify-content: center;
+    margin-top: 8px;
+    font-size: 9px;
+  }
+  .account-page-compact-login .account-card {
+    padding: 14px;
+  }
+}
+@media (max-width: 560px) {
+  .account-page-compact-login .account-hero {
+    padding: 10px 12px;
+  }
+  .account-page-compact-login .account-container {
+    gap: 9px;
+  }
+  .account-page-compact-login .account-intro h1 {
+    font-size: 29px;
+  }
+  .account-page-compact-login .account-intro > p {
+    font-size: 11px;
+  }
+  .account-page-compact-login .account-trust {
+    display: none;
+  }
+  .account-page-compact-login .account-card {
+    padding: 12px;
+    border-radius: 16px;
+  }
+  .account-page-compact-login .account-login-switch {
+    margin-bottom: 10px;
+  }
+  .account-page-compact-login .account-step h2 {
+    font-size: 19px;
+  }
+  .account-page-compact-login .account-step > p {
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+}
