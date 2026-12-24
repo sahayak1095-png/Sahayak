@@ -180,8 +180,84 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .OrderByDescending(x => x.CreatedAt).Take(250)
             .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title,
                 PropertyReference = x.PropertyListing!.ReferenceId, OwnerFirebaseUid = x.PropertyListing!.OwnerFirebaseUid,
+                x.AssignedAgentFirebaseUid, AssignedAgentName = db.MarketplaceUsers.Where(u => u.FirebaseUid == x.AssignedAgentFirebaseUid).Select(u => u.DisplayName).FirstOrDefault(),
                 x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, x.MeetupLocation, x.MeetupMapUrl, x.PickupInstructions, x.MeetupDate, x.MeetupTime, x.CreatedAt })
             .ToListAsync();
+        return Ok(rows);
+    }
+
+    [HttpGet("admin/property-agents")]
+    public async Task<IActionResult> AdminPropertyAgents()
+    {
+        if (!IsAdmin) return Forbid();
+        var agents = await db.MarketplaceUsers.AsNoTracking()
+            .Where(u => u.Roles.Any(r => r.Role == "Agent"))
+            .OrderBy(u => u.DisplayName)
+            .Select(u => new { firebaseUid = u.FirebaseUid, name = u.DisplayName, phone = u.Phone })
+            .ToListAsync();
+        return Ok(agents);
+    }
+
+    [HttpPut("admin/property-visits/{id:int}/assignment")]
+    public async Task<IActionResult> AssignPropertyVisit(int id, [FromBody] AssignPropertyVisitDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        var item = await db.PropertyVisits.FindAsync(id);
+        if (item == null) return NotFound();
+        if (item.PaymentStatus != "Payment Approved")
+            return BadRequest("Approve the property visit payment before assigning a visiting agent.");
+        if (!string.IsNullOrWhiteSpace(dto.AgentFirebaseUid))
+        {
+            var isAgent = await db.MarketplaceUsers.AnyAsync(u => u.FirebaseUid == dto.AgentFirebaseUid && u.Roles.Any(r => r.Role == "Agent"));
+            if (!isAgent) return BadRequest("Select a valid Saha-yak agent.");
+            item.AssignedAgentFirebaseUid = dto.AgentFirebaseUid;
+        }
+        else item.AssignedAgentFirebaseUid = null;
+        AddAdminActivity("Assigned property visit", "PropertyVisit", id.ToString(),
+            string.IsNullOrWhiteSpace(dto.AgentFirebaseUid) ? $"Property visit #{id} retained by admin" : $"Property visit #{id} assigned to agent {dto.AgentFirebaseUid}");
+        await db.SaveChangesAsync();
+        var agentName = string.IsNullOrWhiteSpace(item.AssignedAgentFirebaseUid) ? null :
+            await db.MarketplaceUsers.Where(u => u.FirebaseUid == item.AssignedAgentFirebaseUid).Select(u => u.DisplayName).FirstOrDefaultAsync();
+        return Ok(new { item.Id, item.AssignedAgentFirebaseUid, assignedAgentName = agentName });
+    }
+
+    [HttpGet("agent/property-visits")]
+    public async Task<IActionResult> AgentPropertyVisits()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var isAgent = await db.MarketplaceUserRoles.AnyAsync(r => r.User!.FirebaseUid == uid && r.Role == "Agent");
+        if (!isAgent) return Forbid();
+        var rows = await db.PropertyVisits.AsNoTracking()
+            .Where(x => x.PaymentStatus == "Payment Approved" && (x.AssignedAgentFirebaseUid == null || x.AssignedAgentFirebaseUid == uid))
+            .OrderByDescending(x => x.CreatedAt).Take(150)
+            .Select(x => new {
+                x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title,
+                PropertyReference = x.PropertyListing!.ReferenceId, x.Name,
+                Phone = x.AssignedAgentFirebaseUid == uid ? x.Phone : null,
+                IsAssignedToMe = x.AssignedAgentFirebaseUid == uid,
+                AssignedAgentFirebaseUid = x.AssignedAgentFirebaseUid,
+                x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus,
+                x.MeetupLocation, x.MeetupMapUrl, x.PickupInstructions, x.MeetupDate, x.MeetupTime, x.CreatedAt
+            }).ToListAsync();
+        return Ok(rows);
+    }
+
+    [HttpGet("agent/property-unlocks")]
+    public async Task<IActionResult> AgentPropertyUnlocks()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var isAgent = await db.MarketplaceUserRoles.AnyAsync(r => r.User!.FirebaseUid == uid && r.Role == "Agent");
+        if (!isAgent) return Forbid();
+        var rows = await db.PropertyPayments.AsNoTracking()
+            .Where(x => x.Purpose == "Unlock" && x.Status == "Approved" && x.PropertyListing!.OwnerFirebaseUid == uid)
+            .OrderByDescending(x => x.CreatedAt).Take(150)
+            .Select(x => new {
+                x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing.Title,
+                PropertyReference = x.PropertyListing.ReferenceId, x.CustomerName,
+                CustomerPhone = x.Phone, x.Amount, x.Status, x.CreatedAt
+            }).ToListAsync();
         return Ok(rows);
     }
 
@@ -267,3 +343,5 @@ public class AdminPropertyVisitCoordinationDto
     public DateTime? MeetupDate { get; set; }
     [Required, MaxLength(40)] public string MeetupTime { get; set; } = string.Empty;
 }
+
+public class AssignPropertyVisitDto { public string? AgentFirebaseUid { get; set; } }
