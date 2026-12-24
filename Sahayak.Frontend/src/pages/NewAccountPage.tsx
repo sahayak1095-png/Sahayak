@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import './unified-account.css'
 import { useLanguage } from '../contexts/LanguageContext'
 import { sendPhoneVerification, verifyPhoneCode } from '../services/firebaseAuth'
 import { adminAPI, marketplaceAPI } from '../services/api'
@@ -299,9 +300,28 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
           </div>
 
           <div className="account-card">
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-              <button type="button" className="account-home-link" onClick={() => { setAdminLoginOpen(value => !value); setError('') }}>
-                {adminLoginOpen ? '← Back to mobile login' : 'Admin Login'}
+            <div className="unified-auth-switch" role="tablist" aria-label="Choose sign in type">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!adminLoginOpen}
+                className={'unified-auth-tab' + (!adminLoginOpen ? ' is-active' : '')}
+                onClick={() => { setAdminLoginOpen(false); setError('') }}
+              >
+                <span className="unified-auth-tab-icon" aria-hidden="true">👤</span>
+                <span className="unified-auth-tab-copy"><strong>Customer</strong><small>Sign in with mobile OTP</small></span>
+                <span className="unified-auth-tab-indicator" aria-hidden="true">{!adminLoginOpen ? '✓' : ''}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={adminLoginOpen}
+                className={'unified-auth-tab' + (adminLoginOpen ? ' is-active' : '')}
+                onClick={() => { setAdminLoginOpen(true); setError('') }}
+              >
+                <span className="unified-auth-tab-icon" aria-hidden="true">🛡️</span>
+                <span className="unified-auth-tab-copy"><strong>Administrator</strong><small>Secure dashboard access</small></span>
+                <span className="unified-auth-tab-indicator" aria-hidden="true">{adminLoginOpen ? '✓' : ''}</span>
               </button>
             </div>
             {adminLoginOpen ? (
