@@ -120,7 +120,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
                               p.Id, p.ReferenceId, p.Title, p.PropertyType, p.ListingType, p.Price,
                               p.LandArea, p.LandAreaUnit, p.City, p.Locality, p.Status, p.CreatedAt,
                               p.ImagesJson, p.Description, OwnerName = owner == null ? "Unknown owner" : owner.DisplayName,
-                              OwnerPhone = owner == null ? "" : owner.Phone
+                              OwnerPhone = p.ContactPhone
                           }).Take(200).ToListAsync();
         return Ok(rows);
     }
