@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { adminAPI, dashboardAPI, marketplaceAPI, requestsAPI, type DashboardPropertyActivity, type PropertyListing, type ServiceRequest } from '../services/api'
+import { adminAPI, dashboardAPI, marketplaceAPI, requestsAPI, type DashboardPropertyActivity, type DashboardPropertyUnlock, type PropertyListing, type ServiceRequest } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import AdminManagementPage from './AdminManagementPage'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import MyBookingsCentre from '../components/MyBookingsCentre'
-import CustomerNotificationsPanel from '../components/CustomerNotificationsPanel'
 import { showToast } from '../services/uiFeedback'
 
 type Role = 'Customer' | 'Provider' | 'Buyer' | 'Seller' | 'Agent'
@@ -29,6 +28,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [busyJobId, setBusyJobId] = useState<number | null>(null)
   const [propertyEnquiries, setPropertyEnquiries] = useState<DashboardPropertyActivity[]>([])
   const [propertyVisits, setPropertyVisits] = useState<DashboardPropertyActivity[]>([])
+  const [propertyUnlocks, setPropertyUnlocks] = useState<DashboardPropertyUnlock[]>([])
   const [providerVerification, setProviderVerification] = useState('Pending')
   const [providerStatus, setProviderStatus] = useState('Active')
   const [activeRole, setActiveRole] = useState<Role | ''>(() => localStorage.getItem('sahayak-active-role') as Role | '' || '')
@@ -129,11 +129,12 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           }
           setProviderJobs(jobs)
         } else if (activeRole === 'Buyer') {
-          const [enquiries, visits] = await Promise.all([
+          const [enquiries, visits, unlocks] = await Promise.all([
             dashboardAPI.getMyPropertyEnquiries(),
-            dashboardAPI.getMyPropertyVisits()
+            dashboardAPI.getMyPropertyVisits(),
+            dashboardAPI.getMyPropertyUnlocks()
           ])
-          if (active) { setPropertyEnquiries(enquiries); setPropertyVisits(visits) }
+          if (active) { setPropertyEnquiries(enquiries); setPropertyVisits(visits); setPropertyUnlocks(unlocks) }
         } else if (activeRole === 'Seller' || activeRole === 'Agent') {
           const [enquiries, visits] = await Promise.all([
             dashboardAPI.getReceivedPropertyEnquiries(),
@@ -256,7 +257,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
             <span className="customer-shortcut-symbol">⌖</span><span className="customer-shortcut-copy"><b>Services around you</b><small>Discover available help near <strong>{selectedLocation || 'your selected location'}</strong>.</small><strong>Explore local services <i>↗</i></strong></span>
           </button>
         </section>
-        <CustomerNotificationsPanel />
         <MyBookingsCentre />
       </>}
 
@@ -292,8 +292,11 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>My property enquiries</h3><p>Responses to your property enquiries will be reflected here.</p></div></div>
           {propertyEnquiries.length === 0 ? <div className="dashboard-empty"><b>No enquiries yet</b><p>Enquire about a published property to see it here.</p></div> : <div className="dashboard-list">{propertyEnquiries.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle}</b><small>{x.propertyReference} · {x.message || 'No message'}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
         </div>
-        <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>My property visits</h3><p>Your requested property visits.</p></div></div>
-          {propertyVisits.length === 0 ? <div className="dashboard-empty"><b>No visits requested yet</b><p>Request a visit from a property listing to track it here.</p></div> : <div className="dashboard-list">{propertyVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle}</b><small>{x.propertyReference} · {x.preferredDate ? new Date(x.preferredDate).toLocaleDateString() : 'Date not set'} · {x.preferredTime}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
+        <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>My property visits</h3><p>Visit payment, request status and admin-arranged meetup details.</p></div></div>
+          {propertyVisits.length === 0 ? <div className="dashboard-empty"><b>No visits requested yet</b><p>Request a visit from a property listing to track payment approval, scheduling and pickup details here.</p></div> : <div className="dashboard-list">{propertyVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle}</b><small>{x.propertyReference} · Requested: {x.preferredDate ? new Date(x.preferredDate).toLocaleDateString('en-IN') : 'Date not set'} · {x.preferredTime || 'Time flexible'}</small><small>Visit: {x.status || 'Requested'} · Payment: {x.paymentStatus || 'Pending'}</small>{x.meetupLocation && <small>Meetup: {x.meetupLocation}</small>}{x.meetupDate && <small>Confirmed date/time: {new Date(x.meetupDate).toLocaleDateString('en-IN')} · {x.meetupTime || 'Time pending'}</small>}{x.pickupInstructions && <small>Pickup instructions: {x.pickupInstructions}</small>}{x.meetupMapUrl && <small><a href={x.meetupMapUrl} target="_blank" rel="noreferrer">Open meetup map ↗</a></small>}</div><span className="dashboard-status">{x.paymentStatus === 'Payment Approved' ? (/confirm/i.test(x.status) ? 'Payment approved · Confirmed' : 'Payment approved · Requested') : x.paymentStatus || x.status}</span></article>)}</div>}
+        </div>
+        <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>My unlocked properties</h3><p>Properties whose full details you have unlocked, including approval status and admin notes.</p></div></div>
+          {propertyUnlocks.length === 0 ? <div className="dashboard-empty"><b>No unlocked properties yet</b><p>Unlock property details from a listing. Your submitted unlock requests and approvals will appear here.</p></div> : <div className="dashboard-list">{propertyUnlocks.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle}</b><small>{x.propertyReference} · Unlock fee: ₹{Number(x.amount).toLocaleString('en-IN')}</small><small>Submitted: {new Date(x.createdAt).toLocaleString('en-IN')}</small>{x.updatedAt && <small>Last updated: {new Date(x.updatedAt).toLocaleString('en-IN')}</small>}{x.adminNote && <small>Admin note: {x.adminNote}</small>}</div><span className={'dashboard-status ' + (x.status === 'Approved' ? 'completed' : x.status === 'Rejected' ? 'cancelled' : 'pending')}>{x.status === 'Approved' ? 'Unlocked' : x.status === 'Rejected' ? 'Rejected' : 'Awaiting approval'}</span></article>)}</div>}
         </div>
       </>}
 
