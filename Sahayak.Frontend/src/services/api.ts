@@ -731,7 +731,7 @@ export async function createPropertyVideoThumbnail(file: File): Promise<File> {
     context.drawImage(video, 0, 0, canvas.width, canvas.height)
     const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/webp', 0.82))
     if (!blob) throw new Error('Unable to generate the video thumbnail.')
-    return new File([blob], (file.name.replace(/\\.[^.]+$/, '') || 'property-video') + '-thumbnail.webp', { type: 'image/webp' })
+    return new File([blob], (file.name.replace(/\.[^.]+$/, '') || 'property-video') + '-thumbnail.webp', { type: 'image/webp' })
   } finally {
     video.removeAttribute('src')
     video.load()
