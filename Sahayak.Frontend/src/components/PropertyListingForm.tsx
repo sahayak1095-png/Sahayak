@@ -39,7 +39,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
     if (!files?.length) return
     const incoming = Array.from(files)
     const allowed = incoming.filter(file => file.type === 'video/mp4' && file.name.toLowerCase().endsWith('.mp4') && file.size > 0 && file.size <= 100 * 1024 * 1024)
-    if (allowed.length !== incoming.length) setMessage(kn ? '100 MB ಒಳಗಿನ MP4 ವೀಡಿಯೊಗಳನ್ನು ಮಾತ್ರ ಸೇರಿಸಿ.' : 'Only MP4 videos up to 100 MB each are allowed.')
+    if (allowed.length !== incoming.length) setMessage(kn ? '100 MB ಒಳಗಿನ MP4 ವೀಡಿಯೊಗಳನ್ನು ಮಾತ್ರ ಸೇರಿಸಿ.' : 'Only MP4 videos up to 100 MB each are allowed. For playback on phones, use H.264 video with AAC audio.')
     const remaining = Math.max(0, 4 - selectedVideos.length)
     if (allowed.length > remaining) setMessage(kn ? 'ಗರಿಷ್ಠ 4 ವೀಡಿಯೊಗಳನ್ನು ಮಾತ್ರ ಸೇರಿಸಬಹುದು.' : 'You can add up to 4 videos.')
     const accepted = allowed.slice(0, remaining)
@@ -195,10 +195,10 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
         </div>}
         <label className="property-wizard-field"><span>{kn ? 'ಆಸ್ತಿಯ ವಿವರಣೆ' : 'Description (optional)'}</span><textarea rows={5} maxLength={3000} value={form.description || ''} onChange={e => update('description', e.target.value)} placeholder={kn ? 'ರಸ್ತೆ ಸಂಪರ್ಕ, ನೀರು, ವಿದ್ಯುತ್, ದಾಖಲೆಗಳು ಮತ್ತು ಹತ್ತಿರದ ಸೌಲಭ್ಯಗಳ ಬಗ್ಗೆ ತಿಳಿಸಿ.' : 'Mention road access, water, electricity, documents, nearby facilities and other useful details.'} /><small>{(form.description || '').length}/3000</small></label>
         <div className="property-photo-uploader property-video-uploader">
-          <div className="property-photo-heading"><div><strong>{kn ? 'ಆಸ್ತಿ ವೀಡಿಯೊಗಳು' : 'Property videos'}</strong><small>{kn ? 'ವೀಡಿಯೊದಿಂದ ಥಂಬ್‌ನೇಲ್ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ರಚಿಸಲಾಗುತ್ತದೆ · ಗರಿಷ್ಠ 4' : 'A thumbnail is generated automatically from each video · Up to 4 videos'}</small></div><span>{selectedVideos.length}/4</span></div>
+          <div className="property-photo-heading"><div><strong>{kn ? 'ಆಸ್ತಿ ವೀಡಿಯೊಗಳು' : 'Property videos'}</strong><small>{kn ? 'ವೀಡಿಯೊದಿಂದ ಥಂಬ್‌ನೇಲ್ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ರಚಿಸಲಾಗುತ್ತದೆ · ಗರಿಷ್ಠ 4' : 'MP4 (H.264 video + AAC audio) · Up to 4 videos'}</small></div><span>{selectedVideos.length}/4</span></div>
           <label className="property-photo-pick">
             <input type="file" accept="video/mp4,.mp4" multiple disabled={selectedVideos.length >= 4 || busy} onChange={event => { void addVideos(event.target.files); event.currentTarget.value = '' }} />
-            <span>▶</span><strong>{kn ? 'ವೀಡಿಯೊಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'Choose videos'}</strong><small>{kn ? 'MP4 · ಪ್ರತಿ ವೀಡಿಯೊ 100 MB ವರೆಗೆ' : 'MP4 · up to 100 MB each'}</small>
+            <span>▶</span><strong>{kn ? 'ವೀಡಿಯೊಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'Choose videos'}</strong><small>{kn ? 'MP4 · ಪ್ರತಿ ವೀಡಿಯೊ 100 MB ವರೆಗೆ' : 'MP4 (H.264/AAC) · up to 100 MB each'}</small>
           </label>
           {videoThumbnailPreviews.length > 0 && <div className="property-photo-grid">{videoThumbnailPreviews.map((src, index) => <div className="property-photo-item" key={src}>
             <img src={src} alt={kn ? `ವೀಡಿಯೊ ಥಂಬ್‌ನೇಲ್ ${index + 1}` : `Video thumbnail ${index + 1}`} />
