@@ -11,7 +11,7 @@ namespace Sahayak.Backend.Controllers;
 
 [ApiController]
 [Route("api/marketplace")]
-public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifier) : ControllerBase
+public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifier, IConfiguration configuration) : ControllerBase
 {
     private string? FirebaseUid => User.FindFirst("user_id")?.Value ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
     private bool IsAdmin => User.HasClaim("admin", "true");
@@ -203,14 +203,39 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         [FromQuery] string? listingType, [FromQuery] decimal? minPrice, [FromQuery] decimal? maxPrice)
     {
         var q = db.PropertyListings.AsNoTracking().Where(x => x.Status == "Published");
-        if (!string.IsNullOrWhiteSpace(city)) q = q.Where(x => x.City.ToLower().Contains(city.ToLower()));
-        if (!string.IsNullOrWhiteSpace(type)) q = q.Where(x => x.PropertyType == type);
+        if (!string.IsNullOrWhiteSpace(city) && city != "All locations") q = q.Where(x => x.City.ToLower().Contains(city.ToLower()));
+        if (!string.IsNullOrWhiteSpace(type) && type != "All properties") q = q.Where(x => x.PropertyType == type);
         if (!string.IsNullOrWhiteSpace(listingType)) q = q.Where(x => x.ListingType == listingType);
-        if (minPrice.HasValue) q = q.Where(x => x.Price >= minPrice.Value);
-        if (maxPrice.HasValue) q = q.Where(x => x.Price <= maxPrice.Value);
-        return Ok(await q.OrderByDescending(x => x.CreatedAt).Take(100)
-            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.ImagesJson, x.VideosJson, Status = x.Status, x.CreatedAt })
-            .ToListAsync());
+        // Price filters are applied only after the buyer has unlocked the listing.
+        var rows = await q.OrderByDescending(x => x.CreatedAt).Take(100)
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, Status = x.Status, x.CreatedAt })
+            .ToListAsync();
+        var uid = FirebaseUid;
+        var paymentStatuses = string.IsNullOrWhiteSpace(uid)
+            ? new Dictionary<int, string>()
+            : await db.PropertyPayments.AsNoTracking()
+                .Where(x => x.CustomerFirebaseUid == uid && x.Purpose == "Unlock")
+                .GroupBy(x => x.PropertyListingId)
+                .Select(g => new { PropertyListingId = g.Key, Status = g.OrderByDescending(x => x.UpdatedAt).Select(x => x.Status).First() })
+                .ToDictionaryAsync(x => x.PropertyListingId, x => x.Status);
+        return Ok(rows.Select(x =>
+        {
+            var status = paymentStatuses.GetValueOrDefault(x.Id);
+            var unlocked = status == "Approved";
+            return new {
+                x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.City, x.Locality, Status = x.Status, x.CreatedAt,
+                IsUnlocked = unlocked, UnlockStatus = status ?? "Not Started",
+                Description = unlocked ? x.Description : null,
+                Price = unlocked ? x.Price : (decimal?)null,
+                LandArea = unlocked ? x.LandArea : null,
+                LandAreaUnit = unlocked ? x.LandAreaUnit : null,
+                Address = unlocked ? x.Address : null,
+                PinCode = unlocked ? x.PinCode : null,
+                ContactPhone = unlocked ? x.ContactPhone : null,
+                ImagesJson = unlocked ? x.ImagesJson : "[]",
+                VideosJson = unlocked ? x.VideosJson : "[]"
+            };
+        }));
     }
 
     [Authorize]
@@ -225,13 +250,104 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         return Ok(listings);
     }
 
+    [Authorize]
     [HttpGet("properties/{id:int}")]
     public async Task<IActionResult> Property(int id)
     {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var unlocked = await db.PropertyPayments.AnyAsync(x => x.PropertyListingId == id && x.CustomerFirebaseUid == uid && x.Purpose == "Unlock" && x.Status == "Approved");
+        if (!unlocked) return StatusCode(StatusCodes.Status403Forbidden, new { message = "Unlock this property for ₹49. Admin approval is required before full details are available." });
         var p = await db.PropertyListings.AsNoTracking().Where(x => x.Id == id && x.Status == "Published")
-            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.ImagesJson, x.VideosJson, x.CreatedAt })
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, x.CreatedAt })
             .SingleOrDefaultAsync();
         return p == null ? NotFound() : Ok(p);
+    }
+
+    [HttpGet("property-payment-settings")]
+    public IActionResult PropertyPaymentSettings() => Ok(new {
+        payeeName = configuration["PROPERTY_PAYMENT_PAYEE_NAME"] ?? "",
+        upiId = configuration["PROPERTY_PAYMENT_UPI_ID"] ?? "",
+        qrImageUrl = configuration["PROPERTY_PAYMENT_QR_IMAGE_URL"] ?? "",
+        unlockAmount = 49,
+        visitAmount = 499
+    });
+
+    [Authorize]
+    [HttpPost("properties/{id:int}/unlock")]
+    public async Task<IActionResult> SubmitPropertyUnlock(int id, PropertyUnlockPaymentDto dto)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var verifiedPhone = User.FindFirst("phone_number")?.Value;
+        var verifiedDigits = new string((verifiedPhone ?? string.Empty).Where(char.IsDigit).ToArray());
+        var suppliedDigits = new string((dto.Phone ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (verifiedDigits.Length < 10 || suppliedDigits.Length < 10 || !verifiedDigits.EndsWith(suppliedDigits[^10..], StringComparison.Ordinal))
+            return BadRequest("The contact number must match the Firebase-verified mobile number.");
+        if (string.IsNullOrWhiteSpace(dto.UpiTransactionReference) || string.IsNullOrWhiteSpace(dto.PaymentScreenshotUrl))
+            return BadRequest("Enter the UPI transaction reference and upload the payment screenshot.");
+        if (!Uri.TryCreate(dto.PaymentScreenshotUrl, UriKind.Absolute, out var proofUri) || proofUri.Scheme != Uri.UriSchemeHttps)
+            return BadRequest("Upload a valid payment screenshot.");
+        var listing = await db.PropertyListings.SingleOrDefaultAsync(x => x.Id == id && x.Status == "Published");
+        if (listing == null) return NotFound();
+        var existing = await db.PropertyPayments.FirstOrDefaultAsync(x => x.PropertyListingId == id && x.CustomerFirebaseUid == uid && x.Purpose == "Unlock");
+        if (existing?.Status == "Approved") return Ok(new { existing.Id, existing.Status, isUnlocked = true });
+        if (existing == null)
+        {
+            existing = new PropertyPayment { PropertyListingId = id, CustomerFirebaseUid = uid, Purpose = "Unlock", Amount = 49, CreatedAt = DateTime.UtcNow };
+            db.PropertyPayments.Add(existing);
+        }
+        existing.CustomerName = dto.Name.Trim();
+        existing.Phone = verifiedPhone!;
+        existing.UpiTransactionReference = dto.UpiTransactionReference.Trim();
+        existing.PaymentScreenshotUrl = dto.PaymentScreenshotUrl;
+        existing.Amount = 49;
+        existing.Status = "Pending";
+        existing.AdminNote = null;
+        existing.ReviewedByFirebaseUid = null;
+        existing.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        db.AdminNotifications.Add(new AdminNotification { Title = "Property unlock payment submitted", Message = $"{existing.CustomerName} submitted ₹49 unlock payment for {listing.Title} ({listing.ReferenceId}).", Type = "PropertyPayment", RelatedEntityId = existing.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+        await adminNotifier.SendAsync("Property unlock payment submitted", $"{existing.CustomerName} submitted ₹49 for {listing.Title}.", listing.ReferenceId);
+        return Ok(new { existing.Id, existing.Status, isUnlocked = false });
+    }
+
+    [Authorize]
+    [HttpGet("admin/property-payments")]
+    public async Task<IActionResult> AdminPropertyPayments([FromQuery] string? purpose)
+    {
+        if (!IsAdmin) return Forbid();
+        var q = db.PropertyPayments.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(purpose) && purpose != "All") q = q.Where(x => x.Purpose == purpose);
+        var rows = await q.OrderByDescending(x => x.CreatedAt).Take(500)
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing.Title, PropertyReference = x.PropertyListing.ReferenceId,
+                x.PropertyVisitId, x.CustomerFirebaseUid, x.CustomerName, x.Phone, x.Purpose, x.Amount, x.UpiTransactionReference,
+                x.PaymentScreenshotUrl, x.Status, x.AdminNote, x.CreatedAt, x.UpdatedAt })
+            .ToListAsync();
+        return Ok(rows);
+    }
+
+    [Authorize]
+    [HttpPut("admin/property-payments/{id:int}")]
+    public async Task<IActionResult> ReviewPropertyPayment(int id, ReviewPropertyPaymentDto dto)
+    {
+        if (!IsAdmin) return Forbid();
+        if (dto.Status != "Approved" && dto.Status != "Rejected") return BadRequest("Payment status must be Approved or Rejected.");
+        var payment = await db.PropertyPayments.SingleOrDefaultAsync(x => x.Id == id);
+        if (payment == null) return NotFound();
+        payment.Status = dto.Status;
+        payment.AdminNote = string.IsNullOrWhiteSpace(dto.AdminNote) ? null : dto.AdminNote.Trim();
+        payment.ReviewedByFirebaseUid = FirebaseUid;
+        payment.UpdatedAt = DateTime.UtcNow;
+        if (payment.Purpose == "Visit" && payment.PropertyVisitId.HasValue)
+        {
+            var visit = await db.PropertyVisits.FindAsync(payment.PropertyVisitId.Value);
+            if (visit != null) visit.PaymentStatus = dto.Status == "Approved" ? "Payment Approved" : "Payment Rejected";
+        }
+        AddAdminActivity("Reviewed property payment", "PropertyPayment", id.ToString(), $"{payment.Purpose} payment for property #{payment.PropertyListingId} changed to {dto.Status}");
+        await db.SaveChangesAsync();
+        return Ok(new { payment.Id, payment.Status, payment.AdminNote, payment.UpdatedAt });
     }
 
     [Authorize]
@@ -345,19 +461,32 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         if (verifiedDigits.Length < 10 || suppliedDigits.Length < 10 ||
             !verifiedDigits.EndsWith(suppliedDigits[^10..], StringComparison.Ordinal))
             return BadRequest("The contact number must match the Firebase-verified mobile number.");
-        if (!await db.PropertyListings.AnyAsync(x => x.Id == id && x.Status == "Published")) return NotFound();
-        var listing = await db.PropertyListings.AsNoTracking().SingleAsync(x => x.Id == id);
+        var unlocked = await db.PropertyPayments.AnyAsync(x => x.PropertyListingId == id && x.CustomerFirebaseUid == uid && x.Purpose == "Unlock" && x.Status == "Approved");
+        if (!unlocked) return StatusCode(StatusCodes.Status403Forbidden, new { message = "A ₹49 property unlock must be approved before you can book a visit." });
+        if (string.IsNullOrWhiteSpace(dto.UpiTransactionReference) || string.IsNullOrWhiteSpace(dto.PaymentScreenshotUrl))
+            return BadRequest("The separate ₹499 visit payment reference and screenshot are required.");
+        if (!Uri.TryCreate(dto.PaymentScreenshotUrl, UriKind.Absolute, out var proofUri) || proofUri.Scheme != Uri.UriSchemeHttps)
+            return BadRequest("Upload a valid visit payment screenshot.");
+        var listing = await db.PropertyListings.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.Status == "Published");
+        if (listing == null) return NotFound();
         var v = new PropertyVisit
         {
             PropertyListingId = id, VisitorFirebaseUid = uid, Name = dto.Name, Phone = verifiedPhone!,
-            PreferredDate = DateTime.SpecifyKind(dto.PreferredDate, DateTimeKind.Utc), PreferredTime = dto.PreferredTime
+            PreferredDate = DateTime.SpecifyKind(dto.PreferredDate, DateTimeKind.Utc), PreferredTime = dto.PreferredTime,
+            PaymentStatus = "Payment Pending"
         };
         db.PropertyVisits.Add(v);
         await db.SaveChangesAsync();
-        db.AdminNotifications.Add(new AdminNotification { Title = "New property visit request", Message = $"{v.Name} requested a visit for {listing.Title} on {v.PreferredDate:dd MMM yyyy}.", Type = "PropertyVisit", RelatedEntityId = v.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
+        var payment = new PropertyPayment {
+            PropertyListingId = id, PropertyVisitId = v.Id, CustomerFirebaseUid = uid, CustomerName = dto.Name.Trim(),
+            Phone = verifiedPhone!, Purpose = "Visit", Amount = 499, UpiTransactionReference = dto.UpiTransactionReference.Trim(),
+            PaymentScreenshotUrl = dto.PaymentScreenshotUrl, Status = "Pending", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
+        };
+        db.PropertyPayments.Add(payment);
+        db.AdminNotifications.Add(new AdminNotification { Title = "Property visit payment submitted", Message = $"{v.Name} submitted ₹499 visit payment for {listing.Title} ({listing.ReferenceId}).", Type = "PropertyVisit", RelatedEntityId = v.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await adminNotifier.SendAsync("New property visit request", $"{v.Name} requested a visit for {listing.Title} on {v.PreferredDate:dd MMM}.", listing.ReferenceId);
-        return Ok(new { v.Id, v.Status, v.CreatedAt });
+        await adminNotifier.SendAsync("Property visit payment submitted", $"{v.Name} submitted ₹499 for a visit to {listing.Title}.", listing.ReferenceId);
+        return Ok(new { v.Id, v.Status, v.PaymentStatus, v.CreatedAt, paymentStatus = payment.Status });
     }
 }
 
@@ -418,6 +547,20 @@ public class PropertyVisitDto
     [Required, MaxLength(20)] public string Phone { get; set; } = "";
     public DateTime PreferredDate { get; set; }
     [Required, MaxLength(40)] public string PreferredTime { get; set; } = "";
+    [Required, MaxLength(100)] public string UpiTransactionReference { get; set; } = "";
+    [Required, MaxLength(1000)] public string PaymentScreenshotUrl { get; set; } = "";
+}
+public class PropertyUnlockPaymentDto
+{
+    [Required, MaxLength(120)] public string Name { get; set; } = "";
+    [Required, MaxLength(20)] public string Phone { get; set; } = "";
+    [Required, MaxLength(100)] public string UpiTransactionReference { get; set; } = "";
+    [Required, MaxLength(1000)] public string PaymentScreenshotUrl { get; set; } = "";
+}
+public class ReviewPropertyPaymentDto
+{
+    [Required] public string Status { get; set; } = "";
+    [MaxLength(500)] public string? AdminNote { get; set; }
 }
 public class ModeratePropertyDto { [Required] public string Status { get; set; } = ""; }
 
