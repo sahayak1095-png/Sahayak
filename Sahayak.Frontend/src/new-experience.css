@@ -819,7 +819,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   justify-content: center;
 }
 .property-interest-panel {
-  margin-top: 24px;
+  margin-top: 0;
 }
 .property-interest-panel .request-fields-grid {
   margin: 16px 0;
