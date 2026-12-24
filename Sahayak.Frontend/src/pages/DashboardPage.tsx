@@ -7,14 +7,13 @@ import LoadingSkeleton from '../components/LoadingSkeleton'
 import MyBookingsCentre from '../components/MyBookingsCentre'
 import { showToast } from '../services/uiFeedback'
 
-type Role = 'Customer' | 'Provider' | 'Buyer' | 'Seller' | 'Agent'
+type Role = 'Customer' | 'Provider' | 'Buyer' | 'Seller'
 
 const roleLabels: Record<Role, { title: string; intro: string }> = {
   Customer: { title: 'Customer workspace', intro: 'Book help, follow your service journey and manage your requests.' },
   Provider: { title: 'Service partner workspace', intro: 'Set up your service profile and get ready to receive local work.' },
   Buyer: { title: 'Property buyer workspace', intro: 'Explore verified listings and keep your property search moving.' },
   Seller: { title: 'Property owner workspace', intro: 'Create listings and track their review and publication status.' },
-  Agent: { title: 'Property agent workspace', intro: 'Manage your property activity and help clients find the right property.' }
 }
 
 export default function DashboardPage({ onNavigate, selectedLocation }: { onNavigate: (page: string) => void; selectedLocation: string }) {
@@ -93,9 +92,9 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           marketplaceAPI.getMyProperties()
         ])
         if (!active) return
-        setProfile({ displayName: account.displayName, phone: account.phone, roles: account.roles })
+        setProfile({ displayName: account.displayName, phone: account.phone, roles: [...new Set(account.roles.map(role => role === 'Agent' ? 'Seller' : role))] })
         setProperties(ownProperties)
-        const allowed = account.roles.filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller', 'Agent'].includes(role))
+        const allowed = [...new Set(account.roles.map(role => role === 'Agent' ? 'Seller' : role))].filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller'].includes(role))
         setActiveRole(current => { const saved = localStorage.getItem('sahayak-active-role') as Role | null; const next = current && allowed.includes(current) ? current : saved && allowed.includes(saved) ? saved : allowed[0] || ''; if (next) localStorage.setItem('sahayak-active-role', next); return next })
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load your account.')
@@ -137,12 +136,12 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
             dashboardAPI.getMyPropertyUnlocks()
           ])
           if (active) { setPropertyEnquiries(enquiries); setPropertyVisits(visits); setPropertyUnlocks(unlocks) }
-        } else if (activeRole === 'Seller' || activeRole === 'Agent') {
+        } else if (activeRole === 'Seller') {
           const [enquiries, visits, assignedVisits, unlocks] = await Promise.all([
             dashboardAPI.getReceivedPropertyEnquiries(),
             dashboardAPI.getReceivedPropertyVisits(),
-            activeRole === 'Agent' ? dashboardAPI.getAgentPropertyVisits().catch(() => []) : Promise.resolve([]),
-            activeRole === 'Agent' ? dashboardAPI.getAgentPropertyUnlocks().catch(() => []) : Promise.resolve([])
+            dashboardAPI.getAgentPropertyVisits().catch(() => []),
+            dashboardAPI.getAgentPropertyUnlocks().catch(() => [])
           ])
           if (active) { setPropertyEnquiries(enquiries); setPropertyVisits(visits); setAgentVisits(assignedVisits); setAgentUnlocks(unlocks) }
         }
@@ -154,7 +153,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     return () => { active = false }
   }, [profile, activeRole])
 
-  const roles = useMemo(() => (profile?.roles || []).filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller', 'Agent'].includes(role)), [profile])
+  const roles = useMemo(() => (profile?.roles || []).filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller'].includes(role)), [profile])
   useEffect(() => { if (message) showToast(message, 'success') }, [message])
   const refreshProviderJobs = async () => {
     setRefreshingProviderJobs(true)
@@ -250,7 +249,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           <div className="customer-home-mark">⌂</div>
           <div className="customer-hero-note"><span>✦</span><div><b>Local help, made simple</b><small>One place for every little task</small></div></div>
         </div>
-      </section> : current && <div className="dashboard-welcome"><span className="dashboard-welcome-icon">{activeRole === 'Provider' ? '🧰' : activeRole === 'Buyer' ? '🔎' : activeRole === 'Seller' ? '🏡' : '🤝'}</span><div><h2>{current.title}</h2><p>{current.intro}</p></div></div>}
+      </section> : current && <div className="dashboard-welcome"><span className="dashboard-welcome-icon">{activeRole === 'Provider' ? '🧰' : activeRole === 'Buyer' ? '🔎' : '🏡'}</span><div><h2>{current.title}</h2><p>{current.intro}</p></div></div>}
 
       {activeRole === 'Customer' && <>
         <section className="customer-shortcuts" aria-label="Quick actions">
@@ -305,7 +304,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
       </>}
 
       {(activeRole === 'Seller' || activeRole === 'Agent') && <div className="dashboard-panel">
-        <div className="dashboard-panel-heading"><div><h3>{activeRole === 'Seller' ? 'Your property listings' : 'Your property workspace'}</h3><p>Listings submitted from this account, including items awaiting review.</p></div><button className="new-btn new-btn-primary" onClick={() => onNavigate('property')}>Add property +</button></div>
+        <div className="dashboard-panel-heading"><div><h3>Your property listings</h3><p>Listings submitted from this account, including items awaiting review.</p></div><button className="new-btn new-btn-primary" onClick={() => onNavigate('property')}>Add property +</button></div>
         {properties.length === 0 ? <div className="dashboard-empty"><span>🏡</span><b>No property listings yet</b><p>Create your first listing. New submissions are sent for review before publication.</p></div> : <div className="dashboard-list">
           {properties.map(item => <article className="dashboard-list-item" key={item.id}><div><b>{item.title}</b><small>{item.propertyType} · {item.locality}, {item.city} · {item.referenceId}</small></div><div className="dashboard-list-meta"><strong>₹{Number(item.price).toLocaleString('en-IN')}</strong><span className={'dashboard-status ' + item.status.toLowerCase()}>{item.status}</span></div></article>)}
         </div>}
@@ -318,17 +317,17 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Property visit requests</h3><p>Visit requests for your listings.</p></div></div>
           {propertyVisits.length === 0 ? <div className="dashboard-empty"><b>No visit requests</b><p>New visit requests will appear here.</p></div> : <div className="dashboard-list">{propertyVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.name}</b><small>{x.propertyReference} · Buyer mobile: {x.phone ? <a href={'tel:' + x.phone}>{x.phone} · Call</a> : 'Not provided'}</small><small>{x.preferredDate ? new Date(x.preferredDate).toLocaleDateString() : 'Date not set'} · {x.preferredTime}</small></div><span className="dashboard-status">{x.status}</span></article>)}</div>}
         </div>
-        {activeRole === 'Agent' && <>
+        {<>
           <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Assigned property visits</h3><p>Only visits assigned to you reveal the customer's mobile number. Unassigned visits keep it hidden.</p></div></div>
             {agentVisits.length === 0 ? <div className="dashboard-empty"><b>No approved visits available</b><p>Once admin approves a visit payment, it will appear here for responsibility assignment.</p></div> : <div className="dashboard-list">{agentVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.name}</b><small>{x.propertyReference} · Customer mobile: {x.isAssignedToMe && x.phone ? <a href={'tel:' + x.phone}>{x.phone} · Call</a> : <span style={{ color: '#929292' }}>Hidden — not assigned to you</span>}</small><small>Preferred: {x.preferredDate ? new Date(x.preferredDate).toLocaleDateString('en-IN') : 'Date not set'} · {x.preferredTime}</small><small>Visit status: {x.status} · Payment: {x.paymentStatus}</small>{x.meetupLocation && <small>Meetup: {x.meetupLocation}</small>}{x.meetupDate && <small>Confirmed: {new Date(x.meetupDate).toLocaleDateString('en-IN')} · {x.meetupTime}</small>}{x.pickupInstructions && <small>Pickup: {x.pickupInstructions}</small>}{x.meetupMapUrl && <small><a href={x.meetupMapUrl} target="_blank" rel="noreferrer">Open meetup map ↗</a></small>}</div><span className="dashboard-status">{x.isAssignedToMe ? 'Assigned to you' : 'Admin handling'}</span></article>)}</div>}
           </div>
-          <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Unlocked property customers</h3><p>Customers who unlocked details of properties listed under your agent account.</p></div></div>
+          <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Unlocked property customers</h3><p>Customers who unlocked details of properties listed under your Seller account.</p></div></div>
             {agentUnlocks.length === 0 ? <div className="dashboard-empty"><b>No approved unlocks yet</b><p>When a buyer unlocks one of your listings and admin approves payment, their contact will appear here.</p></div> : <div className="dashboard-list">{agentUnlocks.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.customerName}</b><small>{x.propertyReference} · Customer mobile: <a href={'tel:' + x.customerPhone}>{x.customerPhone} · Call</a></small><small>Unlock amount: ₹{Number(x.amount).toLocaleString('en-IN')} · Approved</small><small>Approved on: {new Date(x.createdAt).toLocaleString('en-IN')}</small></div><span className="dashboard-status completed">Unlocked</span></article>)}</div>}
           </div>
         </>}
 
       </>}
-      {!activeRole && <div className="dashboard-panel"><h3>No workspace roles found</h3><p>Complete your profile setup to choose Customer, Service Provider, Buyer, Seller or Agent.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Complete profile</button></div>}
+      {!activeRole && <div className="dashboard-panel"><h3>No workspace roles found</h3><p>Complete your profile setup to choose Customer, Service Provider, Buyer, Seller.</p><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Complete profile</button></div>}
 
       {isAdmin && <div className="dashboard-admin-banner"><b>Administrator access detected</b><p>Admin tools are intentionally kept separate from user workspaces and require dedicated permission checks.</p></div>}
 
