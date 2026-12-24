@@ -136,7 +136,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .Where(x => x.PropertyListing!.OwnerFirebaseUid == uid)
             .OrderByDescending(x => x.CreatedAt)
             .Take(100)
-            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.Name, x.Phone, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, x.MeetupLocation, x.MeetupMapUrl, x.PickupInstructions, x.MeetupDate, x.MeetupTime, x.CreatedAt })
+            .Select(x => new { x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title, PropertyReference = x.PropertyListing!.ReferenceId, x.Name, Phone = x.PaymentStatus == "Payment Approved" && x.AssignedAgentFirebaseUid == uid ? x.Phone : null, x.PreferredDate, x.PreferredTime, x.Status, x.PaymentStatus, x.MeetupLocation, x.MeetupMapUrl, x.PickupInstructions, x.MeetupDate, x.MeetupTime, x.CreatedAt })
             .ToListAsync();
         return Ok(rows);
     }
@@ -229,7 +229,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
         var isAgent = await db.MarketplaceUserRoles.AnyAsync(r => r.User!.FirebaseUid == uid && r.Role == "Agent");
         if (!isAgent) return Forbid();
         var rows = await db.PropertyVisits.AsNoTracking()
-            .Where(x => x.PaymentStatus == "Payment Approved" && (x.AssignedAgentFirebaseUid == null || x.AssignedAgentFirebaseUid == uid))
+            .Where(x => x.PaymentStatus == "Payment Approved" && (x.AssignedAgentFirebaseUid == uid || (x.AssignedAgentFirebaseUid == null && x.PropertyListing!.OwnerFirebaseUid == uid)))
             .OrderByDescending(x => x.CreatedAt).Take(150)
             .Select(x => new {
                 x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing!.Title,
