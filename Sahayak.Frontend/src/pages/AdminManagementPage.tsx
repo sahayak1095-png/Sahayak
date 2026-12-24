@@ -19,26 +19,33 @@ type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
 
 const adminNavigation: { title: string; items: { section: Section; label: string; icon: string }[] }[] = [
-  { title: 'Home', items: [{ section: 'overview', label: 'Overview', icon: '⌂' }, { section: 'notifications', label: 'Notifications', icon: '♢' }] },
-  { title: 'Marketplace', items: [
+  { title: 'Dashboard', items: [
+    { section: 'overview', label: 'Overview', icon: '⌂' },
+    { section: 'notifications', label: 'Notifications', icon: '♢' }
+  ] },
+  { title: 'User & Account Management', items: [
     { section: 'users', label: 'All users', icon: '♙' },
     { section: 'sellers', label: 'Property sellers', icon: '⌂' },
     { section: 'providers', label: 'Service providers', icon: '⚒' }
   ] },
-  { title: 'Operations', items: [
+  { title: 'Property Management', items: [
     { section: 'properties', label: 'Property approvals', icon: '▧' },
+    { section: 'buyer-enquiries', label: 'Buyer enquiries', icon: '⌕' }
+  ] },
+  { title: 'Bookings & Operations', items: [
     { section: 'requests', label: 'Service requests', icon: '☷' },
     { section: 'event-enquiries', label: 'Event enquiries', icon: '✦' },
     { section: 'resorts', label: 'Resort management', icon: '⌂' },
     { section: 'resort-enquiries', label: 'Resort enquiries', icon: '▤' },
     { section: 'resort-payments', label: 'Resort payments', icon: '₹' },
-    { section: 'activities', label: 'Activities & adventures', icon: '✦' },
-    { section: 'buyer-enquiries', label: 'Buyer enquiries', icon: '⌕' }
+    { section: 'activities', label: 'Activities & adventures', icon: '✦' }
   ] },
-  { title: 'Content & insights', items: [
+  { title: 'Content & Destination Management', items: [
     { section: 'catalogue', label: 'Service catalogue', icon: '▦' },
     { section: 'famous-places', label: 'Famous Places', icon: '⌖' },
-    { section: 'live-updates', label: 'Live updates', icon: '◉' },
+    { section: 'live-updates', label: 'Live updates', icon: '◉' }
+  ] },
+  { title: 'Reports & Monitoring', items: [
     { section: 'reports', label: 'Reports', icon: '▥' },
     { section: 'activity', label: 'Activity history', icon: '↻' },
     { section: 'visitors', label: 'Visitor Insights', icon: '⌖' }
