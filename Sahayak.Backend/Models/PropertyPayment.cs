@@ -19,4 +19,6 @@ public class PropertyPayment
     [MaxLength(128)] public string? ReviewedByFirebaseUid { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public PropertyListing PropertyListing { get; set; } = null!;
+    public PropertyVisit? PropertyVisit { get; set; }
 }
