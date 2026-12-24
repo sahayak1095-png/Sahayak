@@ -662,7 +662,7 @@ export const marketplaceAPI = {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
-    if (response.status === 403) { const body = await response.json().catch(() => null); throw new Error(body?.message || 'Only active, admin-verified Sellers or Agents can submit property listings.'); }
+    if (response.status === 403) { const body = await response.json().catch(() => null); throw new Error(body?.message || 'Only active, admin-verified Seller accounts can submit property listings.'); }
     if (!response.ok) throw new Error('Failed to submit property listing');
     return response.json();
   },
