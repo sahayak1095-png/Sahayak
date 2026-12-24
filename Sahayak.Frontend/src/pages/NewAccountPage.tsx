@@ -286,7 +286,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const progress = Math.round(((step + 1) / 4) * 100)
 
   return (
-    <section className="page active account-page">
+    <section className={`page active account-page${loginMode === 'admin' || step <= 1 ? ' account-page-compact-login' : ''}`}>
       <div className="account-hero">
         <div className="account-hero-glow" />
         <div className="account-container">
