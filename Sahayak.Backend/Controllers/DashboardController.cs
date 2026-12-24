@@ -80,6 +80,19 @@ public class DashboardController(SahayakContext db) : ControllerBase
                 x.Id, x.PropertyListingId,
                 PropertyTitle = x.PropertyListing.Title,
                 PropertyReference = x.PropertyListing.ReferenceId,
+                PropertyType = x.Status == "Approved" ? x.PropertyListing.PropertyType : null,
+                ListingType = x.Status == "Approved" ? x.PropertyListing.ListingType : null,
+                Price = x.Status == "Approved" ? (decimal?)x.PropertyListing.Price : null,
+                LandArea = x.Status == "Approved" ? x.PropertyListing.LandArea : null,
+                LandAreaUnit = x.Status == "Approved" ? x.PropertyListing.LandAreaUnit : null,
+                Locality = x.Status == "Approved" ? x.PropertyListing.Locality : null,
+                City = x.Status == "Approved" ? x.PropertyListing.City : null,
+                Address = x.Status == "Approved" ? x.PropertyListing.Address : null,
+                PinCode = x.Status == "Approved" ? x.PropertyListing.PinCode : null,
+                Description = x.Status == "Approved" ? x.PropertyListing.Description : null,
+                ContactPhone = x.Status == "Approved" ? x.PropertyListing.ContactPhone : null,
+                ImagesJson = x.Status == "Approved" ? x.PropertyListing.ImagesJson : null,
+                VideosJson = x.Status == "Approved" ? x.PropertyListing.VideosJson : null,
                 x.Amount, x.Status, x.AdminNote, x.CreatedAt, x.UpdatedAt
             })
             .ToListAsync();
