@@ -81,8 +81,6 @@ function ConfirmLocationMap({ latitude, longitude, onMove, lang, initialZoom = 1
   const markerInstance = useRef<any>(null)
   const accuracyCircle = useRef<any>(null)
   const onMoveRef = useRef(onMove)
-  const [locating, setLocating] = useState(false)
-  const [locateError, setLocateError] = useState('')
   onMoveRef.current = onMove
 
 
