@@ -153,7 +153,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var uids = users.Select(u => u.FirebaseUid).ToList();
         var counts = await db.PropertyListings.AsNoTracking().Where(p => uids.Contains(p.OwnerFirebaseUid))
             .GroupBy(p => p.OwnerFirebaseUid).Select(g => new { Uid = g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Uid, x => x.Count);
-        return Ok(users.Select(u => new { u.Id, u.FirebaseUid, u.DisplayName, u.Phone, Roles = u.Roles.Select(r => r.Role), VerificationStatus = u.SellerVerificationStatus, Status = u.SellerStatus, ListingCount = counts.GetValueOrDefault(u.FirebaseUid), u.CreatedAt, u.UpdatedAt }));
+        return Ok(users.Select(u => new { u.Id, u.FirebaseUid, u.DisplayName, u.Phone, Roles = u.Roles.Select(r => r.Role == "Agent" ? "Seller" : r.Role).Distinct(), VerificationStatus = u.SellerVerificationStatus, Status = u.SellerStatus, ListingCount = counts.GetValueOrDefault(u.FirebaseUid), u.CreatedAt, u.UpdatedAt }));
     }
 
     [Authorize]
