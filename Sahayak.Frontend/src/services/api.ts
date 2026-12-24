@@ -577,7 +577,15 @@ export const marketplaceAPI = {
     const response = await fetch(`${API_BASE_URL}/marketplace/users`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to save account profile');
+    if (!response.ok) {
+      const body = await response.text();
+      let detail = body;
+      try {
+        const parsed = JSON.parse(body);
+        detail = parsed.detail || parsed.message || parsed.title || body;
+      } catch { /* Keep the API's plain-text validation message. */ }
+      throw new Error(detail || `Failed to save account profile (HTTP ${response.status}).`);
+    }
     return response.json();
   },
   upsertProvider: async (data: { displayName: string; primaryCategory: string; serviceAreas: string[]; bio?: string }) => {
