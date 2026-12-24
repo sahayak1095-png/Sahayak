@@ -12,42 +12,58 @@ public partial class AddBengaluruMarketplaceServiceOptions : Migration
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.Sql("""
-        INSERT INTO "ServiceCategories" ("Id", "Name", "Icon", "CreatedAt") VALUES
-        (21, 'PG & Co-living Help', 'home', NOW()),
-        (22, 'Food & Tiffin Services', 'pot', NOW()),
-        (23, 'Cabs & Vehicle Rentals', 'car', NOW())
-        ON CONFLICT ("Id") DO NOTHING;
-
-        INSERT INTO "ServiceItems" ("Id", "Name", "CategoryId", "CreatedAt") VALUES
-        (284, 'PG and hostel search assistance', 21, NOW()),
-        (285, 'Co-living accommodation search', 21, NOW()),
-        (286, 'Roommate and flatmate search', 21, NOW()),
-        (287, 'Move-in assistance for PG tenants', 21, NOW()),
-        (288, 'Daily tiffin subscription', 22, NOW()),
-        (289, 'Weekly and monthly meal plans', 22, NOW()),
-        (290, 'Home-style meal delivery', 22, NOW()),
-        (291, 'Office lunch subscription', 22, NOW()),
-        (292, 'Home cook arrangement', 22, NOW()),
-        (293, 'Local cab booking assistance', 23, NOW()),
-        (294, 'Airport pickup and drop', 23, NOW()),
-        (295, 'Outstation cab booking', 23, NOW()),
-        (296, 'Self-drive car rental assistance', 23, NOW()),
-        (297, 'Bike and scooter rental assistance', 23, NOW())
-        ON CONFLICT ("Id") DO NOTHING;
-
         SELECT setval(pg_get_serial_sequence('"ServiceCategories"', 'Id'),
             GREATEST((SELECT COALESCE(MAX("Id"), 1) FROM "ServiceCategories"), 1), true);
+
+        INSERT INTO "ServiceCategories" ("Name", "Icon", "CreatedAt")
+        SELECT v."Name", v."Icon", NOW()
+        FROM (VALUES
+            ('PG & Co-living Help', 'home'),
+            ('Food & Tiffin Services', 'pot'),
+            ('Cabs & Vehicle Rentals', 'car')
+        ) AS v("Name", "Icon")
+        WHERE NOT EXISTS (
+            SELECT 1 FROM "ServiceCategories" c WHERE LOWER(c."Name") = LOWER(v."Name")
+        );
+
         SELECT setval(pg_get_serial_sequence('"ServiceItems"', 'Id'),
             GREATEST((SELECT COALESCE(MAX("Id"), 1) FROM "ServiceItems"), 1), true);
+
+        INSERT INTO "ServiceItems" ("Name", "CategoryId", "CreatedAt")
+        SELECT v."ItemName", c."Id", NOW()
+        FROM (VALUES
+            ('PG & Co-living Help', 'PG and hostel search assistance'),
+            ('PG & Co-living Help', 'Co-living accommodation search'),
+            ('PG & Co-living Help', 'Roommate and flatmate search'),
+            ('PG & Co-living Help', 'Move-in assistance for PG tenants'),
+            ('Food & Tiffin Services', 'Daily tiffin subscription'),
+            ('Food & Tiffin Services', 'Weekly and monthly meal plans'),
+            ('Food & Tiffin Services', 'Home-style meal delivery'),
+            ('Food & Tiffin Services', 'Office lunch subscription'),
+            ('Food & Tiffin Services', 'Home cook arrangement'),
+            ('Cabs & Vehicle Rentals', 'Local cab booking assistance'),
+            ('Cabs & Vehicle Rentals', 'Airport pickup and drop'),
+            ('Cabs & Vehicle Rentals', 'Outstation cab booking'),
+            ('Cabs & Vehicle Rentals', 'Self-drive car rental assistance'),
+            ('Cabs & Vehicle Rentals', 'Bike and scooter rental assistance')
+        ) AS v("CategoryName", "ItemName")
+        INNER JOIN "ServiceCategories" c ON c."Name" = v."CategoryName"
+        WHERE NOT EXISTS (
+            SELECT 1 FROM "ServiceItems" i
+            WHERE i."CategoryId" = c."Id" AND LOWER(i."Name") = LOWER(v."ItemName")
+        );
         """);
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.Sql("""
-        DELETE FROM "ServiceItems" WHERE "Id" BETWEEN 284 AND 297;
-        DELETE FROM "ServiceCategories" WHERE "Id" IN (21, 22, 23)
-            AND "Name" IN ('PG & Co-living Help', 'Food & Tiffin Services', 'Cabs & Vehicle Rentals');
+        DELETE FROM "ServiceItems" i
+        USING "ServiceCategories" c
+        WHERE i."CategoryId" = c."Id"
+          AND c."Name" IN ('PG & Co-living Help', 'Food & Tiffin Services', 'Cabs & Vehicle Rentals');
+        DELETE FROM "ServiceCategories"
+        WHERE "Name" IN ('PG & Co-living Help', 'Food & Tiffin Services', 'Cabs & Vehicle Rentals');
         """);
     }
 }
