@@ -349,8 +349,10 @@ export default function AdminPropertyManagementPage() {
           <a href={item.paymentScreenshotUrl} target="_blank" rel="noreferrer" className="new-btn new-btn-secondary">View payment screenshot</a>
         </div>
         <div className="admin-account-controls">
-          <button type="button" className="new-btn new-btn-primary" disabled={busyId === item.id || item.status === 'Approved'} onClick={() => void reviewPayment(item, 'Approved')}>Approve</button>
-          <button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id || item.status === 'Rejected' || item.status === 'Approved'} onClick={() => void reviewPayment(item, 'Rejected')}>Reject</button>
+          {item.status === 'Approved' ? <span className="admin-property-payment-approved" role="status">✓ Approved</span> : <>
+            <button type="button" className="new-btn new-btn-primary" disabled={busyId === item.id} onClick={() => void reviewPayment(item, 'Approved')}>Approve</button>
+            <button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id || item.status === 'Rejected'} onClick={() => void reviewPayment(item, 'Rejected')}>Reject</button>
+          </>}
         </div>
       </article>)}</div> : <div className="dashboard-empty"><b>No property payments submitted yet</b><p>Customer unlock and visit payment proofs will appear here.</p></div>}
     </> : <>
