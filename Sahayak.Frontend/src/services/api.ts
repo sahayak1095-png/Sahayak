@@ -494,6 +494,18 @@ export interface AdminPropertyVisit {
   meetupLocation?: string | null; meetupMapUrl?: string | null; pickupInstructions?: string | null; meetupDate?: string | null; meetupTime?: string | null;
   createdAt: string;
 }
+export interface AdminPropertyAgent { firebaseUid: string; name: string; phone: string; }
+export interface AgentPropertyVisit {
+  id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
+  name: string; phone?: string | null; isAssignedToMe: boolean; assignedAgentFirebaseUid?: string | null;
+  preferredDate: string; preferredTime: string; status: string; paymentStatus: string;
+  meetupLocation?: string | null; meetupMapUrl?: string | null; pickupInstructions?: string | null;
+  meetupDate?: string | null; meetupTime?: string | null; createdAt: string;
+}
+export interface AgentPropertyUnlock {
+  id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
+  customerName: string; customerPhone: string; amount: number; status: string; createdAt: string;
+}
 
 export interface AdminServiceCategory {
   id: number;
@@ -951,6 +963,14 @@ export const dashboardAPI = {
   },
   getAdminPropertyEnquiries: () => dashboardGet<AdminPropertyEnquiry[]>('admin/property-enquiries'),
   getAdminPropertyVisits: () => dashboardGet<AdminPropertyVisit[]>('admin/property-visits'),
+  getAdminPropertyAgents: () => dashboardGet<AdminPropertyAgent[]>('admin/property-agents'),
+  assignAdminPropertyVisit: async (id: number, agentFirebaseUid: string | null) => {
+    const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-visits/${id}/assignment`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ agentFirebaseUid }) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to assign property visit.');
+    return response.json() as Promise<{ id: number; assignedAgentFirebaseUid?: string | null; assignedAgentName?: string | null }>;
+  },
+  getAgentPropertyVisits: () => dashboardGet<AgentPropertyVisit[]>('agent/property-visits'),
+  getAgentPropertyUnlocks: () => dashboardGet<AgentPropertyUnlock[]>('agent/property-unlocks'),
   updateAdminPropertyEnquiryStatus: async (id: number, status: 'New' | 'Contacted' | 'Closed') => {
     const response = await fetch(`${API_BASE_URL}/dashboard/admin/property-enquiries/${id}/status`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
     if (!response.ok) throw new Error('Unable to update property enquiry.');
