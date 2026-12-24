@@ -138,7 +138,9 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const [isBusy, setIsBusy] = useState(false)
   const [isExistingAccount, setIsExistingAccount] = useState(false)
   const [resendSeconds, setResendSeconds] = useState(30)
-  const [adminLoginOpen, setAdminLoginOpen] = useState(false)
+  const [loginMode, setLoginMode] = useState<'user' | 'admin'>('user')
+  const loginTouchStart = useRef<{ x: number; y: number } | null>(null)
+  const switchLoginMode = (mode: 'user' | 'admin') => { setLoginMode(mode); setError('') }
   const [adminUsername, setAdminUsername] = useState('')
   const [adminPassword, setAdminPassword] = useState('')
   const otpInputRef = useRef<HTMLInputElement>(null)
@@ -162,7 +164,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
       if (!result.token) throw new Error('The server did not return a valid admin session.')
       adminAPI.saveSession(result.token, result.expiresAt)
       localStorage.removeItem('sahayak-intended-page')
-      setAdminLoginOpen(false)
+      setLoginMode('admin')
       setAdminUsername('')
       setAdminPassword('')
       window.dispatchEvent(new Event('sahayak-admin-authenticated'))
@@ -299,12 +301,30 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
           </div>
 
           <div className="account-card">
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-              <button type="button" className="account-home-link" onClick={() => { setAdminLoginOpen(value => !value); setError('') }}>
-                {adminLoginOpen ? '← Back to mobile login' : 'Admin Login'}
+            <div
+              className="account-login-switch"
+              role="group"
+              aria-label="Choose login type"
+              onTouchStart={event => { const touch = event.touches[0]; loginTouchStart.current = { x: touch.clientX, y: touch.clientY } }}
+              onTouchEnd={event => {
+                const start = loginTouchStart.current
+                const touch = event.changedTouches[0]
+                loginTouchStart.current = null
+                if (!start) return
+                const dx = touch.clientX - start.x
+                const dy = touch.clientY - start.y
+                if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) switchLoginMode(dx < 0 ? 'admin' : 'user')
+              }}
+            >
+              <span className={`account-login-switch-thumb ${loginMode === 'admin' ? 'is-admin' : ''}`} aria-hidden="true" />
+              <button type="button" className={loginMode === 'user' ? 'is-active' : ''} aria-pressed={loginMode === 'user'} onClick={() => switchLoginMode('user')}>
+                <span aria-hidden="true">👤</span> User Login
+              </button>
+              <button type="button" className={loginMode === 'admin' ? 'is-active' : ''} aria-pressed={loginMode === 'admin'} onClick={() => switchLoginMode('admin')}>
+                <span aria-hidden="true">🔐</span> Admin Login
               </button>
             </div>
-            {adminLoginOpen ? (
+            {loginMode === 'admin' ? (
               <form className="account-step" onSubmit={submitAdminLogin}>
                 <span className="account-step-icon">🔐</span>
                 <h2>Administrator sign in</h2>
