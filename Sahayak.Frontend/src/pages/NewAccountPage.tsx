@@ -318,7 +318,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
             >
               <span className={`account-login-switch-thumb ${loginMode === 'admin' ? 'is-admin' : ''}`} aria-hidden="true" />
               <button type="button" className={loginMode === 'user' ? 'is-active' : ''} aria-pressed={loginMode === 'user'} onClick={() => switchLoginMode('user')}>
-                <span aria-hidden="true">👤</span> User Login
+                <span aria-hidden="true">👤</span> Customer Login
               </button>
               <button type="button" className={loginMode === 'admin' ? 'is-active' : ''} aria-pressed={loginMode === 'admin'} onClick={() => switchLoginMode('admin')}>
                 <span aria-hidden="true">🔐</span> Admin Login
@@ -333,7 +333,6 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
                 <input className="account-input" id="admin-username" name="username" autoComplete="username" required value={adminUsername} onChange={event => setAdminUsername(event.target.value)} placeholder="Admin username" />
                 <label className="account-label" htmlFor="admin-password">Password</label>
                 <input className="account-input" id="admin-password" name="password" type="password" autoComplete="current-password" required value={adminPassword} onChange={event => setAdminPassword(event.target.value)} placeholder="Admin password" />
-                {error && <div className="account-error" role="alert">{error}</div>}
                 <div className="account-actions">
                   <button type="submit" className="account-next" disabled={isBusy || !adminUsername.trim() || !adminPassword}>{isBusy ? 'Signing in…' : 'Sign in securely'} <span>→</span></button>
                 </div>
