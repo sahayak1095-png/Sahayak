@@ -248,7 +248,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
     {
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
-        var isAgent = await db.MarketplaceUserRoles.AnyAsync(r => r.User!.FirebaseUid == uid && r.Role == "Agent");
+        var isAgent = await db.MarketplaceUserRoles.AnyAsync(r => r.User!.FirebaseUid == uid && (r.Role == "Seller" || r.Role == "Agent"));
         if (!isAgent) return Forbid();
         var rows = await db.PropertyPayments.AsNoTracking()
             .Where(x => x.Purpose == "Unlock" && x.Status == "Approved" && x.PropertyListing!.OwnerFirebaseUid == uid)
