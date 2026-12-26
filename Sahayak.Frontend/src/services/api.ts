@@ -470,6 +470,8 @@ title: string;
   locality: string;
   address?: string;
   pinCode?: string;
+  latitude?: number;
+  longitude?: number;
   contactPhone: string;
   imageUrls?: string[];
   aiVisualizationImageUrls?: string[];
@@ -931,6 +933,8 @@ export interface AdminPropertyListing {
   locality: string;
   address?: string;
   pinCode?: string;
+  latitude?: number | null;
+  longitude?: number | null;
   contactPhone?: string;
   status: string;
   createdAt: string;
