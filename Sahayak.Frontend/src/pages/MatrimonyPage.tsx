@@ -244,6 +244,7 @@ export default function MatrimonyPage({ onNavigate }: MatrimonyPageProps) {
           </article>)}
           {!interests.length && <div className="dashboard-empty">No interests yet. Complete your profile and explore matches.</div>}
         </div> : <>
+          {!profile && <div className="dashboard-alert">Create your matrimonial profile before purchasing a membership. <button type="button" className="new-btn new-btn-secondary" onClick={() => setActiveTab('profile')}>Create profile</button></div>}
           {currentMembership && <div className="matrimony-profile-status"><b>{currentMembership.plan} active</b><span>Valid until {new Date(currentMembership.expiresAt!).toLocaleDateString('en-IN')}</span></div>}
           {pendingMembership && <div className="dashboard-alert">Your {pendingMembership.plan} payment is awaiting admin verification.</div>}
           <div className="matrimony-plans">
@@ -254,7 +255,7 @@ export default function MatrimonyPage({ onNavigate }: MatrimonyPageProps) {
               {plan.name === 'Free' ? <small>3 interests, profile and basic discovery</small> : <button className="new-btn new-btn-primary" disabled={!signedIn || !profile || busy || Boolean(pendingMembership) || Boolean(currentMembership)} onClick={() => setPaymentPlan(plan.name)}>Choose {plan.name}</button>}
             </article>)}
           </div>
-          {paymentPlan !== 'Free' && payment.upiId && !pendingMembership && <form className="matrimony-payment-form" onSubmit={submitPayment}>
+          {profile && paymentPlan !== 'Free' && payment.upiId && !pendingMembership && !currentMembership && <form className="matrimony-payment-form" onSubmit={submitPayment}>
             <h3>Pay for {paymentPlan}</h3>
             <p>Pay ₹{plans.find(x => x.name === paymentPlan)?.amount.toLocaleString('en-IN')} to {payment.payeeName || 'Saha-yak'} using UPI, then upload the payment proof.</p>
             <b>{payment.upiId}</b>
