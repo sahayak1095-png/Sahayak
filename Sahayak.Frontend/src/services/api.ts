@@ -935,6 +935,7 @@ export interface AdminPropertyListing {
   status: string;
   createdAt: string;
   imagesJson: string;
+  aiVisualizationImagesJson?: string;
   videosJson?: string;
   description: string;
   ownerName: string;
