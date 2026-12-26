@@ -35,7 +35,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     root.classList.add('motion-ready')
     const targets = root.querySelectorAll<HTMLElement>(
-      '.new-hero-copy, .new-hero-art, .new-section-heading, .module-card, .new-category-card, .land-buyer-cta, .land-buyer-cta-art, .land-buyer-cta-copy'
+      '.new-hero-copy, .new-hero-art, .new-section-heading, .module-card, .new-category-card'
     )
     targets.forEach((target, index) => {
       target.classList.add('motion-item')
@@ -56,43 +56,6 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
     targets.forEach(target => observer.observe(target))
     return () => observer.disconnect()
   }, [])
-
-  return () => {
-      window.removeEventListener('keydown', closeOnEscape)
-      Object.assign(body.style, previousBodyStyles)
-      Object.assign(html.style, previousHtmlStyles)
-      window.scrollTo(0, scrollY)
-    }
-  }, [showLandBuyerForm])
-
-  const submitLandRequirement = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const form = event.currentTarget
-    const data = new FormData(form)
-    if (String(data.get('website') || '').trim()) return
-    setSubmittingLandRequirement(true)
-    setLandRequirementError('')
-    setLandRequirementMessage('')
-    try {
-      const result = await landBuyerRequirementsAPI.create({
-        name: String(data.get('name') || '').trim(),
-        phone: String(data.get('phone') || '').trim(),
-        whatsapp: String(data.get('whatsapp') || '').trim(),
-        preferredLocation: String(data.get('preferredLocation') || '').trim(),
-        landType: String(data.get('propertyType') || propertyCategory),
-        landArea: String(data.get('landArea') || '').trim(),
-        landAreaUnit: String(data.get('landAreaUnit') || (isHomeEnquiry ? 'Sq. ft.' : 'Acre')),
-        budget: String(data.get('budget') || '').trim(),
-        purpose: String(data.get('purpose') || ''),
-        notes: [String(data.get('notes') || '').trim(), isHomeEnquiry ? `Home details: Bedrooms: ${String(data.get('bedrooms') || 'Not specified')}; Bathrooms: ${String(data.get('bathrooms') || 'Not specified')}; Condition: ${String(data.get('propertyCondition') || 'Any')}; Built-up area: ${String(data.get('landArea') || 'Not specified')} ${String(data.get('landAreaUnit') || 'Sq. ft.')}.` : ''].filter(Boolean).join('\n'),
-        website: String(data.get('website') || '')
-      })
-      setLandRequirementMessage(`Requirement submitted successfully. Reference: ${result.referenceId}`)
-      form.reset()
-    } catch (error) {
-      setLandRequirementError(error instanceof Error ? error.message : 'Unable to submit your requirement. Please try again.')
-    } finally { setSubmittingLandRequirement(false) }
-  }
 
   return (
     <div className="new-home">
