@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { adminAPI, marketplaceAPI, formatPropertyArea, type PropertyListing, type PropertyPaymentSettings } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
@@ -81,6 +81,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [favorites, setFavorites] = useState<number[]>(() => { try { const saved: unknown = JSON.parse(localStorage.getItem('sahayak-favorite-properties') || '[]'); return Array.isArray(saved) ? saved.filter((id): id is number => typeof id === 'number') : [] } catch { return [] } })
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [galleryIndex, setGalleryIndex] = useState<Record<number, number>>({})
+  const galleryTouchStartX = useRef<number | null>(null)
   const [playingVideo, setPlayingVideo] = useState<PropertyVideoItem | null>(null)
   const [videoPlaybackError, setVideoPlaybackError] = useState(false)
   const [failedImageUrls, setFailedImageUrls] = useState<string[]>([])
@@ -189,7 +190,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
             const videos = listingVideos(item.videosJson)
             const activePhoto = photos.length ? (galleryIndex[item.id] || 0) % photos.length : 0
             return <article className="property-type-card property-listing-card" key={item.id}>
-              <div className={`property-gallery ${!canViewDetails ? 'property-gallery-locked' : ''}`}>
+              <div className={`property-gallery ${!canViewDetails ? 'property-gallery-locked' : ''}`} onTouchStart={event => { galleryTouchStartX.current = event.changedTouches[0]?.clientX ?? null }} onTouchEnd={event => { const start = galleryTouchStartX.current; const end = event.changedTouches[0]?.clientX; galleryTouchStartX.current = null; if (canViewDetails && photos.length > 1 && start != null && end != null && Math.abs(end - start) > 40) setGalleryIndex(current => ({ ...current, [item.id]: ((current[item.id] || 0) + (end < start ? 1 : photos.length - 1)) % photos.length })) }}>
                 {!canViewDetails && aiVisualizations.length > 0 ? <div className="property-ai-visualization-gallery" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "6px", position: "relative" }}>{aiVisualizations.map((src, index) => <img key={src + index} src={src} alt={"AI visualization of " + item.title} style={{ width: "100%", height: "100px", objectFit: "cover", borderRadius: "8px" }} />)}<span style={{ gridColumn: "1 / -1", fontSize: "11px", fontWeight: 700 }}>AI Visualization · Illustrative image</span></div> : canViewDetails && photos.length > 0 ? <><MediaImage src={photos[activePhoto]} alt={item.title} fallbackLabel="Property photo unavailable" onError={() => setFailedImageUrls(current => current.includes(photos[activePhoto]) ? current : [...current, photos[activePhoto]])} />{photos.length > 1 && <div className="property-gallery-controls"><button type="button" aria-label="Previous photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + photos.length - 1) % photos.length }))}>‹</button><span>{activePhoto + 1}/{photos.length}</span><button type="button" aria-label="Next photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + 1) % photos.length }))}>›</button></div>}</> : !canViewDetails ? <div className="property-gallery-placeholder property-locked-preview"><VisualIcon name="shield" size={34} /><b>Property photos are locked</b><span>Unlock for ₹49 to view photos and videos</span></div> : <div className="property-gallery-placeholder" aria-label="Property image unavailable"><VisualIcon name="home" size={34} /><span>Property photo unavailable</span></div>}
                 <button type="button" className={`property-favourite-button ${favorites.includes(item.id) ? 'saved' : ''}`} aria-label={favorites.includes(item.id) ? 'Remove saved property' : 'Save property'} onClick={() => toggleFavorite(item.id)}>{favorites.includes(item.id) ? '♥' : '♡'}</button>
               </div>
@@ -200,21 +201,23 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
                 </button>)}
               </div>}
               {canViewDetails && photos.length > 1 && <div className="property-gallery-thumbnails" aria-label={item.title + ' photo thumbnails'}>{photos.slice(0, 5).map((photo, index) => <button type="button" key={photo + index} className={index === activePhoto ? 'active' : ''} aria-label={'Show property photo ' + (index + 1)} aria-pressed={index === activePhoto} onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: index }))}><MediaImage src={photo} alt="" fallbackLabel="Photo unavailable" /></button>)}{photos.length > 5 && <span>+{photos.length - 5}</span>}</div>}
-              <b>{item.title}</b>
-              <span className={'property-listed-by-tag property-listed-by-' + (item.listedByType || 'Owner').toLowerCase()}>{item.listedByType === 'Admin' ? 'Listed by Elite Properties' : item.listedByType === 'Agent' ? 'Listed by Agent' : 'Listed by Owner'}</span>
+              <div className="property-card-heading">
+                <b>{item.title}</b>
+                <span className={'property-listed-by-tag property-listed-by-' + (item.listedByType || 'Owner').toLowerCase()}>{item.listedByType === 'Admin' ? 'Listed by Elite Properties' : item.listedByType === 'Agent' ? 'Listed by Agent' : 'Listed by Owner'}</span>
+              </div>
               <div className="property-key-facts" aria-label="Property details">
                 <span><VisualIcon name={/land|farm|agri/i.test(item.propertyType) ? 'land' : /plot|commercial/i.test(item.propertyType) ? 'building' : 'home'} size={13} /><b>{item.propertyType}</b></span>
                 {item.locality && <span><VisualIcon name="pin" size={13} /><b>Village: {item.locality}</b></span>}
                 {item.city && <span><VisualIcon name="building" size={13} /><b>Town / City: {item.city}</b></span>}
                 {canViewDetails && item.landArea ? <span><VisualIcon name="land" size={13} /><b>{formatPropertyArea(item.landArea, item.landAreaUnit)}</b></span> : null}
               </div>
-              {canViewDetails && item.price != null ? <strong className="property-listing-price"><span aria-hidden="true">₹</span>{Number(item.price).toLocaleString('en-IN')}</strong> : <strong className="property-listing-price property-price-locked"><span className="property-price-label">Price</span><span className="property-price-blur" aria-label="Price hidden until unlock">₹ ••••••</span><small>{adminView ? "Not set" : "Unlock to view"}</small></strong>}
+              {canViewDetails && item.price != null ? <strong className="property-listing-price"><span className="property-price-caption">Asking price</span><span className="property-price-value">₹{Number(item.price).toLocaleString('en-IN')}</span></strong> : <strong className="property-listing-price property-price-locked"><span className="property-price-label">Price</span><span className="property-price-blur" aria-label="Price hidden until unlock">₹ ••••••</span><small>{adminView ? "Not set" : "Unlock to view"}</small></strong>}
               <div className="property-card-meta"><span>{item.listingType === 'Rent' ? 'For rent / lease' : 'For sale'}</span><small>Ref: {item.referenceId}</small></div>
               {item.unlockStatus === 'Pending' && <div className="property-unlock-pending-tag" role="status"><span aria-hidden="true">◷</span><span><b>Unlock payment submitted</b><small>Pending for Admin approval</small></span></div>}{canViewDetails ? <><div className="property-description-badges" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px" }} aria-label="Property description highlights">{(descriptionPoints(item.description).length ? descriptionPoints(item.description) : ['The seller has not added a detailed description yet.']).slice(0, 4).map((detail, index) => <span className="property-description-badge" key={index}>{detail}</span>)}</div><details className="property-card-details"><summary>Read full description</summary><div className="property-description-badges property-description-badges-full" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px" }}>{(descriptionPoints(item.description).length ? descriptionPoints(item.description) : ['The seller has not added a detailed description yet.']).map((detail, index) => <span className="property-description-badge" key={index}>{detail}</span>)}</div></details></> : <div className="property-locked-details"><VisualIcon name="shield" size={15} /> Full description, exact price and media are available after Admin-approved unlock.</div>}
               <div className="property-card-actions">
                 
                 {!canViewDetails && <button type="button" className="new-btn new-btn-primary" onClick={() => { if (item.unlockStatus === 'Pending') { setReloadKey(value => value + 1); return } if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('unlock'); setInterestNotice(''); setInterestPaymentReference(''); setInterestPaymentScreenshot(null) }}>{item.unlockStatus === 'Pending' ? 'Check unlock status' : 'Unlock details · ₹49'}</button>}
-                <button type="button" className="new-btn new-btn-secondary" disabled={!canViewDetails} title={!canViewDetails ? 'Unlock this property and wait for Admin approval first.' : 'Book a property visit'} onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('visit'); setInterestNotice(''); setInterestPaymentReference(''); setInterestPaymentScreenshot(null) }}>Book visit · ₹499</button>
+                <button type="button" className="new-btn new-btn-secondary property-book-visit-button" disabled={!canViewDetails} title={!canViewDetails ? 'Unlock this property and wait for Admin approval first.' : 'Book a property visit'} onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('visit'); setInterestNotice(''); setInterestPaymentReference(''); setInterestPaymentScreenshot(null) }}><VisualIcon name="calendar" size={16} /> Book a Visit <span>₹499</span></button>
               </div>
             </article>
           })}
@@ -258,6 +261,12 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           }
         }}>
           <div className="dashboard-panel-heading"><div><h3 id="property-interest-title">{interestMode === 'unlock' ? 'Unlock full property details' : 'Book a property visit'}</h3><p>{selectedListing.title} · {selectedListing.referenceId}{interestMode === 'unlock' ? ' · ₹49 one-time unlock' : ' · Separate ₹499 visit fee'}</p></div><button type="button" className="new-btn new-btn-secondary" disabled={interestBusy} onClick={() => setSelectedListing(null)}>Close</button></div>
+          <div className="property-interest-summary">
+            <span className="property-interest-summary-label">{interestMode === 'visit' ? 'VISIT REQUEST FOR' : 'PROPERTY YOU ARE UNLOCKING'}</span>
+            <strong>{selectedListing.title}</strong>
+            <div><span>{selectedListing.locality || selectedListing.city || 'Location shared after approval'}</span><span>Ref: {selectedListing.referenceId}</span></div>
+            {interestMode === 'visit' && <p>Choose a preferred date and time. Your visit will be confirmed after the team verifies your ₹499 payment.</p>}
+          </div>
           <div className="request-fields-grid">
             <label className="request-field"><span>Your name</span><input value={interestName} onChange={e => setInterestName(e.target.value)} required /></label>
             <label className="request-field"><span>Mobile number</span><input inputMode="numeric" maxLength={10} value={interestPhone} onChange={e => setInterestPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} required /></label>
