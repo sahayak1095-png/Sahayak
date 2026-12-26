@@ -252,7 +252,7 @@ export default function AdminPropertyManagementPage() {
     finally { setBusyId(null) }
   }
 
-  return <div className="dashboard-panel admin-accounts-panel">
+  return <div className="dashboard-panel admin-accounts-panel admin-property-management-panel">
     <div className="dashboard-panel-heading"><div><h3>Property management</h3><p>Review listings, customer enquiries and property visit requests.</p></div><div className="admin-account-actions"><button className="new-btn new-btn-primary" onClick={() => { if (showAddProperty) { setShowAddProperty(false); setEditingPropertyId(null) } else { setEditingPropertyId(null); setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0, landAreaUnit: 'acre-gunta', city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published', imageUrls: [], videos: [] }); setShowAddProperty(true) } }}>{showAddProperty ? 'Close form' : '+ Add property'}</button><button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading || busyId !== null}>{loading ? 'Refreshing…' : '↻ Refresh'}</button></div></div>
     {showAddProperty && (editingPropertyId ? <div className="admin-property-edit-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !savingNewProperty && !uploadingMedia) { setShowAddProperty(false); setEditingPropertyId(null) } }}>
       <section className="admin-property-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-property-edit-title">
