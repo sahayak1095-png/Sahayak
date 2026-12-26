@@ -226,7 +226,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         if (!string.IsNullOrWhiteSpace(listingType)) q = q.Where(x => x.ListingType == listingType);
         // Price filters are applied only after the buyer has unlocked the listing.
         var rows = await q.OrderByDescending(x => x.CreatedAt).Take(100)
-            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.ListedByType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, Status = x.Status, x.CreatedAt })
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.ListedByType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, x.AiVisualizationImagesJson, Status = x.Status, x.CreatedAt })
             .ToListAsync();
         var uid = FirebaseUid;
         var paymentStatuses = new Dictionary<int, string>();
@@ -256,7 +256,8 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
                 PinCode = unlocked ? x.PinCode : null,
                 ContactPhone = unlocked ? x.ContactPhone : null,
                 ImagesJson = unlocked ? x.ImagesJson : "[]",
-                VideosJson = unlocked ? x.VideosJson : "[]"
+                VideosJson = unlocked ? x.VideosJson : "[]",
+                AiVisualizationImagesJson = x.AiVisualizationImagesJson
             };
         }));
     }
@@ -411,6 +412,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             City = dto.City, Locality = dto.Locality, Address = dto.Address ?? "", PinCode = dto.PinCode ?? "",
             Latitude = dto.Latitude, Longitude = dto.Longitude, ContactPhone = dto.ContactPhone,
             ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls),
+            AiVisualizationImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.AiVisualizationImageUrls ?? new List<string>()),
             VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.Videos ?? new List<PropertyVideoDto>()), Status = "Pending"
         };
         db.PropertyListings.Add(p);
@@ -439,6 +441,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             City = dto.City, Locality = dto.Locality, Address = dto.Address ?? "", PinCode = dto.PinCode ?? "",
             Latitude = dto.Latitude, Longitude = dto.Longitude, ContactPhone = dto.ContactPhone,
             ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls ?? new List<string>()),
+            AiVisualizationImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.AiVisualizationImageUrls ?? new List<string>()),
             VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.Videos ?? new List<PropertyVideoDto>()), Status = status
         };
         db.PropertyListings.Add(p);
@@ -474,6 +477,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         listing.PinCode = dto.PinCode ?? "";
         listing.ContactPhone = dto.ContactPhone.Trim();
         listing.ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls ?? new List<string>());
+        listing.AiVisualizationImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.AiVisualizationImageUrls ?? new List<string>());
         listing.VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.Videos ?? new List<PropertyVideoDto>());
         listing.Status = status;
         listing.UpdatedAt = DateTime.UtcNow;
@@ -612,6 +616,7 @@ public class CreatePropertyDto
     public double? Longitude { get; set; }
     [Required, MaxLength(20)] public string ContactPhone { get; set; } = "";
     public List<string> ImageUrls { get; set; } = new();
+    public List<string> AiVisualizationImageUrls { get; set; } = new();
     public List<PropertyVideoDto> Videos { get; set; } = new();
     public string? Status { get; set; }
 }
