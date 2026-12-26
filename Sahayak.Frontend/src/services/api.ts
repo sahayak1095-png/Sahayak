@@ -1507,6 +1507,11 @@ export const matrimonyAPI = {
     if (!response.ok) throw new Error('Unable to load matrimonial profiles.');
     return response.json();
   },
+  getRecommendations: async (): Promise<MatrimonyPublicProfile[]> => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/recommendations`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to load recommended matches.');
+    return response.json();
+  },
   getMine: async (): Promise<MatrimonyOwnProfile> => {
     const response = await fetch(`${API_BASE_URL}/matrimony/profiles/mine`, { headers: await authHeaders() });
     if (response.status === 404) throw new Error('PROFILE_NOT_FOUND');
