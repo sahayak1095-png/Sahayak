@@ -531,3 +531,28 @@
 @media(prefers-reduced-motion:reduce) {
   .sahayak-welcome-backdrop.is-closing,.sahayak-welcome-card.is-success { animation:none; }
 }
+
+
+/* Personalised welcome celebration after visitor details are saved. */
+.sahayak-welcome-card.is-success .sahayak-welcome-intro { margin-bottom:16px; }
+.sahayak-welcome-success-wrap { position:relative; display:grid; justify-items:center; gap:13px; padding:5px 0 2px; overflow:hidden; }
+.sahayak-welcome-success { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:12px; width:100%; min-height:76px; box-sizing:border-box; padding:14px 16px; border:1px solid #b9e6ca; border-radius:16px; background:linear-gradient(120deg,#f0fbf3,#e8f8ee); color:#176b37; text-align:left; }
+.sahayak-welcome-success .sahayak-welcome-success-check { display:grid; flex:0 0 40px; width:40px; height:40px; place-items:center; border-radius:50%; background:linear-gradient(145deg,#2cb76a,#16834b); color:#fff; font-size:23px; font-weight:800; box-shadow:0 5px 13px rgba(25,139,77,.2); }
+.sahayak-welcome-success-copy { display:grid; gap:3px; }
+.sahayak-welcome-success-copy strong { color:#176b37; font-size:15px; }
+.sahayak-welcome-success-copy small { color:#4f8062; font-size:11px; font-weight:500; }
+.sahayak-welcome-location-chip { display:flex; align-items:center; justify-content:center; gap:7px; max-width:100%; padding:8px 13px; border:1px solid #d5e7f8; border-radius:999px; background:#edf6ff; color:#41617f; font-size:11px; }
+.sahayak-welcome-location-chip > span:first-child { color:#1676c8; font-size:16px; }
+.sahayak-welcome-location-chip strong { color:#155eaa; font-weight:800; }
+.sahayak-welcome-confetti { position:absolute; inset:0; pointer-events:none; }
+.sahayak-welcome-confetti i { position:absolute; top:0; left:calc(8% + var(--i,0)*1%); width:6px; height:10px; border-radius:2px; background:#2994e8; opacity:0; animation:sahayak-welcome-confetti-fall 1.05s ease-out both; }
+.sahayak-welcome-confetti i:nth-child(1) { left:8%; background:#2994e8; --drift:-9px; animation-delay:.02s; }
+.sahayak-welcome-confetti i:nth-child(2) { left:20%; background:#f2b544; --drift:7px; animation-delay:.1s; }
+.sahayak-welcome-confetti i:nth-child(3) { left:34%; background:#37b879; --drift:-5px; animation-delay:.16s; }
+.sahayak-welcome-confetti i:nth-child(4) { left:48%; background:#8b72df; --drift:9px; animation-delay:.04s; }
+.sahayak-welcome-confetti i:nth-child(5) { left:62%; background:#ef8a63; --drift:-7px; animation-delay:.13s; }
+.sahayak-welcome-confetti i:nth-child(6) { left:75%; background:#2994e8; --drift:6px; animation-delay:.08s; }
+.sahayak-welcome-confetti i:nth-child(7) { left:87%; background:#f2b544; --drift:-8px; animation-delay:.19s; }
+.sahayak-welcome-confetti i:nth-child(8) { left:95%; background:#37b879; --drift:5px; animation-delay:.06s; }
+@keyframes sahayak-welcome-confetti-fall { 0% { opacity:0; transform:translate3d(0,-8px,0) rotate(0); } 15% { opacity:.9; } 100% { opacity:0; transform:translate3d(var(--drift,0),48px,0) rotate(170deg); } }
+@media(prefers-reduced-motion:reduce) { .sahayak-welcome-confetti i { animation:none; display:none; } }
