@@ -451,6 +451,7 @@ export interface PropertyListing {
   pinCode?: string;
   contactPhone?: string;
   imagesJson: string;
+  aiVisualizationImagesJson?: string;
   videosJson?: string;
   status: string;
   createdAt: string;
@@ -471,6 +472,7 @@ title: string;
   pinCode?: string;
   contactPhone: string;
   imageUrls?: string[];
+  aiVisualizationImageUrls?: string[];
   videos?: PropertyVideoMedia[];
   status?: string;
 }
