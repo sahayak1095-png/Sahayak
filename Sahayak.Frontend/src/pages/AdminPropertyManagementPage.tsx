@@ -18,6 +18,32 @@ function propertyVideos(value?: string): Array<{ url: string; thumbnailUrl: stri
   } catch { return [] }
 }
 
+
+function parseCsvRows(text: string): string[][] {
+  const rows: string[][] = []
+  let row: string[] = []
+  let field = ''
+  let quoted = false
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i]
+    if (quoted) {
+      if (char === '"' && text[i + 1] === '"') { field += '"'; i++ }
+      else if (char === '"') quoted = false
+      else field += char
+    } else if (char === '"') quoted = true
+    else if (char === ',') { row.push(field); field = '' }
+    else if (char === '\n' || char === '\r') {
+      if (char === '\r' && text[i + 1] === '\n') i++
+      row.push(field); field = ''
+      if (row.some(value => value.trim())) rows.push(row)
+      row = []
+    } else field += char
+  }
+  row.push(field)
+  if (row.some(value => value.trim())) rows.push(row)
+  return rows
+}
+
 export default function AdminPropertyManagementPage() {
   const [items, setItems] = useState<AdminPropertyListing[]>([])
   const [enquiries, setEnquiries] = useState<AdminPropertyEnquiry[]>([])
@@ -35,6 +61,7 @@ export default function AdminPropertyManagementPage() {
   const [notice, setNotice] = useState('')
   const [showAddProperty, setShowAddProperty] = useState(false)
   const [savingNewProperty, setSavingNewProperty] = useState(false)
+  const [importingCsv, setImportingCsv] = useState(false)
   const [editingPropertyId, setEditingPropertyId] = useState<number | null>(null)
   const [uploadingMedia, setUploadingMedia] = useState(false)
   const [mediaProgress, setMediaProgress] = useState(0)
@@ -125,6 +152,69 @@ export default function AdminPropertyManagementPage() {
       setNotice(`${uploaded.length} property photo(s) uploaded.`)
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to upload property photos.') }
     finally { setUploadingMedia(false); setMediaProgress(0) }
+  }
+
+
+  const importPropertyCsv = async (file: File | null) => {
+    if (!file) return
+    setImportingCsv(true); setError(''); setNotice('')
+    try {
+      const rows = parseCsvRows(await file.text())
+      if (rows.length < 2) throw new Error('The CSV has no property rows.')
+      const headers = rows[0].map(value => value.trim().replace(/^\uFEFF/, '').toLowerCase())
+      const column = (name: string) => headers.indexOf(name.toLowerCase())
+      const required = ['title', 'propertytype', 'listingtype', 'description', 'priceinr', 'landarea', 'landareaunit', 'city', 'locality', 'contactphone', 'status']
+      const missing = required.filter(name => column(name) < 0)
+      if (missing.length) throw new Error('Missing CSV columns: ' + missing.join(', '))
+      const get = (row: string[], name: string) => (row[column(name)] || '').trim()
+      let imported = 0
+      const failures: string[] = []
+      for (let index = 1; index < rows.length; index++) {
+        const row = rows[index]
+        try {
+          const title = get(row, 'Title')
+          const price = Number(get(row, 'PriceINR').replace(/[₹,\s]/g, ''))
+          const area = Number(get(row, 'LandArea'))
+          const sourceUnit = get(row, 'LandAreaUnit').toLowerCase()
+          const status = get(row, 'Status')
+          if (!title || !Number.isFinite(price) || price <= 0 || !get(row, 'City') || !get(row, 'Locality') || !get(row, 'ContactPhone')) {
+            throw new Error('title, positive price, city, locality and contact phone are required')
+          }
+          if (status.toLowerCase() !== 'pending') throw new Error('CSV status must be Pending for safe review')
+          const landAreaUnit = sourceUnit === 'sqft' ? 'sqft' : 'acre-gunta'
+          const landArea = Number.isFinite(area) && area > 0
+            ? sourceUnit === 'acre' ? area * 40 : area
+            : undefined
+          const notes = [get(row, 'PriceBasis') ? 'Price basis: ' + get(row, 'PriceBasis') : '', get(row, 'VerificationNotes')].filter(Boolean).join('\n')
+          const description = [get(row, 'Description'), notes ? 'Admin verification notes (not verified): ' + notes : ''].filter(Boolean).join('\n\n')
+          await marketplaceAPI.createAdminProperty({
+            title,
+            propertyType: /agricultural/i.test(get(row, 'PropertyType')) ? 'Agricultural land' : 'Residential plots',
+            listingType: get(row, 'ListingType') || 'Sale',
+            description,
+            price,
+            landArea,
+            landAreaUnit,
+            city: get(row, 'City'),
+            locality: get(row, 'Locality'),
+            contactPhone: get(row, 'ContactPhone'),
+            status: 'Pending',
+            imageUrls: [],
+            videos: []
+          })
+          imported++
+        } catch (cause) {
+          failures.push('Row ' + (index + 1) + ': ' + (cause instanceof Error ? cause.message : 'Import failed'))
+        }
+      }
+      await load()
+      setFilter('Pending')
+      setTab('listings')
+      setNotice(imported + ' pending listing(s) imported.' + (failures.length ? ' ' + failures.length + ' row(s) failed: ' + failures.slice(0, 3).join(' | ') : ' All imported listings are awaiting admin review.'))
+      if (failures.length) setError(failures.join('\n'))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to import this CSV file.')
+    } finally { setImportingCsv(false) }
   }
 
   const uploadPropertyVideos = async (files: FileList | null) => {
@@ -253,7 +343,7 @@ export default function AdminPropertyManagementPage() {
   }
 
   return <div className="dashboard-panel admin-accounts-panel admin-property-management-panel">
-    <div className="dashboard-panel-heading"><div><h3>Property management</h3><p>Review listings, customer enquiries and property visit requests.</p></div><div className="admin-account-actions"><button className="new-btn new-btn-primary" onClick={() => { if (showAddProperty) { setShowAddProperty(false); setEditingPropertyId(null) } else { setEditingPropertyId(null); setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0, landAreaUnit: 'acre-gunta', city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published', imageUrls: [], videos: [] }); setShowAddProperty(true) } }}>{showAddProperty ? 'Close form' : '+ Add property'}</button><button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading || busyId !== null}>{loading ? 'Refreshing…' : '↻ Refresh'}</button></div></div>
+    <div className="dashboard-panel-heading"><div><h3>Property management</h3><p>Review listings, customer enquiries and property visit requests.</p></div><div className="admin-account-actions"><label className="new-btn new-btn-secondary" style={{ cursor: importingCsv ? "wait" : "pointer" }}>{importingCsv ? "Importing CSV…" : "Import CSV"}<input type="file" accept=".csv,text/csv" disabled={importingCsv} style={{ display: "none" }} onChange={e => { void importPropertyCsv(e.target.files?.[0] || null); e.currentTarget.value = "" }} /></label><button className="new-btn new-btn-primary" onClick={() => { if (showAddProperty) { setShowAddProperty(false); setEditingPropertyId(null) } else { setEditingPropertyId(null); setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0, landAreaUnit: 'acre-gunta', city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published', imageUrls: [], videos: [] }); setShowAddProperty(true) } }}>{showAddProperty ? 'Close form' : '+ Add property'}</button><button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading || busyId !== null}>{loading ? 'Refreshing…' : '↻ Refresh'}</button></div></div>
     {showAddProperty && (editingPropertyId ? <div className="admin-property-edit-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !savingNewProperty && !uploadingMedia) { setShowAddProperty(false); setEditingPropertyId(null) } }}>
       <section className="admin-property-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-property-edit-title">
         <div className="admin-property-edit-heading"><div><span>PROPERTY LISTING</span><h3 id="admin-property-edit-title">Edit property details</h3><p>Update listing information, photos and videos.</p></div><button type="button" aria-label="Close edit property" disabled={savingNewProperty || uploadingMedia} onClick={() => { setShowAddProperty(false); setEditingPropertyId(null) }}>×</button></div>
