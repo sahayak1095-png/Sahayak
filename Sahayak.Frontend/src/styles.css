@@ -5553,3 +5553,195 @@ footer {
     width: auto;
   }
 }
+
+ 
+/* Consistent compact spacing across every admin workspace section on phones. */
+@media (max-width: 700px) {
+  .admin-management-shell,
+  .admin-management-shell *,
+  .admin-accounts-panel,
+  .admin-accounts-panel * {
+    min-width: 0;
+  }
+
+  .admin-management-shell {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .admin-management-shell .dashboard-heading,
+  .admin-management-shell .admin-topbar {
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .admin-management-shell .admin-heading-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .admin-management-shell .admin-command-banner {
+    min-height: 0;
+    height: auto;
+    margin: 0 0 14px;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .admin-management-shell .admin-command-glance {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .admin-accounts-panel,
+  .dashboard-panel.admin-accounts-panel,
+  .admin-management-shell .dashboard-panel {
+    height: auto;
+    min-height: 0;
+    align-self: flex-start;
+    margin-block: 0 14px;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .admin-accounts-panel > .dashboard-panel-heading,
+  .admin-management-shell .dashboard-panel-heading {
+    min-height: 0;
+    height: auto;
+    margin: 0 0 12px;
+    padding: 0 0 10px;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .admin-accounts-panel .dashboard-panel-heading h2,
+  .admin-accounts-panel .dashboard-panel-heading h3,
+  .admin-management-shell .dashboard-panel-heading h2,
+  .admin-management-shell .dashboard-panel-heading h3 {
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .admin-accounts-panel .dashboard-panel-heading p,
+  .admin-management-shell .dashboard-panel-heading p {
+    margin: 4px 0 0;
+    line-height: 1.45;
+  }
+
+  .admin-management-shell .admin-overview-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .admin-management-shell .dashboard-card-grid,
+  .admin-management-shell .admin-overview-grid,
+  .admin-management-shell .admin-report-grid,
+  .admin-accounts-panel .dashboard-card-grid {
+    gap: 9px;
+    margin: 10px 0 14px;
+  }
+
+  .admin-management-shell .dashboard-card,
+  .admin-accounts-panel .dashboard-card {
+    min-height: 0;
+    height: auto;
+    padding: 12px;
+  }
+
+  .admin-management-shell .admin-management-filters,
+  .admin-accounts-panel .admin-management-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin: 0 0 12px;
+  }
+
+  .admin-management-shell .admin-management-filters > *,
+  .admin-accounts-panel .admin-management-filters > * {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .admin-management-shell .admin-account-actions,
+  .admin-accounts-panel .admin-account-actions,
+  .admin-management-shell .admin-account-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .admin-management-shell .admin-account-actions > .new-btn,
+  .admin-accounts-panel .admin-account-actions > .new-btn,
+  .admin-management-shell .admin-account-controls > .new-btn {
+    flex: 1 1 140px;
+    min-height: 42px;
+    margin: 0;
+  }
+
+  .admin-management-shell .admin-property-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 14px;
+    padding: 8px;
+  }
+
+  .admin-management-shell .admin-overview-action-list {
+    gap: 8px;
+  }
+
+  .admin-management-shell .admin-overview-action-list > button {
+    min-height: 0;
+    padding: 11px;
+    gap: 8px;
+  }
+
+  .admin-management-shell .admin-data-table-wrap,
+  .admin-accounts-panel .admin-data-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-management-shell .admin-data-table,
+  .admin-accounts-panel .admin-data-table {
+    min-width: 620px;
+  }
+
+  .admin-management-shell .admin-activity-item {
+    grid-template-columns: 10px minmax(0, 1fr);
+    gap: 9px;
+    padding: 10px 0;
+  }
+
+  .admin-management-shell .admin-activity-item time {
+    grid-column: 2;
+    white-space: normal;
+  }
+
+  .admin-management-shell .admin-report-lines > div {
+    gap: 8px;
+    padding: 9px 0;
+  }
+
+  .admin-management-shell .admin-navigation {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+/* Avoid artificial full-height panels and oversized blank areas on all viewports. */
+.admin-accounts-panel,
+.dashboard-panel.admin-accounts-panel {
+  min-height: 0;
+  height: auto;
+  align-self: flex-start;
+}
