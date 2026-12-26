@@ -63,6 +63,7 @@ public class PropertyListing
     [Required, MaxLength(20)] public string ContactPhone { get; set; } = string.Empty;
     public string ImagesJson { get; set; } = "[]";
     public string VideosJson { get; set; } = "[]";
+    public string AiVisualizationImagesJson { get; set; } = "[]";
     [MaxLength(20)] public string Status { get; set; } = "Pending";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
