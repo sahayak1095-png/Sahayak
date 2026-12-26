@@ -5745,3 +5745,135 @@ footer {
   height: auto;
   align-self: flex-start;
 }
+
+
+/* Vibrant Saha-yak property cards: colourful accents and restrained motion. */
+.property-listings-grid .property-listing-card {
+  isolation: isolate;
+  border: 1px solid rgba(112, 145, 190, .24);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(224, 213, 255, .34), transparent 38%),
+    radial-gradient(ellipse at 0% 100%, rgba(191, 239, 232, .26), transparent 42%),
+    linear-gradient(145deg, #ffffff 0%, #f7f8ff 48%, #f2fbfa 100%);
+  box-shadow: 0 14px 34px rgba(55, 68, 120, .10), 0 3px 9px rgba(31, 95, 104, .05);
+}
+.property-listings-grid .property-listing-card::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #16b8a6 0%, #4389e8 32%, #8c68dc 66%, #f0a64b 100%);
+  background-size: 220% 100%;
+  animation: property-card-spectrum 8s ease-in-out infinite alternate;
+}
+.property-listings-grid .property-listing-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(104, 124, 211, .42);
+  box-shadow: 0 22px 44px rgba(67, 75, 145, .16), 0 6px 15px rgba(27, 143, 134, .08);
+}
+.property-listings-grid .property-listing-card .property-gallery {
+  background: linear-gradient(135deg, #e4eaff, #e0f5f1 52%, #fff0da);
+}
+.property-listings-grid .property-listing-card .property-gallery > img,
+.property-listings-grid .property-listing-card .property-gallery > .sy-media-image {
+  transition: transform .65s cubic-bezier(.2,.7,.2,1), filter .4s ease;
+}
+.property-listings-grid .property-listing-card:hover .property-gallery > img,
+.property-listings-grid .property-listing-card:hover .property-gallery > .sy-media-image {
+  transform: scale(1.035);
+  filter: saturate(1.07);
+}
+.property-listings-grid .property-listing-card .property-locked-preview {
+  background:
+    radial-gradient(circle at 16% 18%, rgba(255,255,255,.92), transparent 31%),
+    radial-gradient(circle at 88% 84%, rgba(255,207,139,.45), transparent 34%),
+    linear-gradient(135deg, #dce9ff 0%, #e9e2ff 48%, #d9f4ed 100%);
+}
+.property-listings-grid .property-listing-card .property-locked-preview > svg {
+  color: #5b5ac7;
+  border-color: rgba(91, 90, 199, .2);
+  box-shadow: 0 7px 20px rgba(82, 83, 171, .12);
+  animation: property-lock-float 3.6s ease-in-out infinite;
+}
+.property-listings-grid .property-listing-card .property-locked-preview > b {
+  color: #273b70;
+}
+.property-listings-grid .property-listing-card .property-locked-preview > span {
+  color: #586b91;
+}
+.property-listings-grid .property-listing-card > b {
+  color: #23365d;
+}
+.property-listings-grid .property-listing-card .property-key-facts > span {
+  border-color: rgba(106, 130, 190, .16);
+  background: linear-gradient(135deg, #f0f3ff, #f4fbff);
+  color: #435b83;
+}
+.property-listings-grid .property-listing-card .property-key-facts > span:nth-child(2n) {
+  background: linear-gradient(135deg, #eaf8f4, #f3fbf8);
+  border-color: rgba(49, 151, 128, .16);
+  color: #286b61;
+}
+.property-listings-grid .property-listing-card .property-listing-price {
+  width: fit-content;
+  padding: 8px 13px;
+  border: 1px solid rgba(229, 161, 70, .24);
+  border-radius: 13px;
+  background: linear-gradient(110deg, #fff1d8, #fff8eb 58%, #fff0e5);
+  color: #96551b;
+  box-shadow: 0 5px 14px rgba(181, 121, 48, .08);
+}
+.property-listings-grid .property-listing-card .property-price-locked {
+  border-color: rgba(110, 118, 190, .16);
+  background: linear-gradient(110deg, #eef0ff, #f7f2ff);
+  color: #62679e;
+  box-shadow: none;
+}
+.property-listings-grid .property-listing-card .property-card-meta > span {
+  border-color: rgba(28, 151, 132, .18);
+  background: #e7f7f1;
+  color: #207467;
+}
+.property-listings-grid .property-listing-card .property-card-actions .new-btn-primary {
+  border: 0;
+  background: linear-gradient(110deg, #236fbd, #5366d7 48%, #7656bd 100%);
+  background-size: 200% 100%;
+  box-shadow: 0 8px 18px rgba(66, 91, 190, .22);
+  animation: property-button-flow 7s ease-in-out infinite;
+}
+.property-listings-grid .property-listing-card .property-card-actions .new-btn-primary:hover {
+  box-shadow: 0 11px 23px rgba(66, 91, 190, .3);
+  filter: brightness(1.06);
+}
+.property-listings-grid .property-listing-card .property-listed-by-tag {
+  box-shadow: 0 2px 6px rgba(48, 67, 103, .06);
+}
+@keyframes property-card-spectrum {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+@keyframes property-button-flow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes property-lock-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .property-listings-grid .property-listing-card::before,
+  .property-listings-grid .property-listing-card .property-locked-preview > svg,
+  .property-listings-grid .property-listing-card .property-card-actions .new-btn-primary {
+    animation: none;
+  }
+  .property-listings-grid .property-listing-card:hover {
+    transform: none;
+  }
+  .property-listings-grid .property-listing-card:hover .property-gallery > img,
+  .property-listings-grid .property-listing-card:hover .property-gallery > .sy-media-image {
+    transform: none;
+  }
+}
