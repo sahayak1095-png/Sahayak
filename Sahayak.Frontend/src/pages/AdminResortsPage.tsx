@@ -3,6 +3,7 @@ import { resortsAPI, type AdminResortInput, type ResortListing } from '../servic
 import { isPositiveNumber } from '../services/formValidation'
 import Dialog from '../components/Dialog'
 import { kumtaResortDirectory } from '../data/kumtaResortDirectory'
+import { additionalUttaraKannadaStays } from '../data/additionalUttaraKannadaStays'
 
 const blank: AdminResortInput = {
   name: '', accommodationType: 'Resort', description: '', city: '', locality: '',
@@ -146,6 +147,24 @@ export default function AdminResortsPage() {
     } finally { setImportingDirectory(false) }
   }
 
+  const importAdditionalStays = async () => {
+    setImportingDirectory(true); setError(''); setNotice('')
+    try {
+      const existingNames = new Set(items.map(item => item.name.trim().toLowerCase()))
+      const missing = additionalUttaraKannadaStays.filter(item => !existingNames.has(item.name.trim().toLowerCase()))
+      let added = 0
+      for (const item of missing) {
+        await resortsAPI.saveAdmin(item)
+        added += 1
+      }
+      setNotice(added ? `Imported ${added} additional Uttara Kannada resort/stay listings. Existing names were skipped.` : 'All 25 additional Uttara Kannada stays are already in the directory.')
+      await load()
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Unable to import the additional Uttara Kannada stays. Refresh and retry; existing names are skipped.')
+      await load()
+    } finally { setImportingDirectory(false) }
+  }
+
   const moderate = async (item: ResortListing, status: 'Published' | 'Rejected' | 'NeedsChanges') => {
     if (status === 'Published') {
       let fields: string[] = []
@@ -170,7 +189,7 @@ export default function AdminResortsPage() {
   }
 
   return <section className="admin-resorts-page">
-    <div className="dashboard-panel-heading"><div><h3>Resort directory</h3><p>Only resorts published by Admin appear in customer discovery.</p></div><div className="admin-actions"><button type="button" className="new-btn new-btn-primary" onClick={() => { reset(); setFormOpen(true) }}>Add resort</button><button type="button" className="new-btn new-btn-secondary" disabled={importingDirectory} onClick={() => void importKumtaDirectory()}>{importingDirectory ? "Importing researched stays…" : "Import Kumta resort directory"}</button><button type="button" className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div></div>
+    <div className="dashboard-panel-heading"><div><h3>Resort directory</h3><p>Only resorts published by Admin appear in customer discovery.</p></div><div className="admin-actions"><button type="button" className="new-btn new-btn-primary" onClick={() => { reset(); setFormOpen(true) }}>Add resort</button><button type="button" className="new-btn new-btn-secondary" disabled={importingDirectory} onClick={() => void importKumtaDirectory()}>{importingDirectory ? "Importing researched stays…" : "Import Kumta resort directory"}</button><button type="button" className="new-btn new-btn-secondary" disabled={importingDirectory} onClick={() => void importAdditionalStays()}>{importingDirectory ? "Importing researched stays…" : "Import 25 nearby stays"}</button><button type="button" className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div></div>
     {error && <div className="dashboard-alert" role="alert">{error}</div>}
     {notice && <div className="dashboard-success" role="status">{notice}</div>}
     <Dialog open={formOpen} title={editingId ? "Edit resort" : "Add a resort"} onClose={() => setFormOpen(false)} className="admin-resort-dialog"><form className="admin-resort-form" onSubmit={save}>
