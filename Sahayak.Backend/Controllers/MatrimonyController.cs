@@ -301,7 +301,7 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
     {
         if (!IsAdmin) return Forbid();
         var rows = await (from s in db.MatrimonySubscriptions.AsNoTracking()
-                          join u in db.MarketplaceUsers.AsNoTracking() on s.FirebaseUid equals u.FirebaseUid
+                          join p in db.MatrimonyProfiles.AsNoTracking() on s.FirebaseUid equals p.FirebaseUid
                           orderby s.CreatedAt descending
                           select new { s.Id, s.FirebaseUid, p.DisplayName, p.Phone, s.Plan, s.Amount, s.UpiTransactionReference, s.PaymentScreenshotUrl, s.Status, s.AdminNote, s.ExpiresAt, s.CreatedAt }).Take(500).ToListAsync();
         return Ok(rows);
