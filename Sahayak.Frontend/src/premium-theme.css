@@ -1174,3 +1174,152 @@ input[type="checkbox"],input[type="radio"] { accent-color: #C97832; }
     font-size: 10px;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   Saha-yak shared design system
+   Blue identity, consistent surfaces, type, spacing and responsive behaviour.
+   Loaded after page styles so these shared tokens remain consistent everywhere.
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --sy-blue-950: #102B46;
+  --sy-blue-900: #153A5C;
+  --sy-blue-800: #1D4F7A;
+  --sy-blue-700: #2566A3;
+  --sy-blue-600: #2F78BA;
+  --sy-blue-500: #438FD0;
+  --sy-blue-100: #E8F2FB;
+  --sy-blue-050: #F4F8FC;
+  --sy-page: #F5F8FC;
+  --sy-surface: #FFFFFF;
+  --sy-text: #172B40;
+  --sy-muted: #627487;
+  --sy-border: #DFE8F1;
+  --sy-radius-card: 18px;
+  --sy-radius-control: 12px;
+  --sy-shadow-card: 0 5px 18px rgba(16, 43, 70, .07);
+  --sy-shadow-hover: 0 12px 28px rgba(16, 43, 70, .12);
+  --bg: var(--sy-page);
+  --surface: var(--sy-surface);
+  --ink: var(--sy-text);
+  --ink-soft: var(--sy-muted);
+  --ink-faint: #718397;
+  --teal: var(--sy-blue-950);
+  --teal-bright: var(--sy-blue-700);
+  --primary: var(--sy-blue-700);
+  --text: var(--sy-text);
+  --text-primary: var(--sy-text);
+  --text-secondary: var(--sy-muted);
+  --line: var(--sy-border);
+  --line-soft: #EAF0F6;
+  --border: var(--sy-border);
+  --shadow-soft: var(--sy-shadow-hover);
+  --shadow-tight: var(--sy-shadow-card);
+}
+
+html, body { background: var(--sy-page); color: var(--sy-text); }
+body { font-family: 'Work Sans', 'Segoe UI', sans-serif; }
+h1, h2, h3, h4, .display { color: var(--sy-blue-950); }
+:focus-visible { outline: 3px solid rgba(47,120,186,.55); outline-offset: 3px; }
+
+button, input, select, textarea, a { transition-timing-function: ease; }
+button, [role="button"] { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease; }
+button:disabled { cursor: not-allowed; opacity: .62; }
+
+.new-btn-primary, button.primary, .btn-primary, .primary-button,
+.resort-book-button, .request-submit-button,
+.admin-management-shell .admin-toolbar button.primary,
+.admin-management-shell .admin-content-section button.primary,
+.property-page .elite-gold-button {
+  color: #fff;
+  background: linear-gradient(135deg, var(--sy-blue-700), var(--sy-blue-600));
+  border-color: var(--sy-blue-700);
+  box-shadow: 0 5px 14px rgba(37,102,163,.18);
+}
+.new-btn-primary:hover, button.primary:hover, .btn-primary:hover,
+.primary-button:hover, .resort-book-button:hover, .request-submit-button:hover {
+  background: linear-gradient(135deg, var(--sy-blue-800), var(--sy-blue-700));
+  box-shadow: 0 8px 20px rgba(37,102,163,.24);
+  transform: translateY(-1px);
+}
+.new-btn-secondary, .property-page .elite-outline-button {
+  color: var(--sy-blue-800);
+  border-color: #C8D9E9;
+  background: #fff;
+}
+
+/* Shared card language across customer, property, resort and admin modules. */
+.new-service-card, .new-category-card, .property-type-card,
+.dashboard-panel, .dashboard-card, .profile-panel, .account-card,
+.reg-card, .account-summary, .resort-listing-card,
+.resort-my-booking-card, .property-card, .property-listing-card,
+.event-card, .activity-card, .place-card,
+.admin-management-shell .admin-content-section,
+.admin-management-shell .admin-toolbar {
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-card);
+  box-shadow: var(--sy-shadow-card);
+}
+.new-service-card:hover, .new-category-card:hover, .property-type-card:hover,
+.resort-listing-card:hover, .property-card:hover, .property-listing-card:hover,
+.event-card:hover, .activity-card:hover, .place-card:hover {
+  box-shadow: var(--sy-shadow-hover);
+}
+.new-service-card.selected, .new-category-card.selected,
+.property-intent-tabs button.active, .resort-type-filters button.active {
+  border-color: var(--sy-blue-600);
+  background: var(--sy-blue-050);
+  color: var(--sy-blue-900);
+}
+input, select, textarea {
+  border-radius: var(--sy-radius-control);
+  border-color: var(--sy-border);
+}
+input:focus, select:focus, textarea:focus,
+.new-search:focus-within, .request-phone:focus-within {
+  border-color: var(--sy-blue-600);
+  box-shadow: 0 0 0 3px rgba(47,120,186,.13);
+}
+
+/* Status colours retain their meaning consistently across modules. */
+.status-approved, .status-confirmed, .status-completed,
+.badge-success, .status-badge.success { color: #17633D; background: #E8F6EE; }
+.status-pending, .badge-warning, .status-badge.pending { color: #8A5A0A; background: #FFF4D9; }
+.status-rejected, .status-cancelled, .badge-danger,
+.status-badge.rejected, .status-badge.cancelled { color: #A33232; background: #FCECEC; }
+.status-requested, .status-info, .badge-info { color: #205B91; background: #E8F2FB; }
+
+/* Shared icon alignment and restrained interaction motion. */
+svg { flex-shrink: 0; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .new-service-card, .new-category-card, .property-type-card,
+  .resort-listing-card, .property-card, .property-listing-card,
+  .event-card, .activity-card, .place-card { transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease; }
+  .new-service-card:hover, .new-category-card:hover, .property-type-card:hover,
+  .resort-listing-card:hover, .property-card:hover, .property-listing-card:hover,
+  .event-card:hover, .activity-card:hover, .place-card:hover { transform: translateY(-2px); }
+}
+
+/* Desktop/tablet/mobile: prevent fixed-width content and keep forms readable. */
+img, video, canvas, svg { max-width: 100%; }
+button, input, select, textarea { max-width: 100%; }
+@media (max-width: 720px) {
+  .wrap { width: 100%; max-width: 100%; padding-left: 16px; padding-right: 16px; }
+  .section-head { margin-bottom: 22px; }
+  .new-service-card, .new-category-card, .property-type-card,
+  .dashboard-panel, .dashboard-card, .profile-panel,
+  .resort-listing-card, .resort-my-booking-card { border-radius: 15px; }
+  .sy-loading-overlay { padding: 14px; }
+}
+@media (max-width: 380px) {
+  .wrap { padding-left: 12px; padding-right: 12px; }
+  .large-heading { font-size: clamp(32px, 10vw, 42px); }
+}
+@media (min-width: 721px) {
+  .wrap { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
