@@ -19,6 +19,8 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
   const [reference, setReference] = useState('')
   const [step, setStep] = useState(0)
   const [selectedPhotos, setSelectedPhotos] = useState<File[]>([])
+  const [selectedAiVisualizations, setSelectedAiVisualizations] = useState<File[]>([])
+  const [aiVisualizationPreviews, setAiVisualizationPreviews] = useState<string[]>([])
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([])
   const [uploadedPhotoUrls, setUploadedPhotoUrls] = useState<string[]>([])
   const [selectedVideos, setSelectedVideos] = useState<File[]>([])
@@ -30,6 +32,11 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
     setPhotoPreviews(urls)
     return () => urls.forEach(url => URL.revokeObjectURL(url))
   }, [selectedPhotos])
+  useEffect(() => {
+    const urls = selectedAiVisualizations.map(file => URL.createObjectURL(file))
+    setAiVisualizationPreviews(urls)
+    return () => urls.forEach(url => URL.revokeObjectURL(url))
+  }, [selectedAiVisualizations])
   useEffect(() => {
     const urls = videoThumbnailFiles.map(file => URL.createObjectURL(file))
     setVideoThumbnailPreviews(urls)
@@ -137,7 +144,9 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
         const url = await uploadPropertyVideo(selectedVideos[index])
         videos.push({ url, thumbnailUrl })
       }
-      const result = await marketplaceAPI.createProperty({ ...form, imageUrls: imageUrls.filter(Boolean), videos })
+      const aiVisualizationImageUrls: string[] = []
+      for (const file of selectedAiVisualizations) aiVisualizationImageUrls.push(await uploadPropertyImage(file))
+      const result = await marketplaceAPI.createProperty({ ...form, imageUrls: imageUrls.filter(Boolean), aiVisualizationImageUrls, videos })
       setReference(result.referenceId)
       setMessage(kn ? 'ನಿಮ್ಮ ಆಸ್ತಿ ಪರಿಶೀಲನೆಗೆ ಸಲ್ಲಿಸಲಾಗಿದೆ.' : 'Your property has been submitted for review.')
     } catch (error) {
@@ -211,6 +220,11 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
           <p>{kn ? 'ವೀಡಿಯೊಗಳನ್ನು R2 ಸಂಗ್ರಹಣೆಗೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತದೆ.' : 'Videos and their generated thumbnails are uploaded securely when you submit the listing.'}</p>
         </div>
 
+        <div className="property-photo-uploader">
+          <div className="property-photo-heading"><div><strong>AI visualization images</strong><small>Illustrative concepts only — never actual property photos.</small></div><span>{selectedAiVisualizations.length}/4</span></div>
+          <label className="property-photo-pick"><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy || selectedAiVisualizations.length >= 4} onChange={e => { const files = Array.from(e.target.files || []).filter(file => ['image/jpeg','image/png','image/webp'].includes(file.type) && file.size <= 8*1024*1024); setSelectedAiVisualizations(current => [...current,...files].slice(0,4)); e.currentTarget.value = '' }} /><span>✦</span><strong>Choose AI visualizations</strong><small>Shown before unlock with a clear AI label · max 4</small></label>
+          {aiVisualizationPreviews.length > 0 && <div className="property-photo-grid">{aiVisualizationPreviews.map((src,index) => <div className="property-photo-item" key={src}><img src={src} alt="AI visualization preview" /><small>AI Visualization</small><button type="button" onClick={() => setSelectedAiVisualizations(current => current.filter((_,i) => i !== index))}>×</button></div>)}</div>}
+        </div>
         <div className="property-photo-uploader">
           <div className="property-photo-heading"><div><strong>{kn ? 'ಆಸ್ತಿ ಫೋಟೋಗಳು' : 'Property photos'}</strong><small>{kn ? 'ಖರೀದಿದಾರರಿಗೆ ಆಸ್ತಿಯನ್ನು ತೋರಿಸಿ · ಗರಿಷ್ಠ 8 ಫೋಟೋಗಳು' : 'Help buyers see the property · Up to 8 photos'}</small></div><span>{selectedPhotos.length}/8</span></div>
           <label className="property-photo-pick">
