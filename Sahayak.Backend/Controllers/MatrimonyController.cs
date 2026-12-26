@@ -81,6 +81,29 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
     }
 
     [Authorize]
+    [HttpGet("recommendations")]
+    public async Task<IActionResult> Recommendations()
+    {
+        if (string.IsNullOrWhiteSpace(Uid)) return Unauthorized();
+        var mine = await db.MatrimonyProfiles.AsNoTracking().SingleOrDefaultAsync(x => x.FirebaseUid == Uid);
+        if (mine == null || mine.VerificationStatus != "Verified" || mine.Status != "Active")
+            return BadRequest("Your profile must be approved before personalized matches are available.");
+        var mineAge = Age(mine.DateOfBirth);
+        var candidates = await db.MatrimonyProfiles.AsNoTracking()
+            .Where(x => x.FirebaseUid != Uid && x.VerificationStatus == "Verified" && x.Status == "Active" && x.ConsentAccepted)
+            .OrderByDescending(x => x.UpdatedAt).Take(500).ToListAsync();
+        var matches = candidates.Where(x =>
+            Age(x.DateOfBirth) >= mine.PreferredAgeMin && Age(x.DateOfBirth) <= mine.PreferredAgeMax &&
+            mineAge >= x.PreferredAgeMin && mineAge <= x.PreferredAgeMax &&
+            (string.IsNullOrWhiteSpace(mine.PreferredCity) || x.City.Contains(mine.PreferredCity, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrWhiteSpace(x.PreferredCity) || mine.City.Contains(x.PreferredCity, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrWhiteSpace(mine.PreferredEducation) || x.Education.Contains(mine.PreferredEducation, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrWhiteSpace(x.PreferredEducation) || mine.Education.Contains(x.PreferredEducation, StringComparison.OrdinalIgnoreCase)))
+            .Take(24);
+        return Ok(matches.Select(PublicProfile));
+    }
+
+    [Authorize]
     [HttpGet("profiles/mine")]
     public async Task<IActionResult> MyProfile()
     {
