@@ -271,11 +271,16 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
         if (string.IsNullOrWhiteSpace(dto.UpiTransactionReference) || dto.UpiTransactionReference.Length > 100 ||
             !ValidR2Url(dto.PaymentScreenshotUrl, "matrimony-payment-proofs"))
             return BadRequest("Enter the UPI transaction reference and upload your payment screenshot.");
+        var transactionReference = dto.UpiTransactionReference.Trim();
+        if (await db.MatrimonySubscriptions.AnyAsync(x => x.UpiTransactionReference == transactionReference))
+            return Conflict("This UPI transaction reference has already been submitted.");
+        if (await db.MatrimonySubscriptions.AnyAsync(x => x.FirebaseUid == Uid && x.Status == "Approved" && x.ExpiresAt > DateTime.UtcNow))
+            return Conflict("You already have an active membership.");
         var pending = await db.MatrimonySubscriptions.AnyAsync(x => x.FirebaseUid == Uid && x.Status == "Pending");
         if (pending) return Conflict("You already have a membership payment awaiting review.");
         var item = new MatrimonySubscription {
             FirebaseUid = Uid, Plan = dto.Plan, Amount = plan.Value.Amount, DurationMonths = plan.Value.Months,
-            UpiTransactionReference = dto.UpiTransactionReference.Trim(), PaymentScreenshotUrl = dto.PaymentScreenshotUrl,
+            UpiTransactionReference = transactionReference, PaymentScreenshotUrl = dto.PaymentScreenshotUrl,
             Status = "Pending", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
         };
         db.MatrimonySubscriptions.Add(item);
