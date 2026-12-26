@@ -161,8 +161,8 @@ export default function AdminResortsPage() {
         try { amenities = JSON.parse(current.amenitiesJson || '[]') } catch {}
         try { fields = JSON.parse(current.customerVisibleFieldsJson || '[]') } catch {}
         const mergedFields = Array.from(new Set([...fields, 'name','description','location','photos','videos','amenities','roomTypes','pricing','advancePolicy','googleRating']))
-        const directoryWebsite = directoryItem.description.match(/Website:\\s*(https?:\\/\\/[^\\s]+)/i)?.[1]
-        const description = directoryWebsite && !/Website:\\s*https?:\\/\\//i.test(current.description)
+        const directoryWebsite = directoryItem.description.match(/Website:\s*(https?:\/\/[^\s]+)/i)?.[1]
+        const description = directoryWebsite && !/Website:\s*https?:\/\//i.test(current.description)
           ? current.description + ' Website: ' + directoryWebsite
           : current.description || directoryItem.description
         await resortsAPI.saveAdmin({
