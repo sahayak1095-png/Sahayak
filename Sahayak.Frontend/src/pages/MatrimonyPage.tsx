@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { matrimonyAPI, type MatrimonyInterest, type MatrimonyOwnProfile, type MatrimonyPaymentSettings, type MatrimonyPlan, type MatrimonyPublicProfile, type MatrimonySubscription } from '../services/api'
-import { showToast } from '../services/uiFeedback'
 import { useLanguage } from '../contexts/LanguageContext'
 import './matrimony.css'
 
@@ -94,7 +94,7 @@ export default function MatrimonyPage({ onNavigate }: MatrimonyPageProps) {
   const visibleProfiles = useMemo(() => profiles.filter(item => item.id !== profile?.id), [profiles, profile?.id])
   const setField = (key: keyof ProfileForm, value: string | boolean) => setForm(current => ({ ...current, [key]: value }))
 
-  const saveProfile = async (event: React.FormEvent) => {
+  const saveProfile = async (event: FormEvent) => {
     event.preventDefault()
     setBusy(true); setError(''); setNotice('')
     try {
