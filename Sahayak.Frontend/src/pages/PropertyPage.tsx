@@ -128,6 +128,11 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   return (
     <div className="new-inner-page property-page">
       {intent === 'sell' && <div id="property-listing" className="property-listing-target"><PropertyListingForm onNavigate={onNavigate} defaultCity={selectedLocation} /></div>}
+      <section className="property-page-intro" aria-labelledby="property-page-intro-title">
+        <span className="new-eyebrow"><i />SAHA-YAK PROPERTY MARKETPLACE</span>
+        <h1 id="property-page-intro-title">Find a place to call your own</h1>
+        <p>Explore verified property opportunities across land, plots and homes. Browse available listings or tell us what you are looking for — our team will help you find the right match.</p>
+      </section>
       <LandBuyerRequirement />
       <section className="new-inner-section" id="property-results">
         <div className="new-results-heading"><div><span className="new-eyebrow"><i />{kn ? 'ಆಸ್ತಿ ವಿಭಾಗಗಳು' : 'EXPLORE PROPERTY'}</span><h2>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕ ಆಸ್ತಿ' : 'Explore by property type.'}</h2></div></div>
