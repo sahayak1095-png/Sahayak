@@ -475,6 +475,8 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         listing.Locality = dto.Locality.Trim();
         listing.Address = dto.Address ?? "";
         listing.PinCode = dto.PinCode ?? "";
+        listing.Latitude = dto.Latitude;
+        listing.Longitude = dto.Longitude;
         listing.ContactPhone = dto.ContactPhone.Trim();
         listing.ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls ?? new List<string>());
         listing.AiVisualizationImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.AiVisualizationImageUrls ?? new List<string>());

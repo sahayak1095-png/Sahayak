@@ -44,6 +44,8 @@ function parseCsvRows(text: string): string[][] {
   return rows
 }
 
+type AdminPropertyFormState = CreatePropertyListingDTO & { areaAcres?: number; areaGuntas?: number; areaLength?: number; areaWidth?: number; latitude?: number; longitude?: number };
+
 export default function AdminPropertyManagementPage() {
   const [items, setItems] = useState<AdminPropertyListing[]>([])
   const [enquiries, setEnquiries] = useState<AdminPropertyEnquiry[]>([])
@@ -65,9 +67,9 @@ export default function AdminPropertyManagementPage() {
   const [editingPropertyId, setEditingPropertyId] = useState<number | null>(null)
   const [uploadingMedia, setUploadingMedia] = useState(false)
   const [mediaProgress, setMediaProgress] = useState(0)
-  const [newProperty, setNewProperty] = useState<CreatePropertyListingDTO>({
+  const [newProperty, setNewProperty] = useState<AdminPropertyFormState>({
     title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0,
-    landAreaUnit: 'acre-gunta', city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published'
+    landAreaUnit: 'acre-gunta', areaAcres: 0, areaGuntas: 0, city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published'
   })
 
   const load = useCallback(async () => {
@@ -116,12 +118,13 @@ export default function AdminPropertyManagementPage() {
     event.preventDefault()
     setSavingNewProperty(true); setError(''); setNotice('')
     try {
-      const payload = { ...newProperty, imageUrls: newProperty.imageUrls || [], videos: newProperty.videos || [] }
+      const { areaAcres: _areaAcres, areaGuntas: _areaGuntas, areaLength: _areaLength, areaWidth: _areaWidth, ...propertyFields } = newProperty
+      const payload: CreatePropertyListingDTO = { ...propertyFields, imageUrls: newProperty.imageUrls || [], videos: newProperty.videos || [] }
       const result = editingPropertyId
         ? await marketplaceAPI.updateAdminProperty(editingPropertyId, payload)
         : await marketplaceAPI.createAdminProperty(payload)
       setNotice(editingPropertyId ? `Property ${result.referenceId} updated successfully.` : `Property ${result.referenceId} created successfully.`)
-      setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0, landAreaUnit: 'acre-gunta', city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published', imageUrls: [], videos: [] })
+      setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0, landAreaUnit: 'acre-gunta', areaAcres: 0, areaGuntas: 0, city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published', imageUrls: [], videos: [] })
       setEditingPropertyId(null)
       setShowAddProperty(false)
       await load()
@@ -133,9 +136,9 @@ export default function AdminPropertyManagementPage() {
     setEditingPropertyId(item.id)
     setNewProperty({
       title: item.title, propertyType: item.propertyType, listingType: item.listingType, price: Number(item.price),
-      landArea: item.landArea ?? undefined, landAreaUnit: item.landAreaUnit || 'acre-gunta',
+      landArea: item.landArea ?? undefined, landAreaUnit: item.landAreaUnit || 'acre-gunta', areaAcres: item.landAreaUnit === 'acre-gunta' ? Math.floor(Number(item.landArea || 0) / 40) : 0, areaGuntas: item.landAreaUnit === 'acre-gunta' ? Number(item.landArea || 0) % 40 : 0,
       city: item.city, locality: item.locality, address: item.address || '', pinCode: item.pinCode || '',
-      contactPhone: item.contactPhone || item.ownerPhone || '', description: item.description || '', status: item.status,
+      contactPhone: item.contactPhone || item.ownerPhone || '', description: item.description || '', status: item.status, latitude: item.latitude ?? undefined, longitude: item.longitude ?? undefined,
       imageUrls: propertyPhotoUrls(item.imagesJson), aiVisualizationImageUrls: propertyPhotoUrls(item.aiVisualizationImagesJson || "[]"), videos: propertyVideos(item.videosJson)
     })
     setShowAddProperty(true)
@@ -368,8 +371,8 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>Price (₹) *</span><input required type="number" min="1" value={newProperty.price || ''} onChange={e => setNewProperty(v => ({ ...v, price: Number(e.target.value) }))} /></label>
       </div>
       <div className="property-area-inputs">
-        <label className="property-wizard-field"><span>Area measurement</span><select value={newProperty.landAreaUnit || 'acre-gunta'} onChange={e => setNewProperty(v => ({ ...v, landAreaUnit: e.target.value, landArea: undefined }))}><option value="acre-gunta">Acres + guntas</option><option value="acre">Acres</option><option value="gunta">Guntas</option><option value="sqft">Square feet</option><option value="cent">Cents</option><option value="dimensions">Length × width (feet)</option><option value="sqyd">Square yards</option></select></label>
-        {newProperty.landAreaUnit !== 'dimensions' && <label className="property-wizard-field"><span>Area</span><input type="number" min="0" step="0.001" value={newProperty.landArea ?? ''} onChange={e => setNewProperty(v => ({ ...v, landArea: e.target.value ? Number(e.target.value) : undefined }))} /></label>}
+        <label className="property-wizard-field"><span>Area measurement</span><select value={newProperty.landAreaUnit || 'acre-gunta'} onChange={e => setNewProperty(v => ({ ...v, landAreaUnit: e.target.value, landArea: undefined, areaAcres: 0, areaGuntas: 0 }))}><option value="acre-gunta">Acres + guntas</option><option value="acre">Acres</option><option value="gunta">Guntas</option><option value="sqft">Square feet</option><option value="cent">Cents</option><option value="dimensions">Length × width (feet)</option><option value="sqyd">Square yards</option></select></label>
+        {newProperty.landAreaUnit === 'acre-gunta' ? <><label className="property-wizard-field"><span>Acres</span><input type="number" min="0" step="1" value={(newProperty as any).areaAcres ?? ''} onChange={e => setNewProperty(v => { const acres = Math.max(0, Number(e.target.value) || 0); const guntas = Number((v as any).areaGuntas) || 0; return { ...v, areaAcres: acres, landArea: acres * 40 + guntas } as any })} /></label><label className="property-wizard-field"><span>Guntas</span><input type="number" min="0" max="39.999" step="0.001" value={(newProperty as any).areaGuntas ?? ''} onChange={e => setNewProperty(v => { const guntas = Math.max(0, Number(e.target.value) || 0); const acres = Number((v as any).areaAcres) || 0; return { ...v, areaGuntas: guntas, landArea: acres * 40 + guntas } as any })} /></label></> : newProperty.landAreaUnit !== 'dimensions' && <label className="property-wizard-field"><span>Area</span><input type="number" min="0" step="0.001" value={newProperty.landArea ?? ''} onChange={e => setNewProperty(v => ({ ...v, landArea: e.target.value ? Number(e.target.value) : undefined }))} /></label>}
         {newProperty.landAreaUnit === 'dimensions' && <><label className="property-wizard-field"><span>Length (ft)</span><input type="number" min="0" step="0.01" value={(newProperty as any).areaLength ?? ''} onChange={e => setNewProperty(v => { const length = Number(e.target.value) || 0; return { ...v, areaLength: length, landArea: length * (Number((v as any).areaWidth) || 0), landAreaUnit: 'dimensions' } })} /></label><label className="property-wizard-field"><span>Width (ft)</span><input type="number" min="0" step="0.01" value={(newProperty as any).areaWidth ?? ''} onChange={e => setNewProperty(v => { const width = Number(e.target.value) || 0; return { ...v, areaWidth: width, landArea: width * (Number((v as any).areaLength) || 0), landAreaUnit: 'dimensions' } })} /></label></>}
         <small>1 acre = 40 guntas · 1 cent = 435.6 sq. ft.</small>
       </div>
@@ -378,6 +381,9 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>Locality / village *</span><input required value={newProperty.locality} onChange={e => setNewProperty(v => ({ ...v, locality: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Contact mobile *</span><input required type="tel" maxLength={20} value={newProperty.contactPhone} onChange={e => setNewProperty(v => ({ ...v, contactPhone: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Full address</span><input value={newProperty.address || ''} onChange={e => setNewProperty(v => ({ ...v, address: e.target.value }))} /></label>
+        <label className="property-wizard-field"><span>PIN code</span><input inputMode="numeric" maxLength={10} value={newProperty.pinCode || ''} onChange={e => setNewProperty(v => ({ ...v, pinCode: e.target.value }))} /></label>
+        <label className="property-wizard-field"><span>Map latitude (optional)</span><input type="number" step="any" value={newProperty.latitude ?? ''} onChange={e => setNewProperty(v => ({ ...v, latitude: e.target.value ? Number(e.target.value) : undefined }))} /></label>
+        <label className="property-wizard-field"><span>Map longitude (optional)</span><input type="number" step="any" value={newProperty.longitude ?? ''} onChange={e => setNewProperty(v => ({ ...v, longitude: e.target.value ? Number(e.target.value) : undefined }))} /></label>
       </div>
       <label className="property-wizard-field"><span>Description</span><textarea rows={3} maxLength={3000} value={newProperty.description || ''} onChange={e => setNewProperty(v => ({ ...v, description: e.target.value }))} /></label>
       <label className="property-wizard-field"><span>AI visualization images (shown before unlock; clearly labelled)</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingMedia || (newProperty.aiVisualizationImageUrls || []).length >= 4} onChange={e => { void uploadAiVisualizationPhotos(e.target.files); e.currentTarget.value = "" }} /></label>
@@ -387,7 +393,7 @@ export default function AdminPropertyManagementPage() {
       <label className="property-wizard-field"><span>Property videos (MP4 · max 100 MB each · up to 4)</span><input type="file" accept="video/mp4,.mp4" multiple disabled={uploadingMedia || (newProperty.videos || []).length >= 4} onChange={e => { void uploadPropertyVideos(e.target.files); e.currentTarget.value = '' }} /></label>
       {(newProperty.videos || []).length > 0 && <div className="admin-property-review-videos">{(newProperty.videos || []).map(video => <span key={video.url}><video src={video.url} poster={video.thumbnailUrl} controls preload="metadata" /><button type="button" onClick={() => removePropertyVideo(video.url)}>Remove</button></span>)}</div>}
       {uploadingMedia && <small role="status">Uploading media… {mediaProgress}%</small>}
-      <label className="property-wizard-field"><span>Publish status</span><select value={newProperty.status || 'Published'} onChange={e => setNewProperty(v => ({ ...v, status: e.target.value }))}><option value="Published">Publish now</option><option value="Pending">Save as pending</option><option value="Rejected">Rejected</option><option value="NeedsChanges">Needs changes</option></select></label>
+      <label className="property-wizard-field"><span>Publish status</span><select value={newProperty.status || 'Published'} onChange={e => setNewProperty(v => ({ ...v, status: e.target.value }))}><option value="Published">Publish now</option><option value="Pending">Save as pending</option>{editingPropertyId && newProperty.status === 'Rejected' && <option value="Rejected">Rejected</option>}{editingPropertyId && newProperty.status === 'NeedsChanges' && <option value="NeedsChanges">Needs changes</option>}</select></label>
       <div className="admin-account-actions"><button type="submit" className="new-btn new-btn-primary" disabled={savingNewProperty || uploadingMedia}>{savingNewProperty ? 'Saving…' : editingPropertyId ? 'Save changes' : 'Create property'}</button><button type="button" className="new-btn new-btn-secondary" onClick={() => { setShowAddProperty(false); setEditingPropertyId(null) }}>Cancel</button></div>
         </form>
       </section>
@@ -400,8 +406,8 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>Price (₹) *</span><input required type="number" min="1" value={newProperty.price || ''} onChange={e => setNewProperty(v => ({ ...v, price: Number(e.target.value) }))} /></label>
       </div>
       <div className="property-area-inputs">
-        <label className="property-wizard-field"><span>Area measurement</span><select value={newProperty.landAreaUnit || 'acre-gunta'} onChange={e => setNewProperty(v => ({ ...v, landAreaUnit: e.target.value, landArea: undefined }))}><option value="acre-gunta">Acres + guntas</option><option value="acre">Acres</option><option value="gunta">Guntas</option><option value="sqft">Square feet</option><option value="cent">Cents</option><option value="dimensions">Length × width (feet)</option><option value="sqyd">Square yards</option></select></label>
-        {newProperty.landAreaUnit !== 'dimensions' && <label className="property-wizard-field"><span>Area</span><input type="number" min="0" step="0.001" value={newProperty.landArea ?? ''} onChange={e => setNewProperty(v => ({ ...v, landArea: e.target.value ? Number(e.target.value) : undefined }))} /></label>}
+        <label className="property-wizard-field"><span>Area measurement</span><select value={newProperty.landAreaUnit || 'acre-gunta'} onChange={e => setNewProperty(v => ({ ...v, landAreaUnit: e.target.value, landArea: undefined, areaAcres: 0, areaGuntas: 0 }))}><option value="acre-gunta">Acres + guntas</option><option value="acre">Acres</option><option value="gunta">Guntas</option><option value="sqft">Square feet</option><option value="cent">Cents</option><option value="dimensions">Length × width (feet)</option><option value="sqyd">Square yards</option></select></label>
+        {newProperty.landAreaUnit === 'acre-gunta' ? <><label className="property-wizard-field"><span>Acres</span><input type="number" min="0" step="1" value={(newProperty as any).areaAcres ?? ''} onChange={e => setNewProperty(v => { const acres = Math.max(0, Number(e.target.value) || 0); const guntas = Number((v as any).areaGuntas) || 0; return { ...v, areaAcres: acres, landArea: acres * 40 + guntas } as any })} /></label><label className="property-wizard-field"><span>Guntas</span><input type="number" min="0" max="39.999" step="0.001" value={(newProperty as any).areaGuntas ?? ''} onChange={e => setNewProperty(v => { const guntas = Math.max(0, Number(e.target.value) || 0); const acres = Number((v as any).areaAcres) || 0; return { ...v, areaGuntas: guntas, landArea: acres * 40 + guntas } as any })} /></label></> : newProperty.landAreaUnit !== 'dimensions' && <label className="property-wizard-field"><span>Area</span><input type="number" min="0" step="0.001" value={newProperty.landArea ?? ''} onChange={e => setNewProperty(v => ({ ...v, landArea: e.target.value ? Number(e.target.value) : undefined }))} /></label>}
         {newProperty.landAreaUnit === 'dimensions' && <><label className="property-wizard-field"><span>Length (ft)</span><input type="number" min="0" step="0.01" value={(newProperty as any).areaLength ?? ''} onChange={e => setNewProperty(v => { const length = Number(e.target.value) || 0; return { ...v, areaLength: length, landArea: length * (Number((v as any).areaWidth) || 0), landAreaUnit: 'dimensions' } })} /></label><label className="property-wizard-field"><span>Width (ft)</span><input type="number" min="0" step="0.01" value={(newProperty as any).areaWidth ?? ''} onChange={e => setNewProperty(v => { const width = Number(e.target.value) || 0; return { ...v, areaWidth: width, landArea: width * (Number((v as any).areaLength) || 0), landAreaUnit: 'dimensions' } })} /></label></>}
         <small>1 acre = 40 guntas · 1 cent = 435.6 sq. ft.</small>
       </div>
@@ -410,6 +416,9 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>Locality / village *</span><input required value={newProperty.locality} onChange={e => setNewProperty(v => ({ ...v, locality: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Contact mobile *</span><input required type="tel" maxLength={20} value={newProperty.contactPhone} onChange={e => setNewProperty(v => ({ ...v, contactPhone: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Full address</span><input value={newProperty.address || ''} onChange={e => setNewProperty(v => ({ ...v, address: e.target.value }))} /></label>
+        <label className="property-wizard-field"><span>PIN code</span><input inputMode="numeric" maxLength={10} value={newProperty.pinCode || ''} onChange={e => setNewProperty(v => ({ ...v, pinCode: e.target.value }))} /></label>
+        <label className="property-wizard-field"><span>Map latitude (optional)</span><input type="number" step="any" value={newProperty.latitude ?? ''} onChange={e => setNewProperty(v => ({ ...v, latitude: e.target.value ? Number(e.target.value) : undefined }))} /></label>
+        <label className="property-wizard-field"><span>Map longitude (optional)</span><input type="number" step="any" value={newProperty.longitude ?? ''} onChange={e => setNewProperty(v => ({ ...v, longitude: e.target.value ? Number(e.target.value) : undefined }))} /></label>
       </div>
       <label className="property-wizard-field"><span>Description</span><textarea rows={3} maxLength={3000} value={newProperty.description || ''} onChange={e => setNewProperty(v => ({ ...v, description: e.target.value }))} /></label>
       <label className="property-wizard-field"><span>AI visualization images (shown before unlock; clearly labelled)</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingMedia || (newProperty.aiVisualizationImageUrls || []).length >= 4} onChange={e => { void uploadAiVisualizationPhotos(e.target.files); e.currentTarget.value = "" }} /></label>
@@ -419,7 +428,7 @@ export default function AdminPropertyManagementPage() {
       <label className="property-wizard-field"><span>Property videos (MP4 · max 100 MB each · up to 4)</span><input type="file" accept="video/mp4,.mp4" multiple disabled={uploadingMedia || (newProperty.videos || []).length >= 4} onChange={e => { void uploadPropertyVideos(e.target.files); e.currentTarget.value = '' }} /></label>
       {(newProperty.videos || []).length > 0 && <div className="admin-property-review-videos">{(newProperty.videos || []).map(video => <span key={video.url}><video src={video.url} poster={video.thumbnailUrl} controls preload="metadata" /><button type="button" onClick={() => removePropertyVideo(video.url)}>Remove</button></span>)}</div>}
       {uploadingMedia && <small role="status">Uploading media… {mediaProgress}%</small>}
-      <label className="property-wizard-field"><span>Publish status</span><select value={newProperty.status || 'Published'} onChange={e => setNewProperty(v => ({ ...v, status: e.target.value }))}><option value="Published">Publish now</option><option value="Pending">Save as pending</option><option value="Rejected">Rejected</option><option value="NeedsChanges">Needs changes</option></select></label>
+      <label className="property-wizard-field"><span>Publish status</span><select value={newProperty.status || 'Published'} onChange={e => setNewProperty(v => ({ ...v, status: e.target.value }))}><option value="Published">Publish now</option><option value="Pending">Save as pending</option>{editingPropertyId && newProperty.status === 'Rejected' && <option value="Rejected">Rejected</option>}{editingPropertyId && newProperty.status === 'NeedsChanges' && <option value="NeedsChanges">Needs changes</option>}</select></label>
       <div className="admin-account-actions"><button type="submit" className="new-btn new-btn-primary" disabled={savingNewProperty || uploadingMedia}>{savingNewProperty ? 'Saving…' : 'Create property'}</button><button type="button" className="new-btn new-btn-secondary" onClick={() => { setShowAddProperty(false); setEditingPropertyId(null) }}>Cancel</button></div>
     </form>)}
     <div className="admin-property-tabs" role="tablist" aria-label="Property management sections">
