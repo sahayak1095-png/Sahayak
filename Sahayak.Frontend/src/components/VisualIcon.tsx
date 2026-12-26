@@ -3,9 +3,10 @@ import type { SVGProps } from 'react'
 export type VisualIconName =
   | 'spark' | 'bolt' | 'droplet' | 'snow' | 'clean' | 'tools'
   | 'paint' | 'car' | 'leaf' | 'book' | 'box' | 'home'
-  | 'building' | 'land' | 'search' | 'arrow' | 'shield' | 'pin'
+  | 'building' | 'land' | 'search' | 'arrow' | 'shield' | 'pin' | 'heart'
 
 const paths: Record<VisualIconName, JSX.Element> = {
+  heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>,
   spark: <><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z"/></>,
   bolt: <path d="M13 2 4 14h7l-1 8 10-13h-7l1-7Z"/>,
   droplet: <path d="M12 2s7 7.2 7 12a7 7 0 1 1-14 0c0-4.8 7-12 7-12Z"/>,
