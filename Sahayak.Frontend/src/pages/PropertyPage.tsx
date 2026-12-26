@@ -198,7 +198,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               </div>}
               {item.isUnlocked && photos.length > 1 && <div className="property-gallery-thumbnails" aria-label={item.title + ' photo thumbnails'}>{photos.slice(0, 5).map((photo, index) => <button type="button" key={photo + index} className={index === activePhoto ? 'active' : ''} aria-label={'Show property photo ' + (index + 1)} aria-pressed={index === activePhoto} onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: index }))}><MediaImage src={photo} alt="" fallbackLabel="Photo unavailable" /></button>)}{photos.length > 5 && <span>+{photos.length - 5}</span>}</div>}
               <b>{item.title}</b>
-              <span className={'property-listed-by-tag property-listed-by-' + (item.listedByType || 'Owner').toLowerCase()}>{item.listedByType === 'Admin' ? 'Listed by Admin' : item.listedByType === 'Agent' ? 'Listed by Agent' : 'Listed by Owner'}</span>
+              <span className={'property-listed-by-tag property-listed-by-' + (item.listedByType || 'Owner').toLowerCase()}>{item.listedByType === 'Admin' ? 'Listed by Elite Properties' : item.listedByType === 'Agent' ? 'Listed by Agent' : 'Listed by Owner'}</span>
               <div className="property-key-facts" aria-label="Property details">
                 <span><VisualIcon name={/land|farm|agri/i.test(item.propertyType) ? 'land' : /plot|commercial/i.test(item.propertyType) ? 'building' : 'home'} size={13} /><b>{item.propertyType}</b></span>
                 {item.locality && <span><VisualIcon name="pin" size={13} /><b>Village: {item.locality}</b></span>}
