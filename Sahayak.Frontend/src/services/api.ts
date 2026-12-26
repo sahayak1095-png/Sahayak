@@ -1443,3 +1443,126 @@ export const activitiesAPI = {
     return response.json()
   }
 }
+
+export interface MatrimonyPublicProfile {
+  id: number; displayName: string; age: number; gender: string; heightCm?: number | null;
+  education: string; profession: string; city: string; state: string; nativePlace: string;
+  languagesJson: string; about: string; photoUrl: string; preferredAgeMin: number;
+  preferredAgeMax: number; preferredCity: string; preferredEducation: string;
+}
+export interface MatrimonyOwnProfile {
+  id: number; displayName: string; gender: string; dateOfBirth: string; heightCm?: number | null;
+  education: string; profession: string; city: string; state: string; nativePlace: string;
+  languagesJson: string; about: string; photoUrl: string; preferredAgeMin: number;
+  preferredAgeMax: number; preferredCity: string; preferredEducation: string;
+  verificationStatus: string; status: string; updatedAt: string;
+}
+export interface MatrimonyInterest {
+  id: number; status: string; direction: 'Sent' | 'Received'; profileId: number;
+  displayName: string; age: number; city: string; photoUrl: string; contactPhone?: string | null;
+}
+export interface MatrimonyPlan {
+  name: string; amount: number; durationMonths: number; interestLimit: number;
+}
+export interface MatrimonyPaymentSettings { payeeName: string; upiId: string; qrImageUrl: string }
+export interface MatrimonySubscription {
+  id: number; plan: string; amount: number; status: string; expiresAt?: string | null;
+  adminNote: string; createdAt: string;
+}
+export interface MatrimonyAdminProfile {
+  id: number; firebaseUid: string; displayName: string; age: number; gender: string; city: string;
+  state: string; education: string; profession: string; photoUrl: string; verificationStatus: string;
+  status: string; phone: string; createdAt: string;
+}
+export interface MatrimonyAdminSubscription {
+  id: number; firebaseUid: string; displayName: string; phone: string; plan: string; amount: number;
+  upiTransactionReference: string; paymentScreenshotUrl: string; status: string; adminNote: string;
+  expiresAt?: string | null; createdAt: string;
+}
+
+async function uploadMatrimonyImage(file: File, route: string, folderLabel: string): Promise<string> {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size <= 0 || file.size > 5 * 1024 * 1024)
+    throw new Error('Use a JPG, PNG or WebP image up to 5 MB.');
+  const ticketResponse = await fetch(`${API_BASE_URL}/storage/${route}`, {
+    method: 'POST', headers: await authHeaders(),
+    body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size })
+  });
+  if (!ticketResponse.ok) throw new Error(await ticketResponse.text() || `Unable to prepare ${folderLabel} upload.`);
+  const ticket = await ticketResponse.json() as { uploadUrl: string; publicUrl: string; requiredHeaders: { contentType: string } };
+  const uploaded = await fetch(ticket.uploadUrl, { method: 'PUT', headers: { 'Content-Type': ticket.requiredHeaders.contentType }, body: file });
+  if (!uploaded.ok) throw new Error(`${folderLabel} upload failed.`);
+  return ticket.publicUrl;
+}
+
+export const matrimonyAPI = {
+  getPlans: async (): Promise<{ plans: MatrimonyPlan[]; payment: MatrimonyPaymentSettings }> => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/plans`);
+    if (!response.ok) throw new Error('Unable to load membership plans.');
+    return response.json();
+  },
+  getProfiles: async (filters: { city?: string; minAge?: number; maxAge?: number; education?: string; gender?: string } = {}): Promise<MatrimonyPublicProfile[]> => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => { if (value !== undefined && value !== '') params.set(key, String(value)); });
+    const response = await fetch(`${API_BASE_URL}/matrimony/profiles?${params.toString()}`);
+    if (!response.ok) throw new Error('Unable to load matrimonial profiles.');
+    return response.json();
+  },
+  getMine: async (): Promise<MatrimonyOwnProfile> => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/profiles/mine`, { headers: await authHeaders() });
+    if (response.status === 404) throw new Error('PROFILE_NOT_FOUND');
+    if (!response.ok) throw new Error('Unable to load your matrimonial profile.');
+    return response.json();
+  },
+  saveProfile: async (data: Record<string, unknown>) => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/profiles/mine`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify(data) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to save matrimonial profile.');
+    return response.json() as Promise<{ id: number; verificationStatus: string; status: string; message: string }>;
+  },
+  uploadProfilePhoto: (file: File) => uploadMatrimonyImage(file, 'matrimony-profile-photo/upload-url', 'Profile photo'),
+  uploadPaymentScreenshot: (file: File) => uploadMatrimonyImage(file, 'matrimony-payment-proof/upload-url', 'Payment screenshot'),
+  sendInterest: async (profileId: number) => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/interests/${profileId}`, { method: 'POST', headers: await authHeaders() });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to send interest.');
+    return response.json();
+  },
+  getInterests: async (): Promise<MatrimonyInterest[]> => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/interests/mine`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to load your interests.');
+    return response.json();
+  },
+  updateInterest: async (id: number, status: 'Accepted' | 'Declined') => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/interests/${id}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status }) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update interest.');
+    return response.json();
+  },
+  submitSubscription: async (data: { plan: string; upiTransactionReference: string; paymentScreenshotUrl: string }) => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/subscriptions`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to submit membership payment.');
+    return response.json();
+  },
+  getSubscriptions: async (): Promise<MatrimonySubscription[]> => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/subscriptions/mine`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to load memberships.');
+    return response.json();
+  },
+  getAdminProfiles: async (): Promise<MatrimonyAdminProfile[]> => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/admin/profiles`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load matrimonial profiles.');
+    return response.json();
+  },
+  moderateAdminProfile: async (id: number, verificationStatus: string, status = 'Active') => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/admin/profiles/${id}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ verificationStatus, status }) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to moderate profile.');
+    return response.json();
+  },
+  getAdminSubscriptions: async (): Promise<MatrimonyAdminSubscription[]> => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/admin/subscriptions`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load matrimonial payments.');
+    return response.json();
+  },
+  reviewAdminSubscription: async (id: number, status: 'Approved' | 'Rejected', adminNote = '') => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/admin/subscriptions/${id}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status, adminNote }) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to review membership payment.');
+    return response.json();
+  }
+};
