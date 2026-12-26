@@ -406,6 +406,7 @@ namespace Sahayak.Backend.Migrations
                     b.Property<string>("Description").IsRequired().HasMaxLength(3000).HasColumnType("character varying(3000)");
                     b.Property<string>("ImagesJson").IsRequired().HasColumnType("text");
                     b.Property<string>("VideosJson").IsRequired().HasColumnType("text");
+                    b.Property<string>("AiVisualizationImagesJson").IsRequired().HasColumnType("text");
                     b.Property<string>("GooglePlaceId").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
                     b.Property<decimal?>("GoogleRating").HasColumnType("numeric");
                     b.Property<int?>("GoogleReviewCount").HasColumnType("integer");
