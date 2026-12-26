@@ -6125,3 +6125,34 @@ footer {
   .property-page .land-buyer-cta-copy h2 { font-size: 20px; }
   .property-page .land-buyer-cta-copy p { margin-inline: auto; }
 }
+
+
+/* Property listing: keep the property title on one line and place attribution below it. */
+.property-listing-card .property-card-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+}
+
+.property-listing-card .property-card-heading > b {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: clamp(11px, 2.8vw, 14px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.property-listing-card .property-card-heading .property-listed-by-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  max-width: 100%;
+  white-space: nowrap;
+}
