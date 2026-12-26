@@ -5898,3 +5898,65 @@ footer {
     transform: none;
   }
 }
+
+
+/* Keep the key header sub-options visible on mobile after entering any page.
+   The previous mobile rule hid Location entirely and left only the language control. */
+@media(max-width:720px) {
+  .nav { flex-wrap:wrap !important; row-gap:8px !important; }
+  .nav > .controls {
+    display:flex !important;
+    flex:1 0 100% !important;
+    width:100% !important;
+    min-width:0 !important;
+    flex-wrap:wrap !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:8px !important;
+    margin:0 !important;
+  }
+  .nav > .controls > .nav-menu-language-group {
+    display:flex !important;
+    align-items:center !important;
+    gap:7px !important;
+    order:0 !important;
+  }
+  .nav > .controls > .location-picker {
+    display:flex !important;
+    flex:1 1 120px !important;
+    min-width:110px !important;
+    max-width:220px !important;
+    order:1 !important;
+  }
+  .nav > .controls > .location-picker .location-trigger {
+    width:100% !important;
+    min-width:0 !important;
+  }
+  .nav > .controls > .nav-contact-button {
+    display:inline-flex !important;
+    flex:0 0 auto !important;
+    order:2 !important;
+    min-height:40px !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:6px !important;
+    padding:7px 10px !important;
+    white-space:nowrap !important;
+  }
+  .nav > .controls > .nav-links { display:none !important; }
+  .nav > .controls > .nav-links.open {
+    display:flex !important;
+    position:fixed !important;
+    top:var(--sahayak-header-bottom,110px) !important;
+    left:max(10px,env(safe-area-inset-left)) !important;
+    right:max(10px,env(safe-area-inset-right)) !important;
+    width:auto !important;
+    z-index:1200 !important;
+  }
+}
+@media(max-width:380px) {
+  .nav > .controls { gap:6px !important; }
+  .nav > .controls > .location-picker { flex-basis:105px !important; min-width:100px !important; }
+  .nav > .controls > .nav-contact-button { padding-inline:8px !important;font-size:11px !important; }
+  .nav > .controls > .language-picker select { max-width:92px !important;padding-inline:6px !important; }
+}
