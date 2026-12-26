@@ -1566,3 +1566,16 @@ export const matrimonyAPI = {
     return response.json();
   }
 };
+
+export const matrimonyPrivacyAPI = {
+  setVisibility: async (visible: boolean) => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/profiles/mine/visibility`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ visible }) });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to update profile visibility.');
+    return response.json() as Promise<{ status: string }>;
+  },
+  deleteProfile: async () => {
+    const response = await fetch(`${API_BASE_URL}/matrimony/profiles/mine`, { method: 'DELETE', headers: await authHeaders() });
+    if (!response.ok) throw new Error(await response.text() || 'Unable to delete profile.');
+    return response.json() as Promise<{ message: string }>;
+  }
+};
