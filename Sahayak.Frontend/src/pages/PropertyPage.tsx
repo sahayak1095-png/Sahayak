@@ -31,7 +31,7 @@ function listingImages(value: string): string[] {
   try { const parsed = JSON.parse(value || '[]'); return Array.isArray(parsed) ? parsed.filter((url): url is string => typeof url === 'string' && (url.startsWith('https://') || url.startsWith('http://'))) : [] } catch { return [] }
 }
 
-function descriptionPoints(value?: string): string[] {
+function descriptionPoints(value?: string | null): string[] {
   return (value || '')
     .split(/\r?\n|[•·▪]\s*/)
     .map(point => point.trim())
