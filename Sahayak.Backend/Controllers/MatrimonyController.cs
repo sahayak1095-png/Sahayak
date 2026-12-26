@@ -40,10 +40,10 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
     private bool ValidR2Url(string? value, string folder)
     {
         var baseUrl = configuration["R2_PUBLIC_BASE_URL"]?.TrimEnd('/');
-        return !string.IsNullOrWhiteSpace(baseUrl) &&
+        return !string.IsNullOrWhiteSpace(baseUrl) && !string.IsNullOrWhiteSpace(Uid) &&
             Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
             uri.Scheme == Uri.UriSchemeHttps &&
-            value!.StartsWith($"{baseUrl}/{folder}/", StringComparison.OrdinalIgnoreCase);
+            value!.StartsWith($"{baseUrl}/{folder}/{Uid}/", StringComparison.OrdinalIgnoreCase);
     }
 
     [HttpGet("plans")]
