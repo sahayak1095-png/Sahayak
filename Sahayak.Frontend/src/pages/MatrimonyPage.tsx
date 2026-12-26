@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
-import { matrimonyAPI, type MatrimonyInterest, type MatrimonyOwnProfile, type MatrimonyPaymentSettings, type MatrimonyPlan, type MatrimonyPublicProfile, type MatrimonySubscription } from '../services/api'
+import { matrimonyAPI, matrimonyPrivacyAPI, type MatrimonyInterest, type MatrimonyOwnProfile, type MatrimonyPaymentSettings, type MatrimonyPlan, type MatrimonyPublicProfile, type MatrimonySubscription } from '../services/api'
 import { useLanguage } from '../contexts/LanguageContext'
 import './matrimony.css'
 
@@ -197,6 +197,11 @@ export default function MatrimonyPage({ onNavigate }: MatrimonyPageProps) {
           {!visibleProfiles.length && <div className="dashboard-empty">No verified profiles match these filters yet. Try another city or age range.</div>}
         </> : activeTab === 'profile' ? !signedIn ? <div className="dashboard-empty">Sign in with your mobile number to create a matrimonial profile.<button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Sign in</button></div> : <>
           {profile && <div className="matrimony-profile-status"><b>{profile.verificationStatus}</b><span>{profile.verificationStatus === 'Verified' ? 'Your profile is visible to members.' : 'Your profile is private until an admin approves it.'}</span></div>}
+          {profile && <div className="matrimony-privacy-controls">
+            <div><b>Profile visibility</b><p>{profile.status === 'Active' ? 'Your profile can appear in search after approval.' : 'Your profile is hidden from search.'}</p></div>
+            <button type="button" className="new-btn new-btn-secondary" disabled={busy} onClick={async () => { setBusy(true); try { const result = await matrimonyPrivacyAPI.setVisibility(profile.status !== 'Active'); setProfile(current => current ? { ...current, status: result.status } : current); setNotice(result.status === 'Active' ? 'Profile visibility enabled.' : 'Your profile is now hidden.'); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to change visibility.'); } finally { setBusy(false); } }}>{profile.status === 'Active' ? 'Hide profile' : 'Make visible'}</button>
+            <button type="button" className="new-btn new-btn-secondary" disabled={busy} onClick={async () => { if (!window.confirm('Delete your matrimonial profile and all interests? Payment records will be retained for accounting.')) return; setBusy(true); try { await matrimonyPrivacyAPI.deleteProfile(); setProfile(null); setForm(emptyForm); setInterests([]); setNotice('Your matrimonial profile was deleted.'); setActiveTab('profile'); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete profile.'); } finally { setBusy(false); } }}>Delete profile</button>
+          </div>}
           <form className="matrimony-profile-form" onSubmit={saveProfile}>
             <h2>{profile ? 'Edit your matrimonial profile' : 'Create your matrimonial profile'}</h2>
             <div className="matrimony-form-grid">
