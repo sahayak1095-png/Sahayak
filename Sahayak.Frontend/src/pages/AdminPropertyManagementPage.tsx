@@ -136,7 +136,7 @@ export default function AdminPropertyManagementPage() {
       landArea: item.landArea ?? undefined, landAreaUnit: item.landAreaUnit || 'acre-gunta',
       city: item.city, locality: item.locality, address: item.address || '', pinCode: item.pinCode || '',
       contactPhone: item.contactPhone || item.ownerPhone || '', description: item.description || '', status: item.status,
-      imageUrls: propertyPhotoUrls(item.imagesJson), videos: propertyVideos(item.videosJson)
+      imageUrls: propertyPhotoUrls(item.imagesJson), aiVisualizationImageUrls: propertyPhotoUrls(item.aiVisualizationImagesJson || "[]"), videos: propertyVideos(item.videosJson)
     })
     setShowAddProperty(true)
     setError(''); setNotice('')
@@ -215,6 +215,18 @@ export default function AdminPropertyManagementPage() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to import this CSV file.')
     } finally { setImportingCsv(false) }
+  }
+
+  const uploadAiVisualizationPhotos = async (files: FileList | null) => {
+    if (!files?.length) return
+    setUploadingMedia(true); setMediaProgress(0); setError('')
+    try {
+      const uploaded: string[] = []
+      for (const file of Array.from(files)) uploaded.push(await resortsAPI.uploadAdminMedia(file, setMediaProgress))
+      setNewProperty(value => ({ ...value, aiVisualizationImageUrls: [...(value.aiVisualizationImageUrls || []), ...uploaded].slice(0, 4) }))
+      setNotice(`${uploaded.length} AI visualization image(s) uploaded.`)
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to upload AI visualization images.') }
+    finally { setUploadingMedia(false); setMediaProgress(0) }
   }
 
   const uploadPropertyVideos = async (files: FileList | null) => {
@@ -368,6 +380,8 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>Full address</span><input value={newProperty.address || ''} onChange={e => setNewProperty(v => ({ ...v, address: e.target.value }))} /></label>
       </div>
       <label className="property-wizard-field"><span>Description</span><textarea rows={3} maxLength={3000} value={newProperty.description || ''} onChange={e => setNewProperty(v => ({ ...v, description: e.target.value }))} /></label>
+      <label className="property-wizard-field"><span>AI visualization images (shown before unlock; clearly labelled)</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingMedia || (newProperty.aiVisualizationImageUrls || []).length >= 4} onChange={e => { void uploadAiVisualizationPhotos(e.target.files); e.currentTarget.value = "" }} /></label>
+      {(newProperty.aiVisualizationImageUrls || []).map(url => <span key={url}><img src={url} alt="AI visualization" /><button type="button" onClick={() => setNewProperty(v => ({ ...v, aiVisualizationImageUrls: (v.aiVisualizationImageUrls || []).filter(x => x !== url) }))}>Remove AI image</button></span>)}
       <label className="property-wizard-field"><span>Property photos (JPG, PNG, WebP · max 8 MB each)</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingMedia} onChange={e => { void uploadPropertyPhotos(e.target.files); e.currentTarget.value = '' }} /></label>
       {(newProperty.imageUrls || []).length > 0 && <div className="admin-property-review-photos">{(newProperty.imageUrls || []).map(url => <span key={url}><img src={url} alt="Property" /><button type="button" onClick={() => removePropertyPhoto(url)}>Remove</button></span>)}</div>}
       <label className="property-wizard-field"><span>Property videos (MP4 · max 100 MB each · up to 4)</span><input type="file" accept="video/mp4,.mp4" multiple disabled={uploadingMedia || (newProperty.videos || []).length >= 4} onChange={e => { void uploadPropertyVideos(e.target.files); e.currentTarget.value = '' }} /></label>
@@ -398,6 +412,8 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>Full address</span><input value={newProperty.address || ''} onChange={e => setNewProperty(v => ({ ...v, address: e.target.value }))} /></label>
       </div>
       <label className="property-wizard-field"><span>Description</span><textarea rows={3} maxLength={3000} value={newProperty.description || ''} onChange={e => setNewProperty(v => ({ ...v, description: e.target.value }))} /></label>
+      <label className="property-wizard-field"><span>AI visualization images (shown before unlock; clearly labelled)</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingMedia || (newProperty.aiVisualizationImageUrls || []).length >= 4} onChange={e => { void uploadAiVisualizationPhotos(e.target.files); e.currentTarget.value = "" }} /></label>
+      {(newProperty.aiVisualizationImageUrls || []).map(url => <span key={url}><img src={url} alt="AI visualization" /><button type="button" onClick={() => setNewProperty(v => ({ ...v, aiVisualizationImageUrls: (v.aiVisualizationImageUrls || []).filter(x => x !== url) }))}>Remove AI image</button></span>)}
       <label className="property-wizard-field"><span>Property photos (JPG, PNG, WebP · max 8 MB each)</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingMedia} onChange={e => { void uploadPropertyPhotos(e.target.files); e.currentTarget.value = '' }} /></label>
       {(newProperty.imageUrls || []).length > 0 && <div className="admin-property-review-photos">{(newProperty.imageUrls || []).map(url => <span key={url}><img src={url} alt="Property" /><button type="button" onClick={() => removePropertyPhoto(url)}>Remove</button></span>)}</div>}
       <label className="property-wizard-field"><span>Property videos (MP4 · max 100 MB each · up to 4)</span><input type="file" accept="video/mp4,.mp4" multiple disabled={uploadingMedia || (newProperty.videos || []).length >= 4} onChange={e => { void uploadPropertyVideos(e.target.files); e.currentTarget.value = '' }} /></label>
