@@ -44,7 +44,7 @@ function parseCsvRows(text: string): string[][] {
   return rows
 }
 
-type AdminPropertyFormState = CreatePropertyListingDTO & { areaAcres?: number; areaGuntas?: number; areaLength?: number; areaWidth?: number };
+type AdminPropertyFormState = CreatePropertyListingDTO & { areaAcres?: number; areaGuntas?: number; areaLength?: number; areaWidth?: number; latitude?: number; longitude?: number };
 
 export default function AdminPropertyManagementPage() {
   const [items, setItems] = useState<AdminPropertyListing[]>([])
@@ -138,7 +138,7 @@ export default function AdminPropertyManagementPage() {
       title: item.title, propertyType: item.propertyType, listingType: item.listingType, price: Number(item.price),
       landArea: item.landArea ?? undefined, landAreaUnit: item.landAreaUnit || 'acre-gunta', areaAcres: item.landAreaUnit === 'acre-gunta' ? Math.floor(Number(item.landArea || 0) / 40) : 0, areaGuntas: item.landAreaUnit === 'acre-gunta' ? Number(item.landArea || 0) % 40 : 0,
       city: item.city, locality: item.locality, address: item.address || '', pinCode: item.pinCode || '',
-      contactPhone: item.contactPhone || item.ownerPhone || '', description: item.description || '', status: item.status,
+      contactPhone: item.contactPhone || item.ownerPhone || '', description: item.description || '', status: item.status, latitude: item.latitude ?? undefined, longitude: item.longitude ?? undefined,
       imageUrls: propertyPhotoUrls(item.imagesJson), aiVisualizationImageUrls: propertyPhotoUrls(item.aiVisualizationImagesJson || "[]"), videos: propertyVideos(item.videosJson)
     })
     setShowAddProperty(true)
@@ -382,6 +382,8 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>Contact mobile *</span><input required type="tel" maxLength={20} value={newProperty.contactPhone} onChange={e => setNewProperty(v => ({ ...v, contactPhone: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Full address</span><input value={newProperty.address || ''} onChange={e => setNewProperty(v => ({ ...v, address: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>PIN code</span><input inputMode="numeric" maxLength={10} value={newProperty.pinCode || ''} onChange={e => setNewProperty(v => ({ ...v, pinCode: e.target.value }))} /></label>
+        <label className="property-wizard-field"><span>Map latitude (optional)</span><input type="number" step="any" value={newProperty.latitude ?? ''} onChange={e => setNewProperty(v => ({ ...v, latitude: e.target.value ? Number(e.target.value) : undefined }))} /></label>
+        <label className="property-wizard-field"><span>Map longitude (optional)</span><input type="number" step="any" value={newProperty.longitude ?? ''} onChange={e => setNewProperty(v => ({ ...v, longitude: e.target.value ? Number(e.target.value) : undefined }))} /></label>
       </div>
       <label className="property-wizard-field"><span>Description</span><textarea rows={3} maxLength={3000} value={newProperty.description || ''} onChange={e => setNewProperty(v => ({ ...v, description: e.target.value }))} /></label>
       <label className="property-wizard-field"><span>AI visualization images (shown before unlock; clearly labelled)</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingMedia || (newProperty.aiVisualizationImageUrls || []).length >= 4} onChange={e => { void uploadAiVisualizationPhotos(e.target.files); e.currentTarget.value = "" }} /></label>
@@ -415,6 +417,8 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>Contact mobile *</span><input required type="tel" maxLength={20} value={newProperty.contactPhone} onChange={e => setNewProperty(v => ({ ...v, contactPhone: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Full address</span><input value={newProperty.address || ''} onChange={e => setNewProperty(v => ({ ...v, address: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>PIN code</span><input inputMode="numeric" maxLength={10} value={newProperty.pinCode || ''} onChange={e => setNewProperty(v => ({ ...v, pinCode: e.target.value }))} /></label>
+        <label className="property-wizard-field"><span>Map latitude (optional)</span><input type="number" step="any" value={newProperty.latitude ?? ''} onChange={e => setNewProperty(v => ({ ...v, latitude: e.target.value ? Number(e.target.value) : undefined }))} /></label>
+        <label className="property-wizard-field"><span>Map longitude (optional)</span><input type="number" step="any" value={newProperty.longitude ?? ''} onChange={e => setNewProperty(v => ({ ...v, longitude: e.target.value ? Number(e.target.value) : undefined }))} /></label>
       </div>
       <label className="property-wizard-field"><span>Description</span><textarea rows={3} maxLength={3000} value={newProperty.description || ''} onChange={e => setNewProperty(v => ({ ...v, description: e.target.value }))} /></label>
       <label className="property-wizard-field"><span>AI visualization images (shown before unlock; clearly labelled)</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploadingMedia || (newProperty.aiVisualizationImageUrls || []).length >= 4} onChange={e => { void uploadAiVisualizationPhotos(e.target.files); e.currentTarget.value = "" }} /></label>
