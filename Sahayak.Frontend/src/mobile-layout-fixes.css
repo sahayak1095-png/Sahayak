@@ -587,3 +587,269 @@ body {
     margin-block: 8px;
   }
 }
+
+
+/* App-wide mobile audit: make page shells, admin workspaces, cards and dialogs
+   adapt to compact phones without changing desktop layouts or workflows. */
+@media (max-width: 768px) {
+  #root,
+  .app,
+  .app-page-transition,
+  .page,
+  .page.active,
+  .new-inner-page,
+  .new-home,
+  .section,
+  .admin-shell,
+  .admin-workspace,
+  .admin-workspace-content-modal,
+  .dashboard-shell,
+  .customer-dashboard,
+  .property-page,
+  .resort-page,
+  .events-page,
+  .activities-page {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .admin-shell,
+  .admin-workspace,
+  .dashboard-shell,
+  .customer-dashboard {
+    padding-inline: 12px;
+  }
+
+  .nav {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 12px;
+  }
+
+  .nav > .brand,
+  .nav .controls,
+  .nav .controls > * {
+    min-width: 0;
+  }
+
+  .nav .controls {
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .nav .language-picker select {
+    min-width: 0;
+    max-width: 112px;
+    padding: 8px 10px;
+  }
+
+  .nav .nav-cta,
+  .nav .hamburger {
+    margin-left: 0;
+  }
+
+  .nav-links.open {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: calc(100dvh - 72px);
+    padding: 12px;
+    overflow-y: auto;
+  }
+
+  .admin-dashboard-grid,
+  .dashboard-card-grid,
+  .admin-stats,
+  .customer-dashboard-grid,
+  .dashboard-content-grid,
+  .property-grid,
+  .property-listing-grid,
+  .resort-listing-grid,
+  .events-service-grid,
+  .activities-grid,
+  .places-grid,
+  .services-grid,
+  .new-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-workspace-content-modal .admin-management-filters,
+  .admin-workspace-content-modal .admin-account-row,
+  .admin-workspace-content-modal .dashboard-list-item {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .admin-workspace-content-modal .admin-management-filters > *,
+  .admin-workspace-content-modal .admin-account-controls > *,
+  .admin-workspace-content-modal .admin-account-actions > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .admin-workspace-content-modal .admin-data-table-wrap,
+  .admin-data-table-wrap,
+  .table-responsive,
+  .table-wrap,
+  .data-table-wrap,
+  .dashboard-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .admin-workspace-content-modal .admin-data-table {
+    min-width: 680px;
+  }
+
+  .sahayak-modal-backdrop {
+    align-items: flex-start;
+    justify-content: center;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sahayak-modal {
+    width: min(100%, 680px);
+    max-width: 100%;
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sahayak-modal :where(form, .form-grid, .field-row, .form-actions) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .sahayak-modal :where(input, select, textarea) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  .sahayak-modal :where(button) {
+    max-width: 100%;
+  }
+
+  .page-back-row,
+  .section-head,
+  .dashboard-panel-heading,
+  .admin-panel-heading {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .page-back-row > *,
+  .dashboard-panel-heading > *,
+  .admin-panel-heading > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .property-card,
+  .property-listing-card,
+  .resort-listing-card,
+  .events-service-card,
+  .service-card,
+  .module-card,
+  .dashboard-card,
+  .admin-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .property-card :where(img, video),
+  .property-listing-card :where(img, video),
+  .resort-listing-card :where(img, video) {
+    max-width: 100%;
+  }
+
+  .form-actions > *,
+  .card-actions > *,
+  .admin-actions > *,
+  .dashboard-actions > *,
+  .customer-actions > * {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-dashboard-grid,
+  .dashboard-card-grid,
+  .customer-dashboard-grid,
+  .dashboard-content-grid,
+  .property-grid,
+  .property-listing-grid,
+  .resort-listing-grid,
+  .events-service-grid,
+  .activities-grid,
+  .places-grid,
+  .services-grid,
+  .new-category-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .admin-shell,
+  .admin-workspace,
+  .dashboard-shell,
+  .customer-dashboard {
+    padding-inline: 8px;
+  }
+
+  .section-head,
+  .dashboard-panel-heading,
+  .admin-panel-heading {
+    margin-bottom: 16px;
+  }
+
+  .sahayak-modal-backdrop {
+    padding-inline: 8px;
+  }
+
+  .sahayak-modal {
+    border-radius: 14px;
+  }
+
+  .admin-workspace-content-modal .admin-data-table-wrap,
+  .admin-data-table-wrap {
+    margin-inline: 0;
+    padding: 6px;
+  }
+
+  .admin-workspace-content-modal .admin-data-table {
+    min-width: 620px;
+  }
+
+  .nav .brand-name {
+    font-size: clamp(18px, 5vw, 21px);
+  }
+
+  .nav .brand-sub {
+    display: none;
+  }
+}
+
+@media (max-height: 620px) and (max-width: 768px) {
+  .sahayak-modal-backdrop {
+    align-items: flex-start;
+  }
+
+  .sahayak-modal {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+  }
+}
