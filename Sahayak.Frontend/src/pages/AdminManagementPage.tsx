@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { adminAPI, adminConsoleAPI, dashboardAPI, landBuyerRequirementsAPI, eventEnquiriesAPI, marketplaceAPI, requestsAPI, adminNotificationsAPI, type AdminActivityItem, type AdminConsoleUser, type AdminMarketplaceAccount, type AdminPropertyListing, type AdminReportData, type AdminStats, type LandBuyerRequirement, type EventEnquiry } from '../services/api'
-import AdminPropertyManagementPage from './AdminPropertyManagementPage'
-import AdminServiceRequestsPage from './AdminServiceRequestsPage'
-import AdminServiceCataloguePage from './AdminServiceCataloguePage'
-import AdminLiveUpdatesPage from './AdminLiveUpdatesPage'
-import VisitorInsightsPage from './VisitorInsightsPage'
-import AdminResortsPage from './AdminResortsPage'
-import AdminResortEnquiriesPage from './AdminResortEnquiriesPage'
-import AdminNotificationsPanel from './AdminNotificationsPanel'
-import AdminResortPaymentsPage from './AdminResortPaymentsPage'
-import AdminActivitiesPage from './AdminActivitiesPage'
-import AdminFamousPlacesPage from './AdminFamousPlacesPage'
+const AdminPropertyManagementPage = lazy(() => import('./AdminPropertyManagementPage'))
+const AdminServiceRequestsPage = lazy(() => import('./AdminServiceRequestsPage'))
+const AdminServiceCataloguePage = lazy(() => import('./AdminServiceCataloguePage'))
+const AdminLiveUpdatesPage = lazy(() => import('./AdminLiveUpdatesPage'))
+const VisitorInsightsPage = lazy(() => import('./VisitorInsightsPage'))
+const AdminResortsPage = lazy(() => import('./AdminResortsPage'))
+const AdminResortEnquiriesPage = lazy(() => import('./AdminResortEnquiriesPage'))
+const AdminNotificationsPanel = lazy(() => import('./AdminNotificationsPanel'))
+const AdminResortPaymentsPage = lazy(() => import('./AdminResortPaymentsPage'))
+const AdminActivitiesPage = lazy(() => import('./AdminActivitiesPage'))
+const AdminFamousPlacesPage = lazy(() => import('./AdminFamousPlacesPage'))
 
 type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates' | 'visitors' | 'event-enquiries' | 'resorts' | 'resort-enquiries' | 'notifications' | 'resort-payments' | 'activities' | 'famous-places'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
@@ -144,10 +144,30 @@ export default function AdminManagementPage() {
 
   useEffect(() => {
     let active = true
-    const refreshNotifications = async () => { try { const result = await adminNotificationsAPI.get(); if (active) setUnreadNotifications(result.unreadCount) } catch { /* Admin-only notification endpoint may still be loading auth. */ } }
+    let inFlight = false
+    const refreshNotifications = async () => {
+      if (!active || document.visibilityState !== 'visible' || inFlight) return
+      inFlight = true
+      try {
+        const result = await adminNotificationsAPI.get()
+        if (active) setUnreadNotifications(result.unreadCount)
+      } catch {
+        // Keep the last known count if the admin notification endpoint is temporarily unavailable.
+      } finally {
+        inFlight = false
+      }
+    }
     void refreshNotifications()
-    const timer = window.setInterval(() => void refreshNotifications(), 20000)
-    return () => { active = false; window.clearInterval(timer) }
+    const timer = window.setInterval(() => void refreshNotifications(), 60000)
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') void refreshNotifications()
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
   }, [])
 
   const visibleRows = useMemo(() => {
@@ -220,7 +240,7 @@ export default function AdminManagementPage() {
     </tr>
   }
 
-  const workspaceContent = <div className={`admin-workspace-content${section !== 'overview' ? ' admin-workspace-content-modal' : ''}`} ref={workspaceContentRef}>
+  const workspaceContent = <Suspense fallback={<div className="dashboard-panel sy-inline-loading" role="status">Loading admin section…</div>}><div className={`admin-workspace-content${section !== 'overview' ? ' admin-workspace-content-modal' : ''}`} ref={workspaceContentRef}>
       {section !== 'overview' && <div className="admin-section-modal-heading"><div><span>ADMIN WORKSPACE</span><h2>{activeSectionLabel}</h2></div><button type="button" className="admin-section-modal-close" aria-label="Back to admin overview" onClick={returnToOverview}>← <span>Back to overview</span></button></div>}
       {error && <div className="dashboard-alert" role="alert">{error}</div>}
       {section === 'notifications' ? <AdminNotificationsPanel onOpenRecord={(target) => setSection(target as Section)} /> : section === 'resort-payments' ? <AdminResortPaymentsPage /> : section === 'resorts' ? <AdminResortsPage /> : section === 'famous-places' ? <AdminFamousPlacesPage /> : section === 'resort-enquiries' ? <AdminResortEnquiriesPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
@@ -380,7 +400,7 @@ export default function AdminManagementPage() {
       </div>
       <p className="dashboard-note">Account actions are saved to the Saha-yak backend. Only authenticated administrators can access these endpoints.</p>
       </>}
-      </div>
+      </div></Suspense>
 
   return <section className="new-inner-page">
     <div ref={adminShellRef} className={`dashboard-shell admin-management-shell${darkMode ? " admin-theme-dark" : ""}`}>

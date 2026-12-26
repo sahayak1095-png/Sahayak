@@ -1,18 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { LanguageProvider } from './contexts/LanguageContext'
 import Navigation from './components/Navigation'
 import AnnouncementTicker from './components/AnnouncementTicker'
 import HomePage from './pages/HomePage'
-import ServicesPage from './pages/ServicesPage'
-import PropertyPage from './pages/PropertyPage'
-import ResortPage from './pages/ResortPage'
-import ActivitiesPage from './pages/ActivitiesPage'
-import EventsPage from './pages/EventsPage'
-import PlacesPage from './pages/PlacesPage'
-import ServiceRequestPage from './pages/ServiceRequestPage'
-import NewAccountPage from './pages/NewAccountPage'
-import DashboardPage from './pages/DashboardPage'
-import ProfilePage from './pages/ProfilePage'
+const ServicesPage = lazy(() => import('./pages/ServicesPage'))
+const PropertyPage = lazy(() => import('./pages/PropertyPage'))
+const ResortPage = lazy(() => import('./pages/ResortPage'))
+const ActivitiesPage = lazy(() => import('./pages/ActivitiesPage'))
+const EventsPage = lazy(() => import('./pages/EventsPage'))
+const PlacesPage = lazy(() => import('./pages/PlacesPage'))
+const ServiceRequestPage = lazy(() => import('./pages/ServiceRequestPage'))
+const NewAccountPage = lazy(() => import('./pages/NewAccountPage'))
+const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 import Footer from './components/Footer'
 import ToastHost from './components/ToastHost'
 import GlobalFormValidation from './components/GlobalFormValidation'
@@ -131,6 +131,7 @@ function App() {
         <WelcomeSetup selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <AnnouncementTicker page={currentPage} />
+        <Suspense fallback={<SahayakLoading variant="overlay" message="Loading this section…" detail="Preparing your Saha-yak experience" />}>
         <main key={currentPage} className="app-page-transition">
           {currentPage !== 'home' && <div className="page-back-row"><button type="button" className="page-back-button" onClick={goBack} aria-label="Go back to previous page"><span aria-hidden="true">←</span><span>Back</span></button><button type="button" className="page-home-button" onClick={goHome} aria-label="Go directly to home page"><span aria-hidden="true">⌂</span><span>Home</span></button></div>}
           {currentPage === 'home' && <HomePage onNavigate={navigate} selectedLocation={selectedLocation} />}
@@ -145,6 +146,7 @@ function App() {
           {currentPage === 'dashboard' && <DashboardPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'profile' && <ProfilePage onNavigate={navigate} />}
         </main>
+        </Suspense>
         <Footer />
       </div>
     </LanguageProvider>
