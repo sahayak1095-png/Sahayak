@@ -159,6 +159,7 @@ public class MatrimonyProfile
 {
     public int Id { get; set; }
     [Required, MaxLength(128)] public string FirebaseUid { get; set; } = string.Empty;
+    [Required, MaxLength(20)] public string Phone { get; set; } = string.Empty;
     [Required, MaxLength(120)] public string DisplayName { get; set; } = string.Empty;
     [Required, MaxLength(20)] public string Gender { get; set; } = string.Empty;
     public DateTime DateOfBirth { get; set; }
