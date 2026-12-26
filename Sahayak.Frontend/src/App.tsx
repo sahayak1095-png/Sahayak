@@ -13,6 +13,7 @@ import ServiceRequestPage from './pages/ServiceRequestPage'
 import NewAccountPage from './pages/NewAccountPage'
 import DashboardPage from './pages/DashboardPage'
 import ProfilePage from './pages/ProfilePage'
+import MatrimonyPage from './pages/MatrimonyPage'
 import Footer from './components/Footer'
 import ToastHost from './components/ToastHost'
 import GlobalFormValidation from './components/GlobalFormValidation'
@@ -141,6 +142,7 @@ function App() {
           {currentPage === 'activities' && <ActivitiesPage onNavigate={navigate} />}
           {currentPage === 'events' && <EventsPage selectedLocation={selectedLocation} />}
           {currentPage === 'places' && <PlacesPage selectedLocation={selectedLocation} />}
+          {currentPage === 'matrimony' && <MatrimonyPage onNavigate={navigate} />}
           {currentPage === 'onboarding' && (authReady ? <NewAccountPage onNavigate={navigate} /> : <SahayakLoading variant="overlay" message="Preparing secure sign-in…" detail="Getting your Saha-yak account ready" />)}
           {currentPage === 'dashboard' && <DashboardPage onNavigate={navigate} selectedLocation={selectedLocation} />}
           {currentPage === 'profile' && <ProfilePage onNavigate={navigate} />}
