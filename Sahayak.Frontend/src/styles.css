@@ -5960,3 +5960,132 @@ footer {
   .nav > .controls > .nav-contact-button { padding-inline:8px !important;font-size:11px !important; }
   .nav > .controls > .language-picker select { max-width:92px !important;padding-inline:6px !important; }
 }
+
+
+/* Header polish: keep location and language visible after welcome onboarding,
+   remove the ticker below the header, and give the header a stronger divider. */
+.nav {
+  border-bottom: 3px solid #0b2943 !important;
+  box-shadow: 0 8px 22px rgba(12, 37, 61, .16);
+}
+
+@media (max-width: 720px) {
+  .nav {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 10px 12px 11px !important;
+  }
+  .nav > .brand {
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    justify-self: start !important;
+  }
+  .nav > .controls {
+    grid-row: 2 !important;
+    display: grid !important;
+    grid-template-columns: auto minmax(88px, 1fr) auto !important;
+    grid-template-areas: "menu-language location contact" !important;
+    align-items: center !important;
+    justify-content: stretch !important;
+    gap: 7px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  .nav > .controls > .nav-menu-language-group {
+    grid-area: menu-language !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+  }
+  .nav > .controls > .nav-menu-language-group .hamburger {
+    display: inline-flex !important;
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 40px !important;
+    margin: 0 !important;
+  }
+  .nav > .controls > .nav-menu-language-group .language-picker {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  .nav > .controls > .nav-menu-language-group .language-picker select {
+    display: block !important;
+    width: 78px !important;
+    min-width: 78px !important;
+    max-width: 78px !important;
+    height: 40px !important;
+    padding: 0 5px !important;
+    font-size: 11px !important;
+    opacity: 1 !important;
+  }
+  .nav > .controls > .location-picker {
+    grid-area: location !important;
+    display: flex !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  .nav > .controls > .location-picker .location-trigger {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    padding: 5px 7px !important;
+  }
+  .nav > .controls > .location-picker .location-trigger-copy {
+    display: flex !important;
+    min-width: 0 !important;
+  }
+  .nav > .controls > .location-picker .location-trigger-copy small {
+    display: block !important;
+  }
+  .nav > .controls > .location-picker .location-trigger-copy strong {
+    display: block !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  .nav > .controls > .nav-contact-button {
+    grid-area: contact !important;
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    min-height: 40px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    margin: 0 !important;
+    padding: 6px 8px !important;
+    white-space: nowrap !important;
+    font-size: 11px !important;
+  }
+  .nav > .controls > .nav-links {
+    display: none !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav > .controls {
+    grid-template-columns: auto minmax(76px, 1fr) auto !important;
+    gap: 5px !important;
+  }
+  .nav > .controls > .nav-menu-language-group {
+    gap: 4px !important;
+  }
+  .nav > .controls > .nav-menu-language-group .language-picker select {
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+  }
+  .nav > .controls > .nav-contact-button {
+    padding-inline: 6px !important;
+  }
+}
