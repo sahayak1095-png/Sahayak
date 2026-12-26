@@ -483,6 +483,9 @@ export function formatPropertyArea(area?: number | null, unit?: string | null): 
     const guntas = Math.round((totalGuntas - acres * 40) * 1000) / 1000;
     return [acres ? `${acres} acre${acres === 1 ? '' : 's'}` : '', guntas ? `${guntas} gunta${guntas === 1 ? '' : 's'}` : ''].filter(Boolean).join(' ');
   }
+  if (unit === 'cent') return `${area} cent${Number(area) === 1 ? '' : 's'}`;
+  if (unit === 'sqft') return `${Number(area).toLocaleString('en-IN')} sq. ft.`;
+  if (unit === 'acre') return `${area} acre${Number(area) === 1 ? '' : 's'}`;
   return `${area} ${unit || ''}`.trim();
 }
 
