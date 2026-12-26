@@ -83,7 +83,7 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
         </div>
         <div className="sahayak-welcome-intro">
           <span className="sahayak-welcome-eyebrow">YOUR LOCAL MARKETPLACE</span>
-          <h1 id="sahayak-welcome-title">{success ? `You're In, ${name.trim().split(/\\s+/)[0]}! 🎉` : (lang === 'kn' ? 'ಸಹಾಯಕಕ್ಕೆ ಸ್ವಾಗತ!' : 'Welcome to Saha-yak!')}</h1>
+          <h1 id="sahayak-welcome-title">{success ? `You're In, ${name.trim().split(/\s+/)[0]}! 🎉` : (lang === 'kn' ? 'ಸಹಾಯಕಕ್ಕೆ ಸ್ವಾಗತ!' : 'Welcome to Saha-yak!')}</h1>
           <p id="sahayak-welcome-description">{success
             ? 'Welcome to Saha-yak. Your local discoveries, services and property connections start here.'
             : (lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳೀಯ ಸೇವೆಗಳು, ಆಸ್ತಿಗಳು ಮತ್ತು ಅನುಭವಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Discover services, properties and experiences near you.')}</p>
