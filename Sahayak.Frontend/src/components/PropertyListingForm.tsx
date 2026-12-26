@@ -246,11 +246,11 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
         <h3>{kn ? 'ಆಸ್ತಿ ಎಲ್ಲಿದೆ?' : 'Where is the property located?'}</h3>
         <div className="property-area-inputs">
           <label className="property-wizard-field"><span>{kn ? 'ನಗರ / ಊರು' : 'City / town'} *</span><input required value={form.city} onChange={e => update('city', e.target.value)} /></label>
-          <label className="property-wizard-field"><span>{kn ? 'ಪ್ರದೇಶ / ಗ್ರಾಮ' : 'Locality / village'} *</span><input required value={form.locality} onChange={e => update('locality', e.target.value)} /></label>
+          <label className="property-wizard-field"><span>{kn ? 'ಗ್ರಾಮ / ಪ್ರದೇಶ' : 'Village / locality'} *</span><input required value={form.locality} onChange={e => update('locality', e.target.value)} /></label>
           <label className="property-wizard-field"><span>{kn ? 'ಪಿನ್ ಕೋಡ್' : 'PIN code'}</span><input inputMode="numeric" maxLength={6} value={form.pinCode || ''} onChange={e => update('pinCode', e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6 digits" /></label>
           <label className="property-wizard-field"><span>{kn ? 'ಪೂರ್ಣ ವಿಳಾಸ (ಐಚ್ಛಿಕ)' : 'Full address (optional)'}</span><input value={form.address || ''} onChange={e => update('address', e.target.value)} /></label>
         </div>
-        <div className="property-location-tip"><span>📍</span><p>{kn ? 'ನಿಖರವಾದ ಪ್ರದೇಶ ಮತ್ತು ಗ್ರಾಮದ ಹೆಸರನ್ನು ನೀಡಿ. ಸಾರ್ವಜನಿಕ ಪಟ್ಟಿಯಲ್ಲಿ ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ.' : 'Use the locality or village name buyers will recognize. Add a full address only if you want to provide more precise directions.'}</p></div>
+        <div className="property-location-tip"><span>📍</span><p>{kn ? 'ನಿಖರವಾದ ಪ್ರದೇಶ ಮತ್ತು ಗ್ರಾಮದ ಹೆಸರನ್ನು ನೀಡಿ. ಸಾರ್ವಜನಿಕ ಪಟ್ಟಿಯಲ್ಲಿ ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ.' : 'Enter the actual village name here (for example, Karki or Aghanashini). Add a smaller locality/area in the same field if applicable; keep the town/city separate.'}</p></div>
       </div>}
 
       {step === 3 && <div className="property-wizard-step">
@@ -260,7 +260,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
           <div className="property-review-price"><span>{form.listingType === 'Sale' ? (kn ? 'ಮಾರಾಟ ಬೆಲೆ' : 'ASKING PRICE') : (kn ? 'ಬಾಡಿಗೆ ಬೆಲೆ' : 'EXPECTED RENT')}</span><strong>₹{Number(form.price || 0).toLocaleString('en-IN')}</strong></div>
           <div><span>{kn ? 'ಆಸ್ತಿ' : 'PROPERTY'}</span><strong>{form.title}</strong><small>{form.propertyType} · {form.listingType === 'Sale' ? 'For sale' : 'For rent'}</small></div>
           <div><span>{kn ? 'ವಿಸ್ತೀರ್ಣ' : 'AREA'}</span><strong>{form.landArea ? formatPropertyArea(form.landArea, form.landAreaUnit || 'gunta') : (kn ? 'ನಮೂದಿಸಿಲ್ಲ' : 'Not specified')}</strong></div>
-          <div><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><strong>{form.locality}, {form.city}</strong><small>{form.pinCode || ''}{form.address ? ' · ' + form.address : ''}</small></div>
+          <div><span>{kn ? 'ಸ್ಥಳ' : 'LOCATION'}</span><strong>{form.locality} · {form.city}</strong><small>{form.pinCode || ''}{form.address ? ' · ' + form.address : ''}</small></div>
           <div><span>{kn ? 'ಸಂಪರ್ಕ ಸಂಖ್ಯೆ' : 'CONTACT NUMBER'}</span><strong>+91 {form.contactPhone}</strong></div>
           {form.description && <div><span>{kn ? 'ವಿವರಣೆ' : 'DESCRIPTION'}</span><small>{form.description}</small></div>}
           {videoThumbnailPreviews.length > 0 && <div className="property-photo-review"><span>{kn ? 'ವೀಡಿಯೊಗಳು' : 'VIDEOS'} · {videoThumbnailPreviews.length}</span><div>{videoThumbnailPreviews.map((src, index) => <img key={src} src={src} alt={`Property video thumbnail ${index + 1}`} />)}</div></div>}
