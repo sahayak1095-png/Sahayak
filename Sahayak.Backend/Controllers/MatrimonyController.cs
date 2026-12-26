@@ -160,10 +160,10 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
             return BadRequest("Enter a valid partner age range.");
         if (!string.IsNullOrWhiteSpace(dto.PhotoUrl) && !ValidR2Url(dto.PhotoUrl, "matrimony-profiles"))
             return BadRequest("Upload the profile photo using the Saha-yak photo uploader.");
-        if (dto.Languages.Count > 12 || dto.Languages.Any(x => x.Length > 40)) return BadRequest("Please limit languages to 12 entries.");
+        dto.Languages ??= new List<string>();
+        if (dto.Languages.Count > 12 || dto.Languages.Any(x => x == null || x.Length > 40)) return BadRequest("Please limit languages to 12 entries.");
 
         var profile = await db.MatrimonyProfiles.SingleOrDefaultAsync(x => x.FirebaseUid == Uid);
-        var isNew = profile == null;
         if (profile == null) { profile = new MatrimonyProfile { FirebaseUid = Uid }; db.MatrimonyProfiles.Add(profile); }
         profile.DisplayName = dto.DisplayName.Trim();
         profile.Phone = User.FindFirst("phone_number")?.Value ?? User.FindFirst(ClaimTypes.MobilePhone)?.Value ?? profile.Phone;
@@ -171,13 +171,13 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
         profile.Gender = dto.Gender;
         profile.DateOfBirth = DateTime.SpecifyKind(dto.DateOfBirth.Date, DateTimeKind.Utc);
         profile.HeightCm = dto.HeightCm;
-        profile.Education = dto.Education.Trim();
-        profile.Profession = dto.Profession.Trim();
-        profile.City = dto.City.Trim();
-        profile.State = dto.State.Trim();
-        profile.NativePlace = dto.NativePlace.Trim();
+        profile.Education = dto.Education?.Trim() ?? "";
+        profile.Profession = dto.Profession?.Trim() ?? "";
+        profile.City = dto.City?.Trim() ?? "";
+        profile.State = dto.State?.Trim() ?? "";
+        profile.NativePlace = dto.NativePlace?.Trim() ?? "";
         profile.LanguagesJson = System.Text.Json.JsonSerializer.Serialize(dto.Languages.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x.Trim()).Distinct());
-        profile.About = dto.About.Trim();
+        profile.About = dto.About?.Trim() ?? "";
         profile.PhotoUrl = dto.PhotoUrl?.Trim() ?? "";
         profile.PreferredAgeMin = dto.PreferredAgeMin;
         profile.PreferredAgeMax = dto.PreferredAgeMax;
