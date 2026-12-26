@@ -315,7 +315,7 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
     public async Task<IActionResult> ModerateProfile(int id, MatrimonyProfileModerationDto dto)
     {
         if (!IsAdmin) return Forbid();
-        if (dto.VerificationStatus is not ("Verified" or "Rejected" or "Pending") || dto.Status is not ("Active" or "Suspended"))
+        if (dto.VerificationStatus is not ("Verified" or "Rejected" or "Pending") || dto.Status is not ("Active" or "Suspended" or "Hidden"))
             return BadRequest("Unsupported profile moderation status.");
         var profile = await db.MatrimonyProfiles.SingleOrDefaultAsync(x => x.Id == id);
         if (profile == null) return NotFound();
