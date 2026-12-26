@@ -65,8 +65,9 @@ export default function MatrimonyPage({ onNavigate }: MatrimonyPageProps) {
   }
   const refreshAccount = async () => {
     if (!signedIn) return
+    let own: MatrimonyOwnProfile | null = null
     try {
-      const own = await matrimonyAPI.getMine()
+      own = await matrimonyAPI.getMine()
       setProfile(own)
       setForm(toForm(own))
     } catch (cause) {
@@ -76,6 +77,10 @@ export default function MatrimonyPage({ onNavigate }: MatrimonyPageProps) {
     const [interestRows, membershipRows] = await Promise.all([matrimonyAPI.getInterests(), matrimonyAPI.getSubscriptions()])
     setInterests(interestRows)
     setSubscriptions(membershipRows)
+    if (own?.verificationStatus === 'Verified' && own.status === 'Active') {
+      const recommendations = await matrimonyAPI.getRecommendations()
+      setProfiles(recommendations)
+    }
   }
   useEffect(() => {
     let active = true
@@ -246,7 +251,7 @@ export default function MatrimonyPage({ onNavigate }: MatrimonyPageProps) {
               {plan.name === 'Premium' && <span className="matrimony-plan-badge">Recommended</span>}
               <h3>{plan.name}</h3><strong>₹{plan.amount.toLocaleString('en-IN')}</strong><small>{plan.durationMonths ? plan.durationMonths + ' months' : 'Forever'}</small>
               <p>{plan.interestLimit ? plan.interestLimit + ' interests' : 'Unlimited interests'}</p>
-              {plan.name === 'Free' ? <small>3 interests, profile and basic discovery</small> : <button className="new-btn new-btn-primary" disabled={!signedIn || busy || Boolean(pendingMembership) || Boolean(currentMembership && currentMembership.plan === plan.name)} onClick={() => setPaymentPlan(plan.name)}>Choose {plan.name}</button>}
+              {plan.name === 'Free' ? <small>3 interests, profile and basic discovery</small> : <button className="new-btn new-btn-primary" disabled={!signedIn || !profile || busy || Boolean(pendingMembership) || Boolean(currentMembership)} onClick={() => setPaymentPlan(plan.name)}>Choose {plan.name}</button>}
             </article>)}
           </div>
           {paymentPlan !== 'Free' && payment.upiId && !pendingMembership && <form className="matrimony-payment-form" onSubmit={submitPayment}>
