@@ -143,7 +143,7 @@ export default function MatrimonyPage({ onNavigate }: MatrimonyPageProps) {
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update interest.') }
     finally { setBusy(false) }
   }
-  const submitPayment = async (event: React.FormEvent) => {
+  const submitPayment = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setError(''); setNotice('')
     try {
       await matrimonyAPI.submitSubscription({ plan: paymentPlan, upiTransactionReference: upiReference, paymentScreenshotUrl })
