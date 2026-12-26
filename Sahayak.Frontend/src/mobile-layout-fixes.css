@@ -952,3 +952,39 @@ body {
   .property-listings-grid .property-listing-card { gap: 7px; padding: 9px; }
   .property-listings-grid .property-listing-card .property-description-badge { padding: 6px 8px; font-size: 10px; }
 }
+
+
+/* Admin service-request toolbar: keep filters and search field within phone width. */
+@media (max-width: 640px) {
+  .admin-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-toolbar .filter-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+
+  .admin-toolbar .filter-tabs > button {
+    flex: 0 0 auto;
+  }
+
+  .admin-toolbar .admin-search {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
