@@ -70,6 +70,7 @@ public partial class AddMatrimonyModule : Migration
                 "UpdatedAt" timestamp with time zone NOT NULL
             );
             CREATE INDEX "IX_MatrimonySubscriptions_FirebaseUid_Status_ExpiresAt" ON "MatrimonySubscriptions" ("FirebaseUid", "Status", "ExpiresAt");
+            CREATE UNIQUE INDEX "IX_MatrimonySubscriptions_UpiTransactionReference" ON "MatrimonySubscriptions" ("UpiTransactionReference");
             """);
     }
 
