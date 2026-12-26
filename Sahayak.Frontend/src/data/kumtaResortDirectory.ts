@@ -6,14 +6,14 @@ export const kumtaResortDirectory: AdminResortInput[] = [
   {
     name: 'Denissons Beach Resort', accommodationType: 'Resort', city: 'Kumta', locality: 'Baad',
     address: 'Baad, Aghanashini Road, Kumta, Karnataka 581351',
-    description: 'Luxury beach resort with rooms and private villas. Published accommodation categories include Club Rooms, Premium Rooms, Premium Superior Rooms, Villas, Pool Villas and a Presidential Villa. Facilities listed by the resort include swimming pool, private beach access, gym, spa, indoor play zone, restaurant, Wi-Fi, yoga and meditation. Contact: +91 63607 55787. Website: https://denissonsbeachresort.com. Room rates and availability vary by date; confirm directly.',
+    description: 'Luxury beach resort with rooms and private villas. Published accommodation categories include Club Rooms, Premium Rooms, Premium Superior Rooms, Villas, Pool Villas and a Presidential Villa. Facilities listed by the resort include swimming pool, private beach access, gym, spa, indoor play zone, restaurant, Wi-Fi, yoga and meditation. Contact: +91 63607 55787. Room rates and availability vary by date; confirm directly.',
     imageUrls: [], videoUrls: [], amenities: ['Swimming pool','Private beach access','Gym','Spa','Indoor play zone','Restaurant','Wi-Fi','Yoga','Meditation'],
     advancePercentage: 0, customerVisibleFields: ['name','description','location','amenities','roomTypes'], publish: true
   },
   {
     name: 'Aura Ecostay Resorts', accommodationType: 'Resort', city: 'Kumta', locality: 'Kadekodi, Dhareshwar',
     address: 'Kadekodi, Dhareshwar, Kumta, Karnataka 581327',
-    description: 'Eco-friendly beachside stay with cottage-style accommodation. Published room categories include Classic, Signature, Suite, Deluxe Suite and Deluxe Classic. Facilities listed include swimming pool, beach access, parking, Wi-Fi, 24-hour reception, room service and power backup. Contact: +91 96326 73893 / +91 92428 58188. Email: auraecostay@gmail.com. Website: https://auraecostay.com. Online room prices are date-dependent; confirm directly.',
+    description: 'Eco-friendly beachside stay with cottage-style accommodation. Published room categories include Classic, Signature, Suite, Deluxe Suite and Deluxe Classic. Facilities listed include swimming pool, beach access, parking, Wi-Fi, 24-hour reception, room service and power backup. Contact: +91 96326 73893 / +91 92428 58188. Email: auraecostay@gmail.com. Online room prices are date-dependent; confirm directly.',
     imageUrls: [], videoUrls: [], amenities: ['Swimming pool','Beach access','Parking','Wi-Fi','24-hour reception','Room service','Power backup'],
     advancePercentage: 0, customerVisibleFields: ['name','description','location','amenities','roomTypes'], publish: true
   },
@@ -34,7 +34,7 @@ export const kumtaResortDirectory: AdminResortInput[] = [
   {
     name: '5 Mile Beach Resort', accommodationType: 'Beach Stay', city: 'Kumta', locality: 'Holangadde',
     address: 'Holangadde Grama, Kumta Taluk, Karnataka 581351',
-    description: 'Beach resort offering Swiss tent-style accommodation. Published facilities include parking, Wi-Fi, breakfast, toiletries, 24-hour reception and room service. Activities mentioned include volleyball, cricket, bonfire on request, dolphin viewing subject to weather and boat trips subject to conditions. Official website: https://5milebeachresort.com. Contact details and current rates should be confirmed with the property.',
+    description: 'Beach resort offering Swiss tent-style accommodation. Published facilities include parking, Wi-Fi, breakfast, toiletries, 24-hour reception and room service. Activities mentioned include volleyball, cricket, bonfire on request, dolphin viewing subject to weather and boat trips subject to conditions. Contact details and current rates should be confirmed with the property.',
     imageUrls: [], videoUrls: [], amenities: ['Beach access','Swiss tents','Parking','Wi-Fi','Breakfast','24-hour reception','Room service','Volleyball','Cricket','Bonfire on request'],
     advancePercentage: 0, customerVisibleFields: ['name','description','location','amenities','roomTypes'], publish: true
   },
@@ -48,7 +48,7 @@ export const kumtaResortDirectory: AdminResortInput[] = [
   {
     name: 'Sandy Shores Beachstay', accommodationType: 'Beach Stay', city: 'Kumta', locality: 'Birkodi, Kagal, Nirvana Beach',
     address: 'Nirvana Beach, Birkodi, Kagal Post, Kumta, Karnataka 581351',
-    description: 'Beachstay offering Beach View Rooms, Hill View Rooms and Tent Rooms. Published details describe non-AC rooms with attached bathrooms and tent accommodation with common bathrooms. Facilities include a beach-facing restaurant, hammocks, parking and cab facility. Activities mentioned include beach walks, trekking, boat rides and kayaking. Restaurant timings published on the website: 8 AM–11 PM. Contact: +91 63645 43579 / +91 96866 44222. Email: sandyshoresbeachstay@gmail.com. Website: https://sandyshoresbeachstay.com. Rates vary; confirm directly.',
+    description: 'Beachstay offering Beach View Rooms, Hill View Rooms and Tent Rooms. Published details describe non-AC rooms with attached bathrooms and tent accommodation with common bathrooms. Facilities include a beach-facing restaurant, hammocks, parking and cab facility. Activities mentioned include beach walks, trekking, boat rides and kayaking. Restaurant timings published on the website: 8 AM–11 PM. Contact: +91 63645 43579 / +91 96866 44222. Email: sandyshoresbeachstay@gmail.com. Rates vary; confirm directly.',
     imageUrls: [], videoUrls: [], amenities: ['Beach-facing restaurant','Hammocks','Parking','Cab facility','Beach walks','Trekking','Boat rides','Kayaking'],
     advancePercentage: 0, customerVisibleFields: ['name','description','location','amenities','roomTypes'], publish: true
   },
@@ -69,7 +69,7 @@ export const kumtaResortDirectory: AdminResortInput[] = [
   {
     name: 'Kurma – A Private Beach', accommodationType: 'Villa', city: 'Kumta', locality: 'Kumta coastal area',
     address: 'Kumta coastal area, Uttara Kannada, Karnataka',
-    description: 'Private beach luxury stay. Its website describes a three-room property, private beach, sea-view deck, Wi-Fi, in-room safe, rain shower, parking and outdoor dining. Seafood and local cuisine are mentioned. The website has displayed weekday and weekend tariffs, but these must be reconfirmed before booking. Website: https://kurma.in. Confirm contact, exact address, inclusions and current tariff directly.',
+    description: 'Private beach luxury stay. Its website describes a three-room property, private beach, sea-view deck, Wi-Fi, in-room safe, rain shower, parking and outdoor dining. Seafood and local cuisine are mentioned. The website has displayed weekday and weekend tariffs, but these must be reconfirmed before booking. Confirm contact, exact address, inclusions and current tariff directly.',
     imageUrls: [], videoUrls: [], amenities: ['Private beach','Sea-view deck','Wi-Fi','In-room safe','Rain shower','Parking','Outdoor dining','Seafood'],
     advancePercentage: 0, customerVisibleFields: ['name','description','location','amenities','roomTypes'], publish: true
   },
