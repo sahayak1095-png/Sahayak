@@ -19,6 +19,7 @@ const MENU_OPTIONS = [
   { page: 'home', labelKey: 'nav.home' },
   { page: 'services', labelKey: 'nav.services' },
   { page: 'property', labelKey: 'nav.property' },
+  { page: 'matrimony', labelKey: 'nav.matrimony' },
   { page: 'activities', labelKey: 'nav.activities' }
 ]
 
@@ -861,7 +862,7 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
               aria-current={currentPage === option.page ? 'page' : undefined}
               onClick={() => handleNavigate(option.page)}
             >
-              {option.page === 'activities' ? (lang === 'kn' ? 'ಚಟುವಟಿಕೆಗಳು' : 'Activities') : t(option.labelKey)}
+              {option.page === 'activities' ? (lang === 'kn' ? 'ಚಟುವಟಿಕೆಗಳು' : 'Activities') : option.page === 'matrimony' ? (lang === 'kn' ? 'ಮ್ಯಾಟ್ರಿಮೋನಿ' : 'Matrimony') : t(option.labelKey)}
             </button>
           ))}
                   <div className="account-menu-wrap nav-profile-wrap" ref={accountMenuRef}>
@@ -990,11 +991,12 @@ export default function Navigation({ currentPage, onPageChange, selectedLocation
             <button type="button" role="menuitem" onClick={() => { setExploreMenuOpen(false); handleNavigate('activities') }}><span>🌊</span><span>{lang === 'kn' ? 'ಜಲ ಚಟುವಟಿಕೆಗಳು' : 'Water Activities'}</span><b>→</b></button>
             <button type="button" role="menuitem" onClick={() => { setExploreMenuOpen(false); handleNavigate('resorts') }}><span>🏡</span><span>{lang === 'kn' ? 'ರೆಸಾರ್ಟ್‌ಗಳು ಮತ್ತು ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</span><b>→</b></button>
             <button type="button" role="menuitem" onClick={() => { setExploreMenuOpen(false); handleNavigate('events') }}><span>🎉</span><span>{lang === 'kn' ? 'ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಅನುಭವಗಳು' : 'Events & Experiences'}</span><b>→</b></button>
+            <button type="button" role="menuitem" onClick={() => { setExploreMenuOpen(false); handleNavigate('matrimony') }}><span>♡</span><span>{lang === 'kn' ? 'ಮ್ಯಾಟ್ರಿಮೋನಿ' : 'Matrimony'}</span><b>→</b></button>
           </div>
         </div>}
         <nav className="sy-mobile-tabbar" aria-label={lang === 'kn' ? 'ಕೆಳಗಿನ ನ್ಯಾವಿಗೇಶನ್' : 'Quick navigation'}>
           <button type="button" className={currentPage === 'home' ? 'active' : ''} aria-current={currentPage === 'home' ? 'page' : undefined} onClick={() => { setExploreMenuOpen(false); handleNavigate('home') }}><span aria-hidden="true">⌂</span><small>{lang === 'kn' ? 'ಮುಖಪುಟ' : 'Home'}</small></button>
-          <button type="button" className={['places','services','property','resorts','events','activities'].includes(currentPage) || exploreMenuOpen ? 'active' : ''} aria-expanded={exploreMenuOpen} aria-haspopup="menu" onClick={() => setExploreMenuOpen(open => !open)}><span aria-hidden="true">⌕</span><small>{lang === 'kn' ? 'ಅನ್ವೇಷಿಸಿ' : 'Explore'} <span aria-hidden="true">⌄</span></small></button>
+          <button type="button" className={['places','services','property','resorts','events','activities','matrimony'].includes(currentPage) || exploreMenuOpen ? 'active' : ''} aria-expanded={exploreMenuOpen} aria-haspopup="menu" onClick={() => setExploreMenuOpen(open => !open)}><span aria-hidden="true">⌕</span><small>{lang === 'kn' ? 'ಅನ್ವೇಷಿಸಿ' : 'Explore'} <span aria-hidden="true">⌄</span></small></button>
           <button type="button" className={['dashboard','request'].includes(currentPage) ? 'active' : ''} aria-current={['dashboard','request'].includes(currentPage) ? 'page' : undefined} onClick={() => { setExploreMenuOpen(false); signedInUser ? openMyBookings() : adminAccount ? openWorkspace() : handleNavigate('onboarding') }}><span aria-hidden="true">▤</span><small>{lang === 'kn' ? 'ಬುಕಿಂಗ್' : 'Bookings'}</small></button>
           <button type="button" className={currentPage === 'profile' ? 'active' : ''} aria-current={currentPage === 'profile' ? 'page' : undefined} onClick={() => { setExploreMenuOpen(false); handleNavigate(signedInUser || adminAccount ? 'profile' : 'onboarding') }}><span aria-hidden="true">◉</span><small>{lang === 'kn' ? 'ಪ್ರೊಫೈಲ್' : 'Profile'}</small></button>
         </nav>
