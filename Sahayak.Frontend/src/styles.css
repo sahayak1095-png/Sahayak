@@ -5498,3 +5498,58 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .property-listings-grid .property-listing-card { transition: none; }
 }
+
+
+/* Admin property approvals: remove the oversized vertical gaps on mobile. */
+.admin-property-management-panel {
+  min-height: 0;
+  height: auto;
+  align-self: flex-start;
+}
+.admin-property-management-panel > .dashboard-panel-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 14px;
+  min-height: 0;
+  height: auto;
+  margin: 0 0 18px;
+}
+.admin-property-management-panel > .dashboard-panel-heading > div:first-child {
+  min-width: 0;
+}
+.admin-property-management-panel > .dashboard-panel-heading .admin-account-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+}
+.admin-property-management-panel > .dashboard-panel-heading .admin-account-actions .new-btn {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+}
+.admin-property-management-panel .admin-property-tabs {
+  margin-top: 12px;
+}
+.admin-property-management-panel > .dashboard-card-grid.admin-count-grid {
+  margin-top: 18px;
+}
+@media (min-width: 700px) {
+  .admin-property-management-panel > .dashboard-panel-heading {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .admin-property-management-panel > .dashboard-panel-heading .admin-account-actions {
+    display: flex;
+    flex: 0 0 auto;
+    width: auto;
+  }
+  .admin-property-management-panel > .dashboard-panel-heading .admin-account-actions .new-btn {
+    width: auto;
+  }
+}
