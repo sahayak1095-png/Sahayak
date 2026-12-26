@@ -33,11 +33,19 @@ public class SahayakContext : DbContext
     public DbSet<ActivityListing> ActivityListings { get; set; }
     public DbSet<ActivityBooking> ActivityBookings { get; set; }
     public DbSet<FamousPlace> FamousPlaces { get; set; }
+    public DbSet<MatrimonyProfile> MatrimonyProfiles { get; set; }
+    public DbSet<MatrimonyInterest> MatrimonyInterests { get; set; }
+    public DbSet<MatrimonySubscription> MatrimonySubscriptions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.Entity<FamousPlace>().HasIndex(x => new { x.Status, x.SortOrder });
+        modelBuilder.Entity<MatrimonyProfile>().HasIndex(x => x.FirebaseUid).IsUnique();
+        modelBuilder.Entity<MatrimonyProfile>().HasIndex(x => new { x.VerificationStatus, x.Status, x.City });
+        modelBuilder.Entity<MatrimonyInterest>().HasIndex(x => new { x.SenderFirebaseUid, x.ReceiverProfileId }).IsUnique();
+        modelBuilder.Entity<MatrimonyInterest>().HasIndex(x => new { x.ReceiverProfileId, x.Status });
+        modelBuilder.Entity<MatrimonySubscription>().HasIndex(x => new { x.FirebaseUid, x.Status, x.ExpiresAt });
         modelBuilder.Entity<ServiceCategory>().HasMany(c => c.Items).WithOne(i => i.Category)
             .HasForeignKey(i => i.CategoryId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<AreaCoordinate>().Property(a => a.Latitude).HasPrecision(18, 6);
