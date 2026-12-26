@@ -30,6 +30,9 @@ else
     connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 }
 
+// Keep EF SQL command details out of production info logs; warnings and errors remain visible.
+builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
+
 builder.Services.AddDbContext<SahayakContext>(options =>
     options.UseNpgsql(connectionString));
 
