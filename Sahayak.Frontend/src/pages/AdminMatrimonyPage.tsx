@@ -18,7 +18,7 @@ export default function AdminMatrimonyPage() {
     finally { setLoading(false) }
   }, [])
   useEffect(() => { void load() }, [load])
-  const moderate = async (row: MatrimonyAdminProfile, verificationStatus: string, status = 'Active') => {
+  const moderate = async (row: MatrimonyAdminProfile, verificationStatus: string, status = row.status) => {
     setBusy('profile-' + row.id); setError(''); setNotice('')
     try { await matrimonyAPI.moderateAdminProfile(row.id, verificationStatus, status); setNotice(row.displayName + ' profile updated.'); await load() }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update profile.') }
