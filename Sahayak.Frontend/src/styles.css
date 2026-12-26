@@ -6089,3 +6089,39 @@ footer {
     padding-inline: 6px !important;
   }
 }
+
+
+/* Compact, aligned Property page introduction and land-buyer promotion. */
+.property-page .property-page-intro {
+  max-width: 1080px;
+  margin: 18px auto 20px;
+  padding: 20px 24px;
+  border-radius: 18px;
+  text-align: center;
+}
+.property-page .property-page-intro .new-eyebrow { justify-content: center; font-size: 10px; letter-spacing: .12em; }
+.property-page .property-page-intro h1 { max-width: 760px; margin: 7px auto 8px; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.2; }
+.property-page .property-page-intro p { max-width: 700px; margin: 0 auto 13px; font-size: 13px; line-height: 1.55; }
+.property-page .property-page-intro .property-list-property-button { min-height: 38px; padding: 8px 15px; font-size: 13px; }
+.property-page .land-buyer-cta {
+  max-width: 1080px; margin: 18px auto 26px; padding: 18px 22px;
+  grid-template-columns: 145px minmax(0, 1fr); gap: 20px; border-radius: 18px;
+  box-shadow: 0 10px 26px rgba(15, 61, 57, .12);
+}
+.property-page .land-buyer-cta-art { min-height: 112px; border-radius: 14px; gap: 8px; }
+.property-page .land-buyer-cta-art svg { width: 30px; height: 30px; }
+.property-page .land-buyer-cta-art span { font-size: 9px; letter-spacing: .12em; }
+.property-page .land-buyer-cta-copy .new-eyebrow { font-size: 9px; letter-spacing: .12em; }
+.property-page .land-buyer-cta-copy h2 { margin: 5px 0 6px; font-size: clamp(19px, 2vw, 25px); line-height: 1.2; }
+.property-page .land-buyer-cta-copy p { max-width: 62ch; margin: 0 0 11px; font-size: 12px; line-height: 1.45; }
+.property-page .land-buyer-cta-copy .new-btn-primary { min-height: 36px; padding: 8px 13px; font-size: 12px; }
+@media (max-width: 720px) {
+  .property-page .property-page-intro { margin: 12px 14px 16px; padding: 16px 14px; border-radius: 15px; }
+  .property-page .property-page-intro h1 { font-size: 22px; }
+  .property-page .property-page-intro p { font-size: 12px; }
+  .property-page .land-buyer-cta { margin: 14px 14px 20px; padding: 14px; grid-template-columns: 1fr; gap: 10px; text-align: center; }
+  .property-page .land-buyer-cta-art { min-height: 54px; flex-direction: row; }
+  .property-page .land-buyer-cta-copy .new-eyebrow { justify-content: center; }
+  .property-page .land-buyer-cta-copy h2 { font-size: 20px; }
+  .property-page .land-buyer-cta-copy p { margin-inline: auto; }
+}
