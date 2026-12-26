@@ -97,6 +97,33 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
     }
 
     [Authorize]
+    [HttpPut("profiles/mine/visibility")]
+    public async Task<IActionResult> SetVisibility(MatrimonyVisibilityDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(Uid)) return Unauthorized();
+        var profile = await db.MatrimonyProfiles.SingleOrDefaultAsync(x => x.FirebaseUid == Uid);
+        if (profile == null) return NotFound();
+        profile.Status = dto.Visible ? "Active" : "Hidden";
+        profile.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return Ok(new { profile.Status });
+    }
+
+    [Authorize]
+    [HttpDelete("profiles/mine")]
+    public async Task<IActionResult> DeleteMyProfile()
+    {
+        if (string.IsNullOrWhiteSpace(Uid)) return Unauthorized();
+        var profile = await db.MatrimonyProfiles.SingleOrDefaultAsync(x => x.FirebaseUid == Uid);
+        if (profile == null) return NotFound();
+        var interests = await db.MatrimonyInterests.Where(x => x.SenderFirebaseUid == Uid || x.ReceiverProfileId == profile.Id).ToListAsync();
+        db.MatrimonyInterests.RemoveRange(interests);
+        db.MatrimonyProfiles.Remove(profile);
+        await db.SaveChangesAsync();
+        return Ok(new { message = "Your matrimonial profile and interests have been deleted. Payment records are retained for accounting." });
+    }
+
+    [Authorize]
     [HttpPut("profiles/mine")]
     public async Task<IActionResult> SaveProfile(MatrimonyProfileDto dto)
     {
@@ -134,7 +161,7 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
         profile.PreferredCity = dto.PreferredCity?.Trim() ?? "";
         profile.PreferredEducation = dto.PreferredEducation?.Trim() ?? "";
         profile.ConsentAccepted = true;
-        if (isNew || profile.VerificationStatus == "Rejected") profile.VerificationStatus = "Pending";
+        profile.VerificationStatus = "Pending";
         profile.Status = "Active";
         profile.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
@@ -251,8 +278,6 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
         if (!IsAdmin) return Forbid();
         var rows = await db.MatrimonyProfiles.AsNoTracking().OrderByDescending(x => x.CreatedAt).Take(500).ToListAsync();
         var uids = rows.Select(x => x.FirebaseUid).ToList();
-        var phones = await db.MatrimonyProfiles.AsNoTracking().Where(x => uids.Contains(x.FirebaseUid))
-            .ToDictionaryAsync(x => x.FirebaseUid, x => x.Phone);
         return Ok(rows.Select(x => new { x.Id, x.FirebaseUid, x.DisplayName, Age = Age(x.DateOfBirth), x.Gender, x.City, x.State, x.Education, x.Profession, x.PhotoUrl, x.VerificationStatus, x.Status, Phone = x.Phone, x.CreatedAt }));
     }
 
@@ -353,3 +378,5 @@ public class MatrimonyInterestRaw
     public string PhotoUrl { get; set; } = "";
     public string OtherUid { get; set; } = "";
 }
+
+public class MatrimonyVisibilityDto { public bool Visible { get; set; } }
