@@ -46,6 +46,7 @@ public class SahayakContext : DbContext
         modelBuilder.Entity<MatrimonyInterest>().HasIndex(x => new { x.SenderFirebaseUid, x.ReceiverProfileId }).IsUnique();
         modelBuilder.Entity<MatrimonyInterest>().HasIndex(x => new { x.ReceiverProfileId, x.Status });
         modelBuilder.Entity<MatrimonySubscription>().HasIndex(x => new { x.FirebaseUid, x.Status, x.ExpiresAt });
+        modelBuilder.Entity<MatrimonySubscription>().HasIndex(x => x.UpiTransactionReference).IsUnique();
         modelBuilder.Entity<ServiceCategory>().HasMany(c => c.Items).WithOne(i => i.Category)
             .HasForeignKey(i => i.CategoryId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<AreaCoordinate>().Property(a => a.Latitude).HasPrecision(18, 6);
