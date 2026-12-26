@@ -132,6 +132,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
         <span className="new-eyebrow"><i />SAHA-YAK PROPERTY MARKETPLACE</span>
         <h1 id="property-page-intro-title">Find a place to call your own</h1>
         <p>Explore verified property opportunities across land, plots and homes. Browse available listings or tell us what you are looking for — our team will help you find the right match.</p>
+        <button type="button" className="new-btn new-btn-secondary property-list-property-button" onClick={() => setIntent('sell')}>List Your Property <VisualIcon name="arrow" size={16} /></button>
       </section>
       <LandBuyerRequirement />
       <section className="new-inner-section" id="property-results">
