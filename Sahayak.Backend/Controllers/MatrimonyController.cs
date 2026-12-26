@@ -116,6 +116,8 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
         var isNew = profile == null;
         if (profile == null) { profile = new MatrimonyProfile { FirebaseUid = Uid }; db.MatrimonyProfiles.Add(profile); }
         profile.DisplayName = dto.DisplayName.Trim();
+        profile.Phone = User.FindFirst("phone_number")?.Value ?? User.FindFirst(ClaimTypes.MobilePhone)?.Value ?? profile.Phone;
+        if (string.IsNullOrWhiteSpace(profile.Phone)) return BadRequest("A Firebase-verified mobile number is required for Matrimony.");
         profile.Gender = dto.Gender;
         profile.DateOfBirth = DateTime.SpecifyKind(dto.DateOfBirth.Date, DateTimeKind.Utc);
         profile.HeightCm = dto.HeightCm;
@@ -168,18 +170,20 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
     {
         if (string.IsNullOrWhiteSpace(Uid)) return Unauthorized();
         var myProfile = await db.MatrimonyProfiles.AsNoTracking().SingleOrDefaultAsync(x => x.FirebaseUid == Uid);
-        var sent = await (from i in db.MatrimonyInterests.AsNoTracking()
+        var sentData = await (from i in db.MatrimonyInterests.AsNoTracking()
                           join p in db.MatrimonyProfiles.AsNoTracking() on i.ReceiverProfileId equals p.Id
                           where i.SenderFirebaseUid == Uid
                           orderby i.CreatedAt descending
-                          select new { i.Id, i.Status, Direction = "Sent", ProfileId = p.Id, p.DisplayName, Age = Age(p.DateOfBirth), p.City, p.PhotoUrl, OtherUid = p.FirebaseUid }).ToListAsync();
-        var received = myProfile == null ? new() : await (from i in db.MatrimonyInterests.AsNoTracking()
+                          select new { i.Id, i.Status, ProfileId = p.Id, p.DisplayName, p.DateOfBirth, p.City, p.PhotoUrl, OtherUid = p.FirebaseUid }).ToListAsync();
+        var sent = sentData.Select(x => new MatrimonyInterestRow(x.Id, x.Status, "Sent", x.ProfileId, x.DisplayName, Age(x.DateOfBirth), x.City, x.PhotoUrl, x.OtherUid)).ToList();
+        var receivedData = myProfile == null ? new List<MatrimonyInterestRaw>() : await (from i in db.MatrimonyInterests.AsNoTracking()
                           join p in db.MatrimonyProfiles.AsNoTracking() on i.SenderFirebaseUid equals p.FirebaseUid
                           where i.ReceiverProfileId == myProfile.Id
                           orderby i.CreatedAt descending
-                          select new { i.Id, i.Status, Direction = "Received", ProfileId = p.Id, p.DisplayName, Age = Age(p.DateOfBirth), p.City, p.PhotoUrl, OtherUid = p.FirebaseUid }).ToListAsync();
+                          select new MatrimonyInterestRaw { Id = i.Id, Status = i.Status, ProfileId = p.Id, DisplayName = p.DisplayName, DateOfBirth = p.DateOfBirth, City = p.City, PhotoUrl = p.PhotoUrl, OtherUid = p.FirebaseUid }).ToListAsync();
+        var received = receivedData.Select(x => new MatrimonyInterestRow(x.Id, x.Status, "Received", x.ProfileId, x.DisplayName, Age(x.DateOfBirth), x.City, x.PhotoUrl, x.OtherUid)).ToList();
         var acceptedUids = sent.Concat(received).Where(x => x.Status == "Accepted").Select(x => x.OtherUid).Distinct().ToList();
-        var phones = await db.MarketplaceUsers.AsNoTracking().Where(x => acceptedUids.Contains(x.FirebaseUid))
+        var phones = await db.MatrimonyProfiles.AsNoTracking().Where(x => acceptedUids.Contains(x.FirebaseUid))
             .ToDictionaryAsync(x => x.FirebaseUid, x => x.Phone);
         return Ok(sent.Concat(received).Select(x => new {
             x.Id, x.Status, x.Direction, x.ProfileId, x.DisplayName, x.Age, x.City, x.PhotoUrl,
@@ -247,9 +251,9 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
         if (!IsAdmin) return Forbid();
         var rows = await db.MatrimonyProfiles.AsNoTracking().OrderByDescending(x => x.CreatedAt).Take(500).ToListAsync();
         var uids = rows.Select(x => x.FirebaseUid).ToList();
-        var phones = await db.MarketplaceUsers.AsNoTracking().Where(x => uids.Contains(x.FirebaseUid))
+        var phones = await db.MatrimonyProfiles.AsNoTracking().Where(x => uids.Contains(x.FirebaseUid))
             .ToDictionaryAsync(x => x.FirebaseUid, x => x.Phone);
-        return Ok(rows.Select(x => new { x.Id, x.FirebaseUid, x.DisplayName, Age = Age(x.DateOfBirth), x.Gender, x.City, x.State, x.Education, x.Profession, x.PhotoUrl, x.VerificationStatus, x.Status, Phone = phones.GetValueOrDefault(x.FirebaseUid), x.CreatedAt }));
+        return Ok(rows.Select(x => new { x.Id, x.FirebaseUid, x.DisplayName, Age = Age(x.DateOfBirth), x.Gender, x.City, x.State, x.Education, x.Profession, x.PhotoUrl, x.VerificationStatus, x.Status, Phone = x.Phone, x.CreatedAt }));
     }
 
     [Authorize]
@@ -335,4 +339,17 @@ public class MatrimonySubscriptionReviewDto
 {
     [Required] public string Status { get; set; } = "";
     [MaxLength(500)] public string? AdminNote { get; set; }
+}
+
+public record MatrimonyInterestRow(int Id, string Status, string Direction, int ProfileId, string DisplayName, int Age, string City, string PhotoUrl, string OtherUid);
+public class MatrimonyInterestRaw
+{
+    public int Id { get; set; }
+    public string Status { get; set; } = "";
+    public int ProfileId { get; set; }
+    public string DisplayName { get; set; } = "";
+    public DateTime DateOfBirth { get; set; }
+    public string City { get; set; } = "";
+    public string PhotoUrl { get; set; } = "";
+    public string OtherUid { get; set; } = "";
 }
