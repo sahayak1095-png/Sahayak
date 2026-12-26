@@ -83,13 +83,20 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
         </div>
         <div className="sahayak-welcome-intro">
           <span className="sahayak-welcome-eyebrow">YOUR LOCAL MARKETPLACE</span>
-          <h1 id="sahayak-welcome-title">{success ? 'Welcome to Saha-yak! 🎉' : (lang === 'kn' ? 'ಸಹಾಯಕಕ್ಕೆ ಸ್ವಾಗತ!' : 'Welcome to Saha-yak!')}</h1>
+          <h1 id="sahayak-welcome-title">{success ? `You're In, ${name.trim().split(/\\s+/)[0]}! 🎉` : (lang === 'kn' ? 'ಸಹಾಯಕಕ್ಕೆ ಸ್ವಾಗತ!' : 'Welcome to Saha-yak!')}</h1>
           <p id="sahayak-welcome-description">{success
-            ? 'You’re now part of our community. Discover local services, explore beautiful places, find properties and connect with people around you.'
+            ? 'Welcome to Saha-yak. Your local discoveries, services and property connections start here.'
             : (lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳೀಯ ಸೇವೆಗಳು, ಆಸ್ತಿಗಳು ಮತ್ತು ಅನುಭವಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Discover services, properties and experiences near you.')}</p>
         </div>
         {success ? (
-          <div className="sahayak-welcome-success" role="status"><span aria-hidden="true">✓</span><span>You're all set! Let's explore Saha-yak.</span></div>
+          <div className="sahayak-welcome-success-wrap">
+            <div className="sahayak-welcome-confetti" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></div>
+            <div className="sahayak-welcome-success" role="status">
+              <span className="sahayak-welcome-success-check" aria-hidden="true">✓</span>
+              <span className="sahayak-welcome-success-copy"><strong>You're all set!</strong><small>Let's explore Saha-yak together.</small></span>
+            </div>
+            <div className="sahayak-welcome-location-chip"><span aria-hidden="true">⌖</span><span>Exploring from <strong>{location.trim()}</strong></span></div>
+          </div>
         ) : (
           <form onSubmit={submit} noValidate>
             <label className="sahayak-welcome-field" htmlFor="sahayak-welcome-name">
