@@ -3,6 +3,7 @@ import { adminAPI, marketplaceAPI, formatPropertyArea, type PropertyListing, typ
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
 import PropertyListingForm from '../components/PropertyListingForm'
+import LandBuyerRequirement from '../components/LandBuyerRequirement'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import MediaImage from '../components/MediaImage'
@@ -127,6 +128,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   return (
     <div className="new-inner-page property-page">
       {intent === 'sell' && <div id="property-listing" className="property-listing-target"><PropertyListingForm onNavigate={onNavigate} defaultCity={selectedLocation} /></div>}
+      <LandBuyerRequirement />
       <section className="new-inner-section" id="property-results">
         <div className="new-results-heading"><div><span className="new-eyebrow"><i />{kn ? 'ಆಸ್ತಿ ವಿಭಾಗಗಳು' : 'EXPLORE PROPERTY'}</span><h2>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯಕ್ಕೆ ತಕ್ಕ ಆಸ್ತಿ' : 'Explore by property type.'}</h2></div></div>
         <div className="property-type-grid property-category-grid">
