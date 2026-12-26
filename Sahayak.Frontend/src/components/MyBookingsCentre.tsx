@@ -4,6 +4,7 @@ import { activitiesAPI, dashboardAPI, requestsAPI, resortBookingsAPI, resortsAPI
 
 type BookingKind = 'Service' | 'Resort' | 'Activity' | 'Property visit' | 'Property unlock'
 type BookingFilter = 'All' | 'Upcoming' | 'Pending' | 'Completed' | 'Cancelled'
+type BookingCategory = 'All' | 'Services' | 'Properties' | 'Stays' | 'Activities'
 interface BookingRecord {
   key: string
   reference: string
@@ -89,6 +90,7 @@ function toRecords(services: ServiceRequest[], resorts: ResortBooking[], activit
 export default function MyBookingsCentre() {
   const [rows, setRows] = useState<BookingRecord[]>([])
   const [filter, setFilter] = useState<BookingFilter>('All')
+  const [category, setCategory] = useState<BookingCategory>('All')
   const [selected, setSelected] = useState<BookingRecord | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -113,7 +115,7 @@ export default function MyBookingsCentre() {
     const visits = results[3].status === 'fulfilled' ? results[3].value as DashboardPropertyActivity[] : []
     const unlocks = results[4].status === 'fulfilled' ? results[4].value as DashboardPropertyUnlock[] : []
     const directory = results[5].status === 'fulfilled' ? results[5].value as ResortListing[] : []
-    setRows(toRecords(services, resorts, activities, visits, unlocks, directory).filter(row => row.kind !== 'Property visit' && row.kind !== 'Property unlock').sort((a, b) => new Date(b.updatedAt || b.date).getTime() - new Date(a.updatedAt || a.date).getTime()))
+    setRows(toRecords(services, resorts, activities, visits, unlocks, directory).sort((a, b) => new Date(b.updatedAt || b.date).getTime() - new Date(a.updatedAt || a.date).getTime()))
     setErrors(failures)
     setLoading(false); setRefreshing(false)
   }, [])
@@ -132,7 +134,16 @@ export default function MyBookingsCentre() {
     Completed: rows.filter(row => isCompleted(statusLabel(row))).length,
     Cancelled: rows.filter(row => isCancelled(statusLabel(row))).length
   }), [rows])
+  const categoryCounts = useMemo(() => ({
+    All: rows.length,
+    Services: rows.filter(row => row.kind === 'Service').length,
+    Properties: rows.filter(row => row.kind === 'Property visit' || row.kind === 'Property unlock').length,
+    Stays: rows.filter(row => row.kind === 'Resort').length,
+    Activities: rows.filter(row => row.kind === 'Activity').length
+  }), [rows])
   const visible = rows.filter(row => {
+    const matchesCategory = category === 'All' || (category === 'Services' && row.kind === 'Service') || (category === 'Properties' && (row.kind === 'Property visit' || row.kind === 'Property unlock')) || (category === 'Stays' && row.kind === 'Resort') || (category === 'Activities' && row.kind === 'Activity')
+    if (!matchesCategory) return false
     const status = statusLabel(row)
     if (filter === 'All') return true
     if (filter === 'Upcoming') return !isCancelled(status) && !isCompleted(status) && new Date(row.date).getTime() >= new Date(new Date().toDateString()).getTime()
@@ -142,8 +153,11 @@ export default function MyBookingsCentre() {
   })
 
   return <section className="customer-bookings-panel sy-my-bookings-centre" id="my-bookings-centre">
-    <div className="customer-bookings-heading"><div><span className="customer-section-kicker">YOUR SAHA-YAK ACTIVITY</span><h3>{guestName ? `Hello, ${guestName} 👋` : 'My bookings'}</h3><p>Your service, stay and activity bookings together in one place.</p></div><button type="button" className="customer-refresh-button" onClick={() => void load(true)} disabled={refreshing}><span className={refreshing ? 'is-spinning' : ''}>↻</span> {refreshing ? 'Updating…' : 'Refresh'}</button></div>
-    <div className="sy-bookings-summary"><div><b>{rows.length}</b><span>Total bookings</span></div><div><b>{counts.Pending}</b><span>Pending</span></div><div><b>{counts.Completed}</b><span>Completed</span></div></div>
+    <div className="customer-bookings-heading"><div><span className="customer-section-kicker">YOUR SAHA-YAK ACTIVITY</span><h3>{guestName ? `Hello, ${guestName} 👋` : 'My bookings'}</h3><p>Your service requests, property activity, stays and activities together in one place.</p></div><button type="button" className="customer-refresh-button" onClick={() => void load(true)} disabled={refreshing}><span className={refreshing ? 'is-spinning' : ''}>↻</span> {refreshing ? 'Updating…' : 'Refresh'}</button></div>
+    <div className="sy-bookings-summary"><div><b>{rows.length}</b><span>Total activity</span></div><div><b>{counts.Pending}</b><span>Pending</span></div><div><b>{counts.Completed}</b><span>Completed</span></div><div><b>{categoryCounts.Properties}</b><span>Property requests</span></div></div>
+    <div className="sy-bookings-category-filters" role="group" aria-label="Filter by booking type">
+      {(['All', 'Services', 'Properties', 'Stays', 'Activities'] as BookingCategory[]).map(value => <button type="button" key={value} className={category === value ? 'active' : ''} aria-pressed={category === value} onClick={() => setCategory(value)}>{value}<span>{categoryCounts[value]}</span></button>)}
+    </div>
     <div className="sy-bookings-filters" role="group" aria-label="Filter bookings">
       {(['All', 'Upcoming', 'Pending', 'Completed', 'Cancelled'] as BookingFilter[]).map(value => <button type="button" key={value} className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}<span>{counts[value]}</span></button>)}
     </div>
@@ -158,7 +172,7 @@ export default function MyBookingsCentre() {
           <div className="sy-unified-booking-meta"><span><small>Booking ID</small><b>{row.reference}</b></span><span><small>Date</small><b>{dateLabel(row.date)}</b></span><span><small>Location</small><b>{row.location || 'Details pending'}</b></span>{row.amount !== undefined && <span><small>Amount</small><b>{money(row.amount)}</b></span>}</div>
           <div className="sy-unified-booking-actions"><button type="button" className="new-btn new-btn-secondary" onClick={() => setSelected(row)}>View details</button>{row.mapUrl ? <a href={row.mapUrl} target="_blank" rel="noreferrer">Open meetup map ↗</a> : row.mapDestination && <a href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(row.mapDestination)} target="_blank" rel="noreferrer">Get exact directions ↗</a>}<a href="tel:8884721366">Contact support</a></div>
         </article>
-      })}</div> : <div className="customer-filter-empty"><b>{filter === 'All' ? 'No bookings yet' : 'No ' + filter.toLowerCase() + ' bookings'}</b><span>Your bookings will appear here as soon as you make a request.</span></div>}
+      })}</div> : <div className="customer-filter-empty"><b>{filter === 'All' ? 'No bookings yet' : 'No ' + filter.toLowerCase() + ' bookings'}</b><span>Your service, property, stay and activity requests will appear here as soon as you make them.</span></div>}
     <Dialog open={!!selected} title={selected ? selected.kind + ' booking details' : 'Booking details'} onClose={() => setSelected(null)} className="sy-booking-detail-dialog">
       {selected && <div className="sy-booking-detail-content"><span className="sy-unified-booking-type">{selected.kind}</span><h3>{selected.title}</h3><b className={'sy-unified-booking-status ' + (isCancelled(statusLabel(selected)) ? 'cancelled' : isCompleted(statusLabel(selected)) ? 'completed' : 'pending')}>{statusLabel(selected)}</b><p className="sy-booking-detail-reference">{selected.reference}</p><div className="sy-booking-detail-grid">{selected.detail.map(line => { const split = line.indexOf(':'); return <div key={line}><small>{split > -1 ? line.slice(0, split) : 'Details'}</small><b>{split > -1 ? line.slice(split + 1).trim() : line}</b></div> })}</div><div className="sy-unified-booking-actions">{selected.mapUrl ? <a href={selected.mapUrl} target="_blank" rel="noreferrer">Open meetup map ↗</a> : selected.mapDestination && <a href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(selected.mapDestination)} target="_blank" rel="noreferrer">Get exact directions ↗</a>}<a href="tel:8884721366">Call Saha-yak support</a><button type="button" className="new-btn new-btn-secondary" onClick={() => setSelected(null)}>Close</button></div></div>}
     </Dialog>
