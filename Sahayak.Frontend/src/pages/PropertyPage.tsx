@@ -40,7 +40,6 @@ function descriptionPoints(value?: string | null): string[] {
 }
 
 const propertyTypes = ['All properties', 'Residential plots', 'Agricultural land', 'Houses', 'Commercial']
-const locations = ['All locations', 'Bengaluru', 'Kumta', 'Honnavar', 'Bhatkal', 'Ankola']
 const propertyCards: { icon: VisualIconName; title: string; sub: string; filter: string }[] = [
   { icon: 'land', title: 'Agricultural land', sub: 'Farmland, plantations & investment land', filter: 'Agricultural land' },
   { icon: 'building', title: 'Residential plots', sub: 'Sites and NA residential layouts', filter: 'Residential plots' },
