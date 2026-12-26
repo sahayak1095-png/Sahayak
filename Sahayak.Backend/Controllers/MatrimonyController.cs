@@ -69,12 +69,14 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
         [FromQuery] string? education, [FromQuery] string? gender, [FromQuery] int page = 1)
     {
         page = Math.Clamp(page, 1, 100);
+        if ((minAge.HasValue && minAge.Value < 18) || (maxAge.HasValue && maxAge.Value > 100) || (minAge.HasValue && maxAge.HasValue && minAge.Value > maxAge.Value))
+            return BadRequest("Enter a valid adult age range.");
         var query = db.MatrimonyProfiles.AsNoTracking()
             .Where(x => x.VerificationStatus == "Verified" && x.Status == "Active" && x.ConsentAccepted);
         if (!string.IsNullOrWhiteSpace(city)) query = query.Where(x => x.City.ToLower().Contains(city.Trim().ToLower()));
         if (!string.IsNullOrWhiteSpace(education)) query = query.Where(x => x.Education.ToLower().Contains(education.Trim().ToLower()));
         if (!string.IsNullOrWhiteSpace(gender)) query = query.Where(x => x.Gender == gender);
-        var rows = await query.OrderByDescending(x => x.UpdatedAt).Take(page * 24).ToListAsync();
+        var rows = await query.OrderByDescending(x => x.UpdatedAt).Take(500).ToListAsync();
         var filtered = rows.Where(x => (!minAge.HasValue || Age(x.DateOfBirth) >= minAge.Value) &&
             (!maxAge.HasValue || Age(x.DateOfBirth) <= maxAge.Value)).Skip((page - 1) * 24).Take(24);
         return Ok(filtered.Select(PublicProfile));
@@ -126,6 +128,7 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
         if (string.IsNullOrWhiteSpace(Uid)) return Unauthorized();
         var profile = await db.MatrimonyProfiles.SingleOrDefaultAsync(x => x.FirebaseUid == Uid);
         if (profile == null) return NotFound();
+        if (profile.Status == "Suspended" && dto.Visible) return Forbid();
         profile.Status = dto.Visible ? "Active" : "Hidden";
         profile.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
