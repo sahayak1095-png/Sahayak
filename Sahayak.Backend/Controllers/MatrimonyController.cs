@@ -162,7 +162,6 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
         profile.PreferredEducation = dto.PreferredEducation?.Trim() ?? "";
         profile.ConsentAccepted = true;
         profile.VerificationStatus = "Pending";
-        profile.Status = "Active";
         profile.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         return Ok(new { profile.Id, profile.VerificationStatus, profile.Status, message = "Your profile has been submitted for admin review." });
