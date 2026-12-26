@@ -562,6 +562,77 @@ namespace Sahayak.Backend.Migrations
                     b.ToTable("ResortBookings");
                 });
 
+
+            modelBuilder.Entity("Sahayak.Backend.Models.MatrimonyProfile", b =>
+            {
+                b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                b.Property<string>("FirebaseUid").IsRequired().HasMaxLength(128).HasColumnType("character varying(128)");
+                b.Property<string>("Phone").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                b.Property<string>("DisplayName").IsRequired().HasMaxLength(120).HasColumnType("character varying(120)");
+                b.Property<string>("Gender").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                b.Property<DateTime>("DateOfBirth").HasColumnType("timestamp with time zone");
+                b.Property<int?>("HeightCm").HasColumnType("integer");
+                b.Property<string>("Education").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
+                b.Property<string>("Profession").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
+                b.Property<string>("City").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                b.Property<string>("State").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                b.Property<string>("NativePlace").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
+                b.Property<string>("LanguagesJson").IsRequired().HasMaxLength(800).HasColumnType("character varying(800)");
+                b.Property<string>("About").IsRequired().HasMaxLength(1600).HasColumnType("character varying(1600)");
+                b.Property<string>("PhotoUrl").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                b.Property<int>("PreferredAgeMin").HasColumnType("integer");
+                b.Property<int>("PreferredAgeMax").HasColumnType("integer");
+                b.Property<string>("PreferredCity").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                b.Property<string>("PreferredEducation").IsRequired().HasMaxLength(160).HasColumnType("character varying(160)");
+                b.Property<bool>("ConsentAccepted").HasColumnType("boolean");
+                b.Property<string>("VerificationStatus").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                b.Property<string>("Status").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                b.HasKey("Id");
+                b.HasIndex("FirebaseUid").IsUnique();
+                b.HasIndex("VerificationStatus", "Status", "City");
+                b.ToTable("MatrimonyProfiles");
+            });
+
+            modelBuilder.Entity("Sahayak.Backend.Models.MatrimonyInterest", b =>
+            {
+                b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                b.Property<string>("SenderFirebaseUid").IsRequired().HasMaxLength(128).HasColumnType("character varying(128)");
+                b.Property<int>("ReceiverProfileId").HasColumnType("integer");
+                b.Property<string>("Status").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                b.HasKey("Id");
+                b.HasIndex("SenderFirebaseUid", "ReceiverProfileId").IsUnique();
+                b.HasIndex("ReceiverProfileId", "Status");
+                b.ToTable("MatrimonyInterests");
+            });
+
+            modelBuilder.Entity("Sahayak.Backend.Models.MatrimonySubscription", b =>
+            {
+                b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                b.Property<string>("FirebaseUid").IsRequired().HasMaxLength(128).HasColumnType("character varying(128)");
+                b.Property<string>("Plan").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                b.Property<decimal>("Amount").HasPrecision(18, 2).HasColumnType("numeric(18,2)");
+                b.Property<int>("DurationMonths").HasColumnType("integer");
+                b.Property<string>("UpiTransactionReference").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                b.Property<string>("PaymentScreenshotUrl").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                b.Property<string>("Status").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
+                b.Property<string>("AdminNote").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)");
+                b.Property<string>("ReviewedByFirebaseUid").IsRequired().HasMaxLength(128).HasColumnType("character varying(128)");
+                b.Property<DateTime?>("ExpiresAt").HasColumnType("timestamp with time zone");
+                b.Property<DateTime>("CreatedAt").HasColumnType("timestamp with time zone");
+                b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
+                b.HasKey("Id");
+                b.HasIndex("FirebaseUid", "Status", "ExpiresAt");
+                b.HasIndex("UpiTransactionReference").IsUnique();
+                b.ToTable("MatrimonySubscriptions");
+            });
+
 #pragma warning restore 612, 618
         }
     }

@@ -197,6 +197,13 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
             <p>{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ ಅಥವಾ ಪಟ್ಟಿ ಮಾಡಿ.' : 'Discover or list residential plots, agricultural land, homes and commercial properties.'}</p>
             <span className="module-link">{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore property'} <b>→</b></span>
           </button>
+          <button className="module-card module-matrimony" onClick={() => onNavigate('matrimony')}>
+            <div className="module-card-top"><span className="module-icon"><VisualIcon name="heart" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
+            <span className="module-kicker">{kn ? 'ಹೊಸ ವಿಭಾಗ' : 'A NEW WAY TO CONNECT'}</span>
+            <h3>{kn ? 'ಸಹಾಯಕ ಮ್ಯಾಟ್ರಿಮೋನಿ' : 'Saha-yak Matrimony'}</h3>
+            <p>{kn ? 'ನಿಮ್ಮ ಜೀವನ ಸಂಗಾತಿಯನ್ನು ಹುಡುಕುವ ಪ್ರಯಾಣವನ್ನು ವಿಶ್ವಾಸದಿಂದ ಆರಂಭಿಸಿ.' : 'Begin your search for a compatible life partner with privacy and confidence.'}</p>
+            <span className="module-link">{kn ? 'ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ' : 'Explore matrimony'} <b>→</b></span>
+          </button>
 
         </div>
       </section>
