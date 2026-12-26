@@ -825,3 +825,165 @@
     margin-left: 14px;
   }
 }
+
+
+/* Consistent compact spacing for add/edit dialogs throughout the admin workspace.
+   Dialogs are portalled to body, so scope by their admin-specific content classes. */
+.sahayak-modal-backdrop:has(.admin-resort-dialog),
+.sahayak-modal-backdrop:has(.admin-activity-dialog) {
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sahayak-modal-backdrop:has(.admin-resort-dialog) .sahayak-modal,
+.sahayak-modal-backdrop:has(.admin-activity-dialog) .sahayak-modal {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(760px, 100%);
+  max-width: 100%;
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+  min-height: 0;
+  margin: auto;
+  padding: 18px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.sahayak-modal-backdrop:has(.admin-resort-dialog) .admin-resort-form,
+.sahayak-modal-backdrop:has(.admin-activity-dialog) form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+}
+.sahayak-modal-backdrop:has(.admin-resort-dialog) .admin-resort-form h4,
+.sahayak-modal-backdrop:has(.admin-activity-dialog) form > h3 {
+  margin: 0 42px 2px 0;
+  line-height: 1.25;
+}
+.sahayak-modal-backdrop:has(.admin-resort-dialog) .admin-resort-form-grid,
+.sahayak-modal-backdrop:has(.admin-activity-dialog) .resort-enquiry-grid {
+  gap: 10px;
+}
+.admin-property-edit-backdrop {
+  box-sizing: border-box;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.admin-property-edit-dialog {
+  box-sizing: border-box;
+  width: min(900px, 100%);
+  max-width: 100%;
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+  min-height: 0;
+  margin: auto;
+  padding: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.admin-property-edit-dialog .admin-property-edit-form {
+  display: grid;
+  gap: 12px;
+}
+.admin-property-edit-dialog .admin-property-edit-form > h3,
+.admin-property-edit-dialog .admin-property-edit-form > p {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.sy-admin-place-overlay {
+  box-sizing: border-box;
+  align-items: start;
+  justify-items: center;
+  padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sy-admin-place-dialog {
+  box-sizing: border-box;
+  width: min(900px, 100%);
+  max-width: 100%;
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+  min-height: 0;
+  margin: auto;
+  padding: 16px;
+  gap: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.sy-admin-place-dialog-head {
+  top: -16px;
+  padding: 6px 0;
+}
+.sy-admin-place-form-grid {
+  gap: 10px;
+}
+.sy-admin-place-dialog-actions {
+  position: sticky;
+  bottom: -16px;
+  z-index: 2;
+  padding: 10px 0 max(4px, env(safe-area-inset-bottom));
+  background: #fff;
+}
+@media (max-width: 700px) {
+  .sahayak-modal-backdrop:has(.admin-resort-dialog),
+  .sahayak-modal-backdrop:has(.admin-activity-dialog) {
+    align-items: flex-start;
+    padding: max(6px, env(safe-area-inset-top)) 8px max(6px, env(safe-area-inset-bottom));
+  }
+  .sahayak-modal-backdrop:has(.admin-resort-dialog) .sahayak-modal,
+  .sahayak-modal-backdrop:has(.admin-activity-dialog) .sahayak-modal {
+    width: 100%;
+    max-height: calc(100vh - 12px);
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+    margin: 0 auto;
+    padding: 14px 12px;
+    border-radius: 16px;
+  }
+  .sahayak-modal-backdrop:has(.admin-resort-dialog) .admin-resort-form-grid,
+  .sahayak-modal-backdrop:has(.admin-activity-dialog) .resort-enquiry-grid,
+  .sy-admin-place-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .sy-admin-place-form-grid .wide {
+    grid-column: auto;
+  }
+  .admin-property-edit-backdrop,
+  .sy-admin-place-overlay {
+    padding: max(6px, env(safe-area-inset-top)) 8px max(6px, env(safe-area-inset-bottom));
+  }
+  .admin-property-edit-dialog,
+  .sy-admin-place-dialog {
+    width: 100%;
+    max-height: calc(100vh - 12px);
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+    margin: 0 auto;
+    padding: 13px 11px;
+    border-radius: 14px;
+  }
+  .sy-admin-place-dialog-head {
+    top: -13px;
+  }
+  .sy-admin-place-dialog-actions {
+    bottom: -13px;
+  }
+}
