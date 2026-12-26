@@ -57,9 +57,9 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
             new { name = "Elite", amount = 1999, durationMonths = 12, interestLimit = 0 }
         },
         payment = new {
-            payeeName = configuration["MATRIMONY_PAYMENT_PAYEE_NAME"] ?? "",
-            upiId = configuration["MATRIMONY_PAYMENT_UPI_ID"] ?? "",
-            qrImageUrl = configuration["MATRIMONY_PAYMENT_QR_IMAGE_URL"] ?? ""
+            payeeName = configuration["MATRIMONY_PAYMENT_PAYEE_NAME"] ?? configuration["PROPERTY_PAYMENT_PAYEE_NAME"] ?? "",
+            upiId = configuration["MATRIMONY_PAYMENT_UPI_ID"] ?? configuration["PROPERTY_PAYMENT_UPI_ID"] ?? "",
+            qrImageUrl = configuration["MATRIMONY_PAYMENT_QR_IMAGE_URL"] ?? configuration["PROPERTY_PAYMENT_QR_IMAGE_URL"] ?? ""
         }
     });
 
@@ -243,7 +243,7 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
         if (plan == null) return BadRequest("Select a valid paid membership plan.");
         if (await db.MatrimonyProfiles.AnyAsync(x => x.FirebaseUid == Uid) == false)
             return BadRequest("Create your matrimonial profile before purchasing membership.");
-        if (string.IsNullOrWhiteSpace(configuration["MATRIMONY_PAYMENT_UPI_ID"]))
+        if (string.IsNullOrWhiteSpace(configuration["MATRIMONY_PAYMENT_UPI_ID"] ?? configuration["PROPERTY_PAYMENT_UPI_ID"]))
             return StatusCode(503, "Matrimony payment details are not configured yet. Please contact Saha-yak support.");
         if (string.IsNullOrWhiteSpace(dto.UpiTransactionReference) || dto.UpiTransactionReference.Length > 100 ||
             !ValidR2Url(dto.PaymentScreenshotUrl, "matrimony-payment-proofs"))
@@ -276,7 +276,6 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
     {
         if (!IsAdmin) return Forbid();
         var rows = await db.MatrimonyProfiles.AsNoTracking().OrderByDescending(x => x.CreatedAt).Take(500).ToListAsync();
-        var uids = rows.Select(x => x.FirebaseUid).ToList();
         return Ok(rows.Select(x => new { x.Id, x.FirebaseUid, x.DisplayName, Age = Age(x.DateOfBirth), x.Gender, x.City, x.State, x.Education, x.Profession, x.PhotoUrl, x.VerificationStatus, x.Status, Phone = x.Phone, x.CreatedAt }));
     }
 
@@ -304,7 +303,7 @@ public class MatrimonyController(SahayakContext db, IConfiguration configuration
         var rows = await (from s in db.MatrimonySubscriptions.AsNoTracking()
                           join u in db.MarketplaceUsers.AsNoTracking() on s.FirebaseUid equals u.FirebaseUid
                           orderby s.CreatedAt descending
-                          select new { s.Id, s.FirebaseUid, u.DisplayName, u.Phone, s.Plan, s.Amount, s.UpiTransactionReference, s.PaymentScreenshotUrl, s.Status, s.AdminNote, s.ExpiresAt, s.CreatedAt }).Take(500).ToListAsync();
+                          select new { s.Id, s.FirebaseUid, p.DisplayName, p.Phone, s.Plan, s.Amount, s.UpiTransactionReference, s.PaymentScreenshotUrl, s.Status, s.AdminNote, s.ExpiresAt, s.CreatedAt }).Take(500).ToListAsync();
         return Ok(rows);
     }
 
