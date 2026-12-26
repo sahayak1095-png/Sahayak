@@ -239,7 +239,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
                 .ToListAsync();
             paymentStatuses = paymentRows
                 .GroupBy(x => x.PropertyListingId)
-                .ToDictionary(g => g.Key, g => g.First().Status);
+                .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.UpdatedAt).First().Status);
         }
         return Ok(rows.Select(x =>
         {
@@ -250,8 +250,9 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
                 IsUnlocked = unlocked, UnlockStatus = status ?? "Not Started",
                 Description = unlocked ? x.Description : null,
                 Price = unlocked ? x.Price : (decimal?)null,
-                LandArea = unlocked ? x.LandArea : null,
-                LandAreaUnit = unlocked ? x.LandAreaUnit : null,
+                // Area is a public listing fact; only the exact price and sensitive details stay locked.
+                LandArea = x.LandArea,
+                LandAreaUnit = x.LandAreaUnit,
                 Address = unlocked ? x.Address : null,
                 PinCode = unlocked ? x.PinCode : null,
                 ContactPhone = unlocked ? x.ContactPhone : null,
