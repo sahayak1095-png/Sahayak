@@ -568,6 +568,7 @@ namespace Sahayak.Backend.Migrations
                 b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("integer");
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
                 b.Property<string>("FirebaseUid").IsRequired().HasMaxLength(128).HasColumnType("character varying(128)");
+                b.Property<string>("Phone").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
                 b.Property<string>("DisplayName").IsRequired().HasMaxLength(120).HasColumnType("character varying(120)");
                 b.Property<string>("Gender").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
                 b.Property<DateTime>("DateOfBirth").HasColumnType("timestamp with time zone");
