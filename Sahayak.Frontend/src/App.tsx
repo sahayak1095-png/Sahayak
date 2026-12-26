@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { LanguageProvider } from './contexts/LanguageContext'
 import Navigation from './components/Navigation'
-import AnnouncementTicker from './components/AnnouncementTicker'
 import HomePage from './pages/HomePage'
 const ServicesPage = lazy(() => import('./pages/ServicesPage'))
 const PropertyPage = lazy(() => import('./pages/PropertyPage'))
@@ -130,7 +129,6 @@ function App() {
         <InstallPrompt />
         <WelcomeSetup selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
         <Navigation currentPage={currentPage} onPageChange={navigate} selectedLocation={selectedLocation} onLocationChange={setSelectedLocation} />
-        <AnnouncementTicker page={currentPage} />
         <Suspense fallback={<SahayakLoading variant="overlay" message="Loading this section…" detail="Preparing your Saha-yak experience" />}>
         <main key={currentPage} className="app-page-transition">
           {currentPage !== 'home' && <div className="page-back-row"><button type="button" className="page-back-button" onClick={goBack} aria-label="Go back to previous page"><span aria-hidden="true">←</span><span>Back</span></button><button type="button" className="page-home-button" onClick={goHome} aria-label="Go directly to home page"><span aria-hidden="true">⌂</span><span>Home</span></button></div>}
