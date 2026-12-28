@@ -666,3 +666,27 @@
 @media(prefers-reduced-motion:reduce) {
   .sahayak-welcome-dismiss,.sahayak-welcome-skip { transition:none; }
 }
+
+
+/* Welcome location dropdowns match the existing form fields. */
+.sahayak-welcome-field select {
+  width: 100%;
+  min-height: 47px;
+  box-sizing: border-box;
+  padding: 0 13px;
+  border: 1px solid #d7e3ef;
+  border-radius: 12px;
+  outline: none;
+  background: #fff;
+  color: #20364d;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+.sahayak-welcome-field select:focus {
+  border-color: #3486d4;
+  box-shadow: 0 0 0 3px rgba(52,134,212,.13);
+}
+@media (max-width: 640px) {
+  .sahayak-welcome-field select { min-height: 42px; font-size: 13px; }
+}
