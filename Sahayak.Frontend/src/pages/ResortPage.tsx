@@ -173,10 +173,10 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
             const showRoomTypes = visibleFields.includes('roomTypes')
             const showPricing = visibleFields.includes('pricing')
             const showAdvancePolicy = visibleFields.includes('advancePolicy')
-            const contactLine = item.description.match(/(?:Contact|Reservation):\\s*([^.]*)/i)?.[1] || ''
-            const phone = contactLine.match(/\\+?\\d[\\d\\s-]{8,}\\d/)?.[0]?.trim()
-            const phoneDigits = phone?.replace(/\\D/g, '') || ''
-            const website = item.description.match(/https?:\\/\\/[^\\s]+/i)?.[0]?.replace(/[),.;]+$/, '')
+            const contactLine = item.description.match(/(?:Contact|Reservation):\s*([^.]*)/i)?.[1] || ''
+            const phone = contactLine.match(/\+?\d[\d\s-]{8,}\d/)?.[0]?.trim()
+            const phoneDigits = phone?.replace(/\D/g, '') || ''
+            const website = item.description.match(/https?:\/\/[^\s]+/i)?.[0]?.replace(/[),.;]+$/, '')
             const image = showPhotos ? images[0] || null : null
             let amenities: string[] = []
             try { const parsed = JSON.parse(item.amenitiesJson); amenities = Array.isArray(parsed) ? parsed.slice(0, 5) : [] } catch { amenities = [] }
