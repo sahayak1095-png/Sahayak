@@ -41,6 +41,7 @@ import './styles/visual-audit.css'
 import './premium-theme.css'
 import './skeleton-loading.css'
 import './navigation-motion-timeline.css'
+import './app-wide-responsive.css' // Keep responsive overrides last so all pages share the same mobile rules
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
