@@ -91,3 +91,5 @@
 @media (prefers-reduced-motion: reduce) {
   .new-home *, .new-home *::before, .new-home *::after { animation: none !important; transition: none !important; }
 }
+.new-home.home-location-unsupported > .new-section:not(.live-updates-section) { display: none; }
+.new-home.home-location-unsupported .new-hero-actions { display: none; }
