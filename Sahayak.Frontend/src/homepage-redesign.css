@@ -405,3 +405,82 @@
     background-position: center;
   }
 }
+
+
+/* Compact photo-led homepage cards for mobile and desktop. */
+.sy-home-redesign .module-grid { gap: 14px; }
+.sy-home-redesign .module-card {
+  min-height: 224px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+}
+.sy-home-redesign .module-card-top { width: 100%; }
+.sy-home-redesign .module-kicker { margin-top: 15px; }
+.sy-home-redesign .module-card h3 { margin: 6px 0; font-size: clamp(21px, 2.2vw, 26px); }
+.sy-home-redesign .module-card p { min-height: 0; margin: 0; font-size: 13px; line-height: 1.45; }
+.sy-home-redesign .module-card .module-link { margin-top: auto; padding-top: 12px; }
+.sy-home-redesign .module-card.module-services {
+  background-image: linear-gradient(180deg, rgba(7,34,61,.16) 0%, rgba(7,34,61,.84) 100%),
+    url('https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1400&q=85');
+  background-position: center 48%;
+}
+.sy-home-redesign .module-card.module-property {
+  background-image: linear-gradient(180deg, rgba(7,34,61,.12) 0%, rgba(7,34,61,.78) 100%),
+    url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=85');
+  background-position: center 52%;
+}
+.sy-home-redesign .module-card.module-places,
+.sy-home-redesign .module-card.module-activities {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgba(255,255,255,.24);
+  background-position: center;
+  background-size: cover;
+  color: #fff;
+}
+.sy-home-redesign .module-card.module-places {
+  background-image: linear-gradient(180deg, rgba(7,34,61,.12) 0%, rgba(7,34,61,.80) 100%),
+    url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=85');
+}
+.sy-home-redesign .module-card.module-activities {
+  background-image: linear-gradient(180deg, rgba(7,34,61,.10) 0%, rgba(7,34,61,.78) 100%),
+    url('https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1400&q=85');
+}
+.sy-home-redesign .module-card.module-places .module-icon,
+.sy-home-redesign .module-card.module-activities .module-icon {
+  background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.28);
+  backdrop-filter: blur(8px);
+}
+.sy-home-redesign .module-card.module-places .module-arrow,
+.sy-home-redesign .module-card.module-places .module-kicker,
+.sy-home-redesign .module-card.module-places h3,
+.sy-home-redesign .module-card.module-places p,
+.sy-home-redesign .module-card.module-places .module-link,
+.sy-home-redesign .module-card.module-activities .module-arrow,
+.sy-home-redesign .module-card.module-activities .module-kicker,
+.sy-home-redesign .module-card.module-activities h3,
+.sy-home-redesign .module-card.module-activities p,
+.sy-home-redesign .module-card.module-activities .module-link {
+  color: #fff; text-shadow: 0 1px 9px rgba(0,0,0,.3);
+}
+@media (max-width: 760px) {
+  .sy-home-redesign .module-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .sy-home-redesign .module-card {
+    min-height: 190px;
+    padding: 17px;
+    border-radius: 18px;
+  }
+  .sy-home-redesign .module-icon { width: 44px; height: 44px; border-radius: 13px; font-size: 22px; }
+  .sy-home-redesign .module-kicker { margin-top: 10px; font-size: 9px; }
+  .sy-home-redesign .module-card h3 { font-size: 22px; }
+  .sy-home-redesign .module-card p { max-width: 38ch; font-size: 12px; line-height: 1.4; }
+  .sy-home-redesign .module-card .module-link { padding-top: 8px; font-size: 12px; }
+}
+@media (max-width: 390px) {
+  .sy-home-redesign .module-card { min-height: 176px; padding: 15px; }
+}
