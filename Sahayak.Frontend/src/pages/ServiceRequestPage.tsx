@@ -13,7 +13,6 @@ const serviceOptions = [
   { name: 'Carpentry', items: ['Furniture repair', 'Door & lock work', 'Custom woodwork'] },
   { name: 'Painting & Home Maintenance', items: ['Interior painting', 'Exterior painting', 'General maintenance'] },
   { name: 'Vehicle Care', items: ['Car wash', 'Two-wheeler care', 'Basic vehicle maintenance'] },
-  { name: 'Gardening', items: ['Garden maintenance', 'Plant care', 'Lawn care'] },
   { name: 'Education & Personal Assistance', items: ['Home tutoring', 'Personal assistance', 'Everyday errands'] },
   { name: 'Moving & Shifting', items: ['House shifting', 'Packing assistance', 'Loading & unloading'] }
 ]
