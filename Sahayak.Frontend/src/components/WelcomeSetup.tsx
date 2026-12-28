@@ -40,7 +40,7 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
   const closeTimer = useRef<number | null>(null)
 
   useEffect(() => {
-    if (!localStorage.getItem('sahayak-location')) setLocation(selectedLocation)
+    if (!localStorage.getItem('sahayak-location')) { const area = getInitialArea(selectedLocation); setRegion(area.region as 'bengaluru' | 'uttara-kannada'); setTaluk(area.taluk) }
   }, [selectedLocation])
 
   useEffect(() => {
@@ -130,14 +130,22 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
               <span>{lang === 'kn' ? 'ನಿಮ್ಮ ಹೆಸರು' : 'Your name'}</span>
               <input id="sahayak-welcome-name" autoFocus autoComplete="name" minLength={2} maxLength={80} required value={name} onChange={event => { setName(event.target.value); setError('') }} placeholder={lang === 'kn' ? 'ನಿಮ್ಮ ಹೆಸರು ನಮೂದಿಸಿ' : 'Enter your full name'} />
             </label>
-            <label className="sahayak-welcome-field" htmlFor="sahayak-welcome-location">
-              <span>{lang === 'kn' ? 'ನಿಮ್ಮ ಸ್ಥಳ' : 'Your location'}</span>
-              <input id="sahayak-welcome-location" list="sahayak-welcome-locations" autoComplete="address-level2" maxLength={160} required value={location} onChange={event => { setLocation(event.target.value); setError('') }} placeholder={lang === 'kn' ? 'ನಿಮ್ಮ ನಗರ ಅಥವಾ ಗ್ರಾಮ' : 'Village, town, area or city'} />
-              <datalist id="sahayak-welcome-locations">
-                <option value="Bengaluru" /><option value="Honnavar" /><option value="Kumta" /><option value="Bhatkal" />
-                <option value="Gokarna" /><option value="Karwar" /><option value="Mangaluru" /><option value="Udupi" />
-              </datalist>
+            <label className="sahayak-welcome-field" htmlFor="sahayak-welcome-region">
+              <span>{lang === 'kn' ? 'ನಿಮ್ಮ ಜಿಲ್ಲೆ / ಪ್ರದೇಶ' : 'Your city or district'}</span>
+              <select id="sahayak-welcome-region" autoComplete="address-level2" required value={region} onChange={event => { setRegion(event.target.value as 'bengaluru' | 'uttara-kannada'); setTaluk(''); setError('') }}>
+                <option value="bengaluru">{lang === 'kn' ? 'ಬೆಂಗಳೂರು' : 'Bangalore'}</option>
+                <option value="uttara-kannada">{lang === 'kn' ? 'ಉತ್ತರ ಕನ್ನಡ ಜಿಲ್ಲೆ' : 'Uttara Kannada District'}</option>
+              </select>
             </label>
+            {region === 'uttara-kannada' && (
+              <label className="sahayak-welcome-field" htmlFor="sahayak-welcome-taluk">
+                <span>{lang === 'kn' ? 'ನಿಮ್ಮ ತಾಲೂಕು' : 'Select your taluk'}</span>
+                <select id="sahayak-welcome-taluk" required value={taluk} onChange={event => { setTaluk(event.target.value); setError('') }}>
+                  <option value="">{lang === 'kn' ? 'ತಾಲೂಕನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'Choose your taluk'}</option>
+                  {UTTARA_KANNADA_TALUKS.map(item => <option key={item} value={item}>{item}</option>)}
+                </select>
+              </label>
+            )}
             {error && <p className="sahayak-welcome-error" role="alert">{error}</p>}
             <button type="submit" className="sahayak-welcome-submit" disabled={saving}>
               {saving ? 'Saving your details…' : (lang === 'kn' ? 'ಪ್ರಾರಂಭಿಸಿ' : 'Let’s Explore')}
