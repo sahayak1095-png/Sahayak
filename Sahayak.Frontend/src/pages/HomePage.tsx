@@ -129,7 +129,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
             <div className="hero-orbit orbit-one" />
             <div className="hero-orbit orbit-two" />
             <div className="hero-main-symbol">ಸ</div>
-            {isSupportedLocation && <div className="hero-float-card float-service"><span className="float-icon"><VisualIcon name="tools" size={21} /></span><div><b>{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'Everyday Services'}</b><small>{kn ? 'ಮನೆಗೆ ವಿಶ್ವಾಸಾರ್ಹ ಸಹಾಯ' : 'Trusted help at home'}</small></div></div>}
+            {isSupportedLocation && <div className="hero-float-card float-service"><span className="float-icon"><VisualIcon name="tools" size={21} /></span><div><b>{kn ? 'ಮನೆ ಮತ್ತು ದೈನಂದಿನ ಸೇವೆಗಳು' : 'Home & Everyday Services'}</b><small>{kn ? 'ಮನೆಗೆ ವಿಶ್ವಾಸಾರ್ಹ ಸಹಾಯ' : 'Trusted help at home'}</small></div></div>}
             {isUttaraKannada && <>
               <div className="hero-float-card float-property"><span className="float-icon"><VisualIcon name="home" size={21} /></span><div><b>{kn ? 'ಆಸ್ತಿ' : 'Property'}</b><small>{kn ? 'ಖರೀದಿ · ಮಾರಾಟ · ಹೂಡಿಕೆ' : 'Buy · Sell · Invest'}</small></div></div>
               <div className="hero-float-card float-stays"><span className="float-icon"><VisualIcon name="building" size={21} /></span><div><b>{kn ? 'ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</b><small>{kn ? 'ರೆಸಾರ್ಟ್ · ಹೋಂಸ್ಟೇ · ವಿಲ್ಲಾ' : 'Resorts · Homestays · Villas'}</small></div></div>
@@ -155,7 +155,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
             <div className="module-card-top"><span className="module-icon"><VisualIcon name="tools" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
             <span className="module-kicker">{kn ? 'ಮನೆ ಮತ್ತು ದೈನಂದಿನ ಜೀವನ' : 'HOME & EVERYDAY LIFE'}</span>
             <h3>{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'Everyday Services'}</h3>
-            <p>{kn ? 'ಎಲೆಕ್ಟ್ರಿಷಿಯನ್, ಪ್ಲಂಬರ್, ಕ್ಲೀನಿಂಗ್, ರಿಪೇರಿ, ಸ್ಥಳಾಂತರ ಮತ್ತು ಇನ್ನಷ್ಟು.' : 'Electrical, plumbing, cleaning, repairs, moving, maintenance and more.'}</p>
+            <p>{kn ? 'ವಿದ್ಯುತ್, ಪ್ಲಂಬಿಂಗ್, ಸ್ವಚ್ಛತೆ ಮತ್ತು ಮನೆ ದುರಸ್ತಿ.' : 'Electrical, plumbing, cleaning and home repairs.'}</p>
             <span className="module-link">{kn ? 'ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore services'} <b>→</b></span>
           </button>
           {isUttaraKannada && <>
@@ -163,35 +163,35 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
               <div className="module-card-top"><span className="module-icon"><VisualIcon name="home" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
               <span className="module-kicker">{kn ? 'ಆಸ್ತಿ ಮತ್ತು ಹೂಡಿಕೆ' : 'REAL ESTATE & INVESTMENT'}</span>
               <h3>{kn ? 'ಆಸ್ತಿ ಖರೀದಿ ಮತ್ತು ಮಾರಾಟ' : 'Property Buy & Sell'}</h3>
-              <p>{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ ಅಥವಾ ಪಟ್ಟಿ ಮಾಡಿ.' : 'Find plots, agricultural land, homes and commercial properties across Uttara Kannada.'}</p>
+              <p>{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳು.' : 'Plots, land, homes and commercial spaces across the district.'}</p>
               <span className="module-link">{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore property'} <b>→</b></span>
             </button>
             <button className="module-card module-stays" onClick={() => onNavigate('resorts')}>
               <div className="module-card-top"><span className="module-icon"><VisualIcon name="building" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
               <span className="module-kicker">{kn ? 'ವಾಸ್ತವ್ಯ ಮತ್ತು ವಿಶ್ರಾಂತಿ' : 'STAYS & GETAWAYS'}</span>
               <h3>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು ಮತ್ತು ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</h3>
-              <p>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು, ಹೋಂಸ್ಟೇಗಳು, ಕಾಟೇಜ್‌ಗಳು ಮತ್ತು ವಿಲ್ಲಾಗಳನ್ನು ಹುಡುಕಿ.' : 'Discover resorts, homestays, cottages and villas across the district.'}</p>
+              <p>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು, ಹೋಂಸ್ಟೇಗಳು, ಕಾಟೇಜ್‌ಗಳು ಮತ್ತು ವಿಲ್ಲಾಗಳು.' : 'Resorts, homestays, cottages and villas.'}</p>
               <span className="module-link">{kn ? 'ವಾಸ್ತವ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore stays'} <b>→</b></span>
             </button>
             <button className="module-card module-events" onClick={() => onNavigate('events')}>
               <div className="module-card-top"><span className="module-icon"><VisualIcon name="spark" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
               <span className="module-kicker">{kn ? 'ಸ್ಥಳೀಯ ಅನುಭವಗಳು' : 'LOCAL EXPERIENCES'}</span>
               <h3>{kn ? 'ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಅನುಭವಗಳು' : 'Events & Experiences'}</h3>
-              <p>{kn ? 'ಸ್ಥಳೀಯ ಕಾರ್ಯಕ್ರಮಗಳು, ಆಚರಣೆಗಳು ಮತ್ತು ವಿಶೇಷ ಅನುಭವಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Explore local events, celebrations and memorable experiences.'}</p>
+              <p>{kn ? 'ಸ್ಥಳೀಯ ಕಾರ್ಯಕ್ರಮಗಳು, ಆಚರಣೆಗಳು ಮತ್ತು ವಿಶೇಷ ಅನುಭವಗಳು.' : 'Local celebrations, cultural events and experiences.'}</p>
               <span className="module-link">{kn ? 'ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore events'} <b>→</b></span>
             </button>
             <button className="module-card module-places" onClick={() => onNavigate('places')}>
               <div className="module-card-top"><span className="module-icon"><VisualIcon name="pin" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
               <span className="module-kicker">{kn ? 'ಪ್ರವಾಸಿ ತಾಣಗಳು' : 'DISCOVER THE DISTRICT'}</span>
               <h3>{kn ? 'ಭೇಟಿ ನೀಡುವ ಸ್ಥಳಗಳು' : 'Places to Visit'}</h3>
-              <p>{kn ? 'ಬೀಚ್‌ಗಳು, ಜಲಪಾತಗಳು, ಕೋಟೆಗಳು ಮತ್ತು ದೇವಾಲಯಗಳನ್ನು ಕಂಡುಹಿಡಿಯಿರಿ.' : 'Find beaches, waterfalls, forts, temples and scenic places.'}</p>
+              <p>{kn ? 'ಬೀಚ್‌ಗಳು, ಜಲಪಾತಗಳು, ಗುಹೆಗಳು, ಕೋಟೆಗಳು ಮತ್ತು ದೇವಾಲಯಗಳು.' : 'Beaches, waterfalls, caves, forts and temples.'}</p>
               <span className="module-link">{kn ? 'ಸ್ಥಳಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore places'} <b>→</b></span>
             </button>
             <button className="module-card module-activities" onClick={() => onNavigate('activities')}>
               <div className="module-card-top"><span className="module-icon"><VisualIcon name="spark" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
               <span className="module-kicker">{kn ? 'ಸಾಹಸ ಮತ್ತು ಸಮುದ್ರ' : 'ADVENTURE & WATER'}</span>
               <h3>{kn ? 'ಜಲ ಚಟುವಟಿಕೆಗಳು' : 'Water Activities'}</h3>
-              <p>{kn ? 'ಡಾಲ್ಫಿನ್ ವೀಕ್ಷಣೆ, ಬೋಟಿಂಗ್, ಕಯಾಕಿಂಗ್ ಮತ್ತು ಇನ್ನಷ್ಟು.' : 'Discover dolphin watching, boating, kayaking and coastal adventures.'}</p>
+              <p>{kn ? 'ಡಾಲ್ಫಿನ್ ವೀಕ್ಷಣೆ, ಬೋಟಿಂಗ್ ಮತ್ತು ಕಯಾಕಿಂಗ್.' : 'Dolphin trips, boating, kayaking and coastal adventures.'}</p>
               <span className="module-link">{kn ? 'ಚಟುವಟಿಕೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore activities'} <b>→</b></span>
             </button>
           </>}
