@@ -158,40 +158,48 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
             <p>{kn ? 'ಎಲೆಕ್ಟ್ರಿಷಿಯನ್, ಪ್ಲಂಬರ್, ಕ್ಲೀನಿಂಗ್, ರಿಪೇರಿ, ಸ್ಥಳಾಂತರ ಮತ್ತು ಇನ್ನಷ್ಟು.' : 'Electrical, plumbing, cleaning, repairs, moving, maintenance and more.'}</p>
             <span className="module-link">{kn ? 'ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore services'} <b>→</b></span>
           </button>
-          {isUttaraKannada && <button className="module-card module-property" onClick={() => onNavigate('property')}>
-            <div className="module-card-top"><span className="module-icon"><VisualIcon name="home" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
-            <span className="module-kicker">{kn ? 'ಆಸ್ತಿ ಮತ್ತು ಹೂಡಿಕೆ' : 'REAL ESTATE & INVESTMENT'}</span>
-            <h3>{kn ? 'ಆಸ್ತಿ ಖರೀದಿ ಮತ್ತು ಮಾರಾಟ' : 'Property Buy & Sell'}</h3>
-            <p>{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ ಅಥವಾ ಪಟ್ಟಿ ಮಾಡಿ.' : 'Discover or list residential plots, agricultural land, homes and commercial properties across Uttara Kannada.'}</p>
-            <span className="module-link">{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore property'} <b>→</b></span>
-          </button>}
+          {isUttaraKannada && <>
+            <button className="module-card module-property" onClick={() => onNavigate('property')}>
+              <div className="module-card-top"><span className="module-icon"><VisualIcon name="home" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
+              <span className="module-kicker">{kn ? 'ಆಸ್ತಿ ಮತ್ತು ಹೂಡಿಕೆ' : 'REAL ESTATE & INVESTMENT'}</span>
+              <h3>{kn ? 'ಆಸ್ತಿ ಖರೀದಿ ಮತ್ತು ಮಾರಾಟ' : 'Property Buy & Sell'}</h3>
+              <p>{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ ಅಥವಾ ಪಟ್ಟಿ ಮಾಡಿ.' : 'Find plots, agricultural land, homes and commercial properties across Uttara Kannada.'}</p>
+              <span className="module-link">{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore property'} <b>→</b></span>
+            </button>
+            <button className="module-card module-stays" onClick={() => onNavigate('resorts')}>
+              <div className="module-card-top"><span className="module-icon"><VisualIcon name="building" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
+              <span className="module-kicker">{kn ? 'ವಾಸ್ತವ್ಯ ಮತ್ತು ವಿಶ್ರಾಂತಿ' : 'STAYS & GETAWAYS'}</span>
+              <h3>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು ಮತ್ತು ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</h3>
+              <p>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು, ಹೋಂಸ್ಟೇಗಳು, ಕಾಟೇಜ್‌ಗಳು ಮತ್ತು ವಿಲ್ಲಾಗಳನ್ನು ಹುಡುಕಿ.' : 'Discover resorts, homestays, cottages and villas across the district.'}</p>
+              <span className="module-link">{kn ? 'ವಾಸ್ತವ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore stays'} <b>→</b></span>
+            </button>
+            <button className="module-card module-events" onClick={() => onNavigate('events')}>
+              <div className="module-card-top"><span className="module-icon"><VisualIcon name="spark" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
+              <span className="module-kicker">{kn ? 'ಸ್ಥಳೀಯ ಅನುಭವಗಳು' : 'LOCAL EXPERIENCES'}</span>
+              <h3>{kn ? 'ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಅನುಭವಗಳು' : 'Events & Experiences'}</h3>
+              <p>{kn ? 'ಸ್ಥಳೀಯ ಕಾರ್ಯಕ್ರಮಗಳು, ಆಚರಣೆಗಳು ಮತ್ತು ವಿಶೇಷ ಅನುಭವಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Explore local events, celebrations and memorable experiences.'}</p>
+              <span className="module-link">{kn ? 'ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore events'} <b>→</b></span>
+            </button>
+            <button className="module-card module-places" onClick={() => onNavigate('places')}>
+              <div className="module-card-top"><span className="module-icon"><VisualIcon name="pin" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
+              <span className="module-kicker">{kn ? 'ಪ್ರವಾಸಿ ತಾಣಗಳು' : 'DISCOVER THE DISTRICT'}</span>
+              <h3>{kn ? 'ಭೇಟಿ ನೀಡುವ ಸ್ಥಳಗಳು' : 'Places to Visit'}</h3>
+              <p>{kn ? 'ಬೀಚ್‌ಗಳು, ಜಲಪಾತಗಳು, ಕೋಟೆಗಳು ಮತ್ತು ದೇವಾಲಯಗಳನ್ನು ಕಂಡುಹಿಡಿಯಿರಿ.' : 'Find beaches, waterfalls, forts, temples and scenic places.'}</p>
+              <span className="module-link">{kn ? 'ಸ್ಥಳಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore places'} <b>→</b></span>
+            </button>
+            <button className="module-card module-activities" onClick={() => onNavigate('activities')}>
+              <div className="module-card-top"><span className="module-icon"><VisualIcon name="spark" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
+              <span className="module-kicker">{kn ? 'ಸಾಹಸ ಮತ್ತು ಸಮುದ್ರ' : 'ADVENTURE & WATER'}</span>
+              <h3>{kn ? 'ಜಲ ಚಟುವಟಿಕೆಗಳು' : 'Water Activities'}</h3>
+              <p>{kn ? 'ಡಾಲ್ಫಿನ್ ವೀಕ್ಷಣೆ, ಬೋಟಿಂಗ್, ಕಯಾಕಿಂಗ್ ಮತ್ತು ಇನ್ನಷ್ಟು.' : 'Discover dolphin watching, boating, kayaking and coastal adventures.'}</p>
+              <span className="module-link">{kn ? 'ಚಟುವಟಿಕೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore activities'} <b>→</b></span>
+            </button>
+          </>}
         </div>
       </section> : <section className="new-section sy-home-coverage-notice">
         <div className="sy-home-coverage-notice-icon"><VisualIcon name="pin" size={24} /></div>
         <div><span className="new-eyebrow"><i />{kn ? 'ಪ್ರಸ್ತುತ ಸೇವಾ ವ್ಯಾಪ್ತಿ' : 'CURRENT SERVICE COVERAGE'}</span><h2>{kn ? 'ಸಹಾಯಕ ಈಗ ಬೆಂಗಳೂರು ಮತ್ತು ಉತ್ತರ ಕನ್ನಡದಲ್ಲಿ ಲಭ್ಯವಿದೆ.' : 'Saha-yak is currently available in Bengaluru and Uttara Kannada.'}</h2><p>{kn ? 'ಸ್ಥಳ ಆಯ್ಕೆಮಾಡುವ ಮೂಲಕ ನಿಮ್ಮ ಪ್ರದೇಶದಲ್ಲಿ ಲಭ್ಯವಿರುವ ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.' : 'Change your selected location in the header to see the services and experiences available in your area.'}</p></div>
         <VisualIcon name="arrow" size={22} />
-      </section>}
-
-      {isUttaraKannada && <section className="new-section sy-explore-section" aria-labelledby="sy-explore-title">
-        <div className="new-section-heading">
-          <span className="new-eyebrow"><i />{kn ? 'ಉತ್ತರ ಕನ್ನಡವನ್ನು ಅನ್ವೇಷಿಸಿ' : 'DISCOVER UTTARA KANNADA'}</span>
-          <h2 id="sy-explore-title">{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಅನುಭವವನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'Explore more. Experience more.'}</h2>
-          <p>{kn ? 'ಪ್ರವಾಸಿ ಸ್ಥಳಗಳು, ಜಲ ಚಟುವಟಿಕೆಗಳು, ವಾಸ್ತವ್ಯ ಮತ್ತು ಸ್ಥಳೀಯ ಕಾರ್ಯಕ್ರಮಗಳು ಒಂದೇ ಕಡೆ.' : 'Find places to visit, water adventures, stays and local experiences across the district.'}</p>
-        </div>
-        <div className="sy-explore-grid">
-          <button type="button" className="sy-explore-card sy-explore-places" onClick={() => onNavigate('places')}>
-            <span className="sy-explore-art" aria-hidden="true">🏞️</span><span className="sy-explore-copy"><small>DISCOVER</small><strong>{kn ? 'ಭೇಟಿ ನೀಡುವ ಸ್ಥಳಗಳು' : 'Places to Visit'}</strong><span>{kn ? 'ಬೀಚ್‌ಗಳು, ಜಲಪಾತಗಳು, ಕೋಟೆಗಳು ಮತ್ತು ದೇವಾಲಯಗಳು.' : 'Beaches, waterfalls, forts and temples.'}</span></span><b aria-hidden="true">↗</b>
-          </button>
-          <button type="button" className="sy-explore-card sy-explore-water" onClick={() => onNavigate('activities')}>
-            <span className="sy-explore-art" aria-hidden="true">🌊</span><span className="sy-explore-copy"><small>ADVENTURE</small><strong>{kn ? 'ಜಲ ಚಟುವಟಿಕೆಗಳು' : 'Water Activities'}</strong><span>{kn ? 'ಡಾಲ್ಫಿನ್ ವೀಕ್ಷಣೆ, ಬೋಟಿಂಗ್, ಕಯಾಕಿಂಗ್ ಮತ್ತು ಇನ್ನಷ್ಟು.' : 'Dolphin watching, boating, kayaking and more.'}</span></span><b aria-hidden="true">↗</b>
-          </button>
-          <button type="button" className="sy-explore-card sy-explore-stays" onClick={() => onNavigate('resorts')}>
-            <span className="sy-explore-art" aria-hidden="true">🏡</span><span className="sy-explore-copy"><small>RELAX & STAY</small><strong>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು ಮತ್ತು ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</strong><span>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು, ಹೋಂಸ್ಟೇಗಳು ಮತ್ತು ಕಾಟೇಜ್‌ಗಳು.' : 'Resorts, homestays and cottages.'}</span></span><b aria-hidden="true">↗</b>
-          </button>
-          <button type="button" className="sy-explore-card sy-explore-events" onClick={() => onNavigate('events')}>
-            <span className="sy-explore-art" aria-hidden="true">🎉</span><span className="sy-explore-copy"><small>LOCAL EXPERIENCES</small><strong>{kn ? 'ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಅನುಭವಗಳು' : 'Events & Experiences'}</strong><span>{kn ? 'ಸ್ಥಳೀಯ ಕಾರ್ಯಕ್ರಮಗಳು, ಆಚರಣೆಗಳು ಮತ್ತು ವಿಶೇಷ ಅನುಭವಗಳು.' : 'Local events, celebrations and special experiences.'}</span></span><b aria-hidden="true">↗</b>
-          </button>
-        </div>
       </section>}
 
       {(liveUpdatesLoading || liveUpdates.length > 0) && <section className="new-section live-updates-section" aria-labelledby="live-updates-title">
