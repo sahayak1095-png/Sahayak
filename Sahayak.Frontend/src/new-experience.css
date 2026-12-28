@@ -7515,3 +7515,28 @@ body:has(.admin-workspace-content-modal)::before {
   .admin-section-modal-heading h2 { font-size: 18px; }
   .admin-section-modal-close { min-height: 34px; padding: 0 9px; font-size: 11px; }
 }
+
+/* Compact two-step service booking */
+.request-wizard { max-width: 820px; }
+.request-wizard-progress { padding: 14px 18px; margin-bottom: 16px; }
+.request-wizard-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.request-wizard-steps span { font-size: 11px; }
+.request-wizard .request-form-section { padding: 4px 0 14px; margin-bottom: 14px; }
+.request-wizard .request-form-section h2 { margin: 7px 0 14px; }
+.request-wizard .request-fields-grid { gap: 12px; }
+.request-wizard .request-field { gap: 6px; margin-bottom: 10px; }
+.request-wizard .request-field input,
+.request-wizard .request-field select,
+.request-wizard .request-field textarea,
+.request-wizard .request-phone { min-height: 44px; padding: 10px 12px; border-radius: 10px; }
+.request-wizard .request-review-card>div { padding: 10px 13px; gap: 3px; }
+.request-wizard .request-review-card strong { font-size: 13px; }
+.request-wizard-actions { margin-top: 12px; }
+@media (max-width: 640px) {
+  .request-wizard-progress { padding: 12px; }
+  .request-wizard .request-fields-grid { grid-template-columns: 1fr; gap: 8px; }
+  .request-wizard .request-field { margin-bottom: 8px; }
+  .request-wizard .request-submit-row { flex-direction: row; }
+  .request-wizard .request-submit-row .new-btn { width: auto; flex: 1; }
+}
+
