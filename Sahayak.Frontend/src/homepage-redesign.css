@@ -707,3 +707,51 @@
   .sy-home-redesign .module-card.module-places,
   .sy-home-redesign .module-card.module-activities { min-height: 158px; }
 }
+
+
+/* Compact, polished selected-location indicator in the homepage hero. */
+.sy-home-redesign .sy-home-location-pill {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 16px;
+  padding: 7px 12px;
+  border: 1px solid rgba(30, 91, 145, .16);
+  border-radius: 13px;
+  background: linear-gradient(110deg, rgba(255,255,255,.96), rgba(239,246,253,.94));
+  box-shadow: 0 5px 16px rgba(18,61,107,.075);
+  color: #174f86;
+}
+.sy-home-redesign .sy-home-location-pill > svg {
+  flex: 0 0 auto;
+  color: #d79a2d;
+}
+.sy-home-redesign .sy-home-location-pill > span {
+  flex: 0 0 auto;
+  color: #71839a;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .075em;
+  line-height: 1.2;
+}
+.sy-home-redesign .sy-home-location-pill strong {
+  min-width: 0;
+  color: #123d6b;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .sy-home-redesign .sy-home-location-pill {
+    gap: 7px;
+    margin-top: 13px;
+    padding: 7px 10px;
+    border-radius: 11px;
+  }
+  .sy-home-redesign .sy-home-location-pill > span { font-size: 7px; }
+  .sy-home-redesign .sy-home-location-pill strong { font-size: 10px; }
+}
