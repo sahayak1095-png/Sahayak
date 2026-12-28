@@ -287,7 +287,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             var paymentRows = await db.PropertyPayments.AsNoTracking()
                 .Where(x => x.CustomerFirebaseUid == uid && x.Purpose == "Unlock")
                 .OrderByDescending(x => x.UpdatedAt)
-                .Select(x => new { x.PropertyListingId, x.Status })
+                .Select(x => new { x.PropertyListingId, x.Status, x.UpdatedAt })
                 .ToListAsync();
             paymentStatuses = paymentRows
                 .GroupBy(x => x.PropertyListingId)
