@@ -176,7 +176,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
           <label className="request-field"><span>{kn ? 'ಹೆಚ್ಚುವರಿ ಮಾಹಿತಿ (ಐಚ್ಛಿಕ)' : 'Anything else? (optional)'}</span><textarea value={form.notes} onChange={event => update('notes', event.target.value)} rows={3} placeholder={kn ? 'ಸಮಸ್ಯೆ ಅಥವಾ ಕೆಲಸದ ಬಗ್ಗೆ ತಿಳಿಸಿ' : 'Add a short note about the issue or task'} /></label>
         </div>}
 
-        {step === 1 && <div className="request-form-section">
+        {step === 1 && <div className="request-step-content"><div className="request-form-section">
           <span className="new-eyebrow"><i />02 · {kn ? 'ಸೇವೆಯ ಸ್ಥಳ' : 'SERVICE LOCATION'}</span>
           <h2>{kn ? 'ನಾವು ಎಲ್ಲಿಗೆ ಬರಬೇಕು?' : 'Where should we come?'}</h2>
           <p className="request-step-hint">{kn ? 'ಸೇವೆಯನ್ನು ಒದಗಿಸಲು ಸರಿಯಾದ ವಿಳಾಸ ನೀಡಿ.' : 'Add the address where you need the service.'}</p>
@@ -201,7 +201,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
             <label className="request-field"><span>{kn ? 'ಯಾವ ಸಮಯ?' : 'Preferred time (optional)'}</span><select value={form.preferredTime} onChange={event => update('preferredTime', event.target.value)}><option value="">{kn ? 'ಯಾವುದೇ ಸಮಯ' : 'Any time'}</option><option value="Morning">{kn ? 'ಬೆಳಗ್ಗೆ' : 'Morning'}</option><option value="Afternoon">{kn ? 'ಮಧ್ಯಾಹ್ನ' : 'Afternoon'}</option><option value="Evening">{kn ? 'ಸಂಜೆ' : 'Evening'}</option></select></label>
           </div>
           <p className="request-privacy-note">{kn ? 'ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಈ ಸೇವಾ ವಿನಂತಿಯನ್ನು ನಿರ್ವಹಿಸಲು ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ.' : 'Your verified account number is prefilled. Contact details are used only to coordinate this request.'}</p>
-        </div>}
+        </div>
 
         <div className="request-form-section request-review">
           <span className="new-eyebrow"><i />REVIEW · {kn ? 'ಅಂತಿಮ ಪರಿಶೀಲನೆ' : 'FINAL REVIEW'}</span>
