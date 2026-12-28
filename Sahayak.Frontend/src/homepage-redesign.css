@@ -405,3 +405,69 @@
     background-position: center;
   }
 }
+
+
+/* Final mobile hero-card containment: prevent global card styles from stretching
+   the Events overlay into a full-width blank panel. */
+@media (max-width: 760px) {
+  .sy-home-redesign .sy-home-hero-art {
+    position: relative !important;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .sy-home-redesign .sy-home-hero-art .hero-float-card {
+    position: absolute !important;
+    display: flex !important;
+    flex: 0 1 auto !important;
+    align-items: center !important;
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: 46% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 7px 8px !important;
+    gap: 7px !important;
+    white-space: normal !important;
+    transform: none !important;
+  }
+  .sy-home-redesign .sy-home-hero-art .hero-float-card > div {
+    display: grid !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+  .sy-home-redesign .sy-home-hero-art .hero-float-card .float-icon {
+    flex: 0 0 26px !important;
+    width: 26px !important;
+    height: 26px !important;
+  }
+  .sy-home-redesign .sy-home-hero-art .hero-float-card.float-service {
+    top: 8% !important; right: auto !important; bottom: auto !important; left: 2% !important;
+  }
+  .sy-home-redesign .sy-home-hero-art .hero-float-card.float-events {
+    top: 8% !important; right: 2% !important; bottom: auto !important; left: auto !important;
+  }
+  .sy-home-redesign .sy-home-hero-art .hero-float-card.float-property {
+    top: auto !important; right: 2% !important; bottom: 27% !important; left: auto !important;
+  }
+  .sy-home-redesign .sy-home-hero-art .hero-float-card.float-stays {
+    top: auto !important; right: auto !important; bottom: 7% !important; left: 3% !important;
+  }
+  .sy-home-redesign .sy-home-hero-art .hero-float-card b,
+  .sy-home-redesign .sy-home-hero-art .hero-float-card small {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
+}
+@media (max-width: 390px) {
+  .sy-home-redesign .sy-home-hero-art .hero-float-card {
+    max-width: 44% !important;
+    padding: 6px 7px !important;
+    gap: 6px !important;
+  }
+  .sy-home-redesign .sy-home-hero-art .hero-float-card b { font-size: 9px !important; }
+  .sy-home-redesign .sy-home-hero-art .hero-float-card small { font-size: 8px !important; }
+}
