@@ -116,9 +116,8 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
                 : (kn ? 'ಪ್ರಸ್ತುತ ಬೆಂಗಳೂರು ಮತ್ತು ಉತ್ತರ ಕನ್ನಡದಲ್ಲಿ ಸೇವೆಗಳು ಲಭ್ಯವಿವೆ.' : 'Saha-yak currently serves Bengaluru and Uttara Kannada. Choose a supported location to explore what is available.')}</p>
             <div className="sy-home-location-pill"><VisualIcon name="pin" size={17} /><span>{kn ? 'ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳ' : 'YOUR SELECTED LOCATION'}</span><strong>{selectedLocation}</strong></div>
             <div className="new-hero-actions">
-              {isSupportedLocation && <button className="new-btn new-btn-primary" onClick={() => onNavigate(isUttaraKannada ? 'services' : 'services')}>{kn ? 'ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore services'} <VisualIcon name="arrow" size={17} /></button>}
+              {isSupportedLocation && <button className="new-btn new-btn-primary" onClick={() => onNavigate('services')}>{kn ? 'ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore services'} <VisualIcon name="arrow" size={17} /></button>}
               {isUttaraKannada && <button className="new-btn new-btn-secondary" onClick={() => onNavigate('places')}>{kn ? 'ಉತ್ತರ ಕನ್ನಡ ಅನ್ವೇಷಿಸಿ' : 'Explore the district'}</button>}
-              {!isSupportedLocation && <button className="new-btn new-btn-secondary" onClick={() => onNavigate('services')}>{kn ? 'ಸೇವೆಗಳ ವಿವರ' : 'View service coverage'}</button>}
             </div>
             <div className="new-coverage"><VisualIcon name="shield" size={16} /> {isUttaraKannada ? (kn ? 'ಉತ್ತರ ಕನ್ನಡ ಜಿಲ್ಲೆಯಾದ್ಯಂತ ಲಭ್ಯ' : 'District-wide discovery across Uttara Kannada') : isBengaluru ? (kn ? 'ಬೆಂಗಳೂರು ವ್ಯಾಪ್ತಿಯಲ್ಲಿ ದೈನಂದಿನ ಸೇವೆಗಳು' : 'Everyday services in Bengaluru') : (kn ? 'ಬೆಂಗಳೂರು ಮತ್ತು ಉತ್ತರ ಕನ್ನಡದಲ್ಲಿ ಲಭ್ಯ' : 'Available in Bengaluru and Uttara Kannada')}</div>
             <div className="hero-trust"><span><VisualIcon name="shield" size={15} /> {kn ? 'ಸ್ಥಳೀಯ ಸಹಾಯ' : 'Local support'}</span><span><VisualIcon name="spark" size={15} /> {kn ? 'ಸರಳ ಮತ್ತು ಅನುಕೂಲಕರ' : 'Simple & convenient'}</span></div>
@@ -130,7 +129,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
             <div className="hero-orbit orbit-one" />
             <div className="hero-orbit orbit-two" />
             <div className="hero-main-symbol">ಸ</div>
-            <div className="hero-float-card float-service"><span className="float-icon"><VisualIcon name="tools" size={21} /></span><div><b>{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'Everyday Services'}</b><small>{kn ? 'ಮನೆಗೆ ವಿಶ್ವಾಸಾರ್ಹ ಸಹಾಯ' : 'Trusted help at home'}</small></div></div>
+            {isSupportedLocation && <div className="hero-float-card float-service"><span className="float-icon"><VisualIcon name="tools" size={21} /></span><div><b>{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'Everyday Services'}</b><small>{kn ? 'ಮನೆಗೆ ವಿಶ್ವಾಸಾರ್ಹ ಸಹಾಯ' : 'Trusted help at home'}</small></div></div>}
             {isUttaraKannada && <>
               <div className="hero-float-card float-property"><span className="float-icon"><VisualIcon name="home" size={21} /></span><div><b>{kn ? 'ಆಸ್ತಿ' : 'Property'}</b><small>{kn ? 'ಖರೀದಿ · ಮಾರಾಟ · ಹೂಡಿಕೆ' : 'Buy · Sell · Invest'}</small></div></div>
               <div className="hero-float-card float-stays"><span className="float-icon"><VisualIcon name="building" size={21} /></span><div><b>{kn ? 'ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</b><small>{kn ? 'ರೆಸಾರ್ಟ್ · ಹೋಂಸ್ಟೇ · ವಿಲ್ಲಾ' : 'Resorts · Homestays · Villas'}</small></div></div>
