@@ -755,3 +755,53 @@
   .sy-home-redesign .sy-home-location-pill > span { font-size: 7px; }
   .sy-home-redesign .sy-home-location-pill strong { font-size: 10px; }
 }
+
+
+/* Keep homepage announcement / live-update cards compact. */
+.sy-home-redesign .live-update-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 15px;
+}
+.sy-home-redesign .live-update-card > img,
+.sy-home-redesign .live-update-card > picture,
+.sy-home-redesign .live-update-card .live-update-image {
+  max-height: 142px;
+  overflow: hidden;
+}
+.sy-home-redesign .live-update-card > img,
+.sy-home-redesign .live-update-card .live-update-image img {
+  width: 100%;
+  height: 142px;
+  object-fit: cover;
+}
+.sy-home-redesign .live-update-card-content {
+  padding: 14px 16px;
+}
+.sy-home-redesign .live-update-card-content h3 {
+  margin: 7px 0 6px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.sy-home-redesign .live-update-card-content p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0;
+  line-height: 1.45;
+  font-size: 13px;
+}
+.sy-home-redesign .live-update-meta { font-size: 10px; }
+.sy-home-redesign .live-update-link { margin-top: 9px; font-size: 12px; }
+@media (max-width: 760px) {
+  .sy-home-redesign .live-update-card-content { padding: 12px 13px; }
+  .sy-home-redesign .live-update-card > img,
+  .sy-home-redesign .live-update-card .live-update-image img { height: 126px; }
+  .sy-home-redesign .live-update-card > img,
+  .sy-home-redesign .live-update-card > picture,
+  .sy-home-redesign .live-update-card .live-update-image { max-height: 126px; }
+  .sy-home-redesign .live-update-card-content h3 { font-size: 15px; }
+  .sy-home-redesign .live-update-card-content p { -webkit-line-clamp: 2; font-size: 12px; }
+}
