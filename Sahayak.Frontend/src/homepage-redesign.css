@@ -116,7 +116,7 @@
   border-radius: inherit;
   background:
     linear-gradient(135deg, rgba(8,39,70,.12), rgba(8,39,70,.04)),
-    url('https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1400&q=85') center/cover;
+    url('https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1600&q=90') center/cover;
   transform: scale(1.02);
 }
 .sy-home-redesign .hero-art-shade {
@@ -279,6 +279,23 @@
   .sy-home-redesign .module-card { min-height: 0; }
   .sy-home-redesign .live-updates-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
+
+/* Keep hero overlays compact and consistently aligned across desktop and mobile. */
+.sy-home-redesign .sy-home-hero-art { position: relative; }
+.sy-home-redesign .hero-float-card {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: min(245px, 48%);
+  box-sizing: border-box;
+}
+.sy-home-redesign .hero-float-card > div { min-width: 0; display: grid; gap: 2px; }
+.sy-home-redesign .hero-float-card b,
+.sy-home-redesign .hero-float-card small { display: block; overflow-wrap: anywhere; }
+
 @media (max-width: 480px) {
   .sy-home-redesign .sy-home-hero { padding: 32px 16px 26px; }
   .sy-home-redesign .sy-home-hero-copy h1 { font-size: clamp(34px, 9vw, 42px); }
@@ -287,12 +304,12 @@
   .sy-home-location-pill > span { font-size: 9px; }
   .sy-home-redesign .new-hero-actions { display: grid; grid-template-columns: minmax(0,1fr); }
   .sy-home-redesign .new-btn { width: 100%; }
-  .sy-home-redesign .sy-home-hero-art { min-height: 265px; border-radius: 23px; }
+  .sy-home-redesign .sy-home-hero-art { min-height: 320px; border-radius: 23px; }
   .sy-home-redesign .hero-main-symbol { width: 108px; height: 108px; border-radius: 34px; font-size: 52px; }
-  .sy-home-redesign .hero-float-card { max-width: 72%; padding: 7px 8px; border-radius: 12px; }
+  .sy-home-redesign .hero-float-card { max-width: 46%; padding: 7px 8px; gap: 7px; border-radius: 12px; }
   .sy-home-redesign .hero-float-card b { font-size: 10px; }
   .sy-home-redesign .hero-float-card small { font-size: 9px; }
-  .sy-home-redesign .hero-float-card .float-icon { width: 28px; height: 28px; border-radius: 9px; }
+  .sy-home-redesign .hero-float-card .float-icon { width: 26px; height: 26px; min-width: 26px; border-radius: 8px; }
   .sy-home-redesign .float-service { top: 8%; left: 2%; }
   .sy-home-redesign .float-property { right: 2%; bottom: 27%; }
   .sy-home-redesign .float-stays { bottom: 7%; left: 3%; }
@@ -315,7 +332,7 @@
   .sy-home-redesign .sy-home-hero { padding-inline: 13px; }
   .sy-home-redesign .sy-home-hero-copy h1 { font-size: 33px; }
   .sy-home-redesign .sy-home-hero-art { min-height: 235px; }
-  .sy-home-redesign .hero-float-card { max-width: 76%; }
+  .sy-home-redesign .hero-float-card { max-width: 47%; }
   .sy-home-redesign .hero-float-card b { font-size: 9px; }
   .sy-home-redesign .hero-float-card small { font-size: 8px; }
   .sy-home-redesign .sy-explore-card { grid-template-columns: 42px minmax(0,1fr) 16px; gap: 9px; padding: 12px; }
