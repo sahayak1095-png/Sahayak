@@ -16,7 +16,7 @@ const AdminFamousPlacesPage = lazy(() => import('./AdminFamousPlacesPage'))
 type Section = 'overview' | 'users' | 'reports' | 'activity' | 'catalogue' | 'sellers' | 'providers' | 'properties' | 'requests' | 'buyer-enquiries' | 'live-updates' | 'visitors' | 'event-enquiries' | 'resorts' | 'resort-enquiries' | 'notifications' | 'resort-payments' | 'activities' | 'famous-places'
 type Filter = 'All' | 'Pending' | 'Verified' | 'Rejected' | 'Suspended'
 
-const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Gardening', 'Education & Personal Assistance', 'Moving & Shifting']
+const categories = ['All categories', 'Electrical', 'Plumbing', 'AC & Appliance Repair', 'Home Cleaning', 'Carpentry', 'Painting & Home Maintenance', 'Vehicle Care', 'Education & Personal Assistance', 'Moving & Shifting']
 
 const adminNavigation: { title: string; items: { section: Section; label: string; icon: string }[] }[] = [
   { title: 'Dashboard', items: [
@@ -228,7 +228,7 @@ export default function AdminManagementPage() {
     return <tr key={row.firebaseUid}>
       <td><b>{row.displayName || 'Unnamed account'}</b><small>UID: {row.firebaseUid.slice(0, 9)}…</small></td>
       <td>{row.phone || '—'}</td>
-      <td>{section === 'sellers' ? (row.listingCount ?? 0) + ' listing(s)' : <><b>{row.primaryCategory || '—'}</b><small>{serviceAreas || 'Coverage not set'}</small></>}</td>
+      <td>{section === 'sellers' ? (row.listingCount ?? 0) + ' listing(s)' : <><b>{row.primaryCategory || '—'}</b><small>{serviceAreas || 'Coverage not set'}</small>{row.bio && <small>Provides: {row.bio}</small>}</>}</td>
       <td><span className={`dashboard-status ${row.verificationStatus.toLowerCase()}`}>{row.verificationStatus}</span></td>
       <td><span className={`dashboard-status ${row.status.toLowerCase()}`}>{row.status}</span></td>
       <td><div className="admin-account-actions">
