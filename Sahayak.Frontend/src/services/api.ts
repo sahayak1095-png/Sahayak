@@ -640,6 +640,18 @@ export const marketplaceAPI = {
     }
     return response.json();
   },
+  applyProvider: async (data: { displayName: string; serviceAreas: string[]; services: string[] }) => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/providers/apply`, {
+      method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
+    });
+    if (!response.ok) {
+      const body = await response.text();
+      let detail = body;
+      try { const parsed = JSON.parse(body); detail = parsed.detail || parsed.message || parsed.title || body; } catch { /* Keep API validation message. */ }
+      throw new Error(detail || 'Unable to submit provider application.');
+    }
+    return response.json() as Promise<{ id: number; verificationStatus: string; status: string }>;
+  },
   upsertProvider: async (data: { displayName: string; primaryCategory: string; serviceAreas: string[]; bio?: string }) => {
     const response = await fetch(`${API_BASE_URL}/marketplace/providers`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)

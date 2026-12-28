@@ -138,6 +138,57 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         return Ok(new { p.Id, p.VerificationStatus, p.Status });
     }
 
+    [Authorize]
+    [HttpPost("providers/apply")]
+    public async Task<IActionResult> ApplyAsProvider(ApplyServiceProviderDto dto)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var verifiedPhone = User.FindFirst("phone_number")?.Value ?? User.FindFirst(ClaimTypes.MobilePhone)?.Value;
+        if (string.IsNullOrWhiteSpace(verifiedPhone)) return BadRequest("A Firebase-verified mobile number is required.");
+        var name = dto.DisplayName?.Trim() ?? "";
+        var areas = (dto.ServiceAreas ?? new List<string>()).Select(x => x.Trim()).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var services = (dto.Services ?? new List<string>()).Select(x => x.Trim()).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (name.Length is < 2 or > 120) return BadRequest("Enter your name (2 to 120 characters).");
+        if (areas.Count == 0 || areas.Any(x => x.Length > 100)) return BadRequest("Enter at least one valid service area.");
+        if (services.Count == 0 || services.Count > 30 || services.Any(x => x.Length > 100)) return BadRequest("Select or enter at least one service you provide.");
+        var user = await db.MarketplaceUsers.Include(x => x.Roles).SingleOrDefaultAsync(x => x.FirebaseUid == uid);
+        if (user == null)
+        {
+            user = new MarketplaceUser { FirebaseUid = uid, Phone = verifiedPhone, DisplayName = name };
+            db.MarketplaceUsers.Add(user);
+        }
+        else
+        {
+            user.Phone = verifiedPhone;
+            user.DisplayName = name;
+            user.UpdatedAt = DateTime.UtcNow;
+        }
+        if (!user.Roles.Any(x => x.Role == "Provider"))
+            user.Roles.Add(new MarketplaceUserRole { Role = "Provider" });
+        var profile = await db.ServiceProviderProfiles.SingleOrDefaultAsync(x => x.FirebaseUid == uid);
+        if (profile == null)
+        {
+            profile = new ServiceProviderProfile { FirebaseUid = uid };
+            db.ServiceProviderProfiles.Add(profile);
+        }
+        if (profile.VerificationStatus == "Verified" && profile.Status == "Active")
+            return Conflict("Your service provider profile is already approved and active. Contact Saha-yak support if you need to update it.");
+        profile.DisplayName = name;
+        profile.PrimaryCategory = services[0];
+        profile.ServiceAreasJson = System.Text.Json.JsonSerializer.Serialize(areas);
+        profile.Bio = string.Join(", ", services);
+        profile.VerificationStatus = "Pending";
+        profile.Status = "Active";
+        profile.IsAvailable = false;
+        profile.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        db.AdminNotifications.Add(new AdminNotification { Title = "New service provider application", Message = $"{name} applied as a service provider. Services: {string.Join(", ", services)}. Areas: {string.Join(", ", areas)}.", Type = "ProviderRegistration", RelatedEntityId = profile.Id, ReferenceId = verifiedPhone, CreatedAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+        await adminNotifier.SendAsync("New service provider application", $"{name} applied as a service provider. Review the application in Admin → Service providers.", verifiedPhone);
+        return Ok(new { profile.Id, profile.VerificationStatus, profile.Status, message = "Application submitted and pending admin approval." });
+    }
+
     // Admin-only seller and provider management. The admin custom claim is issued by trusted Firebase administration.
     [Authorize]
     [HttpGet("admin/sellers")]
@@ -206,6 +257,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         if (profile == null) return NotFound();
         profile.VerificationStatus = dto.VerificationStatus;
         profile.Status = dto.Status;
+        profile.IsAvailable = dto.VerificationStatus == "Verified" && dto.Status == "Active";
         profile.UpdatedAt = DateTime.UtcNow;
         AddAdminActivity("Moderated provider", "ServiceProviderProfile", uid, $"Provider {profile.DisplayName}: verification {dto.VerificationStatus}, account {dto.Status}");
         await db.SaveChangesAsync();
@@ -588,6 +640,12 @@ public class UpsertMarketplaceUserDto
     [Required, MaxLength(120)] public string DisplayName { get; set; } = "";
     public string PreferredLanguage { get; set; } = "en";
     public List<string> Roles { get; set; } = new();
+}
+public class ApplyServiceProviderDto
+{
+    [Required, MaxLength(120)] public string DisplayName { get; set; } = "";
+    [Required] public List<string> ServiceAreas { get; set; } = new();
+    [Required] public List<string> Services { get; set; } = new();
 }
 public class UpsertProviderDto
 {

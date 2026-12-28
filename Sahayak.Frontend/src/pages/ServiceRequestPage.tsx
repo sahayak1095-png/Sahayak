@@ -13,7 +13,6 @@ const serviceOptions = [
   { name: 'Carpentry', items: ['Furniture repair', 'Door & lock work', 'Custom woodwork'] },
   { name: 'Painting & Home Maintenance', items: ['Interior painting', 'Exterior painting', 'General maintenance'] },
   { name: 'Vehicle Care', items: ['Car wash', 'Two-wheeler care', 'Basic vehicle maintenance'] },
-  { name: 'Gardening', items: ['Garden maintenance', 'Plant care', 'Lawn care'] },
   { name: 'Education & Personal Assistance', items: ['Home tutoring', 'Personal assistance', 'Everyday errands'] },
   { name: 'Moving & Shifting', items: ['House shifting', 'Packing assistance', 'Loading & unloading'] }
 ]
@@ -41,8 +40,8 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
   const [request, setRequest] = useState<ServiceRequest | null>(null)
   const selectedCategory = serviceOptions.find(option => option.name === category)
   const labels = kn
-    ? ['ಸೇವೆ', 'ಸ್ಥಳ', 'ಸಂಪರ್ಕ ಮತ್ತು ಸಮಯ', 'ಪರಿಶೀಲಿಸಿ']
-    : ['Service', 'Location', 'Contact & time', 'Review']
+    ? ['ಸೇವೆ', 'ವಿಳಾಸ ಮತ್ತು ಸಂಪರ್ಕ']
+    : ['Service', 'Address & contact']
 
   useEffect(() => {
     setForm(current => ({ ...current, city: selectedLocation }))
@@ -99,11 +98,11 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
       setError(kn ? 'ದಯವಿಟ್ಟು ವಿಳಾಸ, ಪ್ರದೇಶ, ನಗರ ಮತ್ತು ಸರಿಯಾದ ಪಿನ್ ಕೋಡ್ ನಮೂದಿಸಿ.' : 'Enter your street, area, city and a valid 6-digit PIN code.')
       return false
     }
-    if (step === 2 && (form.name.trim().length < 2 || !isValidIndianMobile(form.phone))) {
+    if (step === 1 && (form.name.trim().length < 2 || !isValidIndianMobile(form.phone))) {
       setError(kn ? 'ದಯವಿಟ್ಟು ಹೆಸರು ಮತ್ತು ಸರಿಯಾದ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.' : 'Enter your name and a valid 10-digit mobile number.')
       return false
     }
-    if (step === 2 && form.preferredDate && !isValidFutureOrTodayDate(form.preferredDate)) {
+    if (step === 1 && form.preferredDate && !isValidFutureOrTodayDate(form.preferredDate)) {
       setError(kn ? 'ಸರಿಯಾದ ಭವಿಷ್ಯದ ದಿನಾಂಕವನ್ನು ಆಯ್ಕೆಮಾಡಿ.' : 'Choose a valid preferred date today or later.')
       return false
     }
@@ -113,13 +112,13 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
 
   const next = () => {
     if (!validateStep()) return
-    setStep(current => Math.min(3, current + 1))
+    setStep(current => Math.min(1, current + 1))
   }
   const back = () => { setError(''); setStep(current => Math.max(0, current - 1)) }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (step < 3) { next(); return }
+    if (step < 1) { next(); return }
     if (!validateStep()) return
     const payload: CreateServiceRequestDTO = { ...form, name: form.name.trim(), phone: form.phone, category, selectedServices }
     setSaving(true)
@@ -156,8 +155,8 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
 
       <form className="request-form request-wizard" onSubmit={submit}>
         <div className="request-wizard-progress">
-          <div className="request-wizard-meta"><strong>{kn ? 'ಹಂತ' : 'STEP'} {step + 1} / 4 · {labels[step]}</strong><span>{Math.round(((step + 1) / 4) * 100)}%</span></div>
-          <div className="request-wizard-track"><span style={{ width: ((step + 1) / 4) * 100 + '%' }} /></div>
+          <div className="request-wizard-meta"><strong>{kn ? 'ಹಂತ' : 'STEP'} {step + 1} / 2 · {labels[step]}</strong><span>{Math.round(((step + 1) / 2) * 100)}%</span></div>
+          <div className="request-wizard-track"><span style={{ width: ((step + 1) / 2) * 100 + '%' }} /></div>
           <div className="request-wizard-steps">{labels.map((label, index) => <span key={label} className={index <= step ? 'is-active' : ''}>{label}</span>)}</div>
         </div>
 
@@ -177,7 +176,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
           <label className="request-field"><span>{kn ? 'ಹೆಚ್ಚುವರಿ ಮಾಹಿತಿ (ಐಚ್ಛಿಕ)' : 'Anything else? (optional)'}</span><textarea value={form.notes} onChange={event => update('notes', event.target.value)} rows={3} placeholder={kn ? 'ಸಮಸ್ಯೆ ಅಥವಾ ಕೆಲಸದ ಬಗ್ಗೆ ತಿಳಿಸಿ' : 'Add a short note about the issue or task'} /></label>
         </div>}
 
-        {step === 1 && <div className="request-form-section">
+        {step === 1 && <div className="request-step-content"><div className="request-form-section">
           <span className="new-eyebrow"><i />02 · {kn ? 'ಸೇವೆಯ ಸ್ಥಳ' : 'SERVICE LOCATION'}</span>
           <h2>{kn ? 'ನಾವು ಎಲ್ಲಿಗೆ ಬರಬೇಕು?' : 'Where should we come?'}</h2>
           <p className="request-step-hint">{kn ? 'ಸೇವೆಯನ್ನು ಒದಗಿಸಲು ಸರಿಯಾದ ವಿಳಾಸ ನೀಡಿ.' : 'Add the address where you need the service.'}</p>
@@ -190,10 +189,10 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
             <label className="request-field"><span>{kn ? 'ಕಟ್ಟಡ / ಮನೆ' : 'Building / house (optional)'}</span><input value={form.building} onChange={event => update('building', event.target.value)} /></label>
             <label className="request-field"><span>{kn ? 'ಮಹಡಿ / ಫ್ಲಾಟ್' : 'Floor / flat (optional)'}</span><input value={form.floor} onChange={event => update('floor', event.target.value)} /></label>
           </div>
-        </div>}
+        </div>
 
-        {step === 2 && <div className="request-form-section">
-          <span className="new-eyebrow"><i />03 · {kn ? 'ಸಂಪರ್ಕ ಮತ್ತು ಸಮಯ' : 'CONTACT & TIMING'}</span>
+        <div className="request-form-section">
+          <span className="new-eyebrow"><i />{kn ? 'ಸಂಪರ್ಕ ಮತ್ತು ಸಮಯ' : 'CONTACT & TIMING'}</span>
           <h2>{kn ? 'ಯಾವಾಗ ಮತ್ತು ಯಾರನ್ನು ಸಂಪರ್ಕಿಸಬೇಕು?' : 'When should we contact you?'}</h2>
           <div className="request-fields-grid">
             <label className="request-field"><span>{kn ? 'ಪೂರ್ಣ ಹೆಸರು' : 'Your name'} *</span><input autoComplete="name" minLength={2} maxLength={100} value={form.name} onChange={event => update('name', event.target.value)} /></label>
@@ -202,10 +201,10 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
             <label className="request-field"><span>{kn ? 'ಯಾವ ಸಮಯ?' : 'Preferred time (optional)'}</span><select value={form.preferredTime} onChange={event => update('preferredTime', event.target.value)}><option value="">{kn ? 'ಯಾವುದೇ ಸಮಯ' : 'Any time'}</option><option value="Morning">{kn ? 'ಬೆಳಗ್ಗೆ' : 'Morning'}</option><option value="Afternoon">{kn ? 'ಮಧ್ಯಾಹ್ನ' : 'Afternoon'}</option><option value="Evening">{kn ? 'ಸಂಜೆ' : 'Evening'}</option></select></label>
           </div>
           <p className="request-privacy-note">{kn ? 'ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಈ ಸೇವಾ ವಿನಂತಿಯನ್ನು ನಿರ್ವಹಿಸಲು ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ.' : 'Your verified account number is prefilled. Contact details are used only to coordinate this request.'}</p>
-        </div>}
+        </div>
 
-        {step === 3 && <div className="request-form-section request-review">
-          <span className="new-eyebrow"><i />04 · {kn ? 'ಅಂತಿಮ ಪರಿಶೀಲನೆ' : 'FINAL REVIEW'}</span>
+        <div className="request-form-section request-review">
+          <span className="new-eyebrow"><i />REVIEW · {kn ? 'ಅಂತಿಮ ಪರಿಶೀಲನೆ' : 'FINAL REVIEW'}</span>
           <h2>{kn ? 'ವಿನಂತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ' : 'Review your request'}</h2>
           <p className="request-step-hint">{kn ? 'ಎಲ್ಲವೂ ಸರಿಯಾಗಿದ್ದರೆ ವಿನಂತಿ ಸಲ್ಲಿಸಿ.' : 'Make sure the details are correct, then send your request.'}</p>
           <div className="request-review-card">
@@ -215,6 +214,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
             <div><span>{kn ? 'ಸಮಯ' : 'PREFERRED TIME'}</span><strong>{form.preferredDate || (kn ? 'ದಿನಾಂಕ ನಿಗದಿಯಾಗಿಲ್ಲ' : 'Date not specified')}</strong><small>{form.preferredTime || (kn ? 'ಯಾವುದೇ ಸಮಯ' : 'Any time')}</small></div>
             {form.notes && <div><span>{kn ? 'ಹೆಚ್ಚುವರಿ ಮಾಹಿತಿ' : 'NOTES'}</span><strong>{form.notes}</strong></div>}
           </div>
+        </div>
         </div>}
 
         {error && <div className="request-error" role="alert">{error}</div>}
@@ -222,7 +222,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
           {step === 0
             ? <button type="button" className="new-btn new-btn-ghost" onClick={() => onNavigate('services')}>{kn ? 'ಸೇವೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ' : 'Back to services'}</button>
             : <button type="button" className="new-btn new-btn-ghost" onClick={back}>← {kn ? 'ಹಿಂದೆ' : 'Back'}</button>}
-          {step < 3
+          {step < 1
             ? <button type="button" className="new-btn new-btn-primary" onClick={next}>{kn ? 'ಮುಂದುವರಿಸಿ' : 'Continue'} →</button>
             : <button type="submit" className="new-btn new-btn-primary" disabled={saving} aria-busy={saving}>{saving ? (kn ? 'ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ…' : 'Sending…') : (kn ? 'ವಿನಂತಿ ಸಲ್ಲಿಸಿ' : 'Confirm request')} →</button>}
         </div>
