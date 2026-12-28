@@ -13,9 +13,9 @@ export const kumtaResortDirectory: AdminResortInput[] = [
   {
     name: 'Aura Ecostay Resorts', accommodationType: 'Resort', city: 'Kumta', locality: 'Kadekodi, Dhareshwar',
     address: 'Kadekodi, Dhareshwar, Kumta, Karnataka 581327',
-    description: 'Eco-friendly beachside stay with cottage-style accommodation. Published room categories include Classic, Signature, Suite, Deluxe Suite and Deluxe Classic. Facilities listed include swimming pool, beach access, parking, Wi-Fi, 24-hour reception, room service and power backup. Contact: +91 96326 73893 / +91 92428 58188. Email: auraecostay@gmail.com. Online room prices are date-dependent; confirm directly.',
-    imageUrls: [], videoUrls: [], amenities: ['Swimming pool','Beach access','Parking','Wi-Fi','24-hour reception','Room service','Power backup'],
-    advancePercentage: 0, customerVisibleFields: ['name','description','location','amenities','roomTypes'], publish: true
+    description: 'Eco-friendly beachside resort at Kadekodi, Dhareshwar, beside the private Dhareshwar Beach. Officially listed room categories: Classic Room, Signature Room, Suite Room, Deluxe Suite Room and Deluxe Classic Room. Official resort facilities: cozy and spacious rooms, ample parking, 24/7 front desk, swimming pool, free Wi-Fi, room service, power backup and beach access. Reservation: +91 96326 73893 / +91 92428 58188. Email: auraecostay@gmail.com. Official website and reservation enquiry: https://www.auraecostayresorts.com/. Prices and availability are date-dependent; confirm directly. Photo sources: official resort website.',
+    imageUrls: ['https://www.auraecostayresorts.com/img/about/1.jpg','https://www.auraecostayresorts.com/img/rooms/classic-room.jpg','https://www.auraecostayresorts.com/img/rooms/signature-room.jpg'], videoUrls: [], amenities: ['Swimming pool','Private Dhareshwar Beach access','Parking','Free Wi-Fi','24/7 front desk','Room service','Power backup','Cozy and spacious rooms'],
+    advancePercentage: 0, customerVisibleFields: ['name','description','location','photos','videos','amenities','roomTypes','pricing','advancePolicy','googleRating'], publish: true
   },
   {
     name: 'OmBodhi Retreat', accommodationType: 'Resort', city: 'Kumta', locality: 'Baad',
@@ -27,9 +27,9 @@ export const kumtaResortDirectory: AdminResortInput[] = [
   {
     name: 'Suragi', accommodationType: 'Homestay', city: 'Kumta', locality: 'Kadle',
     address: 'No. 597/1, Bada/Aghanashini Road, Kadle, Kumta, Karnataka 581351',
-    description: 'Gold Class homestay approved by the Government of Karnataka, located beside Kadle Beach and approximately 3 km from Kumta town. Nearby destinations include Gokarna, Yana and Murudeshwar. Contact: +91 98454 43128 / +91 98453 74101. Email: stay@suragi.in. Website: https://suragi.in. Confirm current room categories, facilities and rates with the property.',
-    imageUrls: [], videoUrls: [], amenities: ['Near Kadle Beach'],
-    advancePercentage: 0, customerVisibleFields: ['name','description','location','amenities'], publish: true
+    description: 'Government of Karnataka Gold Class classified luxury homestay beside Kadle Beach, about 3 km from Kumta town. Official room names: Chaitra, Magha, Pushya and Shravana; four spacious rooms with attached bathrooms, wardrobes and garden-facing balconies. Shared spaces include Soumitri Hajara, dining hall and covered terrace. Officially listed facilities: solar hot water, solar power backup for essential lighting/fans, vegetarian meals (breakfast to dinner; fixed menu), free parking and pre-booked chargeable bus/railway pickup. Official tariff page lists non-AC stay with breakfast and dinner at ₹1,750/person/day on twin share or ₹2,650 single; seasonal non-AC ₹2,250/person. AC (March–June only) ₹2,000/person twin share or ₹3,250 single; seasonal AC ₹2,750/person. Check-in 12:00; check-out 11:00. Official policy: full refund for cancellations more than 15 days before check-in; no refund within 15 days. 100% payment during booking; confirm current rates and terms before payment. Contact: +91 98454 43128 / +91 98453 74101. Email: stay@suragi.in. Website, tariff and booking enquiry: https://suragi.in/ and https://suragi.in/tariff-availability/. Official gallery: https://suragi.in/. Photos need owner-approved downloadable originals before Saha-yak hosts them.',
+    imageUrls: [], videoUrls: [], amenities: ['Kadle Beach nearby','Four named rooms','Attached bathrooms','Garden-facing balconies','Solar hot water','Solar power backup','Vegetarian meals','Free parking','Chargeable pre-booked railway/bus pickup','Terrace','Dining hall'],
+    advancePercentage: 0, customerVisibleFields: ['name','description','location','photos','videos','amenities','roomTypes','pricing','advancePolicy','googleRating'], publish: true
   },
   {
     name: '5 Mile Beach Resort', accommodationType: 'Beach Stay', city: 'Kumta', locality: 'Holangadde',
