@@ -192,7 +192,7 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
         </div>
 
         <div className="request-form-section">
-          <span className="new-eyebrow"><i />02 · {kn ? 'ಸಂಪರ್ಕ ಮತ್ತು ಸಮಯ' : 'CONTACT & TIMING'}</span>
+          <span className="new-eyebrow"><i />{kn ? 'ಸಂಪರ್ಕ ಮತ್ತು ಸಮಯ' : 'CONTACT & TIMING'}</span>
           <h2>{kn ? 'ಯಾವಾಗ ಮತ್ತು ಯಾರನ್ನು ಸಂಪರ್ಕಿಸಬೇಕು?' : 'When should we contact you?'}</h2>
           <div className="request-fields-grid">
             <label className="request-field"><span>{kn ? 'ಪೂರ್ಣ ಹೆಸರು' : 'Your name'} *</span><input autoComplete="name" minLength={2} maxLength={100} value={form.name} onChange={event => update('name', event.target.value)} /></label>
