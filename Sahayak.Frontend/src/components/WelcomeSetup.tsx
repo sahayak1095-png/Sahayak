@@ -12,11 +12,11 @@ const UTTARA_KANNADA_TALUKS = [
 
 function getInitialArea(savedLocation: string) {
   const saved = savedLocation.trim()
-  if (/uttara\\s*kannada|north\\s*kanara|north\\s*canara/i.test(saved)) {
+  if (['uttara kannada', 'north kanara', 'north canara'].some(term => saved.toLowerCase().includes(term))) {
     const taluk = UTTARA_KANNADA_TALUKS.find(item => saved.toLowerCase().includes(item.split(' ')[0].toLowerCase()))
     return { region: 'uttara-kannada', taluk: taluk || '' }
   }
-  const taluk = UTTARA_KANNADA_TALUKS.find(item => new RegExp('\\\\b' + item.split(' ')[0] + '\\\\b', 'i').test(saved))
+  const taluk = UTTARA_KANNADA_TALUKS.find(item => saved.toLowerCase().includes(item.split(' ')[0].toLowerCase()))
   if (taluk) return { region: 'uttara-kannada', taluk }
   return { region: 'bengaluru', taluk: '' }
 }
