@@ -324,3 +324,67 @@
 @media (prefers-reduced-motion: reduce) {
   .sy-home-redesign *, .sy-home-redesign *::before, .sy-home-redesign *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Real photography for the two primary homepage service/property cards.
+   Service photo: Pexels free stock (photo 5691590).
+   Property photo: Kellen Riggin, Unsplash (free under the Unsplash License). */
+.sy-home-redesign .module-card.module-services,
+.sy-home-redesign .module-card.module-property {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgba(255,255,255,.24);
+  background-position: center;
+  background-size: cover;
+  color: #fff;
+}
+.sy-home-redesign .module-card.module-services {
+  background-image:
+    linear-gradient(180deg, rgba(7,34,61,.22) 0%, rgba(7,34,61,.84) 100%),
+    url('https://images.pexels.com/photos/5691590/pexels-photo-5691590.jpeg?auto=compress&cs=tinysrgb&w=1400');
+  background-position: center 44%;
+}
+.sy-home-redesign .module-card.module-property {
+  background-image:
+    linear-gradient(180deg, rgba(7,34,61,.16) 0%, rgba(7,34,61,.78) 100%),
+    url('https://images.unsplash.com/photo-1768941124460-6fa7161715ff?auto=format&fit=crop&fm=jpg&q=85&w=1600');
+  background-position: center 52%;
+}
+.sy-home-redesign .module-card.module-services .module-icon,
+.sy-home-redesign .module-card.module-property .module-icon {
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.3);
+  backdrop-filter: blur(8px);
+}
+.sy-home-redesign .module-card.module-services .module-arrow,
+.sy-home-redesign .module-card.module-property .module-arrow,
+.sy-home-redesign .module-card.module-services .module-kicker,
+.sy-home-redesign .module-card.module-property .module-kicker,
+.sy-home-redesign .module-card.module-services h3,
+.sy-home-redesign .module-card.module-property h3,
+.sy-home-redesign .module-card.module-services p,
+.sy-home-redesign .module-card.module-property p,
+.sy-home-redesign .module-card.module-services .module-link,
+.sy-home-redesign .module-card.module-property .module-link {
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(0,0,0,.28);
+}
+.sy-home-redesign .module-card.module-services .module-link,
+.sy-home-redesign .module-card.module-property .module-link {
+  text-decoration: underline;
+  text-decoration-color: rgba(255,255,255,.58);
+  text-underline-offset: 4px;
+}
+.sy-home-redesign .module-card.module-services:hover,
+.sy-home-redesign .module-card.module-property:hover {
+  filter: saturate(1.08);
+}
+@media (max-width: 640px) {
+  .sy-home-redesign .module-card.module-services,
+  .sy-home-redesign .module-card.module-property {
+    min-height: 285px;
+    background-position: center;
+  }
+}
