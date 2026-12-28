@@ -146,45 +146,6 @@ export default function AdminResortsPage() {
     } finally { setImportingDirectory(false) }
   }
 
-  const refreshPilotResorts = async () => {
-    setBusy(true); setError(''); setNotice('')
-    try {
-      const currentItems = await resortsAPI.getAdmin()
-      const byName = new Map(currentItems.map(row => [row.name.trim().toLowerCase(), row]))
-      const pilots = kumtaResortDirectory.filter(row => ['aura ecostay resorts', 'suragi'].includes(row.name.trim().toLowerCase()))
-      let updated = 0
-      for (const directoryItem of pilots) {
-        const current = byName.get(directoryItem.name.trim().toLowerCase())
-        if (!current) continue
-        let images: string[] = []; let videos: string[] = []; let amenities: string[] = []; let fields: string[] = []
-        try { images = JSON.parse(current.imagesJson || '[]') } catch {}
-        try { videos = JSON.parse(current.videosJson || '[]') } catch {}
-        try { amenities = JSON.parse(current.amenitiesJson || '[]') } catch {}
-        try { fields = JSON.parse(current.customerVisibleFieldsJson || '[]') } catch {}
-        const mergedFields = Array.from(new Set([...fields, 'name','description','location','photos','videos','amenities','roomTypes','pricing','advancePolicy','googleRating']))
-        await resortsAPI.saveAdmin({
-          name: current.name, accommodationType: current.accommodationType,
-          description: directoryItem.description, city: current.city || directoryItem.city,
-          locality: current.locality || directoryItem.locality, address: current.address || directoryItem.address,
-          latitude: current.latitude ?? undefined, longitude: current.longitude ?? undefined,
-          googlePlaceId: current.googlePlaceId || undefined,
-          googleRating: current.googleRating ?? undefined, googleReviewCount: current.googleReviewCount ?? undefined,
-          advancePercentage: current.advancePercentage ?? 0,
-          imageUrls: images.length ? images : directoryItem.imageUrls,
-          videoUrls: videos,
-          amenities: Array.from(new Set([...amenities, ...directoryItem.amenities])),
-          customerVisibleFields: mergedFields, publish: current.status === 'Published'
-        }, current.id)
-        updated += 1
-      }
-      setNotice('Updated ' + updated + ' pilot resort listings (Aura Ecostay and Suragi). Existing uploaded media, Google rating snapshots, advance settings, room options and publish status were preserved.')
-      await load()
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to refresh the two pilot resort listings.')
-      await load()
-    } finally { setBusy(false) }
-  }
-
   const moderate = async (item: ResortListing, status: 'Published' | 'Rejected' | 'NeedsChanges') => {
     if (status === 'Published') {
       let fields: string[] = []
@@ -209,7 +170,7 @@ export default function AdminResortsPage() {
   }
 
   return <section className="admin-resorts-page">
-    <div className="dashboard-panel-heading"><div><h3>Resort directory</h3><p>Only resorts published by Admin appear in customer discovery.</p></div><div className="admin-actions"><button type="button" className="new-btn new-btn-primary" onClick={() => { reset(); setFormOpen(true) }}>Add resort</button><button type="button" className="new-btn new-btn-secondary" disabled={importingDirectory} onClick={() => void importKumtaDirectory()}>{importingDirectory ? "Importing researched stays…" : "Import Kumta resort directory"}</button><button type="button" className="new-btn new-btn-secondary" disabled={busy} onClick={() => void refreshPilotResorts()}>Update Aura & Suragi pilot details</button><button type="button" className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div></div>
+    <div className="dashboard-panel-heading"><div><h3>Resort directory</h3><p>Only resorts published by Admin appear in customer discovery.</p></div><div className="admin-actions"><button type="button" className="new-btn new-btn-primary" onClick={() => { reset(); setFormOpen(true) }}>Add resort</button><button type="button" className="new-btn new-btn-secondary" disabled={importingDirectory} onClick={() => void importKumtaDirectory()}>{importingDirectory ? "Importing researched stays…" : "Import Kumta resort directory"}</button><button type="button" className="new-btn new-btn-secondary" onClick={() => void load()}>Refresh</button></div></div>
     {error && <div className="dashboard-alert" role="alert">{error}</div>}
     {notice && <div className="dashboard-success" role="status">{notice}</div>}
     <Dialog open={formOpen} title={editingId ? "Edit resort" : "Add a resort"} onClose={() => setFormOpen(false)} className="admin-resort-dialog"><form className="admin-resort-form" onSubmit={save}>
