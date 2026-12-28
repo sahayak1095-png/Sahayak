@@ -5,10 +5,29 @@ import { visitorCheckInsAPI } from '../services/api'
 
 type Props = { selectedLocation: string; onLocationChange: (location: string) => void }
 
+const UTTARA_KANNADA_TALUKS = [
+  'Ankola', 'Bhatkal', 'Dandeli', 'Haliyal', 'Honnavar', 'Joida (Supa)',
+  'Karwar', 'Kumta', 'Mundgod', 'Siddapur', 'Sirsi', 'Yellapur',
+] as const
+
+function getInitialArea(savedLocation: string) {
+  const saved = savedLocation.trim()
+  if (/uttara\\s*kannada|north\\s*kanara|north\\s*canara/i.test(saved)) {
+    const taluk = UTTARA_KANNADA_TALUKS.find(item => saved.toLowerCase().includes(item.split(' ')[0].toLowerCase()))
+    return { region: 'uttara-kannada', taluk: taluk || '' }
+  }
+  const taluk = UTTARA_KANNADA_TALUKS.find(item => new RegExp('\\\\b' + item.split(' ')[0] + '\\\\b', 'i').test(saved))
+  if (taluk) return { region: 'uttara-kannada', taluk }
+  return { region: 'bengaluru', taluk: '' }
+}
+
 export default function WelcomeSetup({ selectedLocation, onLocationChange }: Props) {
   const { lang } = useLanguage()
   const [name, setName] = useState(() => localStorage.getItem('sahayak-guest-name') || '')
-  const [location, setLocation] = useState(() => localStorage.getItem('sahayak-location') || selectedLocation)
+  const initialArea = getInitialArea(localStorage.getItem('sahayak-location') || selectedLocation)
+  const [region, setRegion] = useState<'bengaluru' | 'uttara-kannada'>(initialArea.region as 'bengaluru' | 'uttara-kannada')
+  const [taluk, setTaluk] = useState(initialArea.taluk)
+  const location = region === 'bengaluru' ? 'Bengaluru' : (taluk ? `${taluk}, Uttara Kannada` : '')
   const [open, setOpen] = useState(() => {
     const alreadyCompleted = sessionStorage.getItem('sahayak-welcome-session-complete') === 'true'
     const hasSavedVisitorDetails = Boolean(localStorage.getItem('sahayak-guest-name')?.trim() && localStorage.getItem('sahayak-location')?.trim())
