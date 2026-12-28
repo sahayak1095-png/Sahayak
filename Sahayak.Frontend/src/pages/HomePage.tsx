@@ -13,9 +13,34 @@ function LiveUpdateImage({ src }: { src: string }) {
   return <MediaImage className="live-update-image" src={src} alt="" fallbackLabel="SAHA-YAK" />
 }
 
+function getLocationText(selectedLocation: string): string {
+  try {
+    const details = JSON.parse(localStorage.getItem('sahayak-location-details') || 'null')
+    return [selectedLocation, details?.district, details?.city, details?.state, details?.formattedAddress, details?.suburb, details?.neighbourhood]
+      .filter(Boolean).join(' ').toLowerCase()
+  } catch {
+    return selectedLocation.toLowerCase()
+  }
+}
+
+function isUttaraKannadaLocation(selectedLocation: string): boolean {
+  const location = getLocationText(selectedLocation)
+  return ['uttara kannada', 'north kanara', 'kumta', 'honnavar', 'honavar', 'bhatkal', 'gokarna', 'ankola', 'karwar', 'sirsi', 'murudeshwar', 'murdeshwar', 'yellapur', 'siddapur', 'joida', 'dandeli', 'baad', 'baada', 'karki', 'manki', 'kasarkod']
+    .some(place => location.includes(place))
+}
+
+function isBengaluruLocation(selectedLocation: string): boolean {
+  const location = getLocationText(selectedLocation)
+  return ['bengaluru', 'bangalore', 'bengaluru urban', 'bangalore urban', 'begur', 'bommanahalli', 'electronic city', 'whitefield', 'hebbal', 'jp nagar', 'jayanagar', 'btm', 'hsr layout', 'koramangala', 'vishwapriya', 'arekere', 'bannerghatta', 'sarjapur', 'marathahalli', 'indiranagar', 'rr nagar', 'rajarajeshwari']
+    .some(place => location.includes(place))
+}
+
 export default function HomePage({ onNavigate, selectedLocation }: HomePageProps) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
+  const isUttaraKannada = isUttaraKannadaLocation(selectedLocation)
+  const isBengaluru = isBengaluruLocation(selectedLocation)
+  const supportedLocation = isUttaraKannada || isBengaluru
   const [guestName, setGuestName] = useState(() => (localStorage.getItem('sahayak-guest-name') || '').trim())
   const [liveUpdates, setLiveUpdates] = useState<LiveUpdate[]>([])
   useEffect(() => {
@@ -58,13 +83,13 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
   }, [])
 
   return (
-    <div className="new-home">
+    <div className={`new-home ${isUttaraKannada ? 'home-location-uttara-kannada' : isBengaluru ? 'home-location-bengaluru' : 'home-location-unsupported'}`}>
       <section className="new-hero">
         <div className="new-hero-copy">
           {guestName && <div className="sahayak-personal-greeting"><span aria-hidden="true">✦</span><span>{kn ? `ನಮಸ್ಕಾರ, ${guestName}!` : `Hi, ${guestName}!`}</span><small>{kn ? 'ಸಹಾಯಕಕ್ಕೆ ಮತ್ತೆ ಸ್ವಾಗತ' : 'Welcome to your Saha-yak'}</small></div>}
-          <span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಜೀವನಕ್ಕೆ ಸರಳ ಸಹಾಯ' : 'ONE PLATFORM. EVERYDAY LIFE, MADE EASIER.'}</span>
-          <h1>{kn ? 'ನಿಮ್ಮ ದೈನಂದಿನ ಅಗತ್ಯಗಳಿಗೆ ಒಂದೇ ಸಹಾಯಕ.' : 'Your everyday needs. One Sahayak.'}</h1>
-          <p>{kn ? 'ಮನೆ ಸೇವೆಗಳನ್ನು ಬುಕ್ ಮಾಡಿ, ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ ಅಥವಾ ಮಾರಾಟ ಮಾಡಿ — ಒಂದೇ ಖಾತೆಯಿಂದ.' : 'Book trusted everyday services and discover property opportunities — all from one account.'}</p>
+          <span className="new-eyebrow"><i />{isUttaraKannada ? (kn ? 'ಉತ್ತರ ಕನ್ನಡದ ಸ್ಥಳೀಯ ಸಹಾಯಕ' : 'YOUR UTTARA KANNADA DISCOVERY PARTNER') : (kn ? 'ನಿಮ್ಮ ಜೀವನಕ್ಕೆ ಸರಳ ಸಹಾಯ' : 'EVERYDAY HELP, RIGHT WHERE YOU LIVE.')}</span>
+          <h1>{isUttaraKannada ? (kn ? 'ಉತ್ತರ ಕನ್ನಡವನ್ನು ಇನ್ನಷ್ಟು ಹತ್ತಿರದಿಂದ ಅನ್ವೇಷಿಸಿ.' : 'Discover more of Uttara Kannada.') : (kn ? 'ನಿಮ್ಮ ದೈನಂದಿನ ಅಗತ್ಯಗಳಿಗೆ ವಿಶ್ವಾಸಾರ್ಹ ಸಹಾಯ.' : 'Everyday help, right where you live.')}</h1>
+          <p>{isUttaraKannada ? (kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು, ಆಸ್ತಿ ಅವಕಾಶಗಳು, ವಾಸ್ತವ್ಯ ಮತ್ತು ಸ್ಥಳೀಯ ಅನುಭವಗಳು — ಒಂದೇ ಕಡೆ.' : 'Everyday services, property opportunities, stays and local experiences — all in one place.') : (kn ? 'ಮನೆ ದುರಸ್ತಿ, ಸ್ವಚ್ಛತೆ, ಸ್ಥಳಾಂತರ ಮತ್ತು ದಿನನಿತ್ಯದ ಕೆಲಸಗಳಿಗೆ ಸ್ಥಳೀಯ ಸಹಾಯವನ್ನು ಸುಲಭವಾಗಿ ಹುಡುಕಿ.' : 'Find trusted local help for repairs, cleaning, maintenance, moving and everyday tasks.')}</p>
           <div className="new-hero-art" aria-hidden="true">
             <div className="hero-photo-panel" />
             <div className="hero-art-shade" />
@@ -103,20 +128,20 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
             <p>{kn ? 'ಎಲೆಕ್ಟ್ರಿಷಿಯನ್, ಪ್ಲಂಬರ್, ಕ್ಲೀನಿಂಗ್, ರಿಪೇರಿ ಮತ್ತು ಇನ್ನಷ್ಟು.' : 'Find help for repairs, cleaning, maintenance, moving and more.'}</p>
             <span className="module-link">{kn ? 'ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore services'} <b>→</b></span>
           </button>
-          <button className="module-card module-property" onClick={() => onNavigate('property')}>
+          {isUttaraKannada && <button className="module-card module-property" onClick={() => onNavigate('property')}>
             <div className="module-card-top"><span className="module-icon"><VisualIcon name="home" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
             <span className="module-kicker">{kn ? 'ಆಸ್ತಿ ಮತ್ತು ಹೂಡಿಕೆ' : 'REAL ESTATE & INVESTMENT'}</span>
             <h3>{kn ? 'ಆಸ್ತಿ ಖರೀದಿ ಮತ್ತು ಮಾರಾಟ' : 'Property Buy & Sell'}</h3>
             <p>{kn ? 'ನಿವೇಶನ, ಕೃಷಿ ಭೂಮಿ, ಮನೆ ಮತ್ತು ವಾಣಿಜ್ಯ ಆಸ್ತಿಗಳನ್ನು ಹುಡುಕಿ ಅಥವಾ ಪಟ್ಟಿ ಮಾಡಿ.' : 'Discover or list residential plots, agricultural land, homes and commercial properties.'}</p>
             <span className="module-link">{kn ? 'ಆಸ್ತಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore property'} <b>→</b></span>
-          </button>
+          </button>}
 
         </div>
       </section>
 
 
 
-      <section className="new-section sy-explore-section" aria-labelledby="sy-explore-title">
+      {isUttaraKannada && <section className="new-section sy-explore-section" aria-labelledby="sy-explore-title">
         <div className="new-section-heading">
           <span className="new-eyebrow"><i />{kn ? 'ಉತ್ತರ ಕನ್ನಡವನ್ನು ಅನ್ವೇಷಿಸಿ' : 'DISCOVER UTTARA KANNADA'}</span>
           <h2 id="sy-explore-title">{kn ? 'Explore — ನಿಮ್ಮ ಮುಂದಿನ ಅನುಭವವನ್ನು ಆಯ್ಕೆಮಾಡಿ' : 'Explore more. Experience more.'}</h2>
@@ -136,11 +161,13 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
             <span className="sy-explore-art" aria-hidden="true">🎉</span><span className="sy-explore-copy"><small>LOCAL EXPERIENCES</small><strong>{kn ? 'ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಅನುಭವಗಳು' : 'Events & Experiences'}</strong><span>{kn ? 'ಸ್ಥಳೀಯ ಕಾರ್ಯಕ್ರಮಗಳು, ಆಚರಣೆಗಳು ಮತ್ತು ವಿಶೇಷ ಅನುಭವಗಳು.' : 'Local events, celebrations and special experiences.'}</span></span><b aria-hidden="true">↗</b>
           </button>
         </div>
-      </section>
+      </section>}
 
 
 
 
+
+      {!supportedLocation && <section className="home-coverage-notice" role="status"><span aria-hidden="true">ⓘ</span><span><strong>{kn ? 'ಈ ಪ್ರದೇಶದಲ್ಲಿ ಸೇವೆಗಳು ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ' : 'This area is not in our current service coverage.'}</strong>{kn ? ' ದೈನಂದಿನ ಸೇವೆಗಳು ಬೆಂಗಳೂರು ಮತ್ತು ಉತ್ತರ ಕನ್ನಡದಲ್ಲಿ ಲಭ್ಯ.' : ' Everyday Services are currently available in Bengaluru and Uttara Kannada. Select a supported location to explore.'}</span></section>}
 
       {(liveUpdatesLoading || liveUpdates.length > 0) && <section className="new-section live-updates-section" aria-labelledby="live-updates-title">
         <div className="new-section-heading">
