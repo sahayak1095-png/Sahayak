@@ -129,7 +129,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
             <div className="hero-orbit orbit-one" />
             <div className="hero-orbit orbit-two" />
             <div className="hero-main-symbol">ಸ</div>
-            {isSupportedLocation && <div className="hero-float-card float-service"><span className="float-icon"><VisualIcon name="tools" size={21} /></span><div><b>{kn ? 'ಮನೆ ಮತ್ತು ದೈನಂದಿನ ಸೇವೆಗಳು' : 'Home & Everyday Services'}</b><small>{kn ? 'ಮನೆಗೆ ವಿಶ್ವಾಸಾರ್ಹ ಸಹಾಯ' : 'Trusted help at home'}</small></div></div>}
+            {isSupportedLocation && <div className="hero-float-card float-service"><span className="float-icon"><VisualIcon name="tools" size={21} /></span><div><b>{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'Everyday Services'}</b><small>{kn ? 'ಮನೆಗೆ ವಿಶ್ವಾಸಾರ್ಹ ಸಹಾಯ' : 'Trusted help at home'}</small></div></div>}
             {isUttaraKannada && <>
               <div className="hero-float-card float-property"><span className="float-icon"><VisualIcon name="home" size={21} /></span><div><b>{kn ? 'ಆಸ್ತಿ' : 'Property'}</b><small>{kn ? 'ಖರೀದಿ · ಮಾರಾಟ · ಹೂಡಿಕೆ' : 'Buy · Sell · Invest'}</small></div></div>
               <div className="hero-float-card float-stays"><span className="float-icon"><VisualIcon name="building" size={21} /></span><div><b>{kn ? 'ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</b><small>{kn ? 'ರೆಸಾರ್ಟ್ · ಹೋಂಸ್ಟೇ · ವಿಲ್ಲಾ' : 'Resorts · Homestays · Villas'}</small></div></div>
@@ -154,7 +154,7 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
           <button className="module-card module-services" onClick={() => onNavigate('services')}>
             <div className="module-card-top"><span className="module-icon"><VisualIcon name="tools" size={27} /></span><span className="module-arrow"><VisualIcon name="arrow" size={21} /></span></div>
             <span className="module-kicker">{kn ? 'ಮನೆ ಮತ್ತು ದೈನಂದಿನ ಜೀವನ' : 'HOME & EVERYDAY LIFE'}</span>
-            <h3>{kn ? 'ದೈನಂದಿನ ಸೇವೆಗಳು' : 'Everyday Services'}</h3>
+            <h3>{kn ? 'ಮನೆ ಮತ್ತು ದೈನಂದಿನ ಸೇವೆಗಳು' : 'Home & Everyday Services'}</h3>
             <p>{kn ? 'ವಿದ್ಯುತ್, ಪ್ಲಂಬಿಂಗ್, ಸ್ವಚ್ಛತೆ ಮತ್ತು ಮನೆ ದುರಸ್ತಿ.' : 'Electrical, plumbing, cleaning and home repairs.'}</p>
             <span className="module-link">{kn ? 'ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore services'} <b>→</b></span>
           </button>
