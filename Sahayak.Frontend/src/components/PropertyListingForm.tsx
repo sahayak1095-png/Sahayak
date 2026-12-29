@@ -207,6 +207,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
           <button type="button" className={form.listingType === 'Sale' ? 'active' : ''} onClick={() => update('listingType', 'Sale')}>{kn ? 'ಮಾರಾಟಕ್ಕೆ' : 'Sell'}</button>
           <button type="button" className={form.listingType === 'Rent' ? 'active' : ''} onClick={() => update('listingType', 'Rent')}>{kn ? 'ಬಾಡಿಗೆಗೆ' : 'Rent / lease'}</button>
         </div></div>
+        {form.listingType === 'Rent' && <label className="property-wizard-field"><span>{kn ? 'ಬಾಡಿಗೆ ಅವಧಿ' : 'Rent period'} *</span><select required value={form.rentPeriod || 'Monthly'} onChange={e => update('rentPeriod', e.target.value)}><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select></label>}
         <label className="property-wizard-field"><span>{kn ? 'ನಿರೀಕ್ಷಿತ ಬೆಲೆ (₹)' : 'Expected price (₹)'} *</span><input required type="number" min="1" step="1" inputMode="numeric" value={form.price || ''} onChange={e => update('price', Number(e.target.value))} placeholder={kn ? 'ಉದಾ. 2500000' : 'e.g. 2500000'} /></label>
       </div>}
 
