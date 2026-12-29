@@ -336,7 +336,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var unlocked = await db.PropertyPayments.AnyAsync(x => x.PropertyListingId == id && x.CustomerFirebaseUid == uid && x.Purpose == "Unlock" && x.Status == "Approved");
         if (!unlocked) return StatusCode(StatusCodes.Status403Forbidden, new { message = "Unlock this property for ₹49. Admin approval is required before full details are available." });
         var p = await db.PropertyListings.AsNoTracking().Where(x => x.Id == id && x.Status == "Published")
-            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.ListedByType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, x.CreatedAt })
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.RentPeriod, x.ListedByType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, x.CreatedAt })
             .SingleOrDefaultAsync();
         return p == null ? NotFound() : Ok(p);
     }
