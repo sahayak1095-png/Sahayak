@@ -387,7 +387,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             existing = new PropertyPayment { PropertyListingId = id, CustomerFirebaseUid = uid, Purpose = "Unlock", Amount = 49, CreatedAt = DateTime.UtcNow };
             db.PropertyPayments.Add(existing);
         }
-        existing.IdempotencyKey ??= dto.IdempotencyKey;
+        existing.IdempotencyKey = dto.IdempotencyKey;
         existing.CustomerName = dto.Name.Trim();
         existing.Phone = verifiedPhone!;
         existing.UpiTransactionReference = dto.UpiTransactionReference.Trim();
