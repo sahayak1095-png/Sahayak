@@ -48,7 +48,7 @@ export default function LandBuyerRequirement() {
         landAreaUnit: String(data.get('landAreaUnit') || (isHome ? 'Sq. ft.' : 'Acre')),
         budget: String(data.get('budget') || '').trim(),
         purpose: String(data.get('purpose') || ''),
-        notes: [String(data.get('notes') || '').trim(), isHome ? `Home details: Bedrooms: ${String(data.get('bedrooms') || 'Not specified')}; Bathrooms: ${String(data.get('bathrooms') || 'Not specified')}; Condition: ${String(data.get('propertyCondition') || 'Any')}; Built-up area: ${String(data.get('landArea') || 'Not specified')} ${String(data.get('landAreaUnit') || 'Sq. ft.') }.` : ''].filter(Boolean).join('\n'),
+        notes: [String(data.get('notes') || '').trim(), `Preferred timing: ${String(data.get('timing') || 'Flexible')}.`, isHome ? `Home details: Bedrooms: ${String(data.get('bedrooms') || 'Not specified')}; Bathrooms: ${String(data.get('bathrooms') || 'Not specified')}; Condition: ${String(data.get('propertyCondition') || 'Any')}; Built-up area: ${String(data.get('landArea') || 'Not specified')} ${String(data.get('landAreaUnit') || 'Sq. ft.') }.` : ''].filter(Boolean).join('\n'),
         website: String(data.get('website') || '')
       })
       setMessage(`Requirement submitted successfully. Reference: ${result.referenceId}`)
