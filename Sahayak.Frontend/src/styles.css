@@ -6731,13 +6731,6 @@ footer {
   .admin-management-shell .admin-data-table {
     min-width: 720px;
   }
-  .admin-management-shell .admin-workspace-content-modal {
-    width: min(calc(100vw - 48px), 1120px);
-    max-width: 1120px;
-    max-height: min(90dvh, 920px);
-    overflow: auto;
-    overscroll-behavior: contain;
-  }
 }
 @media (min-width: 981px) and (max-width: 1180px) {
   .admin-management-shell .admin-workspace-layout {
