@@ -76,15 +76,24 @@ export default function AdminPropertyManagementPage() {
   const load = useCallback(async () => {
     setLoading(true); setError('')
     try {
-      const [propertyRows, enquiryRows, visitRows, paymentRows, requirementRows, agentRows] = await Promise.all([
+      const [propertyRows, enquiryRows, visitRows, paymentRows, requirementRows, agentRows] = await Promise.allSettled([
         dashboardAPI.getAdminProperties(),
-        dashboardAPI.getAdminPropertyEnquiries().catch(() => []),
-        dashboardAPI.getAdminPropertyVisits().catch(() => []),
-        marketplaceAPI.getAdminPropertyPayments().catch(() => []),
-        dashboardAPI.getAdminLandBuyerRequirements().catch(() => []),
-        dashboardAPI.getAdminPropertyAgents().catch(() => [])
+        dashboardAPI.getAdminPropertyEnquiries(),
+        dashboardAPI.getAdminPropertyVisits(),
+        marketplaceAPI.getAdminPropertyPayments(),
+        dashboardAPI.getAdminLandBuyerRequirements(),
+        dashboardAPI.getAdminPropertyAgents()
       ])
-      setItems(propertyRows); setEnquiries(enquiryRows); setVisits(visitRows); setPayments(paymentRows); setBuyerRequirements(requirementRows); setAgents(agentRows)
+      if (propertyRows.status === 'rejected') throw propertyRows.reason
+      setItems(propertyRows.value)
+      const failures: Partial<Record<PropertyTab, string>> = {}
+      const describe = (cause: unknown) => cause instanceof Error ? cause.message : 'Request failed. Please retry.'
+      if (enquiryRows.status === 'fulfilled') setEnquiries(enquiryRows.value); else failures.enquiries = describe(enquiryRows.reason)
+      if (visitRows.status === 'fulfilled') setVisits(visitRows.value); else failures.visits = describe(visitRows.reason)
+      if (paymentRows.status === 'fulfilled') setPayments(paymentRows.value); else failures.payments = describe(paymentRows.reason)
+      if (requirementRows.status === 'fulfilled') setBuyerRequirements(requirementRows.value); else failures.buyerRequirements = describe(requirementRows.reason)
+      if (agentRows.status === 'fulfilled') setAgents(agentRows.value); else failures.visits = [failures.visits, 'Agent assignments: ' + describe(agentRows.reason)].filter(Boolean).join(' ')
+      setLoadErrors(failures)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load property management data.')
     } finally { setLoading(false) }
