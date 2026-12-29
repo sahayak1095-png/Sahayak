@@ -77,6 +77,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [visitDate, setVisitDate] = useState('')
   const [visitTime, setVisitTime] = useState('')
   const [interestBusy, setInterestBusy] = useState(false)
+  const interestRequestKey = useRef('')
   const [interestNotice, setInterestNotice] = useState('')
   const [paymentSettings, setPaymentSettings] = useState<PropertyPaymentSettings | null>(null)
   const [interestPaymentReference, setInterestPaymentReference] = useState('')
