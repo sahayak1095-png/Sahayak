@@ -26,6 +26,9 @@ public class LandBuyerRequirementsController(SahayakContext db, IAdminNotifier a
         if (whatsappContact.Length > 0 && (whatsappContact.Length < 10 || whatsappContact.Length > 15))
             return BadRequest("Enter a valid WhatsApp number or leave it blank.");
 
+        if (!Guid.TryParse(dto.IdempotencyKey, out _)) return BadRequest("A valid submission key is required. Please retry your enquiry.");
+        var prior = await db.LandBuyerRequirements.AsNoTracking().SingleOrDefaultAsync(x => x.IdempotencyKey == dto.IdempotencyKey);
+        if (prior != null) return Ok(new { prior.Id, prior.ReferenceId, prior.Status, prior.CreatedAt, alreadySubmitted = true });
         var item = new LandBuyerRequirement
         {
             ReferenceId = "LB-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
