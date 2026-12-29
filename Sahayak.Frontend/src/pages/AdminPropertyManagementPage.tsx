@@ -102,6 +102,34 @@ export default function AdminPropertyManagementPage() {
 
   useEffect(() => { void load() }, [load])
 
+  useEffect(() => {
+    if (!showAddProperty) return
+    const key = crypto.randomUUID()
+    adminModalHistoryKey.current = key
+    window.history.pushState({ ...(window.history.state || {}), adminPropertyModal: key }, '', window.location.href)
+    const closeOnBack = () => {
+      adminModalHistoryKey.current = ''
+      setShowAddProperty(false)
+      setEditingPropertyId(null)
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !savingNewProperty && !uploadingMedia) {
+        if (window.history.state?.adminPropertyModal === key) window.history.back()
+        else { setShowAddProperty(false); setEditingPropertyId(null) }
+      }
+    }
+    window.addEventListener('popstate', closeOnBack)
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      window.removeEventListener('popstate', closeOnBack)
+      window.removeEventListener('keydown', closeOnEscape)
+      if (adminModalHistoryKey.current === key && window.history.state?.adminPropertyModal === key) {
+        adminModalHistoryKey.current = ''
+        window.history.back()
+      }
+    }
+  }, [showAddProperty, savingNewProperty, uploadingMedia])
+
   const counts = useMemo(() => ({
     all: items.length,
     pending: items.filter(x => x.status === 'Pending').length,
