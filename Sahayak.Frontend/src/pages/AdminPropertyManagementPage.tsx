@@ -57,6 +57,7 @@ export default function AdminPropertyManagementPage() {
   const [filter, setFilter] = useState<PropertyFilter>('Pending')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
+  const [loadErrors, setLoadErrors] = useState<Partial<Record<PropertyTab, string>>>({})
   const [busyId, setBusyId] = useState<number | null>(null)
   const [visitDrafts, setVisitDrafts] = useState<Record<number, { meetupLocation: string; meetupMapUrl: string; pickupInstructions: string; meetupDate: string; meetupTime: string }>>({})
   const [error, setError] = useState('')
