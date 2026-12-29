@@ -25,7 +25,9 @@ export default function LandBuyerRequirement() {
     const previousHtml = { overflow: html.style.overflow, overscrollBehavior: html.style.overscrollBehavior }
     body.style.position = 'fixed'; body.style.top = `-${scrollY}px`; body.style.left = '0'; body.style.right = '0'; body.style.width = '100%'; body.style.overflow = 'hidden'
     html.style.overflow = 'hidden'; html.style.overscrollBehavior = 'none'
-    window.history.pushState({ ...(window.history.state || {}), landBuyerRequirementModal: true }, '', window.location.href)
+    const historyKey = crypto.randomUUID()
+    modalHistoryKey.current = historyKey
+    window.history.pushState({ ...(window.history.state || {}), landBuyerRequirementModal: historyKey }, '', window.location.href)
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
     const closeOnBack = () => setOpen(false)
     window.addEventListener('keydown', closeOnEscape)
