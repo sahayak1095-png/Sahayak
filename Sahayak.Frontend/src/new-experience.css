@@ -2814,7 +2814,8 @@ html, body {
   margin: 0 0 5px;
 }
 .admin-management-shell .admin-overview-intro p,
-.admin-management-shell .admin-overview-updated {
+.admin-management-shell .admin-overview-updated,
+.admin-workspace-content-modal .admin-overview-updated {
   color: #6b737a;
   font-size: 12px;
   line-height: 1.5;
@@ -7696,26 +7697,31 @@ body:has(.admin-workspace-content-modal)::before {
 
 
 /* Admin Management audit: resilient loading feedback and accessible workspace surface. */
-.admin-management-shell .admin-load-alert {
+.admin-management-shell .admin-load-alert,
+.admin-workspace-content-modal .admin-load-alert {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
 }
-.admin-management-shell .admin-load-alert > span {
+.admin-management-shell .admin-load-alert > span,
+.admin-workspace-content-modal .admin-load-alert > span {
   min-width: 0;
   flex: 1 1 260px;
   overflow-wrap: anywhere;
 }
-.admin-management-shell .admin-load-alert .new-btn {
+.admin-management-shell .admin-load-alert .new-btn,
+.admin-workspace-content-modal .admin-load-alert .new-btn {
   min-height: 36px;
   flex: 0 0 auto;
 }
-.admin-management-shell .admin-workspace-content-modal:focus {
+.admin-management-shell .admin-workspace-content-modal:focus,
+.admin-workspace-content-modal:focus {
   outline: none;
 }
-.admin-management-shell .admin-section-modal-close:focus-visible {
+.admin-management-shell .admin-section-modal-close:focus-visible,
+.admin-workspace-content-modal .admin-section-modal-close:focus-visible {
   outline: 3px solid #2588b8;
   outline-offset: 3px;
 }
@@ -7723,10 +7729,12 @@ body:has(.admin-workspace-content-modal)::before {
   overflow-wrap: anywhere;
 }
 @media (max-width: 640px) {
-  .admin-management-shell .admin-load-alert {
+  .admin-management-shell .admin-load-alert,
+  .admin-workspace-content-modal .admin-load-alert {
     align-items: stretch;
   }
-  .admin-management-shell .admin-load-alert .new-btn {
+  .admin-management-shell .admin-load-alert .new-btn,
+  .admin-workspace-content-modal .admin-load-alert .new-btn {
     width: 100%;
     min-height: 40px;
   }
@@ -7734,7 +7742,10 @@ body:has(.admin-workspace-content-modal)::before {
 @media (prefers-reduced-motion: reduce) {
   .admin-management-shell *,
   .admin-management-shell *::before,
-  .admin-management-shell *::after {
+  .admin-management-shell *::after,
+  .admin-workspace-content-modal *,
+  .admin-workspace-content-modal *::before,
+  .admin-workspace-content-modal *::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
