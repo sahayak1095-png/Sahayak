@@ -21,13 +21,14 @@ export default function VisitorInsightsPage() {
   const [activeFilter, setActiveFilter] = useState<VisitorFilter>('all')
   const [search, setSearch] = useState('')
   const requestInFlight = useRef(false)
+  const hasLoaded = useRef(false)
   const mounted = useRef(true)
 
   const load = useCallback(async (background = false) => {
     if (requestInFlight.current) return
     requestInFlight.current = true
     if (background) setRefreshing(true)
-    else if (rows.length === 0) setLoading(true)
+    else if (!hasLoaded.current) setLoading(true)
     setError('')
     try {
       const result = await visitorCheckInsAPI.getAdmin()
@@ -39,12 +40,13 @@ export default function VisitorInsightsPage() {
       if (mounted.current) setError(cause instanceof Error ? cause.message : 'Unable to load visitor check-ins.')
     } finally {
       requestInFlight.current = false
+      hasLoaded.current = true
       if (mounted.current) {
         setLoading(false)
         setRefreshing(false)
       }
     }
-  }, [rows.length])
+  }, [])
 
   useEffect(() => {
     mounted.current = true
