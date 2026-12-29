@@ -695,7 +695,7 @@ export const marketplaceAPI = {
     return response.json();
   },
   createProperty: async (data: CreatePropertyListingDTO & { idempotencyKey?: string }) => {
-    const response = await fetch(`${API_BASE_URL}/marketplace/properties`, {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/properties`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
     if (response.status === 403) { const body = await response.json().catch(() => null); throw new Error(body?.message || 'Only active, admin-verified Seller accounts can submit property listings.'); }
