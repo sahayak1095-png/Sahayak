@@ -44,6 +44,7 @@ namespace Sahayak.Backend.Migrations
                     b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
                     b.HasKey("Id");
                     b.HasIndex("PropertyVisitId");
+                    b.HasIndex("IdempotencyKey").IsUnique().HasFilter("\"IdempotencyKey\" IS NOT NULL");
                     b.HasIndex("PropertyListingId", "CustomerFirebaseUid", "Purpose", "Status");
                     b.HasOne("Sahayak.Backend.Models.PropertyListing", "PropertyListing").WithMany().HasForeignKey("PropertyListingId").OnDelete(DeleteBehavior.Cascade).IsRequired();
                     b.HasOne("Sahayak.Backend.Models.PropertyVisit", "PropertyVisit").WithMany().HasForeignKey("PropertyVisitId").OnDelete(DeleteBehavior.Cascade);
