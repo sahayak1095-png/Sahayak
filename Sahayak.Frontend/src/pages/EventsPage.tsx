@@ -64,7 +64,7 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
       </div>
       <div className="resort-hero-art events-hero-art"><span>CELEBRATE • CREATE • CAPTURE</span></div>
     </div>
-    <div className="events-service-grid">{eventServices.map(service => <article className="events-service-card" key={service.title}><span aria-hidden="true">{service.icon}</span><h2>{service.title}</h2><p>{service.items}</p><button type="button" className="events-category-action" onClick={() => { setSelectedCategory(service.category); setError(''); setFormOpen(true) }}>Enquire now <span aria-hidden="true">→</span></button></article>)}</div>
+    <div className="events-service-grid">{eventServices.map(service => <article className="events-service-card" key={service.title}><span aria-hidden="true">{service.icon}</span><h2>{service.title}</h2><p>{service.items}</p><button type="button" className="events-category-action" onClick={() => { setSelectedCategory(service.category); setError(''); setMessage(''); setFormOpen(true) }}>Enquire now <span aria-hidden="true">→</span></button></article>)}</div>
     <button type="button" className="general-enquiry-banner events-general-enquiry-banner" aria-expanded={formOpen} onClick={() => setFormOpen(value => !value)}><span><strong>Planning an event?</strong><small>Tell us what you're organising. We'll help you find suitable venues and event professionals.</small></span><b>{formOpen ? 'Close enquiry −' : 'Send an event enquiry →'}</b></button>
     <Dialog open={formOpen} title="Send an event enquiry" onClose={() => setFormOpen(false)} className="events-enquiry-panel">
       <section>
@@ -86,8 +86,6 @@ export default function EventsPage({ selectedLocation }: { selectedLocation: str
       </form>
       </section>
     </Dialog>
-    <Dialog open={!!message} title="Enquiry submitted successfully" onClose={() => setMessage('')} className="event-success-modal">
-      <div className="event-success-content"><span className="event-success-icon" aria-hidden="true">✓</span><h2>Enquiry submitted successfully!</h2><p>{message}</p><button type="button" className="new-btn new-btn-primary" onClick={() => setMessage('')}>Got it</button></div>
-    </Dialog>
+    {message && <div className="dashboard-success events-inline-success" role="status"><strong>Enquiry submitted successfully!</strong><p>{message}</p><button type="button" className="new-btn new-btn-secondary" onClick={() => setMessage('')}>Dismiss</button></div>}
   </section>
 }
