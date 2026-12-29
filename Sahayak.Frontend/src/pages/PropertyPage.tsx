@@ -106,6 +106,23 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [interestPaymentReference, setInterestPaymentReference] = useState('')
   const [interestPaymentScreenshot, setInterestPaymentScreenshot] = useState<File | null>(null)
   const [favorites, setFavorites] = useState<number[]>(() => { try { const saved: unknown = JSON.parse(localStorage.getItem('sahayak-favorite-properties') || '[]'); return Array.isArray(saved) ? saved.filter((id): id is number => typeof id === 'number') : [] } catch { return [] } })
+  // Sync saved properties with the signed-in account so favourites follow the user across devices.
+  useEffect(() => {
+    let active = true
+    if (!getCurrentFirebaseUser()) return
+    marketplaceAPI.getMyPropertyFavorites().then(serverIds => {
+      if (!active) return
+      const localIds = favorites
+      const merged = [...new Set([...serverIds, ...localIds])]
+      setFavorites(merged)
+      localStorage.setItem('sahayak-favorite-properties', JSON.stringify(merged))
+      void Promise.all(localIds.filter(id => !serverIds.includes(id)).map(id => marketplaceAPI.setPropertyFavorite(id, true).catch(() => undefined)))
+    }).catch(() => undefined)
+    return () => { active = false }
+  // Initial account hydration only; local favorites are merged once on page mount.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [galleryIndex, setGalleryIndex] = useState<Record<number, number>>({})
   const galleryTouchStartX = useRef<number | null>(null)
@@ -160,7 +177,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
     .filter(item => listingTypeFilter === 'All' || (item.listingType || 'Sale').toLowerCase() === listingTypeFilter.toLowerCase())
     .filter(item => { const q = searchTerm.trim().toLowerCase(); return !q || [item.title, item.referenceId, item.city, item.locality, item.propertyType].some(value => (value || '').toLowerCase().includes(q)) })
     .sort((a, b) => sortBy === 'title' ? a.title.localeCompare(b.title) : sortBy === 'area' ? (Number(b.landArea) || 0) - (Number(a.landArea) || 0) : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-  const toggleFavorite = (id: number) => setFavorites(current => { const next = current.includes(id) ? current.filter(value => value !== id) : [...current, id]; localStorage.setItem('sahayak-favorite-properties', JSON.stringify(next)); showToast(current.includes(id) ? 'Removed from saved properties' : 'Property saved to your favourites', 'success'); return next })
+  const toggleFavorite = (id: number) => setFavorites(current => { const isFavorite = current.includes(id); const next = isFavorite ? current.filter(value => value !== id) : [...current, id]; localStorage.setItem('sahayak-favorite-properties', JSON.stringify(next)); if (getCurrentFirebaseUser()) void marketplaceAPI.setPropertyFavorite(id, !isFavorite).catch(() => showToast('Saved on this device. Could not sync across devices; please retry.', 'error')); showToast(isFavorite ? 'Removed from saved properties' : 'Property saved to your favourites', 'success'); return next })
 
   useEffect(() => {
     let active = true
