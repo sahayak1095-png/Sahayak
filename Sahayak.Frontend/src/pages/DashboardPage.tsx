@@ -87,15 +87,22 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           }
           return
         }
-        const [account, ownProperties] = await Promise.all([
-          marketplaceAPI.getMyProfile(),
-          marketplaceAPI.getMyProperties()
-        ])
+        const account = await marketplaceAPI.getMyProfile()
         if (!active) return
-        setProfile({ displayName: account.displayName, phone: account.phone, roles: [...new Set(account.roles.map(role => role === 'Agent' ? 'Seller' : role))] })
-        setProperties(ownProperties)
-        const allowed = [...new Set(account.roles.map(role => role === 'Agent' ? 'Seller' : role))].filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller'].includes(role))
+        const normalizedRoles = [...new Set(account.roles.map(role => role === 'Agent' ? 'Seller' : role))]
+        setProfile({ displayName: account.displayName, phone: account.phone, roles: normalizedRoles })
+        const allowed = normalizedRoles.filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller'].includes(role))
         setActiveRole(() => { const saved = sessionStorage.getItem('sahayak-active-role') as Role | null; return saved && allowed.includes(saved) ? saved : '' })
+        // Property listings are seller-only data. Do not let an unrelated listings
+        // endpoint failure prevent customers, buyers or providers from opening a dashboard.
+        if (allowed.includes('Seller')) {
+          try {
+            const ownProperties = await marketplaceAPI.getMyProperties()
+            if (active) setProperties(ownProperties)
+          } catch (cause) {
+            if (active) setError(cause instanceof Error ? cause.message : 'Unable to load your property listings.')
+          }
+        }
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load your account.')
       } finally {
@@ -119,7 +126,13 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           if (!active) return
           if (provider) {
             setCategory(provider.primaryCategory || 'Electrical')
-            setServiceAreas(JSON.parse(provider.serviceAreasJson || '[]').join(', '))
+            try {
+              const parsedAreas: unknown = JSON.parse(provider.serviceAreasJson || '[]')
+              setServiceAreas(Array.isArray(parsedAreas) ? parsedAreas.filter((area): area is string => typeof area === 'string').join(', ') : '')
+            } catch {
+              setServiceAreas('')
+              setError('Your saved service areas could not be read. Please review and save your provider profile again.')
+            }
             setBio(provider.bio || '')
             setProviderVerification(provider.verificationStatus)
             setProviderStatus(provider.status)
@@ -290,12 +303,12 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <div className="dashboard-card-grid">
           <article className="dashboard-card"><small>Verification</small><strong>{providerVerification}</strong><p>Your profile must be verified before jobs can be assigned.</p></article>
           <article className="dashboard-card"><small>Account status</small><strong>{providerStatus}</strong><p>Only active providers can receive assignments.</p></article>
-          <article className="dashboard-card"><small>Availability</small><strong>{providerAvailable ? 'Available' : 'Unavailable'}</strong><p>{providerAvailable ? 'Eligible for new job assignments.' : 'You will not appear in the admin assignment list.'}</p><button className="new-btn new-btn-secondary" disabled={saving || providerStatus === 'Suspended'} onClick={() => void toggleProviderAvailability()}>{saving ? 'Saving…' : providerAvailable ? 'Set unavailable' : 'Set available'}</button></article>
+          <article className="dashboard-card"><small>Availability</small><strong>{providerAvailable ? 'Available' : 'Unavailable'}</strong><p>{providerAvailable ? 'Eligible for new job assignments.' : 'You will not appear in the admin assignment list.'}</p><button className="new-btn new-btn-secondary" disabled={saving || providerStatus !== 'Active' || providerVerification !== 'Verified'} onClick={() => void toggleProviderAvailability()}>{saving ? 'Saving…' : providerAvailable ? 'Set unavailable' : 'Set available'}</button></article>
         </div>
         <div className="dashboard-panel">
           <h3>Your service partner profile</h3>
           <p>Keep your service category, coverage areas and introduction up to date.</p>
-          <label>Primary service category<select value={category} onChange={event => setCategory(event.target.value)}>{['Electrical','Plumbing','AC & Appliance Repair','Home Cleaning','Carpentry','Painting & Home Maintenance','Vehicle Care','Gardening','Education & Personal Assistance','Moving & Shifting'].map(item => <option key={item}>{item}</option>)}</select></label>
+          <label>Primary service category<select value={category} onChange={event => setCategory(event.target.value)}>{['Electrical','Plumbing','AC & Appliance Repair','Home Cleaning','Carpentry','Painting & Home Maintenance','Vehicle Care','Education & Personal Assistance','Moving & Shifting'].map(item => <option key={item}>{item}</option>)}</select></label>
           <label>Service areas <input value={serviceAreas} onChange={event => setServiceAreas(event.target.value)} placeholder="Kumta, Honnavar, Gokarna"/></label>
           <label>About your service<textarea rows={4} maxLength={1000} value={bio} onChange={event => setBio(event.target.value)} placeholder="Describe your experience and skills."/></label>
           <button className="new-btn new-btn-primary" disabled={saving} onClick={() => void saveProvider()}>{saving ? 'Saving…' : 'Save provider profile'}</button>
