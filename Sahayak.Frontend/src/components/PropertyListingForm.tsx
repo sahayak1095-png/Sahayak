@@ -119,6 +119,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (busy) return
     if (step < 3) { next(); return }
     if (!validate()) return
     if (!getCurrentFirebaseUser()) {
