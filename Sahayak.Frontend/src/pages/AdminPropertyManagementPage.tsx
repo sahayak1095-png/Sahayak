@@ -556,7 +556,7 @@ export default function AdminPropertyManagementPage() {
             <button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id || item.status === 'Rejected'} onClick={() => void reviewPayment(item, 'Rejected')}>Reject</button>
           </>}
         </div>
-      </article>)}</div> : <div className="dashboard-empty"><b>No property payments submitted yet</b><p>Customer unlock and visit payment proofs will appear here.</p></div>}
+      </article>)}</div> : loadErrors.payments ? null : <div className="dashboard-empty"><b>No property payments submitted yet</b><p>Customer unlock and visit payment proofs will appear here.</p></div>}
     </> : <>
       <div className="dashboard-panel-heading"><div><h3>Property buyer enquiries</h3><p>Public land, house and apartment enquiries submitted from the home page. No OTP or login required.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading buyer requirements…</p> : buyerRequirements.length ? <div className="dashboard-list">{buyerRequirements.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
