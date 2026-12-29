@@ -16,3 +16,13 @@
 .admin-workspace-content-modal .admin-management-filters input{flex:1;min-width:220px}
 .admin-workspace-content-modal .admin-account-actions{display:flex;gap:7px;flex-wrap:wrap}
 @media(max-width:700px){.admin-workspace-content-modal{max-height:calc(100dvh - 10px);padding:12px;border-radius:14px}.admin-workspace-content-modal .admin-data-table-wrap{overflow-x:auto}.admin-workspace-content-modal .admin-data-table{min-width:680px}.admin-workspace-content-modal .admin-section-modal-heading{top:-12px;align-items:flex-start}.admin-workspace-content-modal .admin-section-modal-close span{display:none}}
+
+.sy-admin-place-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sy-admin-place-title .is-archived{background:#edf0f2;color:#58666d}
+.sy-admin-place-overlay{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.sy-admin-place-dialog{overscroll-behavior:contain}
+.sy-admin-place-dialog button:focus-visible,.sy-admin-place-dialog input:focus-visible,.sy-admin-place-dialog select:focus-visible,.sy-admin-place-dialog textarea:focus-visible,.sy-admin-place-actions button:focus-visible{outline:3px solid #2588b8;outline-offset:2px}
+.sy-admin-place-dialog-head>button{cursor:pointer;min-width:40px;min-height:40px}
+.sy-admin-place-dialog-actions{position:sticky;bottom:-16px;background:#fff;padding:12px 0 max(4px,env(safe-area-inset-bottom));z-index:3}
+@media(max-width:700px){.sy-admin-place-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sy-admin-place-dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);padding:14px}.sy-admin-place-dialog-head{top:-14px}.sy-admin-place-dialog-actions{bottom:-14px;flex-wrap:wrap}.sy-admin-place-dialog-actions button{flex:1;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.sy-admin-place-overlay,.sy-admin-place-dialog{scroll-behavior:auto}}
