@@ -103,7 +103,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
       setMessage(kn ? 'ಶೀರ್ಷಿಕೆ ಮತ್ತು ವಿಸ್ತೀರ್ಣವನ್ನು ಪರಿಶೀಲಿಸಿ.' : 'Add a listing title and check the area value.')
       return false
     }
-    if (step === 2 && (!form.locality.trim() || !form.city.trim() || (form.pinCode && !isValidPinCode(form.pinCode)))) {
+    if (step === 2 && (!form.locality.trim() || !form.city.trim() || (form.address || '').trim().length < 8 || (form.pinCode && !isValidPinCode(form.pinCode)))) {
       setMessage(kn ? 'ಸ್ಥಳದ ವಿವರಗಳು ಮತ್ತು ಪಿನ್ ಕೋಡ್ ಪರಿಶೀಲಿಸಿ.' : 'Enter the locality and city. PIN code must contain 6 digits.')
       return false
     }
