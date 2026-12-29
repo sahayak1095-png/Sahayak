@@ -955,6 +955,7 @@ export interface AdminPropertyListing {
   title: string;
   propertyType: string;
   listingType: string;
+  rentPeriod?: string | null;
   listedByType?: string;
   price: number;
   landArea?: number | null;
