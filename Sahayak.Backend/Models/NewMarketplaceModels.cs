@@ -134,3 +134,14 @@ public class PropertyFavorite
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public PropertyListing PropertyListing { get; set; } = null!;
 }
+
+public class PropertyMediaUpload
+{
+    public int Id { get; set; }
+    [Required, MaxLength(128)] public string FirebaseUid { get; set; } = string.Empty;
+    [Required, MaxLength(500)] public string ObjectKey { get; set; } = string.Empty;
+    [Required, MaxLength(1000)] public string PublicUrl { get; set; } = string.Empty;
+    [Required, MaxLength(20)] public string MediaType { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? ClaimedAt { get; set; }
+}
