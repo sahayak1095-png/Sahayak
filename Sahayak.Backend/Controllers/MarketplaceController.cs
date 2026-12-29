@@ -537,6 +537,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         listing.Title = dto.Title.Trim();
         listing.PropertyType = dto.PropertyType;
         listing.ListingType = dto.ListingType;
+        listing.RentPeriod = dto.ListingType == "Rent" ? dto.RentPeriod : null;
         listing.Description = dto.Description ?? "";
         listing.Price = dto.Price;
         listing.LandArea = dto.LandArea;
