@@ -26,7 +26,8 @@ public class ActivitiesController(SahayakContext db) : ControllerBase
         if (string.IsNullOrWhiteSpace(Uid)) return Unauthorized();
         var activity = await db.ActivityListings.FirstOrDefaultAsync(x => x.Id == dto.ActivityListingId && x.IsPublished);
         if (activity == null) return NotFound("This activity is not currently available.");
-        if (dto.ActivityDate.Date < DateTime.UtcNow.Date) return BadRequest("Choose a future activity date.");
+        var customerLocalDate = DateTime.UtcNow.AddMinutes(dto.UtcOffsetMinutes).Date;
+        if (dto.ActivityDate.Date < customerLocalDate) return BadRequest("Choose today or a future activity date.");
 
         List<string> configuredSlots;
         try
@@ -148,6 +149,7 @@ public class CreateActivityBookingDto
     public DateTime ActivityDate { get; set; }
     [Required, MaxLength(80)] public string Slot { get; set; } = "";
     [Range(1, 100)] public int Participants { get; set; }
+    [Range(-840, 840)] public int UtcOffsetMinutes { get; set; }
 }
 public class ReviewActivityBookingDto
 {
