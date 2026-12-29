@@ -103,7 +103,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
       window.removeEventListener('keydown', closeOnEscape)
       if (window.history.state?.propertyInterestModal === owner) window.history.back()
     }
-  }, [selectedListing, interestBusy])
+  }, [selectedListing])
   useEffect(() => {
     if (!playingVideo) return
     const owner = crypto.randomUUID()
