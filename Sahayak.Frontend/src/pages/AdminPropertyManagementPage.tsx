@@ -70,7 +70,7 @@ export default function AdminPropertyManagementPage() {
   const [uploadingMedia, setUploadingMedia] = useState(false)
   const [mediaProgress, setMediaProgress] = useState(0)
   const [newProperty, setNewProperty] = useState<AdminPropertyFormState>({
-    title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0,
+    title: '', propertyType: 'Agricultural land', listingType: 'Sale', rentPeriod: 'Monthly', price: 0,
     landAreaUnit: 'acre-gunta', areaAcres: 0, areaGuntas: 0, city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published'
   })
 
