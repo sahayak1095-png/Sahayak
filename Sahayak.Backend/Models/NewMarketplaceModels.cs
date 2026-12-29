@@ -125,3 +125,12 @@ public class LandBuyerRequirement
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
+
+public class PropertyFavorite
+{
+    public int Id { get; set; }
+    [Required, MaxLength(128)] public string FirebaseUid { get; set; } = string.Empty;
+    public int PropertyListingId { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public PropertyListing PropertyListing { get; set; } = null!;
+}
