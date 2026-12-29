@@ -30,7 +30,19 @@ function App() {
   const [selectedLocation, setSelectedLocation] = useState(() => localStorage.getItem('sahayak-location') || 'Bengaluru')
   const [authReady, setAuthReady] = useState(false)
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null)
+  const [showBrandIntro, setShowBrandIntro] = useState(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+    if (sessionStorage.getItem('sahayak-brand-intro-seen')) return false
+    return true
+  })
   const hadFirebaseSession = useRef(false)
+
+  useEffect(() => {
+    if (!showBrandIntro) return
+    sessionStorage.setItem('sahayak-brand-intro-seen', '1')
+    const timer = window.setTimeout(() => setShowBrandIntro(false), 2000)
+    return () => window.clearTimeout(timer)
+  }, [showBrandIntro])
 
   useEffect(() => {
     const handleAdminAuthenticated = () => {
@@ -146,6 +158,15 @@ function App() {
         </main>
         </Suspense>
         <Footer />
+        {showBrandIntro && (
+          <div className="sahayak-brand-intro" role="status" aria-label="Welcome to Saha-yak">
+            <div className="sahayak-brand-intro-orbit sahayak-brand-intro-orbit-one" />
+            <div className="sahayak-brand-intro-orbit sahayak-brand-intro-orbit-two" />
+            <img src="/sahayak-icon.svg" alt="Saha-yak" className="sahayak-brand-intro-logo" />
+            <div className="sahayak-brand-intro-name">Saha-yak</div>
+            <div className="sahayak-brand-intro-tagline">Your Place. Your People.</div>
+          </div>
+        )}
       </div>
     </LanguageProvider>
   )
