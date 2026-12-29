@@ -68,6 +68,10 @@ type AdminPropertyFormState = CreatePropertyListingDTO & { areaAcres?: number; a
 
 export default function AdminPropertyManagementPage() {
   const [items, setItems] = useState<AdminPropertyListing[]>([])
+  const [propertyPage, setPropertyPage] = useState(1)
+  const [propertyTotalCount, setPropertyTotalCount] = useState(0)
+  const [propertyTotalPages, setPropertyTotalPages] = useState(1)
+  const [propertyStatusCounts, setPropertyStatusCounts] = useState<Record<string, number>>({})
   const [enquiries, setEnquiries] = useState<AdminPropertyEnquiry[]>([])
   const [visits, setVisits] = useState<AdminPropertyVisit[]>([])
   const [agents, setAgents] = useState<AdminPropertyAgent[]>([])
@@ -98,7 +102,7 @@ export default function AdminPropertyManagementPage() {
     setLoading(true); setError(''); setLoadErrors({})
     try {
       const [propertyRows, enquiryRows, visitRows, paymentRows, requirementRows, agentRows] = await Promise.allSettled([
-        dashboardAPI.getAdminProperties(),
+        dashboardAPI.getAdminProperties({ page: propertyPage, pageSize: 25, status: filter, search }),
         dashboardAPI.getAdminPropertyEnquiries(),
         dashboardAPI.getAdminPropertyVisits(),
         marketplaceAPI.getAdminPropertyPayments(),
@@ -106,7 +110,10 @@ export default function AdminPropertyManagementPage() {
         dashboardAPI.getAdminPropertyAgents()
       ])
       if (propertyRows.status === 'rejected') throw propertyRows.reason
-      setItems(propertyRows.value)
+      setItems(propertyRows.value.items)
+      setPropertyTotalCount(propertyRows.value.totalCount)
+      setPropertyTotalPages(Math.max(1, propertyRows.value.totalPages))
+      setPropertyStatusCounts(propertyRows.value.statusCounts || {})
       const failures: Partial<Record<PropertyTab, string>> = {}
       const describe = (cause: unknown) => cause instanceof Error ? cause.message : 'Request failed. Please retry.'
       if (enquiryRows.status === 'fulfilled') setEnquiries(enquiryRows.value); else failures.enquiries = describe(enquiryRows.reason)
@@ -118,7 +125,7 @@ export default function AdminPropertyManagementPage() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load property management data.')
     } finally { setLoading(false) }
-  }, [])
+  }, [propertyPage, filter, search])
 
   useEffect(() => { void load() }, [load])
 
@@ -148,17 +155,13 @@ export default function AdminPropertyManagementPage() {
   }, [showAddProperty])
 
   const counts = useMemo(() => ({
-    all: items.length,
-    pending: items.filter(x => x.status === 'Pending').length,
-    published: items.filter(x => x.status === 'Published').length,
-    rejected: items.filter(x => x.status === 'Rejected').length
-  }), [items])
+    all: Object.values(propertyStatusCounts).reduce((sum, count) => sum + count, 0),
+    pending: propertyStatusCounts.Pending || 0,
+    published: propertyStatusCounts.Published || 0,
+    rejected: propertyStatusCounts.Rejected || 0
+  }), [propertyStatusCounts])
 
-  const visible = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    return items.filter(x => (filter === 'All' || x.status === filter) &&
-      (!q || [x.title, x.referenceId, x.ownerName, x.ownerPhone, x.city, x.locality].join(' ').toLowerCase().includes(q)))
-  }, [items, filter, search])
+  const visible = items
 
   const moderate = async (item: AdminPropertyListing, status: 'Published' | 'Rejected' | 'NeedsChanges') => {
     setBusyId(item.id); setError(''); setNotice('')
@@ -509,8 +512,8 @@ export default function AdminPropertyManagementPage() {
         <article className="dashboard-card"><small>Rejected</small><strong>{counts.rejected}</strong></article>
       </div>
       <div className="admin-management-filters">
-        <input aria-label="Search property listings" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search title, reference, owner or location…" />
-        <select aria-label="Filter property status" value={filter} onChange={e => setFilter(e.target.value as PropertyFilter)}>
+        <input aria-label="Search property listings" value={search} onChange={e => { setPropertyPage(1); setSearch(e.target.value) }} placeholder="Search title, reference, owner or location…" />
+        <select aria-label="Filter property status" value={filter} onChange={e => { setPropertyPage(1); setFilter(e.target.value as PropertyFilter) }}>
           {(['Pending', 'All', 'Published', 'Rejected', 'NeedsChanges'] as PropertyFilter[]).map(x => <option key={x} value={x}>{x === 'NeedsChanges' ? 'Needs changes' : x}</option>)}
         </select>
       </div>
@@ -534,6 +537,7 @@ export default function AdminPropertyManagementPage() {
             </div>
           </div>
         </article>)}</div>}
+      {!loading && !loadErrors.listings && propertyTotalCount > 0 && <div className="admin-property-pagination" aria-label="Property listing pages"><span>Showing {(propertyPage - 1) * 25 + 1}–{Math.min(propertyPage * 25, propertyTotalCount)} of {propertyTotalCount} properties</span><div className="admin-account-controls"><button type="button" className="new-btn new-btn-secondary" disabled={propertyPage <= 1} onClick={() => setPropertyPage(page => Math.max(1, page - 1))}>Previous</button><span>Page {propertyPage} of {propertyTotalPages}</span><button type="button" className="new-btn new-btn-secondary" disabled={propertyPage >= propertyTotalPages} onClick={() => setPropertyPage(page => Math.min(propertyTotalPages, page + 1))}>Next</button></div></div>}
     </> : tab === 'enquiries' ? <>
       <div className="dashboard-panel-heading"><div><h3>Property enquiries</h3><p>Customer messages and contact details for listed properties.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading enquiries…</p> : enquiries.length ? <div className="dashboard-list">{enquiries.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
