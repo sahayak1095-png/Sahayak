@@ -50,8 +50,8 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
     let active = true
     setLoading(true)
     setError('')
-    // Do not silently filter the stay directory by the header location. Show all published stays by default; customers can narrow the list with the explicit search and type filters.
-    resortsAPI.browse({ type, search })
+    // Show every admin-published stay by default; location is used only when the customer searches.
+    resortsAPI.browse({ city: selectedLocation && selectedLocation !== 'All' ? selectedLocation : undefined, type, search })
       .then(rows => { if (active) setItems(rows) })
       .catch(err => { if (active) setError(err instanceof Error ? err.message : 'Unable to load stays right now.') })
       .finally(() => { if (active) setLoading(false) })
@@ -76,7 +76,7 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
             <label className="new-search"><VisualIcon name="search" size={20} /><input value={searchInput} onChange={event => setSearchInput(event.target.value)} placeholder={kn ? 'ಸ್ಥಳ ಅಥವಾ ವಾಸ್ತವ್ಯದ ಹೆಸರನ್ನು ಹುಡುಕಿ' : 'Search a place or stay name'} /></label>
             <button className="new-btn new-btn-primary" type="submit">{kn ? 'ಹುಡುಕಿ' : 'Search'} <VisualIcon name="arrow" size={17} /></button>
           </form>
-          <div className="services-trust-line">⌖ {kn ? 'ಎಲ್ಲಾ ಸ್ಥಳಗಳಲ್ಲಿನ ಪ್ರಕಟಿತ ವಾಸ್ತವ್ಯಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ' : 'Showing published stays across all locations'}</div>
+          <div className="services-trust-line">⌖ {kn ? 'ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳ:' : 'Selected location:'} <strong>{selectedLocation}</strong></div>
         </div>
         <div className="resort-hero-art" aria-hidden="true"><span>STAY A LITTLE LONGER</span></div>
       </section>
@@ -131,6 +131,7 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
                 eventType: String(data.get('stayType') || 'Any stay'),
                 eventDate: checkIn, eventTime: 'Flexible', location,
                 guestCount: Number(guests), budget: budget ? Number(budget) : undefined,
+                utcOffsetMinutes: -new Date().getTimezoneOffset(),
                 details: 'Stay enquiry. Check-out: ' + checkOut + '. Rooms: ' + rooms + '. Requirements: ' + details
               })
               setGeneralEnquiryMessage('Your stay enquiry was submitted. Our team will contact you. Reference: ' + result.referenceId)
