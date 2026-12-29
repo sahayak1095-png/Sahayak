@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
-import { sendPhoneVerification, verifyPhoneCode } from '../services/firebaseAuth'
+import { getCurrentFirebaseUser, sendPhoneVerification, verifyPhoneCode } from '../services/firebaseAuth'
 import { adminAPI, marketplaceAPI } from '../services/api'
 import { isValidIndianMobile } from '../services/formValidation'
 
@@ -41,7 +41,10 @@ const copy = {
     customer: 'Customer',
     customerDesc: 'I want to book services and get help.',
     technician: 'Technician / service partner',
-    technicianDesc: 'I want to offer services and receive work requests.',
+    technicianDesc: 'I want to offer services and receive work requests. Provider applications require admin verification.',
+    userLogin: 'User Login', adminLogin: 'Admin Login', adminHeading: 'Administrator sign in',
+    adminIntro: 'Use your authorised admin credentials to open the management dashboard.', username: 'Username', password: 'Password',
+    usernamePlaceholder: 'Admin username', passwordPlaceholder: 'Admin password', signIn: 'Sign in securely', signingIn: 'Signing in…',
     propertyRoles: 'Property roles',
     buyer: 'Buyer',
     buyerDesc: 'I am looking to buy a property.',
@@ -96,7 +99,10 @@ const copy = {
     customer: 'ಗ್ರಾಹಕ',
     customerDesc: 'ನಾನು ಸೇವೆಗಳನ್ನು ಬುಕ್ ಮಾಡಲು ಬಯಸುತ್ತೇನೆ.',
     technician: 'ತಂತ್ರಜ್ಞ / ಸೇವಾ ಪಾಲುದಾರ',
-    technicianDesc: 'ನಾನು ಸೇವೆ ನೀಡಿ ಕೆಲಸದ ವಿನಂತಿಗಳನ್ನು ಪಡೆಯಲು ಬಯಸುತ್ತೇನೆ.',
+    technicianDesc: 'ನಾನು ಸೇವೆ ನೀಡಿ ಕೆಲಸದ ವಿನಂತಿಗಳನ್ನು ಪಡೆಯಲು ಬಯಸುತ್ತೇನೆ. ಕೆಲಸ ಸ್ವೀಕರಿಸಲು ನಿರ್ವಾಹಕರ ಪರಿಶೀಲನೆ ಅಗತ್ಯ.',
+    userLogin: 'ಬಳಕೆದಾರರ ಲಾಗಿನ್', adminLogin: 'ನಿರ್ವಾಹಕರ ಲಾಗಿನ್', adminHeading: 'ನಿರ್ವಾಹಕರ ಸೈನ್ ಇನ್',
+    adminIntro: 'ನಿರ್ವಹಣಾ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಲು ಅಧಿಕೃತ ನಿರ್ವಾಹಕ ವಿವರಗಳನ್ನು ಬಳಸಿ.', username: 'ಬಳಕೆದಾರ ಹೆಸರು', password: 'ಪಾಸ್‌ವರ್ಡ್',
+    usernamePlaceholder: 'ನಿರ್ವಾಹಕರ ಬಳಕೆದಾರ ಹೆಸರು', passwordPlaceholder: 'ನಿರ್ವಾಹಕರ ಪಾಸ್‌ವರ್ಡ್', signIn: 'ಸುರಕ್ಷಿತವಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ', signingIn: 'ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ…',
     propertyRoles: 'ಆಸ್ತಿ ವಿಭಾಗದ ಪಾತ್ರಗಳು',
     buyer: 'ಖರೀದಿದಾರ',
     buyerDesc: 'ನಾನು ಆಸ್ತಿ ಖರೀದಿಸಲು ಹುಡುಕುತ್ತಿದ್ದೇನೆ.',
@@ -126,6 +132,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   const [step, setStep] = useState(0)
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
+  const [phoneVerified, setPhoneVerified] = useState(false)
   const [name, setName] = useState(() => localStorage.getItem('sahayak-guest-name') || '')
   const [roles, setRoles] = useState<RoleKey[]>(() => {
     const intendedRole = localStorage.getItem('sahayak-intended-role') as RoleKey | null
@@ -151,6 +158,33 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
   useEffect(() => {
     if (step === 1) otpInputRef.current?.focus()
   }, [step])
+
+  // Each wizard step is a browser-history entry, so Android/browser Back
+  // closes the active step while preserving the values already entered.
+  useEffect(() => {
+    const state = window.history.state ?? {}
+    if (state.sahayakPage === 'onboarding' && !Number.isInteger(state.sahayakAccountStep)) {
+      window.history.replaceState({ ...state, sahayakPage: 'onboarding', sahayakAccountStep: 0, sahayakAccountFlow: true }, '')
+    }
+    const onBack = (event: PopStateEvent) => {
+      const target = event.state
+      if (target?.sahayakPage !== 'onboarding') return
+      const nextStep = Number.isInteger(target.sahayakAccountStep) ? Math.max(0, Math.min(3, target.sahayakAccountStep)) : 0
+      setError('')
+      setStep(nextStep)
+      if (nextStep === 0) { setPhoneVerified(false); setOtp('') }
+    }
+    window.addEventListener('popstate', onBack)
+    return () => window.removeEventListener('popstate', onBack)
+  }, [])
+
+  const advanceStep = (nextStep: number) => {
+    const state = window.history.state ?? {}
+    if (state.sahayakPage === 'onboarding') {
+      window.history.pushState({ ...state, sahayakPage: 'onboarding', sahayakAccountStep: nextStep, sahayakAccountFlow: true }, '')
+    }
+    setStep(nextStep)
+  }
 
   const submitAdminLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -178,6 +212,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
     setIsBusy(true)
     try {
       await sendPhoneVerification(phone)
+      setPhoneVerified(false)
       setOtp('')
       setResendSeconds(30)
     } catch (cause) {
@@ -200,7 +235,9 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
       setIsBusy(true)
       try {
         await sendPhoneVerification(phone)
-        setStep(1)
+        setPhoneVerified(false)
+        setOtp('')
+        advanceStep(1)
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'Unable to send the verification code. Please try again.')
       } finally {
@@ -209,10 +246,14 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
       return
     }
     if (step === 1) {
-      if (!/^\d{6}$/.test(otp)) { setError(lang === 'kn' ? '6 ಅಂಕಿಯ OTP ನಮೂದಿಸಿ.' : 'Enter the 6-digit verification code.'); return }
+      if (!phoneVerified && !/^\d{6}$/.test(otp)) { setError(lang === 'kn' ? '6 ಅಂಕಿಯ OTP ನಮೂದಿಸಿ.' : 'Enter the 6-digit verification code.'); return }
       setIsBusy(true)
       try {
-        const verifiedUser = await verifyPhoneCode(otp)
+        // If OTP verification succeeded but the profile API failed, retry using
+        // the existing Firebase session instead of trying to confirm the OTP twice.
+        const verifiedUser = phoneVerified ? getCurrentFirebaseUser() : await verifyPhoneCode(otp)
+        if (!verifiedUser) throw new Error('Your verified session expired. Request a new verification code and try again.')
+        setPhoneVerified(true)
         // Admin accounts do not need a marketplace profile or customer role.
         // Check the refreshed Firebase token before attempting profile lookup.
         const tokenResult = await verifiedUser.getIdTokenResult(true)
@@ -236,7 +277,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
         } catch (profileError) {
           if (profileError instanceof Error && profileError.message === 'PROFILE_NOT_FOUND') {
             setIsExistingAccount(false)
-            setStep(2)
+            advanceStep(2)
           } else { throw profileError }
         }
       } catch (cause) {
@@ -259,7 +300,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
       try {
         const backendRoles = roles.map(role => ({ customer: 'Customer', technician: 'Provider', buyer: 'Buyer', owner: 'Seller' }[role]))
         await marketplaceAPI.saveUser({ phone: '+91' + phone, displayName: name.trim(), preferredLanguage: lang, roles: backendRoles })
-        setStep(3)
+        advanceStep(3)
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : t.required)
       } finally { setIsBusy(false) }
@@ -268,6 +309,10 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
 
   const back = () => {
     setError('')
+    if (step > 0 && window.history.state?.sahayakPage === 'onboarding' && Number.isInteger(window.history.state?.sahayakAccountStep)) {
+      window.history.back()
+      return
+    }
     setStep(current => Math.max(0, current - 1))
   }
 
@@ -315,22 +360,22 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
             >
               <span className={`account-login-switch-thumb ${loginMode === 'admin' ? 'is-admin' : ''}`} aria-hidden="true" />
               <button type="button" className={loginMode === 'user' ? 'is-active' : ''} aria-pressed={loginMode === 'user'} onClick={() => switchLoginMode('user')}>
-                <span aria-hidden="true">👤</span> Customer Login
+                <span aria-hidden="true">👤</span> {t.userLogin}
               </button>
               <button type="button" className={loginMode === 'admin' ? 'is-active' : ''} aria-pressed={loginMode === 'admin'} onClick={() => switchLoginMode('admin')}>
-                <span aria-hidden="true">🔐</span> Admin Login
+                <span aria-hidden="true">🔐</span> {t.adminLogin}
               </button>
             </div>
             {loginMode === 'admin' ? (
               <form className="account-step" onSubmit={submitAdminLogin}>
-                <h2 className="account-step-heading-with-icon"><span className="account-step-heading-icon" aria-hidden="true">🔐</span><span>Administrator sign in</span></h2>
-                <p>Use your authorised admin credentials to open the management dashboard.</p>
-                <label className="account-label" htmlFor="admin-username">Username</label>
-                <input className="account-input" id="admin-username" name="username" autoComplete="username" required value={adminUsername} onChange={event => setAdminUsername(event.target.value)} placeholder="Admin username" />
-                <label className="account-label" htmlFor="admin-password">Password</label>
-                <input className="account-input" id="admin-password" name="password" type="password" autoComplete="current-password" required value={adminPassword} onChange={event => setAdminPassword(event.target.value)} placeholder="Admin password" />
+                <h2 className="account-step-heading-with-icon"><span className="account-step-heading-icon" aria-hidden="true">🔐</span><span>{t.adminHeading}</span></h2>
+                <p>{t.adminIntro}</p>
+                <label className="account-label" htmlFor="admin-username">{t.username}</label>
+                <input className="account-input" id="admin-username" name="username" autoComplete="username" required value={adminUsername} onChange={event => setAdminUsername(event.target.value)} placeholder={t.usernamePlaceholder} />
+                <label className="account-label" htmlFor="admin-password">{t.password}</label>
+                <input className="account-input" id="admin-password" name="password" type="password" autoComplete="current-password" required value={adminPassword} onChange={event => setAdminPassword(event.target.value)} placeholder={t.passwordPlaceholder} />
                 <div className="account-actions">
-                  <button type="submit" className="account-next" disabled={isBusy || !adminUsername.trim() || !adminPassword}>{isBusy ? 'Signing in…' : 'Sign in securely'} <span>→</span></button>
+                  <button type="submit" className="account-next" disabled={isBusy || !adminUsername.trim() || !adminPassword}>{isBusy ? t.signingIn : t.signIn} <span>→</span></button>
                 </div>
               </form>
             ) : <>
@@ -348,7 +393,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
                 <label className="account-label" htmlFor="account-phone">{t.phoneLabel}</label>
                 <div className="account-phone-field">
                   <span>+91</span>
-                  <input id="account-phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={phone} onChange={event => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))} placeholder={t.phonePlaceholder} />
+                  <input id="account-phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={phone} onChange={event => { setPhone(event.target.value.replace(/\D/g, '').slice(0, 10)); setPhoneVerified(false) }} placeholder={t.phonePlaceholder} />
                 </div>
               </div>
             )}
@@ -422,7 +467,7 @@ export default function NewAccountPage({ onNavigate }: { onNavigate: (page: stri
               {step === 2 && <button type="button" className="account-next" onClick={next} disabled={isBusy}>{isBusy ? (lang === 'kn' ? 'ಉಳಿಸಲಾಗುತ್ತಿದೆ…' : 'Saving…') : (isExistingAccount ? (lang === 'kn' ? 'ಲಾಗಿನ್' : 'Login') : t.create)} <span>→</span></button>}
               {step === 3 && <button type="button" className="account-next" onClick={() => { const destination = localStorage.getItem('sahayak-intended-page') || 'dashboard'; localStorage.removeItem('sahayak-intended-page'); onNavigate(destination) }}>{t.continue} <span>→</span></button>}
             </div>
-            {step === 3 && <button type="button" className="account-home-link" onClick={() => { const destination = localStorage.getItem('sahayak-intended-page') || 'dashboard'; localStorage.removeItem('sahayak-intended-page'); onNavigate(destination) }}>{t.home} →</button>}
+            {step === 3 && <button type="button" className="account-home-link" onClick={() => { localStorage.removeItem('sahayak-intended-page'); onNavigate('home') }}>{t.home} →</button>}
             </>}
           </div>
         </div>
