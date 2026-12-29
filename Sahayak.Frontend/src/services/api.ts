@@ -1051,8 +1051,8 @@ export interface ManageLiveUpdateInput {
   category: string; isPublished: boolean;
 }
 export const liveUpdatesAPI = {
-  getPublished: async (): Promise<LiveUpdate[]> => {
-    const response = await fetch(`${API_BASE_URL}/live-updates`);
+  getPublished: async (signal?: AbortSignal): Promise<LiveUpdate[]> => {
+    const response = await fetch(`${API_BASE_URL}/live-updates`, { signal });
     if (!response.ok) throw new Error('Unable to load live updates.');
     return response.json();
   },

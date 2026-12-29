@@ -47,6 +47,8 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
   const [guestName, setGuestName] = useState(() => (localStorage.getItem('sahayak-guest-name') || '').trim())
   const [liveUpdates, setLiveUpdates] = useState<LiveUpdate[]>([])
   const [liveUpdatesLoading, setLiveUpdatesLoading] = useState(true)
+  const [liveUpdatesError, setLiveUpdatesError] = useState(false)
+  const [liveUpdatesRetry, setLiveUpdatesRetry] = useState(0)
   const coverageRegion = useMemo(() => getCoverageRegion(selectedLocation), [selectedLocation])
   const isUttaraKannada = coverageRegion === 'uttara-kannada'
   const isBengaluru = coverageRegion === 'bengaluru'
@@ -65,12 +67,33 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
 
   useEffect(() => {
     let active = true
-    liveUpdatesAPI.getPublished()
-      .then(rows => { if (active) setLiveUpdates(rows) })
-      .catch(() => { if (active) setLiveUpdates([]) })
-      .finally(() => { if (active) setLiveUpdatesLoading(false) })
-    return () => { active = false }
-  }, [])
+    const controller = new AbortController()
+    setLiveUpdatesLoading(true)
+    setLiveUpdatesError(false)
+    const timeout = window.setTimeout(() => controller.abort(), 12000)
+
+    liveUpdatesAPI.getPublished(controller.signal)
+      .then(rows => {
+        if (!active) return
+        setLiveUpdates(rows)
+        setLiveUpdatesError(false)
+      })
+      .catch(() => {
+        if (!active) return
+        setLiveUpdates([])
+        setLiveUpdatesError(true)
+      })
+      .finally(() => {
+        window.clearTimeout(timeout)
+        if (active) setLiveUpdatesLoading(false)
+      })
+
+    return () => {
+      active = false
+      window.clearTimeout(timeout)
+      controller.abort()
+    }
+  }, [liveUpdatesRetry])
 
   useEffect(() => {
     const root = document.querySelector('.new-home')
@@ -202,13 +225,13 @@ export default function HomePage({ onNavigate, selectedLocation }: HomePageProps
         <VisualIcon name="arrow" size={22} />
       </section>}
 
-      {(liveUpdatesLoading || liveUpdates.length > 0) && <section className="new-section live-updates-section" aria-labelledby="live-updates-title">
+      {(liveUpdatesLoading || liveUpdates.length > 0 || liveUpdatesError) && <section className="new-section live-updates-section" aria-labelledby="live-updates-title">
         <div className="new-section-heading">
           <span className="new-eyebrow"><i />{kn ? 'ಸಹಾಯಕದ ಇತ್ತೀಚಿನ ಸುದ್ದಿ' : 'WHAT’S HAPPENING ON SAHA-YAK'}</span>
           <h2 id="live-updates-title">{kn ? 'ಲೈವ್ ಅಪ್‌ಡೇಟ್ಸ್' : 'Live Updates'}</h2>
           <p>{kn ? 'ಹೊಸ ಪ್ರಕಟಣೆಗಳು, ಆಸ್ತಿ ಮಾಹಿತಿ ಮತ್ತು ವಿಶೇಷ ಆಫರ್‌ಗಳು.' : 'The latest announcements, property highlights and platform news.'}</p>
         </div>
-        {liveUpdatesLoading ? <div className="sy-skeleton-grid sy-skeleton-grid--dashboard" role="status" aria-label="Loading live updates">{[1,2].map(value => <div className="sy-skeleton-card" key={value}><span className="sy-skeleton-block sy-skeleton-block--image"/><span className="sy-skeleton-block sy-skeleton-block--title"/><span className="sy-skeleton-block sy-skeleton-block--line"/><span className="sy-skeleton-block sy-skeleton-block--short"/></div>)}</div> : <div className="live-updates-grid">
+        {liveUpdatesLoading ? <div className="sy-skeleton-grid sy-skeleton-grid--dashboard" role="status" aria-label={kn ? 'ಲೈವ್ ಅಪ್‌ಡೇಟ್ಸ್ ಲೋಡ್ ಆಗುತ್ತಿವೆ' : 'Loading live updates'}>{[1,2].map(value => <div className="sy-skeleton-card" key={value}><span className="sy-skeleton-block sy-skeleton-block--image"/><span className="sy-skeleton-block sy-skeleton-block--title"/><span className="sy-skeleton-block sy-skeleton-block--line"/><span className="sy-skeleton-block sy-skeleton-block--short"/></div>)}</div> : liveUpdatesError ? <div className="sy-live-updates-error" role="alert" aria-live="polite"><p>{kn ? 'ಲೈವ್ ಅಪ್‌ಡೇಟ್ಸ್ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.' : 'Live updates could not be loaded. Please check your connection and try again.'}</p><button type="button" onClick={() => setLiveUpdatesRetry(value => value + 1)}>{kn ? 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ' : 'Retry'}</button></div> : <div className="live-updates-grid">
           {liveUpdates.map(item => <article className="live-update-card" key={item.id}>
             {item.imageUrl && <LiveUpdateImage src={item.imageUrl} />}
             <div className="live-update-card-content">
