@@ -694,7 +694,7 @@ export const marketplaceAPI = {
     if (!response.ok) throw new Error('Failed to fetch property listings');
     return response.json();
   },
-  createProperty: async (data: CreatePropertyListingDTO) => {
+  createProperty: async (data: CreatePropertyListingDTO & { idempotencyKey?: string }) => {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
