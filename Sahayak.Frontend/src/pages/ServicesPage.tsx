@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import VisualIcon, { type VisualIconName } from '../components/VisualIcon'
 import EmptyState from '../components/EmptyState'
@@ -91,7 +91,7 @@ export default function ServicesPage({ onNavigate, selectedLocation }: ServicesP
           {kn ? 'ಸೇವಾ ಪಾಲುದಾರರಾಗಿ ನೋಂದಾಯಿಸಿ' : 'Join as a service provider'} <VisualIcon name="arrow" size={17} />
         </button>
       </section>
-      {providerFormOpen && <div role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !providerBusy) setProviderFormOpen(false) }} style={{ position: 'fixed', inset: 0, zIndex: 1300, background: 'rgba(15, 23, 42, .62)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      {providerFormOpen && <div role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !providerBusy) closeProviderForm() }} style={{ position: 'fixed', inset: 0, zIndex: 1300, background: 'rgba(15, 23, 42, .62)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
         <section role="dialog" aria-modal="true" aria-labelledby="provider-apply-title" className="services-provider-dialog" style={{ width: 'min(620px, 100%)', maxHeight: 'min(88dvh, 760px)', overflowY: 'auto', background: 'var(--surface, #fff)', color: 'var(--ink, #172b2a)', borderRadius: 20, padding: 22, boxShadow: '0 24px 80px rgba(0,0,0,.25)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
             <div><span className="new-eyebrow"><i /> {kn ? 'ಸೇವಾ ಪಾಲುದಾರರ ನೋಂದಣಿ' : 'SERVICE PARTNER REGISTRATION'}</span><h2 id="provider-apply-title" style={{ margin: '8px 0' }}>{kn ? 'Saha-yak ಸೇರಿ' : 'Join Saha-yak'}</h2><p style={{ margin: 0, color: 'var(--muted, #64748b)' }}>{kn ? 'ನಿಮ್ಮ ವಿವರಗಳನ್ನು ನೀಡಿ. ನಿರ್ವಾಹಕರ ಅನುಮೋದನೆಯ ನಂತರ ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಸಕ್ರಿಯಗೊಳ್ಳುತ್ತದೆ.' : 'Share your details. Your profile will be activated after admin approval.'}</p></div>
