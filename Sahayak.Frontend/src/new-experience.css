@@ -7631,3 +7631,35 @@ body:has(.admin-workspace-content-modal)::before {
 @media (prefers-reduced-motion: reduce) {
   .new-service-card, .new-detail-task, .new-detail-action { transition: none !important; }
 }
+
+/* Resorts & stays: compact layouts, resilient feedback and touch-friendly controls. */
+.resort-load-error { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+.resort-load-error .new-btn { min-height:40px; }
+.resort-type-filters { display:flex; gap:8px; overflow-x:auto; overscroll-behavior-inline:contain; padding:4px 2px 12px; scrollbar-width:thin; }
+.resort-type-filters button { flex:0 0 auto; min-height:42px; padding:0 16px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--ink); font-weight:700; cursor:pointer; }
+.resort-type-filters button.active { border-color:var(--teal); background:var(--teal); color:#fff; }
+.resort-listing-card:focus-visible, .resort-type-filters button:focus-visible, .resort-gallery-dialog button:focus-visible { outline:3px solid rgba(35,105,175,.42); outline-offset:3px; }
+.resort-booking-dialog, .general-stay-enquiry, .admin-resort-dialog { width:min(720px, calc(100vw - 24px)); max-height:min(88dvh, 860px); overflow:auto; overscroll-behavior:contain; }
+.resort-booking-dialog .resort-enquiry-grid, .general-stay-enquiry .resort-enquiry-grid { gap:12px; }
+.resort-owner-cta { gap:14px; }
+@media (max-width: 640px) {
+  .resort-page-hero { min-height:0; padding:34px 16px 26px; }
+  .resort-page-hero h1 { margin:14px 0 10px; font-size:clamp(30px, 9vw, 42px); line-height:1.08; }
+  .resort-page-hero > .page-hero-content > p { font-size:14px; line-height:1.55; }
+  .resort-search-form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+  .resort-search-form .new-btn { min-height:44px; padding:0 13px; }
+  .resort-owner-cta { align-items:flex-start; flex-direction:column; padding:16px; }
+  .resort-owner-cta .new-btn { width:100%; }
+  .resort-results-section { padding:30px 14px 42px; }
+  .resort-listing-grid { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .resort-listing-card { min-width:0; }
+  .resort-listing-image { min-height:190px; }
+  .resort-type-filters { margin-inline:-2px; }
+  .resort-booking-dialog, .general-stay-enquiry, .admin-resort-dialog { width:calc(100vw - 16px); max-height:calc(100dvh - 16px); padding:14px; border-radius:16px; }
+  .resort-booking-dialog .resort-enquiry-grid, .general-stay-enquiry .resort-enquiry-grid, .admin-resort-form-grid { grid-template-columns:minmax(0,1fr); }
+  .resort-load-error { align-items:stretch; }
+  .resort-load-error .new-btn { width:100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .resort-page *, .resort-page *::before, .resort-page *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}

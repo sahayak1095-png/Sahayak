@@ -22,9 +22,11 @@ export default function ResortOwnerSubmission({ onNavigate }: { onNavigate: (pag
     if (!files?.length) return
     setUploading(true); setError('')
     try {
-      const urls: string[] = []
-      for (const file of Array.from(files)) urls.push(await resortsAPI.uploadOwnerMedia(file))
-      setImages(current => [current, ...urls].filter(Boolean).join('\n'))
+      for (const file of Array.from(files)) {
+        const url = await resortsAPI.uploadOwnerMedia(file)
+        // Persist each completed upload immediately so a later file failure never loses its URL.
+        setImages(current => [current, url].filter(Boolean).join('\n'))
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to upload resort photos.')
     } finally { setUploading(false) }
@@ -40,16 +42,22 @@ export default function ResortOwnerSubmission({ onNavigate }: { onNavigate: (pag
     const name = String(data.get('name') || '').trim()
     const city = String(data.get('city') || '').trim()
     const locality = String(data.get('locality') || '').trim()
+    const address = String(data.get('address') || '').trim()
     if (name.length < 2 || city.length < 2 || locality.length < 2) { setError('Enter the property name, city and area.'); return }
+    if (address.length < 8) { setError('Enter the complete property address (at least 8 characters).'); return }
+    if (roomPrice.trim() && (!Number.isFinite(Number(roomPrice)) || Number(roomPrice) <= 0)) { setError('Enter a valid room price per night.'); return }
+    if (!Number.isInteger(Number(roomCount)) || Number(roomCount) < 1 || Number(roomCount) > 500 || !Number.isInteger(Number(maxGuests)) || Number(maxGuests) < 1 || Number(maxGuests) > 30) { setError('Enter valid room quantity and maximum guest count.'); return }
     if (Number(advance) < 0 || Number(advance) > 100) { setError('Advance must be between 0 and 100%.'); return }
     setBusy(true); setError(''); setSuccess('')
+    let createdListing: { id: number; referenceId: string; status: string } | null = null
     try {
       const listing = await resortsAPI.submitOwner({
         name, accommodationType: String(data.get('type') || 'Resort'),
         description: String(data.get('description') || '').trim(), city, locality,
-        address: String(data.get('address') || '').trim(), imageUrls, amenities: amenityList,
+        address, imageUrls, amenities: amenityList,
         advancePercentage: Number(advance)
       })
+      createdListing = listing
       if (roomName.trim() && Number(roomPrice) > 0) {
         await resortsAPI.addOwnerUnit(listing.id, {
           name: roomName.trim(), unitType: roomType, description: '',
@@ -63,7 +71,9 @@ export default function ResortOwnerSubmission({ onNavigate }: { onNavigate: (pag
       window.setTimeout(() => setOpen(false), 1500)
       setImages(''); setAmenities(''); setRoomPrice('')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to submit resort details.')
+      setError(createdListing
+        ? `Your property listing (${createdListing.referenceId}) was submitted, but its room option could not be saved. Please contact Saha-yak support and quote this reference. Do not submit the property again. ${cause instanceof Error ? cause.message : ''}`
+        : cause instanceof Error ? cause.message : 'Unable to submit resort details.')
     } finally { setBusy(false) }
   }
 
@@ -80,7 +90,7 @@ export default function ResortOwnerSubmission({ onNavigate }: { onNavigate: (pag
           <label>Property type<select name="type"><option>Resort</option><option>Homestay</option><option>Beach Stay</option><option>Cottage</option><option>Tent</option><option>Villa</option></select></label>
           <label>City<input name="city" required maxLength={160}/></label>
           <label>Area / locality<input name="locality" required maxLength={160}/></label>
-          <label className="wide">Full address<input name="address" maxLength={500}/></label>
+          <label className="wide">Full address<input name="address" required minLength={8} maxLength={500} autoComplete="street-address" placeholder="Door / street, area, city, PIN code"/></label>
           <label className="wide">Description<textarea name="description" rows={3} maxLength={3000}/></label>
           <label className="wide">Facilities and activities<input value={amenities} onChange={event => setAmenities(event.target.value)} placeholder="Pool, restaurant, parking, kayaking"/></label>
           <label className="wide">Upload resort photos (JPG, PNG or WebP, up to 8 MB each)<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploading} onChange={event => { void uploadPhotos(event.target.files); event.currentTarget.value = '' }}/>{uploading && <small>Uploading photos…</small>}</label>
@@ -97,7 +107,7 @@ export default function ResortOwnerSubmission({ onNavigate }: { onNavigate: (pag
             <label>Maximum guests<input type="number" min="1" max="30" value={maxGuests} onChange={event => setMaxGuests(event.target.value)}/></label>
           </div>
         </div>
-        <div className="admin-resort-form-actions"><button type="submit" className="new-btn new-btn-primary" disabled={busy}>{busy ? 'Submitting…' : 'Submit for admin approval'}</button></div>
+        <div className="admin-resort-form-actions"><button type="submit" className="new-btn new-btn-primary" disabled={busy || uploading}>{busy ? 'Submitting…' : uploading ? 'Uploading photos…' : 'Submit for admin approval'}</button></div>
       </form>
     </Dialog>
   </>

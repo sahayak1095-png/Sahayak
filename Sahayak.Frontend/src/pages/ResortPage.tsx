@@ -32,6 +32,7 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
   const [items, setItems] = useState<ResortListing[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
   const [bookingResortId, setBookingResortId] = useState<number | null>(null)
   const [bookingOpenRequest, setBookingOpenRequest] = useState(0)
   const [gallery, setGallery] = useState<{ name: string; images: string[]; index: number } | null>(null)
@@ -50,12 +51,12 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
     setLoading(true)
     setError('')
     // Show every admin-published stay by default; location is used only when the customer searches.
-    resortsAPI.browse({ type, search })
+    resortsAPI.browse({ city: selectedLocation && selectedLocation !== 'All' ? selectedLocation : undefined, type, search })
       .then(rows => { if (active) setItems(rows) })
       .catch(err => { if (active) setError(err instanceof Error ? err.message : 'Unable to load stays right now.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [type, search])
+  }, [type, search, selectedLocation, reloadKey])
 
   const visibleItems = items
 
@@ -156,7 +157,7 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
         </div>
 
         {loading && <LoadingSkeleton variant="cards" count={6} className="resort-listing-grid resort-loading-grid" />}
-        {!loading && error && <div className="resort-error" role="alert">{error}</div>}
+        {!loading && error && <div className="resort-error resort-load-error" role="alert"><span>{error}</span><button type="button" className="new-btn new-btn-secondary" onClick={() => setReloadKey(value => value + 1)}>Try again</button></div>}
         {!loading && !error && visibleItems.length > 0 && <div className="resort-listing-grid">
           {visibleItems.map(item => {
             let images: string[] = []; let videos: string[] = []
