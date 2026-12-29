@@ -115,7 +115,6 @@ export default function AdminPropertyManagementPage() {
     window.addEventListener('popstate', closeOnBack)
     return () => {
       window.removeEventListener('popstate', closeOnBack)
-      window.removeEventListener('keydown', closeOnEscape)
       if (adminModalHistoryKey.current === key && window.history.state?.adminPropertyModal === key) {
         adminModalHistoryKey.current = ''
         window.history.back()
