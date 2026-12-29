@@ -60,6 +60,7 @@ public class SahayakContext : DbContext
             .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<ServiceProviderProfile>().HasIndex(x => x.FirebaseUid).IsUnique();
         modelBuilder.Entity<PropertyListing>().HasIndex(x => x.ReferenceId).IsUnique();
+        modelBuilder.Entity<PropertyListing>().HasIndex(x => x.IdempotencyKey).IsUnique().HasFilter("\"IdempotencyKey\" IS NOT NULL");
         modelBuilder.Entity<PropertyListing>().HasIndex(x => new { x.Status, x.City, x.PropertyType, x.ListingType });
         modelBuilder.Entity<PropertyListing>().Property(x => x.Price).HasPrecision(18, 2);
         modelBuilder.Entity<PropertyListing>().Property(x => x.LandArea).HasPrecision(18, 3);
