@@ -7693,3 +7693,51 @@ body:has(.admin-workspace-content-modal)::before {
 .profile-inline-spinner { display:inline-block; width:13px; height:13px; margin-right:6px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; vertical-align:-2px; animation:profile-spin .7s linear infinite; }
 @keyframes profile-spin { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion:reduce) { .profile-inline-spinner { animation:none; border-right-color:currentColor; opacity:.7; } }
+
+
+/* Admin Management audit: resilient loading feedback and accessible workspace surface. */
+.admin-management-shell .admin-load-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.admin-management-shell .admin-load-alert > span {
+  min-width: 0;
+  flex: 1 1 260px;
+  overflow-wrap: anywhere;
+}
+.admin-management-shell .admin-load-alert .new-btn {
+  min-height: 36px;
+  flex: 0 0 auto;
+}
+.admin-management-shell .admin-workspace-content-modal:focus {
+  outline: none;
+}
+.admin-management-shell .admin-section-modal-close:focus-visible {
+  outline: 3px solid #2588b8;
+  outline-offset: 3px;
+}
+.admin-management-shell .admin-overview-updated {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .admin-management-shell .admin-load-alert {
+    align-items: stretch;
+  }
+  .admin-management-shell .admin-load-alert .new-btn {
+    width: 100%;
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-management-shell *,
+  .admin-management-shell *::before,
+  .admin-management-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
