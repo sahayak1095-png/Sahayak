@@ -42,6 +42,7 @@ public partial class AddPropertyIdempotencyKeys : Migration
             ALTER TABLE "PropertyPayments" DROP COLUMN IF EXISTS "IdempotencyKey";
             ALTER TABLE "LandBuyerRequirements" DROP COLUMN IF EXISTS "IdempotencyKey";
             ALTER TABLE "PropertyListings" DROP COLUMN IF EXISTS "IdempotencyKey";
+            ALTER TABLE "PropertyListings" DROP COLUMN IF EXISTS "RentPeriod";
             """);
     }
 }
