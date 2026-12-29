@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { marketplaceAPI, uploadPropertyImage, uploadPropertyVideo, createPropertyVideoThumbnail, formatPropertyArea, type CreatePropertyListingDTO, type PropertyVideoMedia } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
@@ -18,6 +18,29 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
   const [message, setMessage] = useState('')
   const [reference, setReference] = useState('')
   const [step, setStep] = useState(0)
+  const submissionKey = useRef(crypto.randomUUID())
+  const applyingHistoryBack = useRef(false)
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      if (event.state?.propertyWizardOwner === submissionKey.current) {
+        applyingHistoryBack.current = true
+        setStep(Number.isInteger(event.state.propertyWizardStep) ? event.state.propertyWizardStep : 0)
+      } else if (step > 0) {
+        applyingHistoryBack.current = true
+        setStep(0)
+      }
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [step])
+  useEffect(() => {
+    if (applyingHistoryBack.current) { applyingHistoryBack.current = false; return }
+    // Step zero is already represented by the page's own history entry.
+    // Only add wizard entries for later steps so Back from step one returns
+    // to the page entry, and the next Back leaves the listing form normally.
+    if (step === 0) return
+    window.history.pushState({ ...(window.history.state || {}), propertyWizardOwner: submissionKey.current, propertyWizardStep: step }, '', window.location.href)
+  }, [step])
   const [selectedPhotos, setSelectedPhotos] = useState<File[]>([])
   const [selectedAiVisualizations, setSelectedAiVisualizations] = useState<File[]>([])
   const [aiVisualizationPreviews, setAiVisualizationPreviews] = useState<string[]>([])
@@ -84,7 +107,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
     setUploadProgress({})
   }
   const [form, setForm] = useState<CreatePropertyListingDTO>({
-    title: '', propertyType: 'Agricultural land', listingType: 'Sale', listedByType: 'Owner', price: 0,
+    title: '', propertyType: 'Agricultural land', listingType: 'Sale', rentPeriod: 'Monthly', listedByType: 'Owner', price: 0,
     landAreaUnit: 'gunta', city: defaultCity, locality: '',
     contactPhone: getCurrentFirebaseUser()?.phoneNumber?.replace(/\D/g, '').slice(-10) || '',
     description: ''
@@ -103,7 +126,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
       setMessage(kn ? 'ಶೀರ್ಷಿಕೆ ಮತ್ತು ವಿಸ್ತೀರ್ಣವನ್ನು ಪರಿಶೀಲಿಸಿ.' : 'Add a listing title and check the area value.')
       return false
     }
-    if (step === 2 && (!form.locality.trim() || !form.city.trim() || (form.pinCode && !isValidPinCode(form.pinCode)))) {
+    if (step === 2 && (!form.locality.trim() || !form.city.trim() || (form.address || '').trim().length < 8 || (form.pinCode && !isValidPinCode(form.pinCode)))) {
       setMessage(kn ? 'ಸ್ಥಳದ ವಿವರಗಳು ಮತ್ತು ಪಿನ್ ಕೋಡ್ ಪರಿಶೀಲಿಸಿ.' : 'Enter the locality and city. PIN code must contain 6 digits.')
       return false
     }
@@ -115,10 +138,11 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
     return true
   }
   const next = () => { if (validate()) setStep(current => Math.min(3, current + 1)) }
-  const back = () => { setMessage(''); setStep(current => Math.max(0, current - 1)) }
+  const back = () => { setMessage(''); if (step > 0 && window.history.state?.propertyWizardOwner === submissionKey.current) window.history.back(); else setStep(current => Math.max(0, current - 1)) }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (busy) return
     if (step < 3) { next(); return }
     if (!validate()) return
     if (!getCurrentFirebaseUser()) {
@@ -146,7 +170,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
       }
       const aiVisualizationImageUrls: string[] = []
       for (const file of selectedAiVisualizations) aiVisualizationImageUrls.push(await uploadPropertyImage(file))
-      const result = await marketplaceAPI.createProperty({ ...form, imageUrls: imageUrls.filter(Boolean), aiVisualizationImageUrls, videos })
+      const result = await marketplaceAPI.createProperty({ ...form, idempotencyKey: submissionKey.current, imageUrls: imageUrls.filter(Boolean), aiVisualizationImageUrls, videos })
       setReference(result.referenceId)
       setMessage(kn ? 'ನಿಮ್ಮ ಆಸ್ತಿ ಪರಿಶೀಲನೆಗೆ ಸಲ್ಲಿಸಲಾಗಿದೆ.' : 'Your property has been submitted for review.')
     } catch (error) {
@@ -187,6 +211,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
           <button type="button" className={form.listingType === 'Sale' ? 'active' : ''} onClick={() => update('listingType', 'Sale')}>{kn ? 'ಮಾರಾಟಕ್ಕೆ' : 'Sell'}</button>
           <button type="button" className={form.listingType === 'Rent' ? 'active' : ''} onClick={() => update('listingType', 'Rent')}>{kn ? 'ಬಾಡಿಗೆಗೆ' : 'Rent / lease'}</button>
         </div></div>
+        {form.listingType === 'Rent' && <label className="property-wizard-field"><span>{kn ? 'ಬಾಡಿಗೆ ಅವಧಿ' : 'Rent period'} *</span><select required value={form.rentPeriod || 'Monthly'} onChange={e => update('rentPeriod', e.target.value)}><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select></label>}
         <label className="property-wizard-field"><span>{kn ? 'ನಿರೀಕ್ಷಿತ ಬೆಲೆ (₹)' : 'Expected price (₹)'} *</span><input required type="number" min="1" step="1" inputMode="numeric" value={form.price || ''} onChange={e => update('price', Number(e.target.value))} placeholder={kn ? 'ಉದಾ. 2500000' : 'e.g. 2500000'} /></label>
       </div>}
 
@@ -248,7 +273,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
           <label className="property-wizard-field"><span>{kn ? 'ನಗರ / ಊರು' : 'City / town'} *</span><input required value={form.city} onChange={e => update('city', e.target.value)} /></label>
           <label className="property-wizard-field"><span>{kn ? 'ಗ್ರಾಮ / ಪ್ರದೇಶ' : 'Village / locality'} *</span><input required value={form.locality} onChange={e => update('locality', e.target.value)} /></label>
           <label className="property-wizard-field"><span>{kn ? 'ಪಿನ್ ಕೋಡ್' : 'PIN code'}</span><input inputMode="numeric" maxLength={6} value={form.pinCode || ''} onChange={e => update('pinCode', e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6 digits" /></label>
-          <label className="property-wizard-field"><span>{kn ? 'ಪೂರ್ಣ ವಿಳಾಸ (ಐಚ್ಛಿಕ)' : 'Full address (optional)'}</span><input value={form.address || ''} onChange={e => update('address', e.target.value)} /></label>
+          <label className="property-wizard-field"><span>{kn ? 'ಪೂರ್ಣ ವಿಳಾಸ (ಕಡ್ಡಾಯ)' : 'Full address (required)'}</span><input value={form.address || ''} onChange={e => update('address', e.target.value)} /></label>
         </div>
         <div className="property-location-tip"><span>📍</span><p>{kn ? 'ನಿಖರವಾದ ಪ್ರದೇಶ ಮತ್ತು ಗ್ರಾಮದ ಹೆಸರನ್ನು ನೀಡಿ. ಸಾರ್ವಜನಿಕ ಪಟ್ಟಿಯಲ್ಲಿ ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ.' : 'Enter the actual village name here (for example, Karki or Aghanashini). Add a smaller locality/area in the same field if applicable; keep the town/city separate.'}</p></div>
       </div>}

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from '../contexts/LanguageContext'
 import { landBuyerRequirementsAPI } from '../services/api'
@@ -8,6 +8,8 @@ export default function LandBuyerRequirement() {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const [open, setOpen] = useState(false)
+  const modalHistoryKey = useRef('')
+  const submissionKey = useRef('')
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -23,9 +25,14 @@ export default function LandBuyerRequirement() {
     const previousHtml = { overflow: html.style.overflow, overscrollBehavior: html.style.overscrollBehavior }
     body.style.position = 'fixed'; body.style.top = `-${scrollY}px`; body.style.left = '0'; body.style.right = '0'; body.style.width = '100%'; body.style.overflow = 'hidden'
     html.style.overflow = 'hidden'; html.style.overscrollBehavior = 'none'
+    const historyKey = crypto.randomUUID()
+    modalHistoryKey.current = historyKey
+    window.history.pushState({ ...(window.history.state || {}), landBuyerRequirementModal: historyKey }, '', window.location.href)
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    const closeOnBack = () => setOpen(false)
     window.addEventListener('keydown', closeOnEscape)
-    return () => { window.removeEventListener('keydown', closeOnEscape); Object.assign(body.style, previousBody); Object.assign(html.style, previousHtml); window.scrollTo(0, scrollY) }
+    window.addEventListener('popstate', closeOnBack)
+    return () => { window.removeEventListener('keydown', closeOnEscape); window.removeEventListener('popstate', closeOnBack); if (window.history.state?.landBuyerRequirementModal === historyKey) window.history.back(); Object.assign(body.style, previousBody); Object.assign(html.style, previousHtml); window.scrollTo(0, scrollY) }
   }, [open])
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -36,6 +43,7 @@ export default function LandBuyerRequirement() {
     setSubmitting(true); setError(''); setMessage('')
     try {
       const result = await landBuyerRequirementsAPI.create({
+        idempotencyKey: submissionKey.current,
         name: String(data.get('name') || '').trim(),
         phone: String(data.get('phone') || '').trim(),
         whatsapp: String(data.get('whatsapp') || '').trim(),
@@ -45,10 +53,11 @@ export default function LandBuyerRequirement() {
         landAreaUnit: String(data.get('landAreaUnit') || (isHome ? 'Sq. ft.' : 'Acre')),
         budget: String(data.get('budget') || '').trim(),
         purpose: String(data.get('purpose') || ''),
-        notes: [String(data.get('notes') || '').trim(), isHome ? `Home details: Bedrooms: ${String(data.get('bedrooms') || 'Not specified')}; Bathrooms: ${String(data.get('bathrooms') || 'Not specified')}; Condition: ${String(data.get('propertyCondition') || 'Any')}; Built-up area: ${String(data.get('landArea') || 'Not specified')} ${String(data.get('landAreaUnit') || 'Sq. ft.') }.` : ''].filter(Boolean).join('\n'),
+        notes: [String(data.get('notes') || '').trim(), `Preferred timing: ${String(data.get('timing') || 'Flexible')}.`, isHome ? `Home details: Bedrooms: ${String(data.get('bedrooms') || 'Not specified')}; Bathrooms: ${String(data.get('bathrooms') || 'Not specified')}; Condition: ${String(data.get('propertyCondition') || 'Any')}; Built-up area: ${String(data.get('landArea') || 'Not specified')} ${String(data.get('landAreaUnit') || 'Sq. ft.') }.` : ''].filter(Boolean).join('\n'),
         website: String(data.get('website') || '')
       })
       setMessage(`Requirement submitted successfully. Reference: ${result.referenceId}`)
+      submissionKey.current = ''
       form.reset()
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Unable to submit your requirement. Please try again.')
@@ -58,7 +67,7 @@ export default function LandBuyerRequirement() {
   return <>
     <section className="land-buyer-cta" aria-labelledby="land-buyer-title">
       <div className="land-buyer-cta-art"><VisualIcon name="home" size={42} /><span>LAND • INVEST • GROW</span></div>
-      <div className="land-buyer-cta-copy"><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಜಮೀನನ್ನು ಹುಡುಕುತ್ತಿದ್ದೀರಾ?' : 'YOUR LAND SEARCH STARTS HERE'}</span><h2 id="land-buyer-title">{kn ? 'ಜಮೀನು ಅಥವಾ ಮನೆ ಖರೀದಿಸಲು ಬಯಸುತ್ತೀರಾ?' : 'Looking for Land or a Home?'}</h2><p>{kn ? 'ಜಮೀನು, ಮನೆ ಅಥವಾ ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ಅಗತ್ಯ ತಿಳಿಸಿ. ನಮ್ಮ ತಂಡ ಸಂಪರ್ಕಿಸುತ್ತದೆ.' : 'Tell us whether you need land, a house or an apartment. Our team will help you find a match.'}</p><button className="new-btn new-btn-primary" onClick={() => { setOpen(true); setMessage(''); setError(''); setCategory('Agricultural land') }}>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ಸಲ್ಲಿಸಿ' : 'Submit Your Requirement'} <VisualIcon name="arrow" size={17} /></button></div>
+      <div className="land-buyer-cta-copy"><span className="new-eyebrow"><i />{kn ? 'ನಿಮ್ಮ ಮುಂದಿನ ಜಮೀನನ್ನು ಹುಡುಕುತ್ತಿದ್ದೀರಾ?' : 'YOUR LAND SEARCH STARTS HERE'}</span><h2 id="land-buyer-title">{kn ? 'ಜಮೀನು ಅಥವಾ ಮನೆ ಖರೀದಿಸಲು ಬಯಸುತ್ತೀರಾ?' : 'Looking for Land or a Home?'}</h2><p>{kn ? 'ಜಮೀನು, ಮನೆ ಅಥವಾ ಅಪಾರ್ಟ್‌ಮೆಂಟ್ ಅಗತ್ಯ ತಿಳಿಸಿ. ನಮ್ಮ ತಂಡ ಸಂಪರ್ಕಿಸುತ್ತದೆ.' : 'Tell us whether you need land, a house or an apartment. Our team will help you find a match.'}</p><button className="new-btn new-btn-primary" onClick={() => { if (!submissionKey.current) submissionKey.current = crypto.randomUUID(); setOpen(true); setMessage(''); setError(''); setCategory('Agricultural land') }}>{kn ? 'ನಿಮ್ಮ ಅಗತ್ಯವನ್ನು ಸಲ್ಲಿಸಿ' : 'Submit Your Requirement'} <VisualIcon name="arrow" size={17} /></button></div>
     </section>
     {open && createPortal(<div className="land-buyer-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false) }}><section className="land-buyer-modal" role="dialog" aria-modal="true" aria-labelledby="land-buyer-form-title"><div className="land-buyer-modal-head"><div><span className="new-eyebrow"><i />PROPERTY BUYER ENQUIRY</span><h2 id="land-buyer-form-title">{kn ? 'ನಿಮ್ಮ ಆಸ್ತಿ ಅಗತ್ಯ ತಿಳಿಸಿ' : 'Tell us what property you need'}</h2><p>{kn ? 'ಜಮೀನು ಮತ್ತು ಮನೆ ಖರೀದಿ ವಿಚಾರಣೆ. ಲಾಗಿನ್ ಅಥವಾ OTP ಬೇಡ.' : 'Land, house and apartment enquiries. No login or OTP required.'}</p></div><button type="button" className="land-buyer-close" aria-label="Close form" onClick={() => setOpen(false)}>×</button></div>
       {message ? <div className="land-buyer-success" role="status"><b>✓ {kn ? 'ಧನ್ಯವಾದಗಳು!' : 'Thank you!'}</b><p>{message}</p><button className="new-btn new-btn-primary" onClick={() => { setOpen(false); setMessage('') }}>Done</button></div> : <form className="land-buyer-form" onSubmit={submit}>

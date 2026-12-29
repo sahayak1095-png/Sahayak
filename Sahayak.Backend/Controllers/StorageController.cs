@@ -74,11 +74,13 @@ public class StorageController : ControllerBase
         };
         var uploadUrl = client.GetPreSignedURL(presign);
         var publicUrl = $"{publicBaseUrl}/{objectKey}";
+        _db.PropertyMediaUploads.Add(new Sahayak.Backend.Models.PropertyMediaUpload { FirebaseUid = uid, ObjectKey = objectKey, PublicUrl = publicUrl, MediaType = "Photo", CreatedAt = DateTime.UtcNow });
+        await _db.SaveChangesAsync();
         return Ok(new { uploadUrl, publicUrl, objectKey, requiredHeaders = new { ContentType = expectedType } });
     }
     [Authorize]
     [HttpPost("property-video/upload-url")]
-    public IActionResult CreatePropertyVideoUploadUrl([FromBody] PropertyPhotoUploadRequest request)
+    public async Task<IActionResult> CreatePropertyVideoUploadUrl([FromBody] PropertyPhotoUploadRequest request)
     {
         var uid = User.FindFirst("user_id")?.Value
             ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value
@@ -109,7 +111,10 @@ public class StorageController : ControllerBase
             BucketName = bucket, Key = objectKey, Verb = HttpVerb.PUT,
             Expires = DateTime.UtcNow.AddMinutes(10), ContentType = "video/mp4"
         });
-        return Ok(new { uploadUrl, publicUrl = $"{publicBaseUrl}/{objectKey}", objectKey, requiredHeaders = new { ContentType = "video/mp4" } });
+        var publicUrl = $"{publicBaseUrl}/{objectKey}";
+        _db.PropertyMediaUploads.Add(new Sahayak.Backend.Models.PropertyMediaUpload { FirebaseUid = uid, ObjectKey = objectKey, PublicUrl = publicUrl, MediaType = "Video", CreatedAt = DateTime.UtcNow });
+        await _db.SaveChangesAsync();
+        return Ok(new { uploadUrl, publicUrl, objectKey, requiredHeaders = new { ContentType = "video/mp4" } });
     }
 
     [Authorize]

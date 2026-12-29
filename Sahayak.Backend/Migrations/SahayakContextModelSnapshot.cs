@@ -35,6 +35,7 @@ namespace Sahayak.Backend.Migrations
                     b.Property<string>("Phone").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
                     b.Property<int>("PropertyListingId").HasColumnType("integer");
                     b.Property<int?>("PropertyVisitId").HasColumnType("integer");
+                    b.Property<string>("IdempotencyKey").HasMaxLength(64).HasColumnType("character varying(64)");
                     b.Property<string>("PaymentScreenshotUrl").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
                     b.Property<string>("Purpose").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
                     b.Property<string>("ReviewedByFirebaseUid").HasMaxLength(128).HasColumnType("character varying(128)");
@@ -43,6 +44,7 @@ namespace Sahayak.Backend.Migrations
                     b.Property<DateTime>("UpdatedAt").HasColumnType("timestamp with time zone");
                     b.HasKey("Id");
                     b.HasIndex("PropertyVisitId");
+                    b.HasIndex("IdempotencyKey").IsUnique().HasFilter("\"IdempotencyKey\" IS NOT NULL");
                     b.HasIndex("PropertyListingId", "CustomerFirebaseUid", "Purpose", "Status");
                     b.HasOne("Sahayak.Backend.Models.PropertyListing", "PropertyListing").WithMany().HasForeignKey("PropertyListingId").OnDelete(DeleteBehavior.Cascade).IsRequired();
                     b.HasOne("Sahayak.Backend.Models.PropertyVisit", "PropertyVisit").WithMany().HasForeignKey("PropertyVisitId").OnDelete(DeleteBehavior.Cascade);

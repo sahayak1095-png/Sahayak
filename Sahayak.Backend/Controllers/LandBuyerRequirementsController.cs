@@ -26,8 +26,12 @@ public class LandBuyerRequirementsController(SahayakContext db, IAdminNotifier a
         if (whatsappContact.Length > 0 && (whatsappContact.Length < 10 || whatsappContact.Length > 15))
             return BadRequest("Enter a valid WhatsApp number or leave it blank.");
 
+        if (!Guid.TryParse(dto.IdempotencyKey, out _)) return BadRequest("A valid submission key is required. Please retry your enquiry.");
+        var prior = await db.LandBuyerRequirements.AsNoTracking().SingleOrDefaultAsync(x => x.IdempotencyKey == dto.IdempotencyKey);
+        if (prior != null) return Ok(new { prior.Id, prior.ReferenceId, prior.Status, prior.CreatedAt, alreadySubmitted = true });
         var item = new LandBuyerRequirement
         {
+            IdempotencyKey = dto.IdempotencyKey,
             ReferenceId = "LB-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
             Name = dto.Name.Trim(),
             Phone = digits,
@@ -57,7 +61,8 @@ public class LandBuyerRequirementsController(SahayakContext db, IAdminNotifier a
         });
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        await adminNotifier.SendAsync("New buyer enquiry", $"{item.Name} submitted a property requirement for {item.LandType} in {item.PreferredLocation}.", item.ReferenceId);
+        try { await adminNotifier.SendAsync("New buyer enquiry", $"{item.Name} submitted a property requirement for {item.LandType} in {item.PreferredLocation}.", item.ReferenceId); }
+        catch (Exception) { /* Enquiry and admin inbox record are already committed. */ }
         return Created("/api/land-buyer-requirements/" + item.Id, new { item.Id, item.ReferenceId, item.Status, item.CreatedAt });
     }
 
@@ -100,6 +105,7 @@ public class LandBuyerRequirementsController(SahayakContext db, IAdminNotifier a
 
 public class CreateLandBuyerRequirementDto
 {
+    [Required, MaxLength(64)] public string IdempotencyKey { get; set; } = string.Empty;
     [Required, MaxLength(120)] public string Name { get; set; } = string.Empty;
     [Required, MaxLength(20)] public string Phone { get; set; } = string.Empty;
     [MaxLength(20)] public string? WhatsApp { get; set; }

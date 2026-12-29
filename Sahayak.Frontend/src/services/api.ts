@@ -44,7 +44,7 @@ async function authHeaders() {
   return { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` };
 }
 
-export interface LandBuyerRequirementInput { name:string; phone:string; whatsapp?:string; preferredLocation:string; landType:string; landArea?:string; landAreaUnit?:string; budget?:string; purpose?:string; notes?:string; website?:string }
+export interface LandBuyerRequirementInput { idempotencyKey: string; name:string; phone:string; whatsapp?:string; preferredLocation:string; landType:string; landArea?:string; landAreaUnit?:string; budget?:string; purpose?:string; notes?:string; website?:string }
 export interface LandBuyerRequirementResult { id:number; referenceId:string; status:string; createdAt:string }
 export interface LandBuyerRequirement {
   id: number; referenceId: string; name: string; phone: string; whatsApp: string;
@@ -454,6 +454,7 @@ export interface PropertyListing {
   title: string;
   propertyType: string;
   listingType: string;
+  rentPeriod?: string | null;
   listedByType?: 'Owner' | 'Agent' | 'Admin' | string;
   description?: string | null;
   price?: number | null;
@@ -477,6 +478,7 @@ export interface CreatePropertyListingDTO {
 title: string;
   propertyType: string;
   listingType: string;
+  rentPeriod?: string;
   listedByType?: 'Owner' | 'Agent';
   description?: string;
   price: number;
@@ -676,6 +678,15 @@ export const marketplaceAPI = {
     if (!response.ok) throw new Error('Unable to save provider profile');
     return response.json() as Promise<{ id: number; verificationStatus: string; status: string }>;
   },
+  getMyPropertyFavorites: async (): Promise<number[]> => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/properties/favorites`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to load saved properties.');
+    return response.json();
+  },
+  setPropertyFavorite: async (id: number, isFavorite: boolean): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/favorite`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ isFavorite }) });
+    if (!response.ok) throw new Error('Unable to sync this saved property. Please try again.');
+  },
   getMyProperties: async (): Promise<PropertyListing[]> => {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties/mine`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Unable to load your property listings');
@@ -690,12 +701,12 @@ export const marketplaceAPI = {
     if (filters.maxPrice !== undefined) params.set('maxPrice', String(filters.maxPrice));
     const userOrAdmin = getCurrentFirebaseUser() || getStoredAdminToken();
     const headers = userOrAdmin ? await authHeaders() : {};
-    const response = await fetch(`${API_BASE_URL}/marketplace/properties?${params.toString()}`, { headers });
+    const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/properties?${params.toString()}`, { headers });
     if (!response.ok) throw new Error('Failed to fetch property listings');
     return response.json();
   },
-  createProperty: async (data: CreatePropertyListingDTO) => {
-    const response = await fetch(`${API_BASE_URL}/marketplace/properties`, {
+  createProperty: async (data: CreatePropertyListingDTO & { idempotencyKey?: string }) => {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/properties`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
     if (response.status === 403) { const body = await response.json().catch(() => null); throw new Error(body?.message || 'Only active, admin-verified Seller accounts can submit property listings.'); }
@@ -717,43 +728,43 @@ export const marketplaceAPI = {
     return response.json();
   },
   getPropertyPaymentSettings: async (): Promise<PropertyPaymentSettings> => {
-    const response = await fetch(`${API_BASE_URL}/marketplace/property-payment-settings`);
+    const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/property-payment-settings`);
     if (!response.ok) throw new Error('Unable to load property payment details.');
     return response.json();
   },
-  submitPropertyUnlock: async (id: number, data: { name: string; phone: string; upiTransactionReference: string; paymentScreenshotUrl: string }) => {
-    const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/unlock`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) });
+  submitPropertyUnlock: async (id: number, data: { idempotencyKey: string; name: string; phone: string; upiTransactionReference: string; paymentScreenshotUrl: string }) => {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/properties/${id}/unlock`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) });
     if (!response.ok) { const body = await response.json().catch(() => null); throw new Error(body?.message || body?.detail || 'Unable to submit property unlock payment.'); }
     return response.json() as Promise<{ id: number; status: string; isUnlocked: boolean }>;
   },
   uploadPropertyPaymentScreenshot: async (file: File): Promise<string> => {
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size <= 0 || file.size > 5 * 1024 * 1024) throw new Error('Use a JPG, PNG or WebP screenshot up to 5 MB.');
-    const ticketResponse = await fetch(`${API_BASE_URL}/storage/property-payment-proof/upload-url`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size }) });
+    const ticketResponse = await fetchWithTimeout(`${API_BASE_URL}/storage/property-payment-proof/upload-url`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size }) });
     if (!ticketResponse.ok) throw new Error(await ticketResponse.text() || 'Unable to prepare payment screenshot upload.');
     const ticket = await ticketResponse.json() as { uploadUrl: string; publicUrl: string; requiredHeaders: { contentType: string } };
-    const uploaded = await fetch(ticket.uploadUrl, { method: 'PUT', headers: { 'Content-Type': ticket.requiredHeaders.contentType }, body: file });
+    const uploaded = await fetchWithTimeout(ticket.uploadUrl, { method: 'PUT', headers: { 'Content-Type': ticket.requiredHeaders.contentType }, body: file }, 45000);
     if (!uploaded.ok) throw new Error('Payment screenshot upload failed.');
     return ticket.publicUrl;
   },
   getAdminPropertyPayments: async (): Promise<AdminPropertyPayment[]> => {
-    const response = await fetch(`${API_BASE_URL}/marketplace/admin/property-payments`, { headers: await authHeaders() });
+    const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/admin/property-payments`, { headers: await authHeaders() });
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load property payments.');
     return response.json();
   },
   reviewAdminPropertyPayment: async (id: number, status: 'Approved' | 'Rejected', adminNote = '') => {
-    const response = await fetch(`${API_BASE_URL}/marketplace/admin/property-payments/${id}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status, adminNote }) });
+    const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/admin/property-payments/${id}`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ status, adminNote }) });
     if (!response.ok) throw new Error(await response.text() || 'Unable to review property payment.');
     return response.json() as Promise<{ id: number; status: string; adminNote?: string }>;
   },
   createEnquiry: async (id: number, data: { firebaseUid: string; name: string; phone: string; message?: string }) => {
-    const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/enquiries`, {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/properties/${id}/enquiries`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
     if (!response.ok) { const body = await response.json().catch(() => null); throw new Error(body?.detail || body?.message || 'Failed to submit property enquiry. Please try again.'); }
     return response.json();
   },
-  requestVisit: async (id: number, data: { firebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; upiTransactionReference: string; paymentScreenshotUrl: string }) => {
-    const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/visits`, {
+  requestVisit: async (id: number, data: { idempotencyKey: string; firebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; utcOffsetMinutes: number; upiTransactionReference: string; paymentScreenshotUrl: string }) => {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/properties/${id}/visits`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
     if (!response.ok) { const body = await response.json().catch(() => null); throw new Error(body?.detail || body?.message || 'Failed to request a property visit. Please try again.'); }
@@ -953,6 +964,7 @@ export interface AdminPropertyListing {
   title: string;
   propertyType: string;
   listingType: string;
+  rentPeriod?: string | null;
   listedByType?: string;
   price: number;
   landArea?: number | null;
@@ -998,7 +1010,8 @@ export const dashboardAPI = {
   getMyPropertyUnlocks: () => dashboardGet<DashboardPropertyUnlock[]>('my-property-unlocks'),
   getReceivedPropertyEnquiries: () => dashboardGet<DashboardPropertyActivity[]>('received-property-enquiries'),
   getReceivedPropertyVisits: () => dashboardGet<DashboardPropertyActivity[]>('received-property-visits'),
-  getAdminProperties: () => dashboardGet<AdminPropertyListing[]>('admin/properties'),
+  getAdminPropertiesPage: async (filters: { page?: number; pageSize?: number; status?: string; search?: string } = {}): Promise<{ items: AdminPropertyListing[]; page: number; pageSize: number; totalCount: number; totalPages: number; statusCounts: Record<string, number> }> => { const params = new URLSearchParams(); if (filters.page) params.set('page', String(filters.page)); if (filters.pageSize) params.set('pageSize', String(filters.pageSize)); if (filters.status) params.set('status', filters.status); if (filters.search) params.set('search', filters.search); const response = await fetch(`${API_BASE_URL}/dashboard/admin/properties?${params}`, { headers: await authHeaders() }); if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load property listings.'); return response.json(); },
+  getAdminProperties: async (): Promise<AdminPropertyListing[]> => (await dashboardAPI.getAdminPropertiesPage({ page: 1, pageSize: 200, status: 'All' })).items,
   getAdminLandBuyerRequirements: async (): Promise<AdminLandBuyerRequirement[]> => { const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin`, { headers: await authHeaders() }); if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load land buyer requirements.'); return response.json(); },
   updateAdminLandBuyerRequirementStatus: async (id:number,status:'New'|'Contacted'|'Interested'|'Closed') => {
     const response = await fetch(`${API_BASE_URL}/land-buyer-requirements/admin/${id}/status`, {method:'PUT',headers:await authHeaders(),body:JSON.stringify({status})});

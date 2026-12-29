@@ -25,6 +25,38 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             value!.StartsWith(publicBaseUrl + "/property-payment-proofs/", StringComparison.OrdinalIgnoreCase);
     }
 
+
+    private async Task ClaimPropertyMediaAsync(string firebaseUid, string? imagesJson, string? videosJson, string? aiImagesJson)
+    {
+        var urls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var json in new[] { imagesJson, videosJson, aiImagesJson })
+        {
+            if (string.IsNullOrWhiteSpace(json)) continue;
+            try
+            {
+                using var document = System.Text.Json.JsonDocument.Parse(json);
+                CollectUrls(document.RootElement, urls);
+            }
+            catch (System.Text.Json.JsonException) { }
+        }
+        if (urls.Count == 0) return;
+        var uploads = await db.PropertyMediaUploads.Where(x => x.FirebaseUid == firebaseUid && x.ClaimedAt == null && urls.Contains(x.PublicUrl)).ToListAsync();
+        foreach (var upload in uploads) upload.ClaimedAt = DateTime.UtcNow;
+    }
+
+    private static void CollectUrls(System.Text.Json.JsonElement element, HashSet<string> urls)
+    {
+        if (element.ValueKind == System.Text.Json.JsonValueKind.String)
+        {
+            var value = element.GetString();
+            if (Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps) urls.Add(value!);
+        }
+        else if (element.ValueKind == System.Text.Json.JsonValueKind.Array)
+            foreach (var child in element.EnumerateArray()) CollectUrls(child, urls);
+        else if (element.ValueKind == System.Text.Json.JsonValueKind.Object)
+            foreach (var property in element.EnumerateObject()) CollectUrls(property.Value, urls);
+    }
+
     private void AddAdminActivity(string action, string entityType, string entityId, string summary)
     {
         var actor = FirebaseUid;
@@ -268,6 +300,35 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         new[] { "Pending", "Verified", "Rejected" }.Contains(dto.VerificationStatus) &&
         new[] { "Active", "Suspended" }.Contains(dto.Status);
 
+
+    [Authorize]
+    [HttpGet("properties/favorites")]
+    public async Task<IActionResult> GetMyPropertyFavorites()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var ids = await db.PropertyFavorites.AsNoTracking()
+            .Where(x => x.FirebaseUid == uid && x.PropertyListing.Status == "Published")
+            .OrderByDescending(x => x.CreatedAt).Select(x => x.PropertyListingId).ToListAsync();
+        return Ok(ids);
+    }
+
+    [Authorize]
+    [HttpPut("properties/{id:int}/favorite")]
+    public async Task<IActionResult> SetPropertyFavorite(int id, [FromBody] PropertyFavoriteDto dto)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        if (!await db.PropertyListings.AnyAsync(x => x.Id == id && x.Status == "Published")) return NotFound();
+        var favorite = await db.PropertyFavorites.SingleOrDefaultAsync(x => x.FirebaseUid == uid && x.PropertyListingId == id);
+        if (dto.IsFavorite && favorite == null)
+            db.PropertyFavorites.Add(new PropertyFavorite { FirebaseUid = uid, PropertyListingId = id, CreatedAt = DateTime.UtcNow });
+        else if (!dto.IsFavorite && favorite != null)
+            db.PropertyFavorites.Remove(favorite);
+        await db.SaveChangesAsync();
+        return Ok(new { propertyListingId = id, isFavorite = dto.IsFavorite });
+    }
+
     [HttpGet("properties")]
     public async Task<IActionResult> Properties([FromQuery] string? city, [FromQuery] string? type,
         [FromQuery] string? listingType, [FromQuery] decimal? minPrice, [FromQuery] decimal? maxPrice)
@@ -278,7 +339,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         if (!string.IsNullOrWhiteSpace(listingType)) q = q.Where(x => x.ListingType == listingType);
         // Price filters are applied only after the buyer has unlocked the listing.
         var rows = await q.OrderByDescending(x => x.CreatedAt).Take(100)
-            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.ListedByType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, x.AiVisualizationImagesJson, Status = x.Status, x.CreatedAt })
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.RentPeriod, x.ListedByType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, x.AiVisualizationImagesJson, Status = x.Status, x.CreatedAt })
             .ToListAsync();
         var uid = FirebaseUid;
         var paymentStatuses = new Dictionary<int, string>();
@@ -298,7 +359,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             var status = paymentStatuses.GetValueOrDefault(x.Id);
             var unlocked = status == "Approved";
             return new {
-                x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.ListedByType, x.City, x.Locality, Status = x.Status, x.CreatedAt,
+                x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.RentPeriod, x.ListedByType, x.City, x.Locality, Status = x.Status, x.CreatedAt,
                 IsUnlocked = unlocked, UnlockStatus = status ?? "Not Started",
                 Description = unlocked ? x.Description : null,
                 Price = unlocked ? x.Price : (decimal?)null,
@@ -336,7 +397,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var unlocked = await db.PropertyPayments.AnyAsync(x => x.PropertyListingId == id && x.CustomerFirebaseUid == uid && x.Purpose == "Unlock" && x.Status == "Approved");
         if (!unlocked) return StatusCode(StatusCodes.Status403Forbidden, new { message = "Unlock this property for ₹49. Admin approval is required before full details are available." });
         var p = await db.PropertyListings.AsNoTracking().Where(x => x.Id == id && x.Status == "Published")
-            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.ListedByType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, x.CreatedAt })
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.RentPeriod, x.ListedByType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, x.CreatedAt })
             .SingleOrDefaultAsync();
         return p == null ? NotFound() : Ok(p);
     }
@@ -376,13 +437,18 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             return BadRequest("Upload a valid payment screenshot using the Saha-yak payment proof uploader.");
         var listing = await db.PropertyListings.SingleOrDefaultAsync(x => x.Id == id && x.Status == "Published");
         if (listing == null) return NotFound();
+        if (!Guid.TryParse(dto.IdempotencyKey, out _)) return BadRequest("A valid submission key is required. Please retry the payment submission.");
+        var keyedPayment = await db.PropertyPayments.AsNoTracking().SingleOrDefaultAsync(x => x.IdempotencyKey == dto.IdempotencyKey && x.CustomerFirebaseUid == uid && x.PropertyListingId == id && x.Purpose == "Unlock");
+        if (keyedPayment != null) return Ok(new { keyedPayment.Id, keyedPayment.Status, isUnlocked = keyedPayment.Status == "Approved", alreadySubmitted = true });
         var existing = await db.PropertyPayments.FirstOrDefaultAsync(x => x.PropertyListingId == id && x.CustomerFirebaseUid == uid && x.Purpose == "Unlock");
         if (existing?.Status == "Approved") return Ok(new { existing.Id, existing.Status, isUnlocked = true });
+        await using var transaction = await db.Database.BeginTransactionAsync();
         if (existing == null)
         {
             existing = new PropertyPayment { PropertyListingId = id, CustomerFirebaseUid = uid, Purpose = "Unlock", Amount = 49, CreatedAt = DateTime.UtcNow };
             db.PropertyPayments.Add(existing);
         }
+        existing.IdempotencyKey = dto.IdempotencyKey;
         existing.CustomerName = dto.Name.Trim();
         existing.Phone = verifiedPhone!;
         existing.UpiTransactionReference = dto.UpiTransactionReference.Trim();
@@ -395,7 +461,9 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification { Title = "Property unlock payment submitted", Message = $"{existing.CustomerName} submitted ₹49 unlock payment for {listing.Title} ({listing.ReferenceId}).", Type = "PropertyPayment", RelatedEntityId = existing.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await adminNotifier.SendAsync("Property unlock payment submitted", $"{existing.CustomerName} submitted ₹49 for {listing.Title}.", listing.ReferenceId);
+        await transaction.CommitAsync();
+        try { await adminNotifier.SendAsync("Property unlock payment submitted", $"{existing.CustomerName} submitted ₹49 for {listing.Title}.", listing.ReferenceId); }
+        catch (Exception) { /* Payment and admin inbox record are already committed. */ }
         return Ok(new { existing.Id, existing.Status, isUnlocked = false });
     }
 
@@ -444,12 +512,23 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
     {
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var verifiedPhone = User.FindFirst("phone_number")?.Value;
+        var verifiedPhoneDigits = new string((verifiedPhone ?? string.Empty).Where(char.IsDigit).ToArray());
+        var listingPhoneDigits = new string((dto.ContactPhone ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (verifiedPhoneDigits.Length < 10 || listingPhoneDigits.Length < 10 || !verifiedPhoneDigits.EndsWith(listingPhoneDigits[^10..], StringComparison.Ordinal))
+            return BadRequest("The property contact number must match the Firebase-verified seller mobile number.");
+        if (!string.IsNullOrWhiteSpace(dto.IdempotencyKey))
+        {
+            var prior = await db.PropertyListings.AsNoTracking().SingleOrDefaultAsync(x => x.OwnerFirebaseUid == uid && x.IdempotencyKey == dto.IdempotencyKey);
+            if (prior != null) return Ok(new { prior.Id, prior.ReferenceId, prior.Status, alreadySubmitted = true });
+        }
         var owner = await db.MarketplaceUsers.SingleOrDefaultAsync(x => x.FirebaseUid == uid);
         var canListProperty = await db.MarketplaceUserRoles.AnyAsync(x =>
             x.User.FirebaseUid == uid && (x.Role == "Seller" || x.Role == "Agent"));
         if (!canListProperty) return Forbid();
         var listedByType = string.IsNullOrWhiteSpace(dto.ListedByType) ? "Owner" : dto.ListedByType;
         if (listedByType is not ("Owner" or "Agent")) return BadRequest("Choose whether you are listing as Owner or Agent.");
+        if (dto.ListingType == "Rent" && dto.RentPeriod is not ("Monthly" or "Yearly")) return BadRequest("Choose whether rent is quoted monthly or yearly.");
         if (owner == null || owner.SellerVerificationStatus != "Verified" || owner.SellerStatus != "Active")
             return StatusCode(StatusCodes.Status403Forbidden, new { message = "Your Seller account must be verified and active before you can submit a property listing." });
         if (dto.Videos is { Count: > 4 }) return BadRequest("You can add up to 4 property videos.");
@@ -460,7 +539,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var p = new PropertyListing
         {
             ReferenceId = "SH-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
-            OwnerFirebaseUid = uid, ListedByType = listedByType, Title = dto.Title, PropertyType = dto.PropertyType, ListingType = dto.ListingType,
+            OwnerFirebaseUid = uid, IdempotencyKey = string.IsNullOrWhiteSpace(dto.IdempotencyKey) ? null : dto.IdempotencyKey.Trim(), ListedByType = listedByType, Title = dto.Title, PropertyType = dto.PropertyType, ListingType = dto.ListingType, RentPeriod = dto.ListingType == "Rent" ? dto.RentPeriod : null,
             Description = dto.Description ?? "", Price = dto.Price, LandArea = dto.LandArea, LandAreaUnit = dto.LandAreaUnit,
             City = dto.City, Locality = dto.Locality, Address = dto.Address ?? "", PinCode = dto.PinCode ?? "",
             Latitude = dto.Latitude, Longitude = dto.Longitude, ContactPhone = dto.ContactPhone,
@@ -469,6 +548,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.Videos ?? new List<PropertyVideoDto>()), Status = "Pending"
         };
         db.PropertyListings.Add(p);
+        await ClaimPropertyMediaAsync(uid, p.ImagesJson, p.VideosJson, p.AiVisualizationImagesJson);
         await db.SaveChangesAsync();
         return Created("/api/marketplace/properties/" + p.Id, new { p.Id, p.ReferenceId, p.Status });
     }
@@ -480,6 +560,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
         if (!IsAdmin) return Forbid();
+        if (dto.ListingType == "Rent" && dto.RentPeriod is not ("Monthly" or "Yearly")) return BadRequest("Choose whether rent is quoted monthly or yearly.");
         if (dto.Price <= 0 || string.IsNullOrWhiteSpace(dto.ContactPhone) ||
             string.IsNullOrWhiteSpace(dto.Title) || string.IsNullOrWhiteSpace(dto.City) ||
             string.IsNullOrWhiteSpace(dto.Locality)) return BadRequest("Complete the required property details.");
@@ -489,7 +570,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var p = new PropertyListing
         {
             ReferenceId = "SH-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
-            OwnerFirebaseUid = uid, ListedByType = "Admin", Title = dto.Title, PropertyType = dto.PropertyType, ListingType = dto.ListingType,
+            OwnerFirebaseUid = uid, ListedByType = "Admin", Title = dto.Title, PropertyType = dto.PropertyType, ListingType = dto.ListingType, RentPeriod = dto.ListingType == "Rent" ? dto.RentPeriod : null,
             Description = dto.Description ?? "", Price = dto.Price, LandArea = dto.LandArea, LandAreaUnit = dto.LandAreaUnit,
             City = dto.City, Locality = dto.Locality, Address = dto.Address ?? "", PinCode = dto.PinCode ?? "",
             Latitude = dto.Latitude, Longitude = dto.Longitude, ContactPhone = dto.ContactPhone,
@@ -498,6 +579,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.Videos ?? new List<PropertyVideoDto>()), Status = status
         };
         db.PropertyListings.Add(p);
+        await ClaimPropertyMediaAsync(FirebaseUid ?? string.Empty, p.ImagesJson, p.VideosJson, p.AiVisualizationImagesJson);
         AddAdminActivity("Created property listing", "PropertyListing", p.ReferenceId, $"Admin created {p.Title} ({status})");
         await db.SaveChangesAsync();
         return Created("/api/marketplace/properties/" + p.Id, new { p.Id, p.ReferenceId, p.Status });
@@ -508,6 +590,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
     public async Task<IActionResult> UpdateAdminProperty(int id, CreatePropertyDto dto)
     {
         if (!IsAdmin) return Forbid();
+        if (dto.ListingType == "Rent" && dto.RentPeriod is not ("Monthly" or "Yearly")) return BadRequest("Choose whether rent is quoted monthly or yearly.");
         if (dto.Price <= 0 || string.IsNullOrWhiteSpace(dto.ContactPhone) ||
             string.IsNullOrWhiteSpace(dto.Title) || string.IsNullOrWhiteSpace(dto.City) ||
             string.IsNullOrWhiteSpace(dto.Locality)) return BadRequest("Complete the required property details.");
@@ -520,6 +603,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         listing.Title = dto.Title.Trim();
         listing.PropertyType = dto.PropertyType;
         listing.ListingType = dto.ListingType;
+        listing.RentPeriod = dto.ListingType == "Rent" ? dto.RentPeriod : null;
         listing.Description = dto.Description ?? "";
         listing.Price = dto.Price;
         listing.LandArea = dto.LandArea;
@@ -537,6 +621,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         listing.Status = status;
         listing.UpdatedAt = DateTime.UtcNow;
         AddAdminActivity("Updated property listing", "PropertyListing", listing.ReferenceId, $"Admin updated {listing.Title}");
+        await ClaimPropertyMediaAsync(listing.OwnerFirebaseUid, listing.ImagesJson, listing.VideosJson, listing.AiVisualizationImagesJson);
         await db.SaveChangesAsync();
         return Ok(new { listing.Id, listing.ReferenceId, listing.Status, listing.UpdatedAt });
     }
@@ -571,11 +656,14 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         if (!await db.PropertyListings.AnyAsync(x => x.Id == id && x.Status == "Published")) return NotFound();
         var listing = await db.PropertyListings.AsNoTracking().SingleAsync(x => x.Id == id);
         var e = new PropertyEnquiry { PropertyListingId = id, EnquirerFirebaseUid = uid, Name = dto.Name, Phone = verifiedPhone!, Message = dto.Message ?? "" };
+        await using var transaction = await db.Database.BeginTransactionAsync();
         db.PropertyEnquiries.Add(e);
         await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification { Title = "New property enquiry", Message = $"{e.Name} enquired about {listing.Title} ({listing.ReferenceId}).", Type = "PropertyEnquiry", RelatedEntityId = e.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await adminNotifier.SendAsync("New property enquiry", $"{e.Name} enquired about {listing.Title}.", listing.ReferenceId);
+        await transaction.CommitAsync();
+        try { await adminNotifier.SendAsync("New property enquiry", $"{e.Name} enquired about {listing.Title}.", listing.ReferenceId); }
+        catch (Exception) { /* The enquiry and admin inbox record are already committed. */ }
         return Ok(new { e.Id, e.Status, e.CreatedAt });
     }
 
@@ -599,9 +687,18 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             return BadRequest("Upload a valid visit payment screenshot using the Saha-yak payment proof uploader.");
         var listing = await db.PropertyListings.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.Status == "Published");
         if (listing == null) return NotFound();
+        var localToday = DateTime.UtcNow.AddMinutes(dto.UtcOffsetMinutes).Date;
+        if (dto.PreferredDate.Date < localToday) return BadRequest("Choose today or a future date for the property visit.");
 
         // A previous request may have committed the visit/payment but failed while
         // serializing the response. Reuse that submission when the customer retries.
+        if (!Guid.TryParse(dto.IdempotencyKey, out _)) return BadRequest("A valid submission key is required. Please retry the visit payment submission.");
+        var keyedVisitPayment = await db.PropertyPayments.AsNoTracking().SingleOrDefaultAsync(x => x.IdempotencyKey == dto.IdempotencyKey && x.CustomerFirebaseUid == uid && x.PropertyListingId == id && x.Purpose == "Visit");
+        if (keyedVisitPayment?.PropertyVisitId is int keyedVisitId)
+        {
+            var priorVisit = await db.PropertyVisits.AsNoTracking().SingleOrDefaultAsync(x => x.Id == keyedVisitId);
+            if (priorVisit != null) return Ok(new { priorVisit.Id, visitStatus = priorVisit.Status, visitPaymentStatus = priorVisit.PaymentStatus, priorVisit.CreatedAt, paymentStatus = keyedVisitPayment.Status, alreadySubmitted = true });
+        }
         var transactionReference = dto.UpiTransactionReference.Trim();
         var existingPayment = await db.PropertyPayments.AsNoTracking().FirstOrDefaultAsync(x =>
             x.PropertyListingId == id && x.CustomerFirebaseUid == uid &&
@@ -613,6 +710,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
                 return Ok(new { existingVisit.Id, visitStatus = existingVisit.Status, visitPaymentStatus = existingVisit.PaymentStatus, existingVisit.CreatedAt, paymentStatus = existingPayment.Status, alreadySubmitted = true });
         }
 
+        await using var transaction = await db.Database.BeginTransactionAsync();
         var v = new PropertyVisit
         {
             PropertyListingId = id, VisitorFirebaseUid = uid, Name = dto.Name, Phone = verifiedPhone!,
@@ -623,13 +721,15 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         await db.SaveChangesAsync();
         var payment = new PropertyPayment {
             PropertyListingId = id, PropertyVisitId = v.Id, CustomerFirebaseUid = uid, CustomerName = dto.Name.Trim(),
-            Phone = verifiedPhone!, Purpose = "Visit", Amount = 499, UpiTransactionReference = dto.UpiTransactionReference.Trim(),
+            Phone = verifiedPhone!, Purpose = "Visit", IdempotencyKey = dto.IdempotencyKey, Amount = 499, UpiTransactionReference = dto.UpiTransactionReference.Trim(),
             PaymentScreenshotUrl = dto.PaymentScreenshotUrl, Status = "Pending", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
         };
         db.PropertyPayments.Add(payment);
         db.AdminNotifications.Add(new AdminNotification { Title = "Property visit payment submitted", Message = $"{v.Name} submitted ₹499 visit payment for {listing.Title} ({listing.ReferenceId}).", Type = "PropertyVisit", RelatedEntityId = v.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await adminNotifier.SendAsync("Property visit payment submitted", $"{v.Name} submitted ₹499 for a visit to {listing.Title}.", listing.ReferenceId);
+        await transaction.CommitAsync();
+        try { await adminNotifier.SendAsync("Property visit payment submitted", $"{v.Name} submitted ₹499 for a visit to {listing.Title}.", listing.ReferenceId); }
+        catch (Exception) { /* Visit, payment and admin inbox record are already committed. */ }
         return Ok(new { v.Id, visitStatus = v.Status, visitPaymentStatus = v.PaymentStatus, v.CreatedAt, paymentStatus = payment.Status });
     }
 }
@@ -661,17 +761,19 @@ public class ModerateMarketplaceAccountDto
 }
 public class CreatePropertyDto
 {
+    [MaxLength(64)] public string? IdempotencyKey { get; set; }
     [Required, MaxLength(160)] public string Title { get; set; } = "";
     [Required, MaxLength(40)] public string PropertyType { get; set; } = "";
     [Required, MaxLength(20)] public string ListingType { get; set; } = "Sale";
+    [MaxLength(20)] public string? RentPeriod { get; set; }
     [MaxLength(20)] public string ListedByType { get; set; } = "Owner";
     [MaxLength(3000)] public string? Description { get; set; }
-    [Range(0, 999999999999)] public decimal Price { get; set; }
+    [Range(typeof(decimal), "0.01", "999999999999")] public decimal Price { get; set; }
     public decimal? LandArea { get; set; }
     public string? LandAreaUnit { get; set; }
     [Required, MaxLength(100)] public string City { get; set; } = "";
     [Required, MaxLength(120)] public string Locality { get; set; } = "";
-    public string? Address { get; set; }
+    [Required, MinLength(8), MaxLength(500)] public string Address { get; set; } = "";
     public string? PinCode { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
@@ -695,15 +797,18 @@ public class PropertyEnquiryDto
 }
 public class PropertyVisitDto
 {
+    [Required, MaxLength(64)] public string IdempotencyKey { get; set; } = string.Empty;
     [Required, MaxLength(120)] public string Name { get; set; } = "";
     [Required, MaxLength(20)] public string Phone { get; set; } = "";
     public DateTime PreferredDate { get; set; }
+    [Range(-840, 840)] public int UtcOffsetMinutes { get; set; }
     [Required, MaxLength(40)] public string PreferredTime { get; set; } = "";
     [Required, MaxLength(100)] public string UpiTransactionReference { get; set; } = "";
     [Required, MaxLength(1000)] public string PaymentScreenshotUrl { get; set; } = "";
 }
 public class PropertyUnlockPaymentDto
 {
+    [Required, MaxLength(64)] public string IdempotencyKey { get; set; } = string.Empty;
     [Required, MaxLength(120)] public string Name { get; set; } = "";
     [Required, MaxLength(20)] public string Phone { get; set; } = "";
     [Required, MaxLength(100)] public string UpiTransactionReference { get; set; } = "";

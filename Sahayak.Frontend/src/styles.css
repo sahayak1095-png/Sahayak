@@ -6241,3 +6241,13 @@ footer {
   .activity-booking-dialog :where(input, select, button) { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .activity-page *, .activity-page *::before, .activity-page *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+
+/* Property marketplace discovery controls */
+.property-page .property-discovery-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:12px 0 16px; }
+.property-page .property-discovery-toolbar label { display:flex; min-width:140px; flex:0 1 180px; }
+.property-page .property-discovery-toolbar input,
+.property-page .property-discovery-toolbar select { width:100%; min-width:0; min-height:42px; border:1px solid #cbd8e6; border-radius:10px; padding:8px 11px; background:#fff; color:#233b58; }
+.property-page .property-discovery-toolbar .property-search-control { flex:1 1 260px; }
+.property-page .property-discovery-toolbar button { min-height:42px; }
+@media(max-width:640px) { .property-page .property-discovery-toolbar { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .property-page .property-discovery-toolbar .property-search-control { grid-column:1/-1; } .property-page .property-discovery-toolbar button { grid-column:1/-1; width:100%; } }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { dashboardAPI, landBuyerRequirementsAPI, marketplaceAPI, resortsAPI, formatPropertyArea, createPropertyVideoThumbnail, type AdminLandBuyerRequirement, type AdminPropertyEnquiry, type AdminPropertyListing, type AdminPropertyVisit, type AdminPropertyAgent, type AdminPropertyPayment, type CreatePropertyListingDTO, type PropertyVideoMedia } from '../services/api'
 
 type PropertyFilter = 'All' | 'Pending' | 'Published' | 'Rejected' | 'NeedsChanges'
@@ -18,6 +18,26 @@ function propertyVideos(value?: string): Array<{ url: string; thumbnailUrl: stri
   } catch { return [] }
 }
 
+
+
+function trapAdminDialogFocus(dialog: HTMLElement | null): () => void {
+  if (!dialog) return () => {}
+  const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  const selector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1')
+  const focusables = () => Array.from(dialog.querySelectorAll<HTMLElement>(selector)).filter(element => element.offsetParent !== null)
+  ;(focusables()[0] || dialog).focus()
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Tab') return
+    const items = focusables()
+    if (!items.length) { event.preventDefault(); dialog.focus(); return }
+    const first = items[0], last = items[items.length - 1]
+    if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) { event.preventDefault(); last.focus() }
+    else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) { event.preventDefault(); first.focus() }
+  }
+  dialog.addEventListener('keydown', onKeyDown)
+  return () => { dialog.removeEventListener('keydown', onKeyDown); previous?.focus() }
+}
 
 function parseCsvRows(text: string): string[][] {
   const rows: string[][] = []
@@ -48,6 +68,10 @@ type AdminPropertyFormState = CreatePropertyListingDTO & { areaAcres?: number; a
 
 export default function AdminPropertyManagementPage() {
   const [items, setItems] = useState<AdminPropertyListing[]>([])
+  const [propertyPage, setPropertyPage] = useState(1)
+  const [propertyTotalCount, setPropertyTotalCount] = useState(0)
+  const [propertyTotalPages, setPropertyTotalPages] = useState(1)
+  const [propertyStatusCounts, setPropertyStatusCounts] = useState<Record<string, number>>({})
   const [enquiries, setEnquiries] = useState<AdminPropertyEnquiry[]>([])
   const [visits, setVisits] = useState<AdminPropertyVisit[]>([])
   const [agents, setAgents] = useState<AdminPropertyAgent[]>([])
@@ -57,52 +81,87 @@ export default function AdminPropertyManagementPage() {
   const [filter, setFilter] = useState<PropertyFilter>('Pending')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
+  const [loadErrors, setLoadErrors] = useState<Partial<Record<PropertyTab, string>>>({})
   const [busyId, setBusyId] = useState<number | null>(null)
   const [visitDrafts, setVisitDrafts] = useState<Record<number, { meetupLocation: string; meetupMapUrl: string; pickupInstructions: string; meetupDate: string; meetupTime: string }>>({})
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [showAddProperty, setShowAddProperty] = useState(false)
+  const adminModalHistoryKey = useRef('')
   const [savingNewProperty, setSavingNewProperty] = useState(false)
   const [importingCsv, setImportingCsv] = useState(false)
   const [editingPropertyId, setEditingPropertyId] = useState<number | null>(null)
   const [uploadingMedia, setUploadingMedia] = useState(false)
   const [mediaProgress, setMediaProgress] = useState(0)
   const [newProperty, setNewProperty] = useState<AdminPropertyFormState>({
-    title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0,
+    title: '', propertyType: 'Agricultural land', listingType: 'Sale', rentPeriod: 'Monthly', price: 0,
     landAreaUnit: 'acre-gunta', areaAcres: 0, areaGuntas: 0, city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published'
   })
 
   const load = useCallback(async () => {
-    setLoading(true); setError('')
+    setLoading(true); setError(''); setLoadErrors({})
     try {
-      const [propertyRows, enquiryRows, visitRows, paymentRows, requirementRows, agentRows] = await Promise.all([
-        dashboardAPI.getAdminProperties(),
-        dashboardAPI.getAdminPropertyEnquiries().catch(() => []),
-        dashboardAPI.getAdminPropertyVisits().catch(() => []),
-        marketplaceAPI.getAdminPropertyPayments().catch(() => []),
-        dashboardAPI.getAdminLandBuyerRequirements().catch(() => []),
-        dashboardAPI.getAdminPropertyAgents().catch(() => [])
+      const [propertyRows, enquiryRows, visitRows, paymentRows, requirementRows, agentRows] = await Promise.allSettled([
+        dashboardAPI.getAdminPropertiesPage({ page: propertyPage, pageSize: 25, status: filter, search }),
+        dashboardAPI.getAdminPropertyEnquiries(),
+        dashboardAPI.getAdminPropertyVisits(),
+        marketplaceAPI.getAdminPropertyPayments(),
+        dashboardAPI.getAdminLandBuyerRequirements(),
+        dashboardAPI.getAdminPropertyAgents()
       ])
-      setItems(propertyRows); setEnquiries(enquiryRows); setVisits(visitRows); setPayments(paymentRows); setBuyerRequirements(requirementRows); setAgents(agentRows)
+      if (propertyRows.status === 'rejected') throw propertyRows.reason
+      setItems(propertyRows.value.items)
+      setPropertyTotalCount(propertyRows.value.totalCount)
+      setPropertyTotalPages(Math.max(1, propertyRows.value.totalPages))
+      setPropertyStatusCounts(propertyRows.value.statusCounts || {})
+      const failures: Partial<Record<PropertyTab, string>> = {}
+      const describe = (cause: unknown) => cause instanceof Error ? cause.message : 'Request failed. Please retry.'
+      if (enquiryRows.status === 'fulfilled') setEnquiries(enquiryRows.value); else failures.enquiries = describe(enquiryRows.reason)
+      if (visitRows.status === 'fulfilled') setVisits(visitRows.value); else failures.visits = describe(visitRows.reason)
+      if (paymentRows.status === 'fulfilled') setPayments(paymentRows.value); else failures.payments = describe(paymentRows.reason)
+      if (requirementRows.status === 'fulfilled') setBuyerRequirements(requirementRows.value); else failures.buyerRequirements = describe(requirementRows.reason)
+      if (agentRows.status === 'fulfilled') setAgents(agentRows.value); else failures.visits = [failures.visits, 'Agent assignments: ' + describe(agentRows.reason)].filter(Boolean).join(' ')
+      setLoadErrors(failures)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load property management data.')
     } finally { setLoading(false) }
-  }, [])
+  }, [propertyPage, filter, search])
 
   useEffect(() => { void load() }, [load])
 
-  const counts = useMemo(() => ({
-    all: items.length,
-    pending: items.filter(x => x.status === 'Pending').length,
-    published: items.filter(x => x.status === 'Published').length,
-    rejected: items.filter(x => x.status === 'Rejected').length
-  }), [items])
+  useEffect(() => {
+    if (!showAddProperty) return
+    const key = crypto.randomUUID()
+    adminModalHistoryKey.current = key
+    window.history.pushState({ ...(window.history.state || {}), adminPropertyModal: key }, '', window.location.href)
+    const closeOnBack = () => {
+      adminModalHistoryKey.current = ''
+      setShowAddProperty(false)
+      setEditingPropertyId(null)
+    }
+    window.addEventListener('popstate', closeOnBack)
+    return () => {
+      window.removeEventListener('popstate', closeOnBack)
+      if (adminModalHistoryKey.current === key && window.history.state?.adminPropertyModal === key) {
+        adminModalHistoryKey.current = ''
+        window.history.back()
+      }
+    }
+  }, [showAddProperty])
 
-  const visible = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    return items.filter(x => (filter === 'All' || x.status === filter) &&
-      (!q || [x.title, x.referenceId, x.ownerName, x.ownerPhone, x.city, x.locality].join(' ').toLowerCase().includes(q)))
-  }, [items, filter, search])
+  useEffect(() => {
+    if (!showAddProperty) return
+    return trapAdminDialogFocus(document.querySelector('.admin-property-edit-dialog'))
+  }, [showAddProperty])
+
+  const counts = useMemo(() => ({
+    all: Object.values(propertyStatusCounts).reduce((sum, count) => sum + count, 0),
+    pending: propertyStatusCounts.Pending || 0,
+    published: propertyStatusCounts.Published || 0,
+    rejected: propertyStatusCounts.Rejected || 0
+  }), [propertyStatusCounts])
+
+  const visible = items
 
   const moderate = async (item: AdminPropertyListing, status: 'Published' | 'Rejected' | 'NeedsChanges') => {
     setBusyId(item.id); setError(''); setNotice('')
@@ -124,7 +183,7 @@ export default function AdminPropertyManagementPage() {
         ? await marketplaceAPI.updateAdminProperty(editingPropertyId, payload)
         : await marketplaceAPI.createAdminProperty(payload)
       setNotice(editingPropertyId ? `Property ${result.referenceId} updated successfully.` : `Property ${result.referenceId} created successfully.`)
-      setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0, landAreaUnit: 'acre-gunta', areaAcres: 0, areaGuntas: 0, city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published', imageUrls: [], videos: [] })
+      setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', rentPeriod: 'Monthly', price: 0, landAreaUnit: 'acre-gunta', areaAcres: 0, areaGuntas: 0, city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published', imageUrls: [], videos: [] })
       setEditingPropertyId(null)
       setShowAddProperty(false)
       await load()
@@ -135,7 +194,7 @@ export default function AdminPropertyManagementPage() {
   const editProperty = (item: AdminPropertyListing) => {
     setEditingPropertyId(item.id)
     setNewProperty({
-      title: item.title, propertyType: item.propertyType, listingType: item.listingType, price: Number(item.price),
+      title: item.title, propertyType: item.propertyType, listingType: item.listingType, rentPeriod: item.rentPeriod || 'Monthly', price: Number(item.price),
       landArea: item.landArea ?? undefined, landAreaUnit: item.landAreaUnit || 'acre-gunta', areaAcres: item.landAreaUnit === 'acre-gunta' ? Math.floor(Number(item.landArea || 0) / 40) : 0, areaGuntas: item.landAreaUnit === 'acre-gunta' ? Number(item.landArea || 0) % 40 : 0,
       city: item.city, locality: item.locality, address: item.address || '', pinCode: item.pinCode || '',
       contactPhone: item.contactPhone || item.ownerPhone || '', description: item.description || '', status: item.status, latitude: item.latitude ?? undefined, longitude: item.longitude ?? undefined,
@@ -166,7 +225,7 @@ export default function AdminPropertyManagementPage() {
       if (rows.length < 2) throw new Error('The CSV has no property rows.')
       const headers = rows[0].map(value => value.trim().replace(/^\uFEFF/, '').toLowerCase())
       const column = (name: string) => headers.indexOf(name.toLowerCase())
-      const required = ['title', 'propertytype', 'listingtype', 'description', 'priceinr', 'landarea', 'landareaunit', 'city', 'locality', 'contactphone', 'status']
+      const required = ['title', 'propertytype', 'listingtype', 'description', 'priceinr', 'landarea', 'landareaunit', 'city', 'locality', 'address', 'contactphone', 'status']
       const missing = required.filter(name => column(name) < 0)
       if (missing.length) throw new Error('Missing CSV columns: ' + missing.join(', '))
       const get = (row: string[], name: string) => (row[column(name)] || '').trim()
@@ -180,7 +239,7 @@ export default function AdminPropertyManagementPage() {
           const area = Number(get(row, 'LandArea'))
           const sourceUnit = get(row, 'LandAreaUnit').toLowerCase()
           const status = get(row, 'Status')
-          if (!title || !Number.isFinite(price) || price <= 0 || !get(row, 'City') || !get(row, 'Locality') || !get(row, 'ContactPhone')) {
+          if (!title || !Number.isFinite(price) || price <= 0 || !get(row, 'City') || !get(row, 'Locality') || get(row, 'Address').length < 8 || !get(row, 'ContactPhone')) {
             throw new Error('title, positive price, city, locality and contact phone are required')
           }
           if (status.toLowerCase() !== 'pending') throw new Error('CSV status must be Pending for safe review')
@@ -194,12 +253,14 @@ export default function AdminPropertyManagementPage() {
             title,
             propertyType: /agricultural/i.test(get(row, 'PropertyType')) ? 'Agricultural land' : 'Residential plots',
             listingType: get(row, 'ListingType') || 'Sale',
+            rentPeriod: get(row, 'RentPeriod') || 'Monthly',
             description,
             price,
             landArea,
             landAreaUnit,
             city: get(row, 'City'),
             locality: get(row, 'Locality'),
+            address: get(row, 'Address'),
             contactPhone: get(row, 'ContactPhone'),
             status: 'Pending',
             imageUrls: [],
@@ -358,7 +419,7 @@ export default function AdminPropertyManagementPage() {
   }
 
   return <div className="dashboard-panel admin-accounts-panel admin-property-management-panel">
-    <div className="dashboard-panel-heading"><div><h3>Property management</h3><p>Review listings, customer enquiries and property visit requests.</p></div><div className="admin-account-actions"><label className="new-btn new-btn-secondary" style={{ cursor: importingCsv ? "wait" : "pointer" }}>{importingCsv ? "Importing CSV…" : "Import CSV"}<input type="file" accept=".csv,text/csv" disabled={importingCsv} style={{ display: "none" }} onChange={e => { void importPropertyCsv(e.target.files?.[0] || null); e.currentTarget.value = "" }} /></label><button className="new-btn new-btn-primary" onClick={() => { if (showAddProperty) { setShowAddProperty(false); setEditingPropertyId(null) } else { setEditingPropertyId(null); setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0, landAreaUnit: 'acre-gunta', city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published', imageUrls: [], videos: [] }); setShowAddProperty(true) } }}>{showAddProperty ? 'Close form' : '+ Add property'}</button><button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading || busyId !== null}>{loading ? 'Refreshing…' : '↻ Refresh'}</button></div></div>
+    <div className="dashboard-panel-heading"><div><h3>Property management</h3><p>Review listings, customer enquiries and property visit requests.</p></div><div className="admin-account-actions"><label className="new-btn new-btn-secondary" style={{ cursor: importingCsv ? "wait" : "pointer" }}>{importingCsv ? "Importing CSV…" : "Import CSV"}<input type="file" accept=".csv,text/csv" disabled={importingCsv} style={{ display: "none" }} onChange={e => { void importPropertyCsv(e.target.files?.[0] || null); e.currentTarget.value = "" }} /></label><button className="new-btn new-btn-primary" onClick={() => { if (showAddProperty) { setShowAddProperty(false); setEditingPropertyId(null) } else { setEditingPropertyId(null); setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', rentPeriod: 'Monthly', price: 0, landAreaUnit: 'acre-gunta', city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published', imageUrls: [], videos: [] }); setShowAddProperty(true) } }}>{showAddProperty ? 'Close form' : '+ Add property'}</button><button className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading || busyId !== null}>{loading ? 'Refreshing…' : '↻ Refresh'}</button></div></div>
     {showAddProperty && (editingPropertyId ? <div className="admin-property-edit-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !savingNewProperty && !uploadingMedia) { setShowAddProperty(false); setEditingPropertyId(null) } }}>
       <section className="admin-property-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-property-edit-title">
         <div className="admin-property-edit-heading"><div><span>PROPERTY LISTING</span><h3 id="admin-property-edit-title">Edit property details</h3><p>Update listing information, photos and videos.</p></div><button type="button" aria-label="Close edit property" disabled={savingNewProperty || uploadingMedia} onClick={() => { setShowAddProperty(false); setEditingPropertyId(null) }}>×</button></div>
@@ -368,6 +429,7 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>Listing title *</span><input required minLength={3} maxLength={160} value={newProperty.title} onChange={e => setNewProperty(v => ({ ...v, title: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Property type *</span><select value={newProperty.propertyType} onChange={e => setNewProperty(v => ({ ...v, propertyType: e.target.value }))}><option>Agricultural land</option><option>Residential plots</option><option>Houses</option><option>Commercial</option></select></label>
         <label className="property-wizard-field"><span>Listing purpose</span><select value={newProperty.listingType} onChange={e => setNewProperty(v => ({ ...v, listingType: e.target.value }))}><option value="Sale">Sale</option><option value="Rent">Rent</option></select></label>
+        {newProperty.listingType === 'Rent' && <label className="property-wizard-field"><span>Rent period *</span><select required value={newProperty.rentPeriod || 'Monthly'} onChange={e => setNewProperty(v => ({ ...v, rentPeriod: e.target.value }))}><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select></label>}
         <label className="property-wizard-field"><span>Price (₹) *</span><input required type="number" min="1" value={newProperty.price || ''} onChange={e => setNewProperty(v => ({ ...v, price: Number(e.target.value) }))} /></label>
       </div>
       <div className="property-area-inputs">
@@ -380,7 +442,7 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>City / town *</span><input required value={newProperty.city} onChange={e => setNewProperty(v => ({ ...v, city: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Locality / village *</span><input required value={newProperty.locality} onChange={e => setNewProperty(v => ({ ...v, locality: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Contact mobile *</span><input required type="tel" maxLength={20} value={newProperty.contactPhone} onChange={e => setNewProperty(v => ({ ...v, contactPhone: e.target.value }))} /></label>
-        <label className="property-wizard-field"><span>Full address</span><input value={newProperty.address || ''} onChange={e => setNewProperty(v => ({ ...v, address: e.target.value }))} /></label>
+        <label className="property-wizard-field"><span>Full address *</span><input required minLength={8} maxLength={500} value={newProperty.address || ''} onChange={e => setNewProperty(v => ({ ...v, address: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>PIN code</span><input inputMode="numeric" maxLength={10} value={newProperty.pinCode || ''} onChange={e => setNewProperty(v => ({ ...v, pinCode: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Map latitude (optional)</span><input type="number" step="any" value={newProperty.latitude ?? ''} onChange={e => setNewProperty(v => ({ ...v, latitude: e.target.value ? Number(e.target.value) : undefined }))} /></label>
         <label className="property-wizard-field"><span>Map longitude (optional)</span><input type="number" step="any" value={newProperty.longitude ?? ''} onChange={e => setNewProperty(v => ({ ...v, longitude: e.target.value ? Number(e.target.value) : undefined }))} /></label>
@@ -403,6 +465,7 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>Listing title *</span><input required minLength={3} maxLength={160} value={newProperty.title} onChange={e => setNewProperty(v => ({ ...v, title: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Property type *</span><select value={newProperty.propertyType} onChange={e => setNewProperty(v => ({ ...v, propertyType: e.target.value }))}><option>Agricultural land</option><option>Residential plots</option><option>Houses</option><option>Commercial</option></select></label>
         <label className="property-wizard-field"><span>Listing purpose</span><select value={newProperty.listingType} onChange={e => setNewProperty(v => ({ ...v, listingType: e.target.value }))}><option value="Sale">Sale</option><option value="Rent">Rent</option></select></label>
+        {newProperty.listingType === 'Rent' && <label className="property-wizard-field"><span>Rent period *</span><select required value={newProperty.rentPeriod || 'Monthly'} onChange={e => setNewProperty(v => ({ ...v, rentPeriod: e.target.value }))}><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select></label>}
         <label className="property-wizard-field"><span>Price (₹) *</span><input required type="number" min="1" value={newProperty.price || ''} onChange={e => setNewProperty(v => ({ ...v, price: Number(e.target.value) }))} /></label>
       </div>
       <div className="property-area-inputs">
@@ -415,7 +478,7 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>City / town *</span><input required value={newProperty.city} onChange={e => setNewProperty(v => ({ ...v, city: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Locality / village *</span><input required value={newProperty.locality} onChange={e => setNewProperty(v => ({ ...v, locality: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Contact mobile *</span><input required type="tel" maxLength={20} value={newProperty.contactPhone} onChange={e => setNewProperty(v => ({ ...v, contactPhone: e.target.value }))} /></label>
-        <label className="property-wizard-field"><span>Full address</span><input value={newProperty.address || ''} onChange={e => setNewProperty(v => ({ ...v, address: e.target.value }))} /></label>
+        <label className="property-wizard-field"><span>Full address *</span><input required minLength={8} maxLength={500} value={newProperty.address || ''} onChange={e => setNewProperty(v => ({ ...v, address: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>PIN code</span><input inputMode="numeric" maxLength={10} value={newProperty.pinCode || ''} onChange={e => setNewProperty(v => ({ ...v, pinCode: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Map latitude (optional)</span><input type="number" step="any" value={newProperty.latitude ?? ''} onChange={e => setNewProperty(v => ({ ...v, latitude: e.target.value ? Number(e.target.value) : undefined }))} /></label>
         <label className="property-wizard-field"><span>Map longitude (optional)</span><input type="number" step="any" value={newProperty.longitude ?? ''} onChange={e => setNewProperty(v => ({ ...v, longitude: e.target.value ? Number(e.target.value) : undefined }))} /></label>
@@ -438,8 +501,9 @@ export default function AdminPropertyManagementPage() {
       <button role="tab" aria-selected={tab === 'payments'} className={tab === 'payments' ? 'active' : ''} onClick={() => setTab('payments')}>Payments <span>{payments.filter(x => x.status === 'Pending').length}</span></button>
       <button role="tab" aria-selected={tab === 'buyerRequirements'} className={tab === 'buyerRequirements' ? 'active' : ''} onClick={() => setTab('buyerRequirements')}>Land buyer leads <span>{buyerRequirements.length}</span></button>
     </div>
-    {error && <div className="dashboard-alert" role="alert">{error}</div>}
+    {error && <div className="dashboard-alert" role="alert">{error}<button type="button" className="new-text-link" onClick={() => void load()}>Retry</button></div>}
     {notice && <div className="dashboard-success" role="status">{notice}</div>}
+    {loadErrors[tab] && <div className="dashboard-alert" role="alert">Unable to load this section: {loadErrors[tab]} <button type="button" className="new-text-link" onClick={() => void load()}>Retry</button></div>}
     {tab === 'listings' ? <>
       <div className="dashboard-card-grid admin-count-grid">
         <article className="dashboard-card"><small>All listings</small><strong>{counts.all}</strong></article>
@@ -448,15 +512,15 @@ export default function AdminPropertyManagementPage() {
         <article className="dashboard-card"><small>Rejected</small><strong>{counts.rejected}</strong></article>
       </div>
       <div className="admin-management-filters">
-        <input aria-label="Search property listings" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search title, reference, owner or location…" />
-        <select aria-label="Filter property status" value={filter} onChange={e => setFilter(e.target.value as PropertyFilter)}>
+        <input aria-label="Search property listings" value={search} onChange={e => { setPropertyPage(1); setSearch(e.target.value) }} placeholder="Search title, reference, owner or location…" />
+        <select aria-label="Filter property status" value={filter} onChange={e => { setPropertyPage(1); setFilter(e.target.value as PropertyFilter) }}>
           {(['Pending', 'All', 'Published', 'Rejected', 'NeedsChanges'] as PropertyFilter[]).map(x => <option key={x} value={x}>{x === 'NeedsChanges' ? 'Needs changes' : x}</option>)}
         </select>
       </div>
-      {loading ? <p className="dashboard-empty">Loading property listings…</p> : visible.length === 0 ? <div className="dashboard-empty"><b>No matching property listings</b><p>Try another status or search.</p></div> :
+      {loading ? <p className="dashboard-empty">Loading property listings…</p> : visible.length === 0 ? error ? null : <div className="dashboard-empty"><b>No matching property listings</b><p>Try another status or search.</p></div> :
         <div className="dashboard-list">{visible.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
           <div className="admin-account-main"><span className="admin-account-avatar">⌂</span><div className="admin-account-info">
-            <b>{item.title}</b><small>{item.propertyType} · {item.listingType} · {item.locality}, {item.city}</small>
+            <b>{item.title}</b><small>{item.propertyType} · {item.listingType}{item.listingType === 'Rent' && item.rentPeriod ? ` · ${item.rentPeriod}` : ''} · {item.locality}, {item.city}</small>
             {propertyPhotoUrls(item.imagesJson).length > 0 && <div className="admin-property-review-photos" aria-label="Submitted property photos">{propertyPhotoUrls(item.imagesJson).map((url, index) => <a key={`${item.id}-${index}`} href={url} target="_blank" rel="noreferrer"><img src={url} alt={`${item.title} photo ${index + 1}`} loading="lazy" decoding="async" /></a>)}</div>}
             {propertyVideos(item.videosJson).length > 0 && <div className="admin-property-review-videos" aria-label="Submitted property videos">{propertyVideos(item.videosJson).map((video, index) => <video key={video.url} src={video.url} poster={video.thumbnailUrl} controls preload="metadata" playsInline aria-label={`${item.title} video ${index + 1}`} />)}</div>}
             {item.description?.trim() && <small className="admin-property-review-description">{item.description}</small>}
@@ -473,12 +537,13 @@ export default function AdminPropertyManagementPage() {
             </div>
           </div>
         </article>)}</div>}
+      {!loading && !loadErrors.listings && propertyTotalCount > 0 && <div className="admin-property-pagination" aria-label="Property listing pages"><span>Showing {(propertyPage - 1) * 25 + 1}–{Math.min(propertyPage * 25, propertyTotalCount)} of {propertyTotalCount} properties</span><div className="admin-account-controls"><button type="button" className="new-btn new-btn-secondary" disabled={propertyPage <= 1} onClick={() => setPropertyPage(page => Math.max(1, page - 1))}>Previous</button><span>Page {propertyPage} of {propertyTotalPages}</span><button type="button" className="new-btn new-btn-secondary" disabled={propertyPage >= propertyTotalPages} onClick={() => setPropertyPage(page => Math.min(propertyTotalPages, page + 1))}>Next</button></div></div>}
     </> : tab === 'enquiries' ? <>
       <div className="dashboard-panel-heading"><div><h3>Property enquiries</h3><p>Customer messages and contact details for listed properties.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading enquiries…</p> : enquiries.length ? <div className="dashboard-list">{enquiries.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
         <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>{item.message || 'No message provided'}</small><small>Received {new Date(item.createdAt).toLocaleString('en-IN')}</small></div>
         <div className="admin-account-controls"><select aria-label={`Enquiry status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateEnquiry(item, e.target.value as 'New' | 'Contacted' | 'Closed')}>{['New', 'Contacted', 'Closed'].map(x => <option key={x}>{x}</option>)}</select><button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id} onClick={() => void removeEnquiry(item)}>Delete</button></div>
-      </article>)}</div> : <div className="dashboard-empty"><b>No property enquiries yet</b><p>Customer enquiries will appear here.</p></div>}
+      </article>)}</div> : loadErrors.enquiries ? null : <div className="dashboard-empty"><b>No property enquiries yet</b><p>Customer enquiries will appear here.</p></div>}
     </> : tab === 'visits' ? <>
       <div className="dashboard-panel-heading"><div><h3>Property visit requests</h3><p>Coordinate requested visits with property owners and customers.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading visit requests…</p> : visits.length ? <div className="dashboard-list">{visits.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
@@ -499,7 +564,7 @@ export default function AdminPropertyManagementPage() {
           })()}
         </div>
         <div className="admin-account-controls"><select aria-label={`Visit status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateVisit(item, e.target.value as 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled')}>{['Requested', 'Confirmed', 'Completed', 'Cancelled'].map(x => <option key={x} disabled={(x === 'Confirmed' || x === 'Completed') && (item.paymentStatus !== 'Payment Approved' || !item.meetupLocation || !item.pickupInstructions || !item.meetupDate || !item.meetupTime)}>{x}</option>)}</select><button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id || item.status === 'Confirmed' || item.status === 'Completed'} onClick={() => void removeVisit(item)}>Delete</button></div>
-      </article>)}</div> : <div className="dashboard-empty"><b>No property visits requested yet</b><p>Visit requests will appear here.</p></div>}
+      </article>)}</div> : loadErrors.visits ? null : <div className="dashboard-empty"><b>No property visits requested yet</b><p>Visit requests will appear here.</p></div>}
     </> : tab === 'payments' ? <>
       <div className="dashboard-panel-heading"><div><h3>Property payments</h3><p>Verify ₹49 property unlocks and separate ₹499 property visit payments. Access is granted only after approval.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading property payments…</p> : payments.length ? <div className="dashboard-list">{payments.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
@@ -516,13 +581,13 @@ export default function AdminPropertyManagementPage() {
             <button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id || item.status === 'Rejected'} onClick={() => void reviewPayment(item, 'Rejected')}>Reject</button>
           </>}
         </div>
-      </article>)}</div> : <div className="dashboard-empty"><b>No property payments submitted yet</b><p>Customer unlock and visit payment proofs will appear here.</p></div>}
+      </article>)}</div> : loadErrors.payments ? null : <div className="dashboard-empty"><b>No property payments submitted yet</b><p>Customer unlock and visit payment proofs will appear here.</p></div>}
     </> : <>
       <div className="dashboard-panel-heading"><div><h3>Property buyer enquiries</h3><p>Public land, house and apartment enquiries submitted from the home page. No OTP or login required.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading buyer requirements…</p> : buyerRequirements.length ? <div className="dashboard-list">{buyerRequirements.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
         <div className="admin-account-info"><b>{item.name} <small>· {item.referenceId}</small></b><small>Mobile: {item.phone}{item.whatsApp ? ` · WhatsApp: ${item.whatsApp}` : ''}</small><small>Location: {item.preferredLocation} · Property: {item.landType}</small><small>Area / built-up: {item.landArea ? `${formatPropertyArea(Number(item.landArea), item.landAreaUnit)}` : 'Not specified'} · Budget: {item.budget || 'Not specified'}</small><small>Purpose: {item.purpose || 'Not specified'} · Submitted {new Date(item.createdAt).toLocaleString('en-IN')}</small>{item.notes && <small>Notes: {item.notes}</small>}</div>
         <div className="admin-account-controls"><select aria-label={`Land buyer lead status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateBuyerRequirement(item, e.target.value as 'New' | 'Contacted' | 'Interested' | 'Closed')}>{['New', 'Contacted', 'Interested', 'Closed'].map(x => <option key={x}>{x}</option>)}</select><a href={`https://wa.me/${item.whatsApp || item.phone}`} target="_blank" rel="noreferrer" className="new-btn new-btn-secondary">WhatsApp</a><button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id} onClick={() => void removeBuyerRequirement(item)}>Delete</button></div>
-      </article>)}</div> : <div className="dashboard-empty"><b>No property buyer enquiries yet</b><p>New submissions from the home page will appear here.</p></div>}
+      </article>)}</div> : loadErrors.buyerRequirements ? null : <div className="dashboard-empty"><b>No property buyer enquiries yet</b><p>New submissions from the home page will appear here.</p></div>}
     </>}
   </div>
 }

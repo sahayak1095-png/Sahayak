@@ -146,6 +146,7 @@ builder.Services.AddScoped<IAreaService, AreaService>();
 builder.Services.AddScoped<IServiceLogService, ServiceLogService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddHttpClient<IAdminNotifier, TelegramAdminNotifier>();
+builder.Services.AddHostedService<Sahayak.Backend.Services.PropertyMediaCleanupService>();
 
 
 var firebaseProjectId = builder.Configuration["Firebase:ProjectId"] ?? Environment.GetEnvironmentVariable("FIREBASE_PROJECT_ID");

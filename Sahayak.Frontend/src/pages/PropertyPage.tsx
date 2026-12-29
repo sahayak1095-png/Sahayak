@@ -39,6 +39,26 @@ function descriptionPoints(value?: string | null): string[] {
     .filter(Boolean)
 }
 
+
+function trapDialogFocus(dialog: HTMLElement | null): () => void {
+  if (!dialog) return () => {}
+  const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  const selector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1')
+  const focusables = () => Array.from(dialog.querySelectorAll<HTMLElement>(selector)).filter(element => element.offsetParent !== null)
+  ;(focusables()[0] || dialog).focus()
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Tab') return
+    const items = focusables()
+    if (!items.length) { event.preventDefault(); dialog.focus(); return }
+    const first = items[0], last = items[items.length - 1]
+    if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) { event.preventDefault(); last.focus() }
+    else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) { event.preventDefault(); first.focus() }
+  }
+  dialog.addEventListener('keydown', onKeyDown)
+  return () => { dialog.removeEventListener('keydown', onKeyDown); previous?.focus() }
+}
+
 const propertyTypes = ['All properties', 'Residential plots', 'Agricultural land', 'Houses', 'Commercial']
 const propertyCards: { icon: VisualIconName; title: string; sub: string; filter: string }[] = [
   { icon: 'land', title: 'Agricultural land', sub: 'Farmland, plantations & investment land', filter: 'Agricultural land' },
@@ -54,6 +74,10 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [type, setType] = useState(propertyTypes[0])
   // Show published listings across all locations by default; visitors can narrow results with the location filter.
   const [location, setLocation] = useState('All locations')
+  const [availableLocations, setAvailableLocations] = useState<string[]>([])
+  const [searchTerm, setSearchTerm] = useState('')
+  const [listingTypeFilter, setListingTypeFilter] = useState('All')
+  const [sortBy, setSortBy] = useState<'newest' | 'title' | 'area'>('newest')
   const [intent, setIntent] = useState<'buy' | 'sell'>('buy')
   useEffect(() => {
     if (intent !== 'sell') return
@@ -74,11 +98,31 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [visitDate, setVisitDate] = useState('')
   const [visitTime, setVisitTime] = useState('')
   const [interestBusy, setInterestBusy] = useState(false)
+  const interestRequestKey = useRef('')
+  const interestRequestScope = useRef('')
+  const interestBusyRef = useRef(false)
   const [interestNotice, setInterestNotice] = useState('')
   const [paymentSettings, setPaymentSettings] = useState<PropertyPaymentSettings | null>(null)
   const [interestPaymentReference, setInterestPaymentReference] = useState('')
   const [interestPaymentScreenshot, setInterestPaymentScreenshot] = useState<File | null>(null)
   const [favorites, setFavorites] = useState<number[]>(() => { try { const saved: unknown = JSON.parse(localStorage.getItem('sahayak-favorite-properties') || '[]'); return Array.isArray(saved) ? saved.filter((id): id is number => typeof id === 'number') : [] } catch { return [] } })
+  // Sync saved properties with the signed-in account so favourites follow the user across devices.
+  useEffect(() => {
+    let active = true
+    if (!getCurrentFirebaseUser()) return
+    marketplaceAPI.getMyPropertyFavorites().then(serverIds => {
+      if (!active) return
+      const localIds = favorites
+      const merged = [...new Set([...serverIds, ...localIds])]
+      setFavorites(merged)
+      localStorage.setItem('sahayak-favorite-properties', JSON.stringify(merged))
+      void Promise.all(localIds.filter(id => !serverIds.includes(id)).map(id => marketplaceAPI.setPropertyFavorite(id, true).catch(() => undefined)))
+    }).catch(() => undefined)
+    return () => { active = false }
+  // Initial account hydration only; local favorites are merged once on page mount.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [galleryIndex, setGalleryIndex] = useState<Record<number, number>>({})
   const galleryTouchStartX = useRef<number | null>(null)
@@ -86,13 +130,54 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [videoPlaybackError, setVideoPlaybackError] = useState(false)
   const [failedImageUrls, setFailedImageUrls] = useState<string[]>([])
   useEffect(() => {
+    if (!selectedListing) return
+    const owner = crypto.randomUUID()
+    window.history.pushState({ ...(window.history.state || {}), propertyInterestModal: owner }, '', window.location.href)
+    const closeOnBack = () => setSelectedListing(null)
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !interestBusyRef.current) { if (window.history.state?.propertyInterestModal === owner) window.history.back(); else setSelectedListing(null) } }
+    window.addEventListener('popstate', closeOnBack)
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      window.removeEventListener('popstate', closeOnBack)
+      window.removeEventListener('keydown', closeOnEscape)
+      if (window.history.state?.propertyInterestModal === owner) window.history.back()
+    }
+  }, [selectedListing])
+  useEffect(() => {
+    if (!selectedListing) return
+    return trapDialogFocus(document.querySelector('.property-interest-modal form'))
+  }, [selectedListing])
+
+  useEffect(() => {
+    if (!playingVideo) return
+    const owner = crypto.randomUUID()
+    window.history.pushState({ ...(window.history.state || {}), propertyVideoModal: owner }, '', window.location.href)
+    const closeOnBack = () => setPlayingVideo(null)
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') { if (window.history.state?.propertyVideoModal === owner) window.history.back(); else setPlayingVideo(null) } }
+    window.addEventListener('popstate', closeOnBack)
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      window.removeEventListener('popstate', closeOnBack)
+      window.removeEventListener('keydown', closeOnEscape)
+      if (window.history.state?.propertyVideoModal === owner) window.history.back()
+    }
+  }, [playingVideo])
+  useEffect(() => {
+    if (!playingVideo) return
+    return trapDialogFocus(document.querySelector('.property-video-modal-content'))
+  }, [playingVideo])
+
+  useEffect(() => {
     if (!selectedListing) { setPaymentSettings(null); return }
     let active = true
     marketplaceAPI.getPropertyPaymentSettings().then(value => { if (active) setPaymentSettings(value) }).catch(() => { if (active) setPaymentSettings(null) })
     return () => { active = false }
   }, [selectedListing, interestMode])
-  const visibleListings = favoritesOnly ? listings.filter(item => favorites.includes(item.id)) : listings
-  const toggleFavorite = (id: number) => setFavorites(current => { const next = current.includes(id) ? current.filter(value => value !== id) : [...current, id]; localStorage.setItem('sahayak-favorite-properties', JSON.stringify(next)); showToast(current.includes(id) ? 'Removed from saved properties' : 'Property saved to your favourites', 'success'); return next })
+  const visibleListings = (favoritesOnly ? listings.filter(item => favorites.includes(item.id)) : listings)
+    .filter(item => listingTypeFilter === 'All' || (item.listingType || 'Sale').toLowerCase() === listingTypeFilter.toLowerCase())
+    .filter(item => { const q = searchTerm.trim().toLowerCase(); return !q || [item.title, item.referenceId, item.city, item.locality, item.propertyType].some(value => (value || '').toLowerCase().includes(q)) })
+    .sort((a, b) => sortBy === 'title' ? a.title.localeCompare(b.title) : sortBy === 'area' ? (Number(b.landArea) || 0) - (Number(a.landArea) || 0) : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+  const toggleFavorite = (id: number) => setFavorites(current => { const isFavorite = current.includes(id); const next = isFavorite ? current.filter(value => value !== id) : [...current, id]; localStorage.setItem('sahayak-favorite-properties', JSON.stringify(next)); if (getCurrentFirebaseUser()) void marketplaceAPI.setPropertyFavorite(id, !isFavorite).catch(() => showToast('Saved on this device. Could not sync across devices; please retry.', 'error')); showToast(isFavorite ? 'Removed from saved properties' : 'Property saved to your favourites', 'success'); return next })
 
   useEffect(() => {
     let active = true
@@ -118,6 +203,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           }
         }
         setListings(items)
+        if (location === 'All locations') setAvailableLocations([...new Set(items.map(item => item.city).filter(Boolean))].sort((a, b) => a.localeCompare(b)))
       })
       .catch(() => { if (active) setLoadError(kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.' : 'Unable to load property listings right now.') })
       .finally(() => { if (active) setLoading(false) })
@@ -148,7 +234,13 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           <button type="button" className="new-btn new-btn-secondary" onClick={() => { setLocation('All locations'); setShowingAllLocations(false) }}>{kn ? 'ಎಲ್ಲಾ ಸ್ಥಳಗಳನ್ನು ನೋಡಿ' : 'Browse all locations'}</button>
         </div>}
         {!loading && !loadError && listings.length > 0 && <>
-          <div className="property-favourites-toolbar"><button type="button" className={favoritesOnly ? 'active' : ''} onClick={() => setFavoritesOnly(value => !value)}>♥ {favoritesOnly ? 'Show all properties' : `Saved properties (${favorites.length})`}</button></div>
+          <div className="property-favourites-toolbar property-discovery-toolbar">
+            <label className="property-search-control"><span className="sr-only">Search properties</span><input type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search by property, locality or reference" /></label>
+            <label><span className="sr-only">Property location</span><select value={location} onChange={event => setLocation(event.target.value)}><option value="All locations">All locations</option>{availableLocations.map(city => <option key={city} value={city}>{city}</option>)}</select></label>
+            <label><span className="sr-only">Listing type</span><select value={listingTypeFilter} onChange={event => setListingTypeFilter(event.target.value)}><option value="All">Buy &amp; Rent</option><option value="Sale">For sale</option><option value="Rent">For rent / lease</option></select></label>
+            <label><span className="sr-only">Sort properties</span><select value={sortBy} onChange={event => setSortBy(event.target.value as typeof sortBy)}><option value="newest">Newest first</option><option value="title">Name A–Z</option><option value="area">Largest area</option></select></label>
+            <button type="button" className={favoritesOnly ? 'active' : ''} onClick={() => setFavoritesOnly(value => !value)}>♥ {favoritesOnly ? 'Show all properties' : `Saved properties (${favorites.length})`}</button>
+          </div>
           {visibleListings.length === 0 ? <div className="property-empty"><h3>No saved properties yet</h3><p>Tap the heart on a listing to save it here.</p></div> : <div className="property-type-grid property-listings-grid">
           {visibleListings.map(item => {
             const canViewDetails = adminView || item.isUnlocked
@@ -179,12 +271,12 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
                 {item.landArea ? <span><VisualIcon name="land" size={13} /><b>{formatPropertyArea(item.landArea, item.landAreaUnit)}</b></span> : null}
               </div>
               {canViewDetails && item.price != null ? <strong className="property-listing-price"><span className="property-price-caption">Asking price</span><span className="property-price-value">₹{Number(item.price).toLocaleString('en-IN')}</span></strong> : <strong className="property-listing-price property-price-locked"><span className="property-price-label">Price</span><span className="property-price-blur" aria-label="Price hidden until unlock">₹ ••••••</span><small>{adminView ? "Not set" : "Unlock to view"}</small></strong>}
-              <div className="property-card-meta"><span>{item.listingType === 'Rent' ? 'For rent / lease' : 'For sale'}</span><small>Ref: {item.referenceId}</small></div>
+              <div className="property-card-meta"><span>{item.listingType === 'Rent' ? `For rent · ${item.rentPeriod || 'period to be confirmed'}` : 'For sale'}</span><small>Ref: {item.referenceId}</small></div>
               {item.unlockStatus === 'Pending' && <div className="property-unlock-pending-tag" role="status"><span aria-hidden="true">◷</span><span><b>Unlock payment submitted</b><small>Pending for Admin approval</small></span></div>}{canViewDetails ? <><div className="property-description-badges" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "5px" }} aria-label="Property description highlights">{(descriptionPoints(item.description).length ? descriptionPoints(item.description) : ['The seller has not added a detailed description yet.']).slice(0, 4).map((detail, index) => <span className="property-description-badge" key={index} style={{ gridColumn: detail.length > 26 ? "1 / -1" : "auto", minWidth: 0, fontSize: "12px", padding: "5px 8px", overflowWrap: "anywhere" }}>{detail}</span>)}</div><details className="property-card-details"><summary>Read full description</summary><div className="property-description-badges property-description-badges-full" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "5px" }}>{(descriptionPoints(item.description).length ? descriptionPoints(item.description) : ['The seller has not added a detailed description yet.']).map((detail, index) => <span className="property-description-badge" key={index} style={{ gridColumn: detail.length > 26 ? "1 / -1" : "auto", minWidth: 0, fontSize: "12px", padding: "5px 8px", overflowWrap: "anywhere" }}>{detail}</span>)}</div></details></> : <div className="property-locked-details"><VisualIcon name="shield" size={15} /> Full description, exact price and media are available after Admin-approved unlock.</div>}
               <div className="property-card-actions">
                 
-                {!canViewDetails && <button type="button" className="new-btn new-btn-primary" onClick={() => { if (item.unlockStatus === 'Pending') { setReloadKey(value => value + 1); return } if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('unlock'); setInterestNotice(''); setInterestPaymentReference(''); setInterestPaymentScreenshot(null) }}>{item.unlockStatus === 'Pending' ? 'Check unlock status' : 'Unlock details · ₹49'}</button>}
-                <button type="button" className="new-btn new-btn-secondary property-book-visit-button" disabled={!canViewDetails} title={!canViewDetails ? 'Unlock this property and wait for Admin approval first.' : 'Book a property visit'} onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } setSelectedListing(item); setInterestMode('visit'); setInterestNotice(''); setInterestPaymentReference(''); setInterestPaymentScreenshot(null) }}><VisualIcon name="book" size={16} /> Book a Visit <span>₹499</span></button>
+                {!canViewDetails && <button type="button" className="new-btn new-btn-primary" onClick={() => { if (item.unlockStatus === 'Pending') { setReloadKey(value => value + 1); return } if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } if (interestRequestScope.current !== `${item.id}:unlock`) { interestRequestScope.current = `${item.id}:unlock`; interestRequestKey.current = crypto.randomUUID() } setSelectedListing(item); setInterestMode('unlock'); setInterestNotice(''); setInterestPaymentReference(''); setInterestPaymentScreenshot(null) }}>{item.unlockStatus === 'Pending' ? 'Check unlock status' : 'Unlock details · ₹49'}</button>}
+                <button type="button" className="new-btn new-btn-secondary property-book-visit-button" disabled={!canViewDetails} title={!canViewDetails ? 'Unlock this property and wait for Admin approval first.' : 'Book a property visit'} onClick={() => { if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'property'); onNavigate('onboarding'); return } if (interestRequestScope.current !== `${item.id}:visit`) { interestRequestScope.current = `${item.id}:visit`; interestRequestKey.current = crypto.randomUUID() } setSelectedListing(item); setInterestMode('visit'); setInterestNotice(''); setInterestPaymentReference(''); setInterestPaymentScreenshot(null) }}><VisualIcon name="book" size={16} /> Book a Visit <span>₹499</span></button>
               </div>
             </article>
           })}
@@ -200,6 +292,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
             setInterestNotice('Please enter your name, valid mobile number, UPI transaction reference and payment screenshot.')
             return
           }
+          interestBusyRef.current = true
           setInterestBusy(true)
           setInterestNotice('')
           try {
@@ -209,13 +302,17 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
             }
             const paymentScreenshotUrl = await marketplaceAPI.uploadPropertyPaymentScreenshot(interestPaymentScreenshot)
             if (interestMode === 'unlock') {
-              await marketplaceAPI.submitPropertyUnlock(selectedListing.id, { name: interestName.trim(), phone: interestPhone, upiTransactionReference: interestPaymentReference.trim(), paymentScreenshotUrl })
+              await marketplaceAPI.submitPropertyUnlock(selectedListing.id, { idempotencyKey: interestRequestKey.current, name: interestName.trim(), phone: interestPhone, upiTransactionReference: interestPaymentReference.trim(), paymentScreenshotUrl })
               showToast('₹49 unlock payment submitted for Admin approval', 'success')
+              interestRequestScope.current = ''
+              interestRequestKey.current = ''
               setSelectedListing(null)
               setReloadKey(value => value + 1)
             } else {
-              await marketplaceAPI.requestVisit(selectedListing.id, { firebaseUid: user.uid, name: interestName.trim(), phone: interestPhone, preferredDate: visitDate, preferredTime: visitTime, upiTransactionReference: interestPaymentReference.trim(), paymentScreenshotUrl })
+              await marketplaceAPI.requestVisit(selectedListing.id, { idempotencyKey: interestRequestKey.current, firebaseUid: user.uid, name: interestName.trim(), phone: interestPhone, preferredDate: visitDate, preferredTime: visitTime, utcOffsetMinutes: -new Date().getTimezoneOffset(), upiTransactionReference: interestPaymentReference.trim(), paymentScreenshotUrl })
               showToast('₹499 visit payment submitted for Admin verification', 'success')
+              interestRequestScope.current = ''
+              interestRequestKey.current = ''
               setSelectedListing(null)
               onNavigate('dashboard')
             }
@@ -224,6 +321,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               ? 'Could not connect to Saha-yak. Please check your internet connection and try again. Your request has not been confirmed.'
               : cause instanceof Error ? cause.message : 'Unable to submit your request. Please try again.')
           } finally {
+            interestBusyRef.current = false
             setInterestBusy(false)
           }
         }}>
@@ -237,7 +335,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           <div className="request-fields-grid">
             <label className="request-field"><span>Your name</span><input value={interestName} onChange={e => setInterestName(e.target.value)} required /></label>
             <label className="request-field"><span>Mobile number</span><input inputMode="numeric" maxLength={10} value={interestPhone} onChange={e => setInterestPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} required /></label>
-            {interestMode === 'visit' && <><label className="request-field"><span>Preferred date</span><input type="date" min={new Date().toISOString().slice(0, 10)} value={visitDate} onChange={e => setVisitDate(e.target.value)} required /></label><label className="request-field"><span>Preferred time</span><select value={visitTime} onChange={e => setVisitTime(e.target.value)} required><option value="">Select a time</option>{['Morning','Afternoon','Evening'].map(x => <option key={x}>{x}</option>)}</select></label></>}
+            {interestMode === 'visit' && <><label className="request-field"><span>Preferred date</span><input type="date" min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} value={visitDate} onChange={e => setVisitDate(e.target.value)} required /></label><label className="request-field"><span>Preferred time</span><select value={visitTime} onChange={e => setVisitTime(e.target.value)} required><option value="">Select a time</option>{['Morning','Afternoon','Evening'].map(x => <option key={x}>{x}</option>)}</select></label></>}
               <div className="request-field request-field-wide property-payment-instructions">
                 <b>Pay ₹{interestMode === 'unlock' ? '49' : '499'} by UPI</b>
                 <p>{interestMode === 'unlock' ? 'One-time payment for permanent access to this property’s full details, photos and videos.' : 'This ₹499 visit fee is separate from the ₹49 property unlock fee.'} Admin will verify the payment before the next step is confirmed.</p>

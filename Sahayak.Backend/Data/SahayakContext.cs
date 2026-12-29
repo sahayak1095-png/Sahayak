@@ -16,6 +16,8 @@ public class SahayakContext : DbContext
     public DbSet<MarketplaceUserRole> MarketplaceUserRoles { get; set; }
     public DbSet<ServiceProviderProfile> ServiceProviderProfiles { get; set; }
     public DbSet<PropertyListing> PropertyListings { get; set; }
+    public DbSet<PropertyFavorite> PropertyFavorites { get; set; }
+    public DbSet<PropertyMediaUpload> PropertyMediaUploads { get; set; }
     public DbSet<PropertyEnquiry> PropertyEnquiries { get; set; }
     public DbSet<PropertyVisit> PropertyVisits { get; set; }
     public DbSet<PropertyPayment> PropertyPayments { get; set; }
@@ -60,6 +62,11 @@ public class SahayakContext : DbContext
             .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<ServiceProviderProfile>().HasIndex(x => x.FirebaseUid).IsUnique();
         modelBuilder.Entity<PropertyListing>().HasIndex(x => x.ReferenceId).IsUnique();
+        modelBuilder.Entity<PropertyMediaUpload>().HasIndex(x => new { x.ClaimedAt, x.CreatedAt });
+        modelBuilder.Entity<PropertyMediaUpload>().HasIndex(x => x.ObjectKey).IsUnique();
+        modelBuilder.Entity<PropertyFavorite>().HasIndex(x => new { x.FirebaseUid, x.PropertyListingId }).IsUnique();
+        modelBuilder.Entity<PropertyFavorite>().HasOne(x => x.PropertyListing).WithMany().HasForeignKey(x => x.PropertyListingId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<PropertyListing>().HasIndex(x => x.IdempotencyKey).IsUnique().HasFilter("\"IdempotencyKey\" IS NOT NULL");
         modelBuilder.Entity<PropertyListing>().HasIndex(x => new { x.Status, x.City, x.PropertyType, x.ListingType });
         modelBuilder.Entity<PropertyListing>().Property(x => x.Price).HasPrecision(18, 2);
         modelBuilder.Entity<PropertyListing>().Property(x => x.LandArea).HasPrecision(18, 3);
@@ -70,12 +77,14 @@ public class SahayakContext : DbContext
         modelBuilder.Entity<PropertyPayment>().Property(x => x.Amount).HasPrecision(18, 2);
         modelBuilder.Entity<PropertyPayment>().HasIndex(x => new { x.PropertyListingId, x.CustomerFirebaseUid, x.Purpose, x.Status });
         modelBuilder.Entity<PropertyPayment>().HasIndex(x => x.PropertyVisitId);
+        modelBuilder.Entity<PropertyPayment>().HasIndex(x => x.IdempotencyKey).IsUnique().HasFilter("\"IdempotencyKey\" IS NOT NULL");
         modelBuilder.Entity<PropertyPayment>().HasOne(x => x.PropertyListing).WithMany()
             .HasForeignKey(x => x.PropertyListingId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<PropertyPayment>().HasOne(x => x.PropertyVisit).WithMany()
             .HasForeignKey(x => x.PropertyVisitId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<AdminActivityLog>().HasIndex(x => x.CreatedAt);
         modelBuilder.Entity<LandBuyerRequirement>().HasIndex(x => x.ReferenceId).IsUnique();
+        modelBuilder.Entity<LandBuyerRequirement>().HasIndex(x => x.IdempotencyKey).IsUnique().HasFilter("\"IdempotencyKey\" IS NOT NULL");
         modelBuilder.Entity<LandBuyerRequirement>().Property(x => x.LandType).HasColumnName("PropertyType");
         modelBuilder.Entity<LandBuyerRequirement>().Property(x => x.LandArea).HasColumnName("PropertySize");
         modelBuilder.Entity<LandBuyerRequirement>().Property(x => x.Notes).HasColumnName("AdditionalRequirements");
