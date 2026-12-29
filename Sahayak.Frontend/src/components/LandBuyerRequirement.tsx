@@ -54,6 +54,7 @@ export default function LandBuyerRequirement() {
         website: String(data.get('website') || '')
       })
       setMessage(`Requirement submitted successfully. Reference: ${result.referenceId}`)
+      submissionKey.current = ''
       form.reset()
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Unable to submit your requirement. Please try again.')
