@@ -721,7 +721,7 @@ export const marketplaceAPI = {
     if (!response.ok) throw new Error('Unable to load property payment details.');
     return response.json();
   },
-  submitPropertyUnlock: async (id: number, data: { name: string; phone: string; upiTransactionReference: string; paymentScreenshotUrl: string }) => {
+  submitPropertyUnlock: async (id: number, data: { idempotencyKey: string; name: string; phone: string; upiTransactionReference: string; paymentScreenshotUrl: string }) => {
     const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/properties/${id}/unlock`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) });
     if (!response.ok) { const body = await response.json().catch(() => null); throw new Error(body?.message || body?.detail || 'Unable to submit property unlock payment.'); }
     return response.json() as Promise<{ id: number; status: string; isUnlocked: boolean }>;
