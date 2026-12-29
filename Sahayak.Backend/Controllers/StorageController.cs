@@ -22,6 +22,53 @@ public class StorageController : ControllerBase
     }
 
     [Authorize]
+    [HttpPost("profile-photo/upload-url")]
+    public IActionResult CreateProfilePhotoUploadUrl([FromBody] ResortMediaUploadRequest request)
+    {
+        var uid = User.FindFirst("user_id")?.Value
+            ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+            ?? User.FindFirst("sub")?.Value;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var types = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            [".jpg"] = "image/jpeg", [".jpeg"] = "image/jpeg",
+            [".png"] = "image/png", [".webp"] = "image/webp"
+        };
+        var extension = Path.GetExtension(request.FileName ?? string.Empty);
+        if (!types.TryGetValue(extension, out var expectedType) ||
+            !string.Equals(request.ContentType, expectedType, StringComparison.OrdinalIgnoreCase))
+            return BadRequest("Use a JPG, PNG or WebP profile photo.");
+        if (request.SizeBytes <= 0 || request.SizeBytes > 5 * 1024 * 1024)
+            return BadRequest("Profile photos must be 5 MB or smaller.");
+
+        var accountId = _configuration["R2_ACCOUNT_ID"];
+        var accessKey = _configuration["R2_ACCESS_KEY_ID"];
+        var secretKey = _configuration["R2_SECRET_ACCESS_KEY"];
+        var bucket = _configuration["R2_BUCKET_NAME"];
+        var publicBaseUrl = _configuration["R2_PUBLIC_BASE_URL"]?.TrimEnd('/');
+        if (new[] { accountId, accessKey, secretKey, bucket, publicBaseUrl }.Any(string.IsNullOrWhiteSpace))
+            return StatusCode(503, "Profile photo storage is not configured on the server.");
+
+        var objectKey = $"profile-photos/{uid}/{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
+        var config = new AmazonS3Config
+        {
+            ServiceURL = $"https://{accountId}.r2.cloudflarestorage.com",
+            ForcePathStyle = true,
+            AuthenticationRegion = "auto"
+        };
+        using var client = new AmazonS3Client(accessKey, secretKey, config);
+        var uploadUrl = client.GetPreSignedURL(new GetPreSignedUrlRequest
+        {
+            BucketName = bucket,
+            Key = objectKey,
+            Verb = HttpVerb.PUT,
+            Expires = DateTime.UtcNow.AddMinutes(10),
+            ContentType = expectedType
+        });
+        return Ok(new { uploadUrl, publicUrl = $"{publicBaseUrl}/{objectKey}", requiredHeaders = new { ContentType = expectedType } });
+    }
+
+    [Authorize]
     [HttpPost("property-photo/upload-url")]
     public async Task<IActionResult> CreatePropertyPhotoUploadUrl([FromBody] PropertyPhotoUploadRequest request)
     {
