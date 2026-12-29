@@ -2,7 +2,7 @@ name: Validate Saha-yak
 
 on:
   pull_request:
-    branches: [main, feature/new-marketplace-backend]
+    branches: [main, feature/new-marketplace-backend, fix/property-marketplace-complete-reliability]
     paths:
       - 'Sahayak.Frontend/**'
       - 'Sahayak.Backend/**'
