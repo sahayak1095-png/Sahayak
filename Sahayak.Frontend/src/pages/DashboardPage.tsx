@@ -220,10 +220,6 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     }
   }
 
-  if (loading) return <section className="new-inner-page"><div className="dashboard-shell"><p>{kn ? 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Loading your Saha-yak account…'}</p><LoadingSkeleton rows={5} card /></div></section>
-  if (error && !profile) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-alert" role="alert">{error}</div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Verify phone / sign in</button></div></section>
-
-  const current = activeRole ? roleLabels[activeRole] : null
   useEffect(() => {
     const handleDashboardBack = (event: PopStateEvent) => {
       if (event.state?.sahayakDashboardWorkspace === true) {
@@ -235,6 +231,10 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     return () => window.removeEventListener('popstate', handleDashboardBack)
   }, [])
 
+  if (loading) return <section className="new-inner-page"><div className="dashboard-shell"><p>{kn ? 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Loading your Saha-yak account…'}</p><LoadingSkeleton rows={5} card /></div></section>
+  if (error && !profile) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-alert" role="alert">{error}</div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Verify phone / sign in</button></div></section>
+
+  const current = activeRole ? roleLabels[activeRole] : null
   const chooseWorkspace = (role: Role) => {
     sessionStorage.setItem('sahayak-active-role', role)
     if (!window.history.state?.sahayakDashboardWorkspace) {
