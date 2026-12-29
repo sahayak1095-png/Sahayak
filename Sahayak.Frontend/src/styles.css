@@ -6251,3 +6251,17 @@ footer {
 .property-page .property-discovery-toolbar .property-search-control { flex:1 1 260px; }
 .property-page .property-discovery-toolbar button { min-height:42px; }
 @media(max-width:640px) { .property-page .property-discovery-toolbar { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .property-page .property-discovery-toolbar .property-search-control { grid-column:1/-1; } .property-page .property-discovery-toolbar button { grid-column:1/-1; width:100%; } }
+
+
+/* Events page category actions and accessible enquiry flow */
+.events-category-action { display:inline-flex; align-items:center; gap:8px; margin-top:14px; padding:9px 12px; border:1px solid rgba(32,82,128,.2); border-radius:10px; background:#f3f7fb; color:#20527f; font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
+.events-category-action:hover { background:#e7f0f8; border-color:rgba(32,82,128,.38); }
+.events-category-action:focus-visible { outline:3px solid rgba(32,82,128,.28); outline-offset:2px; }
+.events-service-card { display:flex; flex-direction:column; align-items:flex-start; }
+.events-service-card p { flex:1; }
+.event-success-modal { max-height:min(88dvh,720px); overflow-y:auto; }
+.event-success-content { text-align:center; }
+.event-success-content h2 { margin:0 0 10px; font-size:21px; }
+.event-success-content p { overflow-wrap:anywhere; color:var(--ink-soft); line-height:1.6; }
+@media(max-width:620px) { .events-category-action { min-height:40px; padding:8px 10px; } .events-service-card { min-width:0; } }
+@media(prefers-reduced-motion:reduce) { .events-category-action { transition:none; } }
