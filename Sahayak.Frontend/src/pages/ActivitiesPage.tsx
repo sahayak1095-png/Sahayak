@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, useRef, type FormEvent } from 'react'
 import Dialog from '../components/Dialog'
 import EmptyState from '../components/EmptyState'
 import BookingTimeline from '../components/BookingTimeline'
@@ -34,6 +34,7 @@ export default function ActivitiesPage({ onNavigate }: Props) {
   const [filter, setFilter] = useState('All')
   const [galleryIndexes, setGalleryIndexes] = useState<Record<number, number>>({})
   const [expandedDescriptions, setExpandedDescriptions] = useState<number[]>([])
+  const bookingInFlight = useRef(false)
 
   const load = useCallback(async () => {
     setLoading(true); setError('')
@@ -48,7 +49,7 @@ export default function ActivitiesPage({ onNavigate }: Props) {
     setBookingLoading(true); setError('')
     try { setBookings(await activitiesAPI.getMine()); setShowMine(true) }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load your bookings.') }
-    finally { setBookingLoading(false) }
+    finally { bookingInFlight.current = false; setBookingLoading(false) }
   }
   const categories = useMemo(() => ['All', ...Array.from(new Set(items.flatMap(item => parseCategories(item.category))))], [items])
   const visible = filter === 'All' ? items : items.filter(item => parseCategories(item.category).includes(filter))
@@ -56,14 +57,15 @@ export default function ActivitiesPage({ onNavigate }: Props) {
 
   const submitBooking = async (event: FormEvent) => {
     event.preventDefault()
-    if (!selected) return
+    if (!selected || bookingInFlight.current) return
     if (!getCurrentFirebaseUser()) { localStorage.setItem('sahayak-intended-page', 'activities'); onNavigate('onboarding'); return }
     if (name.trim().length < 2 || !/^[6-9]\d{9}$/.test(phone.replace(/\D/g, '').slice(-10))) { setError('Enter your name and a valid 10-digit Indian mobile number.'); return }
     if (!date || date < localDate()) { setError('Choose today or a future activity date.'); return }
     if (!slot) { setError('Choose an available slot.'); return }
+    bookingInFlight.current = true
     setBookingLoading(true); setError(''); setNotice('')
     try {
-      const result = await activitiesAPI.book({ activityListingId: selected.id, customerName: name.trim(), phone: phone.replace(/\D/g, '').slice(-10), activityDate: date, slot, participants })
+      const result = await activitiesAPI.book({ activityListingId: selected.id, customerName: name.trim(), phone: phone.replace(/\D/g, '').slice(-10), activityDate: date, utcOffsetMinutes: -new Date().getTimezoneOffset(), slot, participants })
       setNotice('Booking request ' + result.referenceId + ' submitted. The team will confirm availability.')
       setSelected(null); setDate(''); setSlot(''); setParticipants(1)
       await loadMine()
@@ -90,7 +92,7 @@ export default function ActivitiesPage({ onNavigate }: Props) {
       <div className="resort-type-filters" aria-label="Filter activities">
         {categories.map(category => <button type="button" key={category} className={filter === category ? 'active' : ''} onClick={() => setFilter(category)}>{category}</button>)}
       </div>
-      {loading ? <LoadingSkeleton variant="cards" count={4} className="resort-listing-grid activity-listing-grid" /> : visible.length ? <div className="resort-listing-grid activity-listing-grid">
+      {loading ? <LoadingSkeleton variant="cards" count={4} className="resort-listing-grid activity-listing-grid" /> : error && !items.length ? <EmptyState title="Unable to load activities" description={error} actionLabel="Try again" onAction={() => void load()} /> : visible.length ? <div className="resort-listing-grid activity-listing-grid">
         {visible.map(item => {
           const images = readList(item.imagesJson)
           const itemSlots = readList(item.slotsJson)
@@ -144,12 +146,12 @@ export default function ActivitiesPage({ onNavigate }: Props) {
         <p className="activity-booking-intro">Hosted by {selected.hostName}. ₹{selected.pricePerPerson.toLocaleString('en-IN')} per participant.</p>
         <label>Your name<input value={name} onChange={event => setName(event.target.value)} required minLength={2} maxLength={120}/></label>
         <label>Mobile number<input value={phone} onChange={event => setPhone(event.target.value)} required inputMode="numeric" type="tel" maxLength={15}/></label>
-        <label>Activity date<input type="date" value={date} min={localDate()} onChange={event => setDate(event.target.value)} required/></label>
+        <label>Activity date<input type="date" value={date} min={localDate()} onChange={event => setDate(event.target.value)} required/><small>Dates are checked using your local time zone.</small></label>
         <label>Available slot<select value={slot} onChange={event => setSlot(event.target.value)} required><option value="">Choose a slot</option>{slots.map(value => <option key={value}>{value}</option>)}</select></label>
         <label>Participants<input type="number" min={1} max={100} value={participants} onChange={event => setParticipants(Math.max(1, Math.min(100, Number(event.target.value))))} required/></label>
         <div className="resort-enquiry-wide activity-total"><b>Estimated total</b><strong>₹{(selected.pricePerPerson * participants).toLocaleString('en-IN')}</strong></div>
         <div className="resort-enquiry-wide"><button className="new-btn new-btn-primary" type="submit" disabled={bookingLoading} aria-busy={bookingLoading}>{bookingLoading ? 'Submitting…' : 'Submit booking request'}</button></div>
-        <small className="resort-enquiry-wide">Your request is pending until the admin confirms the slot and booking.</small>
+        <small className="resort-enquiry-wide">Your request stays pending until the Saha-yak team confirms the slot. Please submit only once.</small>
       </form>}
     </Dialog>
   </section>
