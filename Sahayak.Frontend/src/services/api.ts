@@ -1094,11 +1094,22 @@ export interface CreateVisitorCheckInInput {
 }
 export const visitorCheckInsAPI = {
   create: async (data: CreateVisitorCheckInInput): Promise<{ id: number; createdAt: string }> => {
-    const response = await fetch(`${API_BASE_URL}/visitor-checkins`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(data)
-    })
+    const controller = new AbortController()
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000)
+    let response: Response
+    try {
+      response = await fetch(`${API_BASE_URL}/visitor-checkins`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(data),
+        signal: controller.signal
+      })
+    } catch (error) {
+      if (controller.signal.aborted) throw new Error('REQUEST_TIMEOUT')
+      throw error
+    } finally {
+      window.clearTimeout(timeoutId)
+    }
     if (!response.ok) {
       const body = await response.text()
       let message = body
