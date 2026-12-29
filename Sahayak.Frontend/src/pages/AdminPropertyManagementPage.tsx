@@ -490,7 +490,7 @@ export default function AdminPropertyManagementPage() {
       {loading ? <p className="dashboard-empty">Loading property listings…</p> : visible.length === 0 ? error ? null : <div className="dashboard-empty"><b>No matching property listings</b><p>Try another status or search.</p></div> :
         <div className="dashboard-list">{visible.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
           <div className="admin-account-main"><span className="admin-account-avatar">⌂</span><div className="admin-account-info">
-            <b>{item.title}</b><small>{item.propertyType} · {item.listingType} · {item.locality}, {item.city}</small>
+            <b>{item.title}</b><small>{item.propertyType} · {item.listingType}{item.listingType === 'Rent' && item.rentPeriod ? ` · ${item.rentPeriod}` : ''} · {item.locality}, {item.city}</small>
             {propertyPhotoUrls(item.imagesJson).length > 0 && <div className="admin-property-review-photos" aria-label="Submitted property photos">{propertyPhotoUrls(item.imagesJson).map((url, index) => <a key={`${item.id}-${index}`} href={url} target="_blank" rel="noreferrer"><img src={url} alt={`${item.title} photo ${index + 1}`} loading="lazy" decoding="async" /></a>)}</div>}
             {propertyVideos(item.videosJson).length > 0 && <div className="admin-property-review-videos" aria-label="Submitted property videos">{propertyVideos(item.videosJson).map((video, index) => <video key={video.url} src={video.url} poster={video.thumbnailUrl} controls preload="metadata" playsInline aria-label={`${item.title} video ${index + 1}`} />)}</div>}
             {item.description?.trim() && <small className="admin-property-review-description">{item.description}</small>}
