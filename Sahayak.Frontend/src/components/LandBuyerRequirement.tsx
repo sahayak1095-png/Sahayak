@@ -32,7 +32,7 @@ export default function LandBuyerRequirement() {
     const closeOnBack = () => setOpen(false)
     window.addEventListener('keydown', closeOnEscape)
     window.addEventListener('popstate', closeOnBack)
-    return () => { window.removeEventListener('keydown', closeOnEscape); window.removeEventListener('popstate', closeOnBack); if (window.history.state?.landBuyerRequirementModal) window.history.back(); Object.assign(body.style, previousBody); Object.assign(html.style, previousHtml); window.scrollTo(0, scrollY) }
+    return () => { window.removeEventListener('keydown', closeOnEscape); window.removeEventListener('popstate', closeOnBack); if (window.history.state?.landBuyerRequirementModal === historyKey) window.history.back(); Object.assign(body.style, previousBody); Object.assign(html.style, previousHtml); window.scrollTo(0, scrollY) }
   }, [open])
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
