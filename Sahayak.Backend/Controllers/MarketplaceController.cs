@@ -643,7 +643,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         await db.SaveChangesAsync();
         var payment = new PropertyPayment {
             PropertyListingId = id, PropertyVisitId = v.Id, CustomerFirebaseUid = uid, CustomerName = dto.Name.Trim(),
-            Phone = verifiedPhone!, Purpose = "Visit", Amount = 499, UpiTransactionReference = dto.UpiTransactionReference.Trim(),
+            Phone = verifiedPhone!, Purpose = "Visit", IdempotencyKey = dto.IdempotencyKey, Amount = 499, UpiTransactionReference = dto.UpiTransactionReference.Trim(),
             PaymentScreenshotUrl = dto.PaymentScreenshotUrl, Status = "Pending", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow
         };
         db.PropertyPayments.Add(payment);
