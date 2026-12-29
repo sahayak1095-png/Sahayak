@@ -19,7 +19,7 @@ import GlobalKeyboardSupport from './components/GlobalKeyboardSupport'
 import InstallPrompt from './components/InstallPrompt'
 import WelcomeSetup from './components/WelcomeSetup'
 import SahayakLoading from './components/SahayakLoading'
-import { subscribeToAuthState } from './services/firebaseAuth'
+import { getCurrentFirebaseUser, subscribeToAuthState } from './services/firebaseAuth'
 import { adminAPI } from './services/api'
 import type { User } from 'firebase/auth'
 import './welcome-onboarding.css'
@@ -109,7 +109,7 @@ function App() {
         localStorage.setItem('sahayak-intended-page', page)
         return
       }
-      if (!firebaseUser && !adminAPI.isSignedIn()) {
+      if (!firebaseUser && !getCurrentFirebaseUser() && !adminAPI.isSignedIn()) {
         localStorage.setItem('sahayak-intended-page', page)
         setPageHistory(history => [...history, currentPage])
         window.history.pushState({ sahayakPage: 'onboarding' }, '')
@@ -159,7 +159,7 @@ function App() {
           {currentPage === 'places' && <PlacesPage selectedLocation={selectedLocation} />}
           {currentPage === 'onboarding' && (authReady ? <NewAccountPage onNavigate={navigate} /> : <SahayakLoading variant="overlay" message="Preparing secure sign-in…" detail="Getting your Saha-yak account ready" />)}
           {currentPage === 'dashboard' && <DashboardPage onNavigate={navigate} selectedLocation={selectedLocation} />}
-          {currentPage === 'profile' && <ProfilePage onNavigate={navigate} />}
+          {currentPage === 'profile' && <ProfilePage onNavigate={navigate} onLocationChange={setSelectedLocation} />}
         </main>
         </Suspense>
         <Footer />

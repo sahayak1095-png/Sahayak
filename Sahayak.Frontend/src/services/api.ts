@@ -413,11 +413,11 @@ export const adminConsoleAPI = {
 
 export const adminAPI = {
   login: async (username: string, password: string): Promise<{ success: boolean; message?: string; token?: string; expiresAt?: string }> => {
-    const response = await fetch(`${API_BASE_URL}/admin-auth/login`, {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/admin-auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password })
-    });
+    }, 20000);
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.message || 'Admin sign-in failed. Please try again.');
     return result;
@@ -533,7 +533,7 @@ export interface AgentPropertyVisit {
 }
 export interface AgentPropertyUnlock {
   id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
-  customerName: string; customerPhone: string; amount: number; status: string; createdAt: string;
+  customerName: string; customerPhone: string | null; amount: number; status: string; createdAt: string;
 }
 
 export interface AdminServiceCategory {
@@ -633,7 +633,7 @@ export const marketplaceAPI = {
     return response.json();
   },
   getMyProfile: async (): Promise<{ id: number; firebaseUid: string; phone: string; displayName: string; preferredLanguage: string; roles: string[]; savedAddress?: SavedAccountAddress | null }> => {
-    const response = await fetch(`${API_BASE_URL}/marketplace/users/me`, { headers: await authHeaders() });
+    const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/users/me`, { headers: await authHeaders() }, 20000);
     if (response.status === 404) throw new Error('PROFILE_NOT_FOUND');
     if (!response.ok) throw new Error('Unable to load your account profile. Please try again.');
     return response.json();
@@ -644,9 +644,9 @@ export const marketplaceAPI = {
     return response.json();
   },
   saveUser: async (data: { phone: string; displayName: string; preferredLanguage: string; roles: string[] }) => {
-    const response = await fetch(`${API_BASE_URL}/marketplace/users`, {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/users`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
-    });
+    }, 20000);
     if (!response.ok) {
       const body = await response.text();
       let detail = body;
@@ -845,6 +845,21 @@ export async function uploadPropertyImage(file: File, onProgress?: (percent: num
   return ticket.publicUrl
 }
 
+
+export async function uploadProfilePhoto(file: File): Promise<string> {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Use JPG, PNG or WebP photos.')
+  if (file.size <= 0 || file.size > 5 * 1024 * 1024) throw new Error('Profile photos must be 5 MB or smaller.')
+  const headers = await authHeaders()
+  const ticketResponse = await fetch(`${API_BASE_URL}/storage/profile-photo/upload-url`, {
+    method: 'POST', headers,
+    body: JSON.stringify({ fileName: file.name, contentType: file.type, sizeBytes: file.size })
+  })
+  if (!ticketResponse.ok) throw new Error(await ticketResponse.text() || 'Unable to prepare profile photo upload.')
+  const ticket = await ticketResponse.json() as { uploadUrl: string; publicUrl: string; requiredHeaders: { contentType: string } }
+  const uploaded = await fetch(ticket.uploadUrl, { method: 'PUT', headers: { 'Content-Type': ticket.requiredHeaders.contentType }, body: file })
+  if (!uploaded.ok) throw new Error('Profile photo upload failed. Please try again.')
+  return ticket.publicUrl
+}
 
 export async function createPropertyVideoThumbnail(file: File): Promise<File> {
   if (file.type !== 'video/mp4') throw new Error('Only MP4 videos are supported for property listings.')
