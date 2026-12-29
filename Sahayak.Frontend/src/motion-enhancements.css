@@ -117,3 +117,32 @@ button:not(:disabled):active { transform: scale(.985); }
   .new-home .new-category-card:hover,
   button:not(:disabled):active { transform: none !important; }
 }
+
+
+/* Keep decorative motion lightweight on phones and reduce perceived navigation lag. */
+@media (max-width: 640px) {
+  .new-home.motion-ready .motion-item {
+    transition-duration: .28s;
+    transition-delay: 0ms;
+  }
+
+  .new-home .hero-main-symbol,
+  .new-home .hero-orbit,
+  .new-home .hero-float-card,
+  .new-home .hero-art-caption span,
+  .new-home .new-eyebrow > i,
+  .new-home .new-coverage svg,
+  .new-home .land-buyer-cta-art svg {
+    animation: none;
+  }
+
+  .new-home .module-card,
+  .new-home .new-category-card,
+  .new-home .land-buyer-cta {
+    will-change: auto;
+  }
+
+  .app-page-transition {
+    animation-duration: .18s;
+  }
+}
