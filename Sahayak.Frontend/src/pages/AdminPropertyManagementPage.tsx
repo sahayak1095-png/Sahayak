@@ -437,6 +437,7 @@ export default function AdminPropertyManagementPage() {
         <label className="property-wizard-field"><span>Listing title *</span><input required minLength={3} maxLength={160} value={newProperty.title} onChange={e => setNewProperty(v => ({ ...v, title: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Property type *</span><select value={newProperty.propertyType} onChange={e => setNewProperty(v => ({ ...v, propertyType: e.target.value }))}><option>Agricultural land</option><option>Residential plots</option><option>Houses</option><option>Commercial</option></select></label>
         <label className="property-wizard-field"><span>Listing purpose</span><select value={newProperty.listingType} onChange={e => setNewProperty(v => ({ ...v, listingType: e.target.value }))}><option value="Sale">Sale</option><option value="Rent">Rent</option></select></label>
+        {newProperty.listingType === 'Rent' && <label className="property-wizard-field"><span>Rent period *</span><select required value={newProperty.rentPeriod || 'Monthly'} onChange={e => setNewProperty(v => ({ ...v, rentPeriod: e.target.value }))}><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select></label>}
         <label className="property-wizard-field"><span>Price (₹) *</span><input required type="number" min="1" value={newProperty.price || ''} onChange={e => setNewProperty(v => ({ ...v, price: Number(e.target.value) }))} /></label>
       </div>
       <div className="property-area-inputs">
