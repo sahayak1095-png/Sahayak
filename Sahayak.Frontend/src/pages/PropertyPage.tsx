@@ -54,6 +54,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [type, setType] = useState(propertyTypes[0])
   // Show published listings across all locations by default; visitors can narrow results with the location filter.
   const [location, setLocation] = useState('All locations')
+  const [availableLocations, setAvailableLocations] = useState<string[]>([])
   const [searchTerm, setSearchTerm] = useState('')
   const [listingTypeFilter, setListingTypeFilter] = useState('All')
   const [sortBy, setSortBy] = useState<'newest' | 'title' | 'area'>('newest')
