@@ -155,7 +155,7 @@ export default function AdminPropertyManagementPage() {
         ? await marketplaceAPI.updateAdminProperty(editingPropertyId, payload)
         : await marketplaceAPI.createAdminProperty(payload)
       setNotice(editingPropertyId ? `Property ${result.referenceId} updated successfully.` : `Property ${result.referenceId} created successfully.`)
-      setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', price: 0, landAreaUnit: 'acre-gunta', areaAcres: 0, areaGuntas: 0, city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published', imageUrls: [], videos: [] })
+      setNewProperty({ title: '', propertyType: 'Agricultural land', listingType: 'Sale', rentPeriod: 'Monthly', price: 0, landAreaUnit: 'acre-gunta', areaAcres: 0, areaGuntas: 0, city: 'Kumta', locality: '', contactPhone: '', description: '', status: 'Published', imageUrls: [], videos: [] })
       setEditingPropertyId(null)
       setShowAddProperty(false)
       await load()
