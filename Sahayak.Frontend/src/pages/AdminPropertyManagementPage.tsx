@@ -197,7 +197,7 @@ export default function AdminPropertyManagementPage() {
       if (rows.length < 2) throw new Error('The CSV has no property rows.')
       const headers = rows[0].map(value => value.trim().replace(/^\uFEFF/, '').toLowerCase())
       const column = (name: string) => headers.indexOf(name.toLowerCase())
-      const required = ['title', 'propertytype', 'listingtype', 'description', 'priceinr', 'landarea', 'landareaunit', 'city', 'locality', 'contactphone', 'status']
+      const required = ['title', 'propertytype', 'listingtype', 'description', 'priceinr', 'landarea', 'landareaunit', 'city', 'locality', 'address', 'contactphone', 'status']
       const missing = required.filter(name => column(name) < 0)
       if (missing.length) throw new Error('Missing CSV columns: ' + missing.join(', '))
       const get = (row: string[], name: string) => (row[column(name)] || '').trim()
