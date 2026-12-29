@@ -15,6 +15,8 @@ public partial class AddPropertyIdempotencyKeys : Migration
         migrationBuilder.Sql("""
             ALTER TABLE "PropertyListings"
             ADD COLUMN IF NOT EXISTS "IdempotencyKey" character varying(64);
+            ALTER TABLE "PropertyListings"
+            ADD COLUMN IF NOT EXISTS "RentPeriod" character varying(20);
             ALTER TABLE "PropertyPayments"
             ADD COLUMN IF NOT EXISTS "IdempotencyKey" character varying(64);
             ALTER TABLE "LandBuyerRequirements"
