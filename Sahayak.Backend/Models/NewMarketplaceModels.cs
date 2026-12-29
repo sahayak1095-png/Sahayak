@@ -108,6 +108,7 @@ public class PropertyVisit
 public class LandBuyerRequirement
 {
     public int Id { get; set; }
+    [MaxLength(64)] public string? IdempotencyKey { get; set; }
     [Required, MaxLength(30)] public string ReferenceId { get; set; } = string.Empty;
     [Required, MaxLength(120)] public string Name { get; set; } = string.Empty;
     [Required, MaxLength(20)] public string Phone { get; set; } = string.Empty;
