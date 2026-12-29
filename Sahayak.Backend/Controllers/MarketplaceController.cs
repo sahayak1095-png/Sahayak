@@ -268,6 +268,35 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         new[] { "Pending", "Verified", "Rejected" }.Contains(dto.VerificationStatus) &&
         new[] { "Active", "Suspended" }.Contains(dto.Status);
 
+
+    [Authorize]
+    [HttpGet("properties/favorites")]
+    public async Task<IActionResult> GetMyPropertyFavorites()
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var ids = await db.PropertyFavorites.AsNoTracking()
+            .Where(x => x.FirebaseUid == uid && x.PropertyListing.Status == "Published")
+            .OrderByDescending(x => x.CreatedAt).Select(x => x.PropertyListingId).ToListAsync();
+        return Ok(ids);
+    }
+
+    [Authorize]
+    [HttpPut("properties/{id:int}/favorite")]
+    public async Task<IActionResult> SetPropertyFavorite(int id, [FromBody] PropertyFavoriteDto dto)
+    {
+        var uid = FirebaseUid;
+        if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        if (!await db.PropertyListings.AnyAsync(x => x.Id == id && x.Status == "Published")) return NotFound();
+        var favorite = await db.PropertyFavorites.SingleOrDefaultAsync(x => x.FirebaseUid == uid && x.PropertyListingId == id);
+        if (dto.IsFavorite && favorite == null)
+            db.PropertyFavorites.Add(new PropertyFavorite { FirebaseUid = uid, PropertyListingId = id, CreatedAt = DateTime.UtcNow });
+        else if (!dto.IsFavorite && favorite != null)
+            db.PropertyFavorites.Remove(favorite);
+        await db.SaveChangesAsync();
+        return Ok(new { propertyListingId = id, isFavorite = dto.IsFavorite });
+    }
+
     [HttpGet("properties")]
     public async Task<IActionResult> Properties([FromQuery] string? city, [FromQuery] string? type,
         [FromQuery] string? listingType, [FromQuery] decimal? minPrice, [FromQuery] decimal? maxPrice)
