@@ -102,7 +102,7 @@ export default function AdminPropertyManagementPage() {
     setLoading(true); setError(''); setLoadErrors({})
     try {
       const [propertyRows, enquiryRows, visitRows, paymentRows, requirementRows, agentRows] = await Promise.allSettled([
-        dashboardAPI.getAdminProperties({ page: propertyPage, pageSize: 25, status: filter, search }),
+        dashboardAPI.getAdminPropertiesPage({ page: propertyPage, pageSize: 25, status: filter, search }),
         dashboardAPI.getAdminPropertyEnquiries(),
         dashboardAPI.getAdminPropertyVisits(),
         marketplaceAPI.getAdminPropertyPayments(),
