@@ -17,6 +17,7 @@ public class SahayakContext : DbContext
     public DbSet<ServiceProviderProfile> ServiceProviderProfiles { get; set; }
     public DbSet<PropertyListing> PropertyListings { get; set; }
     public DbSet<PropertyFavorite> PropertyFavorites { get; set; }
+    public DbSet<PropertyMediaUpload> PropertyMediaUploads { get; set; }
     public DbSet<PropertyEnquiry> PropertyEnquiries { get; set; }
     public DbSet<PropertyVisit> PropertyVisits { get; set; }
     public DbSet<PropertyPayment> PropertyPayments { get; set; }
@@ -61,6 +62,8 @@ public class SahayakContext : DbContext
             .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<ServiceProviderProfile>().HasIndex(x => x.FirebaseUid).IsUnique();
         modelBuilder.Entity<PropertyListing>().HasIndex(x => x.ReferenceId).IsUnique();
+        modelBuilder.Entity<PropertyMediaUpload>().HasIndex(x => new { x.ClaimedAt, x.CreatedAt });
+        modelBuilder.Entity<PropertyMediaUpload>().HasIndex(x => x.ObjectKey).IsUnique();
         modelBuilder.Entity<PropertyFavorite>().HasIndex(x => new { x.FirebaseUid, x.PropertyListingId }).IsUnique();
         modelBuilder.Entity<PropertyFavorite>().HasOne(x => x.PropertyListing).WithMany().HasForeignKey(x => x.PropertyListingId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<PropertyListing>().HasIndex(x => x.IdempotencyKey).IsUnique().HasFilter("\"IdempotencyKey\" IS NOT NULL");
