@@ -40,6 +40,7 @@ export default function LandBuyerRequirement() {
     setSubmitting(true); setError(''); setMessage('')
     try {
       const result = await landBuyerRequirementsAPI.create({
+        idempotencyKey: submissionKey.current,
         name: String(data.get('name') || '').trim(),
         phone: String(data.get('phone') || '').trim(),
         whatsapp: String(data.get('whatsapp') || '').trim(),
