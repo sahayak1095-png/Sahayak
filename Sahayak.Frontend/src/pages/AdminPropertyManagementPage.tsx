@@ -112,14 +112,7 @@ export default function AdminPropertyManagementPage() {
       setShowAddProperty(false)
       setEditingPropertyId(null)
     }
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !savingNewProperty && !uploadingMedia) {
-        if (window.history.state?.adminPropertyModal === key) window.history.back()
-        else { setShowAddProperty(false); setEditingPropertyId(null) }
-      }
-    }
     window.addEventListener('popstate', closeOnBack)
-    window.addEventListener('keydown', closeOnEscape)
     return () => {
       window.removeEventListener('popstate', closeOnBack)
       window.removeEventListener('keydown', closeOnEscape)
