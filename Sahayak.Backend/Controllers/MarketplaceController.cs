@@ -377,7 +377,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         var listing = await db.PropertyListings.SingleOrDefaultAsync(x => x.Id == id && x.Status == "Published");
         if (listing == null) return NotFound();
         if (!Guid.TryParse(dto.IdempotencyKey, out _)) return BadRequest("A valid submission key is required. Please retry the payment submission.");
-        var keyedPayment = await db.PropertyPayments.AsNoTracking().SingleOrDefaultAsync(x => x.IdempotencyKey == dto.IdempotencyKey);
+        var keyedPayment = await db.PropertyPayments.AsNoTracking().SingleOrDefaultAsync(x => x.IdempotencyKey == dto.IdempotencyKey && x.CustomerFirebaseUid == uid && x.PropertyListingId == id && x.Purpose == "Unlock");
         if (keyedPayment != null) return Ok(new { keyedPayment.Id, keyedPayment.Status, isUnlocked = keyedPayment.Status == "Approved", alreadySubmitted = true });
         var existing = await db.PropertyPayments.FirstOrDefaultAsync(x => x.PropertyListingId == id && x.CustomerFirebaseUid == uid && x.Purpose == "Unlock");
         if (existing?.Status == "Approved") return Ok(new { existing.Id, existing.Status, isUnlocked = true });
