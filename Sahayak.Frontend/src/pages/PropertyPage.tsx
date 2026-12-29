@@ -156,6 +156,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           }
         }
         setListings(items)
+        if (location === 'All locations') setAvailableLocations([...new Set(items.map(item => item.city).filter(Boolean))].sort((a, b) => a.localeCompare(b)))
       })
       .catch(() => { if (active) setLoadError(kn ? 'ಆಸ್ತಿ ಪಟ್ಟಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.' : 'Unable to load property listings right now.') })
       .finally(() => { if (active) setLoading(false) })
