@@ -241,6 +241,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
             setInterestNotice('Please enter your name, valid mobile number, UPI transaction reference and payment screenshot.')
             return
           }
+          interestBusyRef.current = true
           setInterestBusy(true)
           setInterestNotice('')
           try {
