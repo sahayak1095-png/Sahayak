@@ -148,7 +148,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
     {
         if (!IsAdmin) return Forbid();
         page = Math.Max(1, page);
-        pageSize = Math.Clamp(pageSize, 10, 50);
+        pageSize = Math.Clamp(pageSize, 10, 200);
         var query = from p in db.PropertyListings.AsNoTracking()
                     join u in db.MarketplaceUsers.AsNoTracking() on p.OwnerFirebaseUid equals u.FirebaseUid into owners
                     from owner in owners.DefaultIfEmpty()
