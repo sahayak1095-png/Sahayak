@@ -49,7 +49,7 @@ export default function ActivitiesPage({ onNavigate }: Props) {
     setBookingLoading(true); setError('')
     try { setBookings(await activitiesAPI.getMine()); setShowMine(true) }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load your bookings.') }
-    finally { bookingInFlight.current = false; setBookingLoading(false) }
+    finally { setBookingLoading(false) }
   }
   const categories = useMemo(() => ['All', ...Array.from(new Set(items.flatMap(item => parseCategories(item.category))))], [items])
   const visible = filter === 'All' ? items : items.filter(item => parseCategories(item.category).includes(filter))
@@ -68,9 +68,12 @@ export default function ActivitiesPage({ onNavigate }: Props) {
       const result = await activitiesAPI.book({ activityListingId: selected.id, customerName: name.trim(), phone: phone.replace(/\D/g, '').slice(-10), activityDate: date, utcOffsetMinutes: -new Date().getTimezoneOffset(), slot, participants })
       setNotice('Booking request ' + result.referenceId + ' submitted. The team will confirm availability.')
       setSelected(null); setDate(''); setSlot(''); setParticipants(1)
-      await loadMine()
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to submit booking.') }
-    finally { setBookingLoading(false) }
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : 'Unable to submit booking.'
+      setError(/taking longer|timed out|network|reach saha-yak/i.test(message)
+        ? 'We could not confirm whether the request was saved. Check “My activity bookings” before submitting again.'
+        : message)
+    } finally { bookingInFlight.current = false; setBookingLoading(false) }
   }
 
   return <section className="new-inner-page activity-page">
