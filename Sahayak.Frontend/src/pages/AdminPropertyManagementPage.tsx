@@ -166,7 +166,7 @@ export default function AdminPropertyManagementPage() {
   const editProperty = (item: AdminPropertyListing) => {
     setEditingPropertyId(item.id)
     setNewProperty({
-      title: item.title, propertyType: item.propertyType, listingType: item.listingType, price: Number(item.price),
+      title: item.title, propertyType: item.propertyType, listingType: item.listingType, rentPeriod: item.rentPeriod || 'Monthly', price: Number(item.price),
       landArea: item.landArea ?? undefined, landAreaUnit: item.landAreaUnit || 'acre-gunta', areaAcres: item.landAreaUnit === 'acre-gunta' ? Math.floor(Number(item.landArea || 0) / 40) : 0, areaGuntas: item.landAreaUnit === 'acre-gunta' ? Number(item.landArea || 0) % 40 : 0,
       city: item.city, locality: item.locality, address: item.address || '', pinCode: item.pinCode || '',
       contactPhone: item.contactPhone || item.ownerPhone || '', description: item.description || '', status: item.status, latitude: item.latitude ?? undefined, longitude: item.longitude ?? undefined,
