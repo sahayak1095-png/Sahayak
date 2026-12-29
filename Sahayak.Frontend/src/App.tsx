@@ -19,7 +19,7 @@ import GlobalKeyboardSupport from './components/GlobalKeyboardSupport'
 import InstallPrompt from './components/InstallPrompt'
 import WelcomeSetup from './components/WelcomeSetup'
 import SahayakLoading from './components/SahayakLoading'
-import { subscribeToAuthState } from './services/firebaseAuth'
+import { getCurrentFirebaseUser, subscribeToAuthState } from './services/firebaseAuth'
 import { adminAPI } from './services/api'
 import type { User } from 'firebase/auth'
 import './welcome-onboarding.css'
@@ -109,7 +109,7 @@ function App() {
         localStorage.setItem('sahayak-intended-page', page)
         return
       }
-      if (!firebaseUser && !adminAPI.isSignedIn()) {
+      if (!firebaseUser && !getCurrentFirebaseUser() && !adminAPI.isSignedIn()) {
         localStorage.setItem('sahayak-intended-page', page)
         setPageHistory(history => [...history, currentPage])
         window.history.pushState({ sahayakPage: 'onboarding' }, '')
