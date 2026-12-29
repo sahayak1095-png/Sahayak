@@ -25,6 +25,38 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             value!.StartsWith(publicBaseUrl + "/property-payment-proofs/", StringComparison.OrdinalIgnoreCase);
     }
 
+
+    private async Task ClaimPropertyMediaAsync(string firebaseUid, string? imagesJson, string? videosJson, string? aiImagesJson)
+    {
+        var urls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var json in new[] { imagesJson, videosJson, aiImagesJson })
+        {
+            if (string.IsNullOrWhiteSpace(json)) continue;
+            try
+            {
+                using var document = System.Text.Json.JsonDocument.Parse(json);
+                CollectUrls(document.RootElement, urls);
+            }
+            catch (System.Text.Json.JsonException) { }
+        }
+        if (urls.Count == 0) return;
+        var uploads = await db.PropertyMediaUploads.Where(x => x.FirebaseUid == firebaseUid && x.ClaimedAt == null && urls.Contains(x.PublicUrl)).ToListAsync();
+        foreach (var upload in uploads) upload.ClaimedAt = DateTime.UtcNow;
+    }
+
+    private static void CollectUrls(System.Text.Json.JsonElement element, HashSet<string> urls)
+    {
+        if (element.ValueKind == System.Text.Json.JsonValueKind.String)
+        {
+            var value = element.GetString();
+            if (Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps) urls.Add(value!);
+        }
+        else if (element.ValueKind == System.Text.Json.JsonValueKind.Array)
+            foreach (var child in element.EnumerateArray()) CollectUrls(child, urls);
+        else if (element.ValueKind == System.Text.Json.JsonValueKind.Object)
+            foreach (var property in element.EnumerateObject()) CollectUrls(property.Value, urls);
+    }
+
     private void AddAdminActivity(string action, string entityType, string entityId, string summary)
     {
         var actor = FirebaseUid;
@@ -516,6 +548,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.Videos ?? new List<PropertyVideoDto>()), Status = "Pending"
         };
         db.PropertyListings.Add(p);
+        await ClaimPropertyMediaAsync(uid, p.ImagesJson, p.VideosJson, p.AiVisualizationImagesJson);
         await db.SaveChangesAsync();
         return Created("/api/marketplace/properties/" + p.Id, new { p.Id, p.ReferenceId, p.Status });
     }
@@ -546,6 +579,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             VideosJson = System.Text.Json.JsonSerializer.Serialize(dto.Videos ?? new List<PropertyVideoDto>()), Status = status
         };
         db.PropertyListings.Add(p);
+        await ClaimPropertyMediaAsync(FirebaseUid ?? string.Empty, p.ImagesJson, p.VideosJson, p.AiVisualizationImagesJson);
         AddAdminActivity("Created property listing", "PropertyListing", p.ReferenceId, $"Admin created {p.Title} ({status})");
         await db.SaveChangesAsync();
         return Created("/api/marketplace/properties/" + p.Id, new { p.Id, p.ReferenceId, p.Status });
@@ -587,6 +621,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         listing.Status = status;
         listing.UpdatedAt = DateTime.UtcNow;
         AddAdminActivity("Updated property listing", "PropertyListing", listing.ReferenceId, $"Admin updated {listing.Title}");
+        await ClaimPropertyMediaAsync(listing.OwnerFirebaseUid, listing.ImagesJson, listing.VideosJson, listing.AiVisualizationImagesJson);
         await db.SaveChangesAsync();
         return Ok(new { listing.Id, listing.ReferenceId, listing.Status, listing.UpdatedAt });
     }
