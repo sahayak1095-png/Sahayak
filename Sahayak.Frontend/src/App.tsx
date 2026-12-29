@@ -33,13 +33,13 @@ function App() {
   const [showBrandIntro, setShowBrandIntro] = useState(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
     if (sessionStorage.getItem('sahayak-brand-intro-seen')) return false
-    sessionStorage.setItem('sahayak-brand-intro-seen', '1')
     return true
   })
   const hadFirebaseSession = useRef(false)
 
   useEffect(() => {
     if (!showBrandIntro) return
+    sessionStorage.setItem('sahayak-brand-intro-seen', '1')
     const timer = window.setTimeout(() => setShowBrandIntro(false), 2000)
     return () => window.clearTimeout(timer)
   }, [showBrandIntro])
