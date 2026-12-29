@@ -134,7 +134,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
     return true
   }
   const next = () => { if (validate()) setStep(current => Math.min(3, current + 1)) }
-  const back = () => { setMessage(''); setStep(current => Math.max(0, current - 1)) }
+  const back = () => { setMessage(''); if (step > 0 && window.history.state?.propertyWizardOwner === submissionKey.current) window.history.back(); else setStep(current => Math.max(0, current - 1)) }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
