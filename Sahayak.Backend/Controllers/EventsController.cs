@@ -19,18 +19,25 @@ public class EventsController(SahayakContext db, IAdminNotifier adminNotifier) :
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateEventEnquiryDto dto)
     {
-        if (dto.EventDate.Date < DateTime.UtcNow.Date) return BadRequest("Choose an event date in the future.");
+        var clientToday = DateTime.UtcNow.AddMinutes(dto.UtcOffsetMinutes).Date;
+        if (dto.EventDate.Date < clientToday) return BadRequest("Choose an event date today or later.");
         var row = new EventEnquiry {
             ReferenceId = "EV-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
             FirebaseUid = FirebaseUid, Name = dto.Name.Trim(), Phone = dto.Phone.Trim(),
             EventCategory = dto.EventCategory.Trim(), EventType = dto.EventType.Trim(), EventDate = DateTime.SpecifyKind(dto.EventDate.Date, DateTimeKind.Utc),
             EventTime = dto.EventTime.Trim(), Location = dto.Location.Trim(), GuestCount = dto.GuestCount, Budget = dto.Budget, Details = dto.Details.Trim()
         };
-        db.EventEnquiries.Add(row);
-        await db.SaveChangesAsync();
-        db.AdminNotifications.Add(new AdminNotification { Title = "New event enquiry", Message = $"{row.ReferenceId}: {row.EventCategory} for {row.EventDate:dd MMM yyyy} in {row.Location}", Type = "EventEnquiry", RelatedEntityId = row.Id, ReferenceId = row.ReferenceId, IsRead = false, CreatedAt = DateTime.UtcNow });
-        await db.SaveChangesAsync();
-        await adminNotifier.SendAsync("New event enquiry", $"{row.ReferenceId}: {row.EventCategory} for {row.EventDate:dd MMM yyyy} in {row.Location}.", row.ReferenceId);
+        await using (var transaction = await db.Database.BeginTransactionAsync())
+        {
+            db.EventEnquiries.Add(row);
+            await db.SaveChangesAsync();
+            db.AdminNotifications.Add(new AdminNotification { Title = "New event enquiry", Message = $"{row.ReferenceId}: {row.EventCategory} for {row.EventDate:dd MMM yyyy} in {row.Location}", Type = "EventEnquiry", RelatedEntityId = row.Id, ReferenceId = row.ReferenceId, IsRead = false, CreatedAt = DateTime.UtcNow });
+            await db.SaveChangesAsync();
+            await transaction.CommitAsync();
+        }
+        // Notification delivery is best-effort: the enquiry and in-app admin notification are already saved.
+        try { await adminNotifier.SendAsync("New event enquiry", $"{row.ReferenceId}: {row.EventCategory} for {row.EventDate:dd MMM yyyy} in {row.Location}.", row.ReferenceId); }
+        catch { /* Do not report a failed enquiry after it has been persisted. */ }
         return Ok(new { row.Id, row.ReferenceId, row.Status, row.CreatedAt, row.UpdatedAt });
     }
 
@@ -97,6 +104,7 @@ public class CreateEventEnquiryDto
     [Required, MaxLength(120)] public string EventType { get; set; } = "";
     public DateTime EventDate { get; set; }
     [MaxLength(40)] public string EventTime { get; set; } = "Flexible";
+    [Range(-840, 840)] public int UtcOffsetMinutes { get; set; }
     [Required, MaxLength(180)] public string Location { get; set; } = "";
     [Range(1, 10000)] public int? GuestCount { get; set; }
     [Range(typeof(decimal), "1", "100000000")] public decimal? Budget { get; set; }
