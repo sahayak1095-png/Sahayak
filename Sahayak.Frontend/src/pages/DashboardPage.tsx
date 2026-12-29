@@ -157,12 +157,14 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           ])
           if (active) { setPropertyEnquiries(enquiries); setPropertyVisits(visits); setPropertyUnlocks(unlocks) }
         } else if (activeRole === 'Seller') {
-          const [enquiries, visits, assignedVisits, unlocks] = await Promise.all([
+          const [ownProperties, enquiries, visits, assignedVisits, unlocks] = await Promise.all([
+            marketplaceAPI.getMyProperties(),
             dashboardAPI.getReceivedPropertyEnquiries(),
             dashboardAPI.getReceivedPropertyVisits(),
-            dashboardAPI.getAgentPropertyVisits().catch(() => []),
-            dashboardAPI.getAgentPropertyUnlocks().catch(() => [])
+            dashboardAPI.getAgentPropertyVisits(),
+            dashboardAPI.getAgentPropertyUnlocks()
           ])
+          if (active) setProperties(ownProperties)
           if (active) { setPropertyEnquiries(enquiries); setPropertyVisits(visits); setAgentVisits(assignedVisits); setAgentUnlocks(unlocks) }
         }
       } catch (cause) {
@@ -386,7 +388,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
             {agentVisits.length === 0 ? <div className="dashboard-empty"><b>No approved visits available</b><p>Once admin approves a visit payment, it will appear here for responsibility assignment.</p></div> : <div className="dashboard-list">{agentVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.name}</b><small>{x.propertyReference} · Customer mobile: {x.isAssignedToMe && x.phone ? <a href={'tel:' + x.phone}>{x.phone} · Call</a> : <span style={{ color: '#929292' }}>Hidden — not assigned to you</span>}</small><small>Preferred: {x.preferredDate ? new Date(x.preferredDate).toLocaleDateString('en-IN') : 'Date not set'} · {x.preferredTime}</small><small>Visit status: {x.status} · Payment: {x.paymentStatus}</small>{x.meetupLocation && <small>Meetup: {x.meetupLocation}</small>}{x.meetupDate && <small>Confirmed: {new Date(x.meetupDate).toLocaleDateString('en-IN')} · {x.meetupTime}</small>}{x.pickupInstructions && <small>Pickup: {x.pickupInstructions}</small>}{x.meetupMapUrl && <small><a href={x.meetupMapUrl} target="_blank" rel="noreferrer">Open meetup map ↗</a></small>}</div><span className="dashboard-status">{x.isAssignedToMe ? 'Assigned to you' : 'Admin handling'}</span></article>)}</div>}
           </div>
           <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Unlocked property customers</h3><p>Approved unlock activity for properties listed under your Seller account. Customer phone numbers remain private.</p></div></div>
-            {agentUnlocks.length === 0 ? <div className="dashboard-empty"><b>No approved unlocks yet</b><p>When a buyer unlocks one of your listings and admin approves payment, their contact will appear here.</p></div> : <div className="dashboard-list">{agentUnlocks.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.customerName}</b><small>{x.propertyReference} · Customer contact details are kept private.</small><small>Unlock amount: ₹{Number(x.amount).toLocaleString('en-IN')} · Approved</small><small>Approved on: {new Date(x.createdAt).toLocaleString('en-IN')}</small></div><span className="dashboard-status completed">Unlocked</span></article>)}</div>}
+            {agentUnlocks.length === 0 ? <div className="dashboard-empty"><b>No approved unlocks yet</b><p>When a buyer unlocks one of your listings and admin approves payment, the approved activity will appear here. Customer phone numbers remain private.</p></div> : <div className="dashboard-list">{agentUnlocks.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.customerName}</b><small>{x.propertyReference} · Customer contact details are kept private.</small><small>Unlock amount: ₹{Number(x.amount).toLocaleString('en-IN')} · Approved</small><small>Approved on: {new Date(x.createdAt).toLocaleString('en-IN')}</small></div><span className="dashboard-status completed">Unlocked</span></article>)}</div>}
           </div>
         </>
       </>}
