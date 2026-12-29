@@ -278,7 +278,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         if (!string.IsNullOrWhiteSpace(listingType)) q = q.Where(x => x.ListingType == listingType);
         // Price filters are applied only after the buyer has unlocked the listing.
         var rows = await q.OrderByDescending(x => x.CreatedAt).Take(100)
-            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.RentPeriod, x.ListedByType, x.Description, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, x.AiVisualizationImagesJson, Status = x.Status, x.CreatedAt })
+            .Select(x => new { x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.RentPeriod, x.ListedByType, x.Description, x.Price, x.LandArea, x.LandAreaUnit, x.City, x.Locality, x.Address, x.PinCode, x.ContactPhone, x.ImagesJson, x.VideosJson, x.AiVisualizationImagesJson, Status = x.Status, x.CreatedAt })
             .ToListAsync();
         var uid = FirebaseUid;
         var paymentStatuses = new Dictionary<int, string>();
