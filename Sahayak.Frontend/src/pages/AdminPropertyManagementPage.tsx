@@ -63,6 +63,7 @@ export default function AdminPropertyManagementPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [showAddProperty, setShowAddProperty] = useState(false)
+  const adminModalHistoryKey = useRef('')
   const [savingNewProperty, setSavingNewProperty] = useState(false)
   const [importingCsv, setImportingCsv] = useState(false)
   const [editingPropertyId, setEditingPropertyId] = useState<number | null>(null)
