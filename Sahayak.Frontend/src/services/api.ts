@@ -44,7 +44,7 @@ async function authHeaders() {
   return { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` };
 }
 
-export interface LandBuyerRequirementInput { name:string; phone:string; whatsapp?:string; preferredLocation:string; landType:string; landArea?:string; landAreaUnit?:string; budget?:string; purpose?:string; notes?:string; website?:string }
+export interface LandBuyerRequirementInput { idempotencyKey: string; name:string; phone:string; whatsapp?:string; preferredLocation:string; landType:string; landArea?:string; landAreaUnit?:string; budget?:string; purpose?:string; notes?:string; website?:string }
 export interface LandBuyerRequirementResult { id:number; referenceId:string; status:string; createdAt:string }
 export interface LandBuyerRequirement {
   id: number; referenceId: string; name: string; phone: string; whatsApp: string;
