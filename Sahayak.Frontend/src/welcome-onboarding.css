@@ -723,3 +723,90 @@
 @keyframes sahayak-intro-orbit { to { rotate:360deg; } }
 @keyframes sahayak-intro-fade { 0%,78% { opacity:1; visibility:visible; } 100% { opacity:0; visibility:hidden; pointer-events:none; } }
 @media(prefers-reduced-motion:reduce) { .sahayak-brand-intro { display:none; animation:none; } }
+
+
+/* Welcome onboarding polish: one compact responsive layout across phone, tablet and desktop. */
+.sahayak-welcome-backdrop {
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sahayak-welcome-card {
+  box-sizing: border-box;
+  width: min(440px, 100%);
+  max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+  margin: auto;
+  padding: 25px 27px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 22px;
+}
+.sahayak-welcome-brand { gap: 10px; }
+.sahayak-welcome-mark { flex: 0 0 42px; width: 42px; height: 42px; }
+.sahayak-welcome-brand strong { font-size: 19px; }
+.sahayak-welcome-intro { margin: 18px 0 17px; }
+.sahayak-welcome-intro h1 { margin: 7px 0 5px; font-size: clamp(25px, 4vw, 31px); line-height: 1.12; }
+.sahayak-welcome-intro p { max-width: 360px; font-size: 13px; line-height: 1.5; }
+.sahayak-welcome-card form { gap: 11px; }
+.sahayak-welcome-field { min-width: 0; gap: 5px; font-size: 12px; }
+.sahayak-welcome-field input,
+.sahayak-welcome-field select {
+  min-width: 0;
+  min-height: 46px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  font-size: 14px;
+}
+.sahayak-welcome-submit { min-height: 48px; margin-top: 2px; border-radius: 12px; }
+.sahayak-welcome-note { margin-top: 0; font-size: 10px; line-height: 1.45; }
+.sahayak-welcome-error { margin: 0; padding: 8px 10px; border-radius: 9px; background: #fff1f0; line-height: 1.4; overflow-wrap: anywhere; }
+.sahayak-welcome-loading { display: grid; min-height: 110px; place-items: center; }
+.sahayak-welcome-card :is(input, select, button):focus-visible { outline: 3px solid rgba(34,130,220,.28); outline-offset: 2px; }
+@media (min-width: 900px) {
+  .sahayak-welcome-card { width: min(450px, 100%); padding: 27px 30px; }
+}
+@media (max-width: 520px) {
+  .sahayak-welcome-backdrop { padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
+  .sahayak-welcome-card {
+    width: min(430px, 100%);
+    max-height: calc(100dvh - max(20px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+    padding: 20px 17px;
+    border-radius: 19px;
+  }
+  .sahayak-welcome-intro { margin: 13px 0 12px; }
+  .sahayak-welcome-intro h1 { font-size: clamp(24px, 7vw, 29px); }
+  .sahayak-welcome-intro p { font-size: 12px; }
+  .sahayak-welcome-card form { gap: 9px; }
+  .sahayak-welcome-field input,
+  .sahayak-welcome-field select { min-height: 44px; font-size: 14px; }
+  .sahayak-welcome-submit { min-height: 46px; }
+}
+@media (max-width: 360px) {
+  .sahayak-welcome-card { padding: 17px 14px; border-radius: 17px; }
+  .sahayak-welcome-brand strong { font-size: 17px; }
+  .sahayak-welcome-brand small { font-size: 9px; }
+  .sahayak-welcome-intro h1 { font-size: 24px; }
+  .sahayak-welcome-note { font-size: 9px; }
+}
+@media (max-height: 650px) {
+  .sahayak-welcome-card { padding-top: 15px; padding-bottom: 15px; }
+  .sahayak-welcome-intro { margin: 9px 0; }
+  .sahayak-welcome-card form { gap: 7px; }
+  .sahayak-welcome-field input,
+  .sahayak-welcome-field select { min-height: 40px; }
+  .sahayak-welcome-submit { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sahayak-welcome-backdrop,
+  .sahayak-welcome-card,
+  .sahayak-welcome-brand,
+  .sahayak-welcome-intro,
+  .sahayak-welcome-card form,
+  .sahayak-welcome-mark,
+  .sahayak-welcome-mark::after,
+  .sahayak-welcome-submit::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
