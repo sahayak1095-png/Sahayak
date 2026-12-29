@@ -31,6 +31,7 @@ public class LandBuyerRequirementsController(SahayakContext db, IAdminNotifier a
         if (prior != null) return Ok(new { prior.Id, prior.ReferenceId, prior.Status, prior.CreatedAt, alreadySubmitted = true });
         var item = new LandBuyerRequirement
         {
+            IdempotencyKey = dto.IdempotencyKey,
             ReferenceId = "LB-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
             Name = dto.Name.Trim(),
             Phone = digits,
