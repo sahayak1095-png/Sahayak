@@ -34,6 +34,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [providerStatus, setProviderStatus] = useState('Active')
   const [activeRole, setActiveRole] = useState<Role | ''>('')
   const [loading, setLoading] = useState(true)
+  const [workspaceLoading, setWorkspaceLoading] = useState(false)
+  const [workspaceRetry, setWorkspaceRetry] = useState(0)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -60,7 +62,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
       const focusResortBookings = localStorage.getItem('sahayak-focus-resort-bookings') === '1'
       const selector = focusResortBookings && activeRole === 'Customer' ? '#my-bookings-centre' : activeRole === 'Customer' ? '.customer-bookings-panel' : activeRole === 'Provider' ? '[data-dashboard-focus="provider-jobs"]' : '.dashboard-panel'
       const target = root?.querySelector<HTMLElement>(selector)
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      target?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
       if (focusResortBookings) localStorage.removeItem('sahayak-focus-resort-bookings')
     })
     return () => window.cancelAnimationFrame(frame)
@@ -87,15 +89,22 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           }
           return
         }
-        const [account, ownProperties] = await Promise.all([
-          marketplaceAPI.getMyProfile(),
-          marketplaceAPI.getMyProperties()
-        ])
+        const account = await marketplaceAPI.getMyProfile()
         if (!active) return
-        setProfile({ displayName: account.displayName, phone: account.phone, roles: [...new Set(account.roles.map(role => role === 'Agent' ? 'Seller' : role))] })
-        setProperties(ownProperties)
-        const allowed = [...new Set(account.roles.map(role => role === 'Agent' ? 'Seller' : role))].filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller'].includes(role))
+        const normalizedRoles = [...new Set(account.roles.map(role => role === 'Agent' ? 'Seller' : role))]
+        setProfile({ displayName: account.displayName, phone: account.phone, roles: normalizedRoles })
+        const allowed = normalizedRoles.filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller'].includes(role))
         setActiveRole(() => { const saved = sessionStorage.getItem('sahayak-active-role') as Role | null; return saved && allowed.includes(saved) ? saved : '' })
+        // Property listings are seller-only data. Do not let an unrelated listings
+        // endpoint failure prevent customers, buyers or providers from opening a dashboard.
+        if (allowed.includes('Seller')) {
+          try {
+            const ownProperties = await marketplaceAPI.getMyProperties()
+            if (active) setProperties(ownProperties)
+          } catch (cause) {
+            if (active) setError(cause instanceof Error ? cause.message : 'Unable to load your property listings.')
+          }
+        }
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load your account.')
       } finally {
@@ -110,16 +119,27 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     let active = true
     if (!profile || !activeRole) return
     const loadWorkspace = async () => {
+      setWorkspaceLoading(true)
+      setError('')
       try {
         if (activeRole === 'Provider') {
           const [provider, jobs] = await Promise.all([
-            dashboardAPI.getProviderProfile().catch(() => null),
+            dashboardAPI.getProviderProfile().catch(cause => {
+              if (cause instanceof Error && cause.message === 'No dashboard profile is available yet.') return null
+              throw cause
+            }),
             requestsAPI.getProviderMine()
           ])
           if (!active) return
           if (provider) {
             setCategory(provider.primaryCategory || 'Electrical')
-            setServiceAreas(JSON.parse(provider.serviceAreasJson || '[]').join(', '))
+            try {
+              const parsedAreas: unknown = JSON.parse(provider.serviceAreasJson || '[]')
+              setServiceAreas(Array.isArray(parsedAreas) ? parsedAreas.filter((area): area is string => typeof area === 'string').join(', ') : '')
+            } catch {
+              setServiceAreas('')
+              setError('Your saved service areas could not be read. Please review and save your provider profile again.')
+            }
             setBio(provider.bio || '')
             setProviderVerification(provider.verificationStatus)
             setProviderStatus(provider.status)
@@ -137,21 +157,25 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           ])
           if (active) { setPropertyEnquiries(enquiries); setPropertyVisits(visits); setPropertyUnlocks(unlocks) }
         } else if (activeRole === 'Seller') {
-          const [enquiries, visits, assignedVisits, unlocks] = await Promise.all([
+          const [ownProperties, enquiries, visits, assignedVisits, unlocks] = await Promise.all([
+            marketplaceAPI.getMyProperties(),
             dashboardAPI.getReceivedPropertyEnquiries(),
             dashboardAPI.getReceivedPropertyVisits(),
-            dashboardAPI.getAgentPropertyVisits().catch(() => []),
-            dashboardAPI.getAgentPropertyUnlocks().catch(() => [])
+            dashboardAPI.getAgentPropertyVisits(),
+            dashboardAPI.getAgentPropertyUnlocks()
           ])
+          if (active) setProperties(ownProperties)
           if (active) { setPropertyEnquiries(enquiries); setPropertyVisits(visits); setAgentVisits(assignedVisits); setAgentUnlocks(unlocks) }
         }
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load this workspace.')
+      } finally {
+        if (active) setWorkspaceLoading(false)
       }
     }
     void loadWorkspace()
     return () => { active = false }
-  }, [profile, activeRole])
+  }, [profile, activeRole, workspaceRetry])
 
   const roles = useMemo(() => (profile?.roles || []).filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller'].includes(role)), [profile])
   useEffect(() => { if (message) showToast(message, 'success') }, [message])
@@ -204,17 +228,35 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     }
   }
 
+  useEffect(() => {
+    const handleDashboardBack = (event: PopStateEvent) => {
+      // The browser restores the previous history entry on Back. When that
+      // entry is still the dashboard route, return to its workspace picker.
+      if (event.state?.sahayakPage === 'dashboard' && activeRole) {
+        sessionStorage.removeItem('sahayak-active-role')
+        setActiveRole('')
+      }
+    }
+    window.addEventListener('popstate', handleDashboardBack)
+    return () => window.removeEventListener('popstate', handleDashboardBack)
+  }, [activeRole])
+
   if (loading) return <section className="new-inner-page"><div className="dashboard-shell"><p>{kn ? 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Loading your Saha-yak account…'}</p><LoadingSkeleton rows={5} card /></div></section>
   if (error && !profile) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-alert" role="alert">{error}</div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Verify phone / sign in</button></div></section>
 
   const current = activeRole ? roleLabels[activeRole] : null
   const chooseWorkspace = (role: Role) => {
     sessionStorage.setItem('sahayak-active-role', role)
+    if (!window.history.state?.sahayakDashboardWorkspace) {
+      window.history.pushState({ ...window.history.state, sahayakDashboardWorkspace: true }, '')
+    }
     setActiveRole(role)
     setError('')
   }
   const changeWorkspace = () => {
     sessionStorage.removeItem('sahayak-active-role')
+    setError('')
+    setMessage('')
     setActiveRole('')
   }
   const handlePullRefreshEnd = (endY: number) => {
@@ -225,6 +267,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     else if (activeRole === 'Provider') void refreshProviderJobs()
   }
   if (isAdmin) return <AdminManagementPage />
+  if (workspaceLoading && activeRole) return <section className="new-inner-page"><div className="dashboard-shell"><p>Loading your {activeRole.toLowerCase()} workspace…</p><LoadingSkeleton rows={4} card /></div></section>
   if (!activeRole && profile && roles.length > 0) return <section className="new-inner-page">
     <div className="dashboard-shell dashboard-session-profile-picker">
       <div className="dashboard-heading">
@@ -253,7 +296,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <div className="dashboard-heading-actions"><div className="dashboard-profile-chip"><span>{(profile?.displayName || 'S').slice(0,1).toUpperCase()}</span><div><b>{profile?.displayName}</b><small>{profile?.phone}</small></div></div>{roles.length > 1 && <button type="button" className="new-btn new-btn-secondary" onClick={changeWorkspace}>Change profile</button>}</div>
       </div>
 
-      {error && <div className="dashboard-alert" role="alert">{error}</div>}
+      {error && <div className="dashboard-alert" role="alert">{error}<button type="button" className="new-btn new-btn-secondary" onClick={() => setWorkspaceRetry(value => value + 1)}>Retry loading</button></div>}
       {message && <div className="dashboard-success" role="status">{message}</div>}
 
       {activeRole === 'Customer' ? <section className="customer-hero">
@@ -290,12 +333,12 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <div className="dashboard-card-grid">
           <article className="dashboard-card"><small>Verification</small><strong>{providerVerification}</strong><p>Your profile must be verified before jobs can be assigned.</p></article>
           <article className="dashboard-card"><small>Account status</small><strong>{providerStatus}</strong><p>Only active providers can receive assignments.</p></article>
-          <article className="dashboard-card"><small>Availability</small><strong>{providerAvailable ? 'Available' : 'Unavailable'}</strong><p>{providerAvailable ? 'Eligible for new job assignments.' : 'You will not appear in the admin assignment list.'}</p><button className="new-btn new-btn-secondary" disabled={saving || providerStatus === 'Suspended'} onClick={() => void toggleProviderAvailability()}>{saving ? 'Saving…' : providerAvailable ? 'Set unavailable' : 'Set available'}</button></article>
+          <article className="dashboard-card"><small>Availability</small><strong>{providerAvailable ? 'Available' : 'Unavailable'}</strong><p>{providerAvailable ? 'Eligible for new job assignments.' : 'You will not appear in the admin assignment list.'}</p><button className="new-btn new-btn-secondary" disabled={saving || providerStatus !== 'Active' || providerVerification !== 'Verified'} onClick={() => void toggleProviderAvailability()}>{saving ? 'Saving…' : providerAvailable ? 'Set unavailable' : 'Set available'}</button></article>
         </div>
         <div className="dashboard-panel">
           <h3>Your service partner profile</h3>
           <p>Keep your service category, coverage areas and introduction up to date.</p>
-          <label>Primary service category<select value={category} onChange={event => setCategory(event.target.value)}>{['Electrical','Plumbing','AC & Appliance Repair','Home Cleaning','Carpentry','Painting & Home Maintenance','Vehicle Care','Gardening','Education & Personal Assistance','Moving & Shifting'].map(item => <option key={item}>{item}</option>)}</select></label>
+          <label>Primary service category<select value={category} onChange={event => setCategory(event.target.value)}>{['Electrical','Plumbing','AC & Appliance Repair','Home Cleaning','Carpentry','Painting & Home Maintenance','Vehicle Care','Education & Personal Assistance','Moving & Shifting'].map(item => <option key={item}>{item}</option>)}</select></label>
           <label>Service areas <input value={serviceAreas} onChange={event => setServiceAreas(event.target.value)} placeholder="Kumta, Honnavar, Gokarna"/></label>
           <label>About your service<textarea rows={4} maxLength={1000} value={bio} onChange={event => setBio(event.target.value)} placeholder="Describe your experience and skills."/></label>
           <button className="new-btn new-btn-primary" disabled={saving} onClick={() => void saveProvider()}>{saving ? 'Saving…' : 'Save provider profile'}</button>
@@ -344,8 +387,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Assigned property visits</h3><p>Only visits assigned to you reveal the customer's mobile number. Unassigned visits keep it hidden.</p></div></div>
             {agentVisits.length === 0 ? <div className="dashboard-empty"><b>No approved visits available</b><p>Once admin approves a visit payment, it will appear here for responsibility assignment.</p></div> : <div className="dashboard-list">{agentVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.name}</b><small>{x.propertyReference} · Customer mobile: {x.isAssignedToMe && x.phone ? <a href={'tel:' + x.phone}>{x.phone} · Call</a> : <span style={{ color: '#929292' }}>Hidden — not assigned to you</span>}</small><small>Preferred: {x.preferredDate ? new Date(x.preferredDate).toLocaleDateString('en-IN') : 'Date not set'} · {x.preferredTime}</small><small>Visit status: {x.status} · Payment: {x.paymentStatus}</small>{x.meetupLocation && <small>Meetup: {x.meetupLocation}</small>}{x.meetupDate && <small>Confirmed: {new Date(x.meetupDate).toLocaleDateString('en-IN')} · {x.meetupTime}</small>}{x.pickupInstructions && <small>Pickup: {x.pickupInstructions}</small>}{x.meetupMapUrl && <small><a href={x.meetupMapUrl} target="_blank" rel="noreferrer">Open meetup map ↗</a></small>}</div><span className="dashboard-status">{x.isAssignedToMe ? 'Assigned to you' : 'Admin handling'}</span></article>)}</div>}
           </div>
-          <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Unlocked property customers</h3><p>Customers who unlocked details of properties listed under your Seller account.</p></div></div>
-            {agentUnlocks.length === 0 ? <div className="dashboard-empty"><b>No approved unlocks yet</b><p>When a buyer unlocks one of your listings and admin approves payment, their contact will appear here.</p></div> : <div className="dashboard-list">{agentUnlocks.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.customerName}</b><small>{x.propertyReference} · Customer mobile: <a href={'tel:' + x.customerPhone}>{x.customerPhone} · Call</a></small><small>Unlock amount: ₹{Number(x.amount).toLocaleString('en-IN')} · Approved</small><small>Approved on: {new Date(x.createdAt).toLocaleString('en-IN')}</small></div><span className="dashboard-status completed">Unlocked</span></article>)}</div>}
+          <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Unlocked property customers</h3><p>Approved unlock activity for properties listed under your Seller account. Customer phone numbers remain private.</p></div></div>
+            {agentUnlocks.length === 0 ? <div className="dashboard-empty"><b>No approved unlocks yet</b><p>When a buyer unlocks one of your listings and admin approves payment, the approved activity will appear here. Customer phone numbers remain private.</p></div> : <div className="dashboard-list">{agentUnlocks.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.customerName}</b><small>{x.propertyReference} · Customer contact details are kept private.</small><small>Unlock amount: ₹{Number(x.amount).toLocaleString('en-IN')} · Approved</small><small>Approved on: {new Date(x.createdAt).toLocaleString('en-IN')}</small></div><span className="dashboard-status completed">Unlocked</span></article>)}</div>}
           </div>
         </>
       </>}
