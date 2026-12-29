@@ -477,8 +477,9 @@ export default function AdminPropertyManagementPage() {
       <button role="tab" aria-selected={tab === 'payments'} className={tab === 'payments' ? 'active' : ''} onClick={() => setTab('payments')}>Payments <span>{payments.filter(x => x.status === 'Pending').length}</span></button>
       <button role="tab" aria-selected={tab === 'buyerRequirements'} className={tab === 'buyerRequirements' ? 'active' : ''} onClick={() => setTab('buyerRequirements')}>Land buyer leads <span>{buyerRequirements.length}</span></button>
     </div>
-    {error && <div className="dashboard-alert" role="alert">{error}</div>}
+    {error && <div className="dashboard-alert" role="alert">{error}<button type="button" className="new-text-link" onClick={() => void load()}>Retry</button></div>}
     {notice && <div className="dashboard-success" role="status">{notice}</div>}
+    {loadErrors[tab] && <div className="dashboard-alert" role="alert">Unable to load this section: {loadErrors[tab]} <button type="button" className="new-text-link" onClick={() => void load()}>Retry</button></div>}
     {tab === 'listings' ? <>
       <div className="dashboard-card-grid admin-count-grid">
         <article className="dashboard-card"><small>All listings</small><strong>{counts.all}</strong></article>
