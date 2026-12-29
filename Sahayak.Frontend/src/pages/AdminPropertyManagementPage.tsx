@@ -518,7 +518,7 @@ export default function AdminPropertyManagementPage() {
       {loading ? <p className="dashboard-empty">Loading enquiries…</p> : enquiries.length ? <div className="dashboard-list">{enquiries.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
         <div className="admin-account-info"><b>{item.propertyTitle}</b><small>{item.propertyReference} · {item.name} · {item.phone}</small><small>{item.message || 'No message provided'}</small><small>Received {new Date(item.createdAt).toLocaleString('en-IN')}</small></div>
         <div className="admin-account-controls"><select aria-label={`Enquiry status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateEnquiry(item, e.target.value as 'New' | 'Contacted' | 'Closed')}>{['New', 'Contacted', 'Closed'].map(x => <option key={x}>{x}</option>)}</select><button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id} onClick={() => void removeEnquiry(item)}>Delete</button></div>
-      </article>)}</div> : <div className="dashboard-empty"><b>No property enquiries yet</b><p>Customer enquiries will appear here.</p></div>}
+      </article>)}</div> : loadErrors.enquiries ? null : <div className="dashboard-empty"><b>No property enquiries yet</b><p>Customer enquiries will appear here.</p></div>}
     </> : tab === 'visits' ? <>
       <div className="dashboard-panel-heading"><div><h3>Property visit requests</h3><p>Coordinate requested visits with property owners and customers.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading visit requests…</p> : visits.length ? <div className="dashboard-list">{visits.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
