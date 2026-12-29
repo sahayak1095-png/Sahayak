@@ -60,7 +60,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
       const focusResortBookings = localStorage.getItem('sahayak-focus-resort-bookings') === '1'
       const selector = focusResortBookings && activeRole === 'Customer' ? '#my-bookings-centre' : activeRole === 'Customer' ? '.customer-bookings-panel' : activeRole === 'Provider' ? '[data-dashboard-focus="provider-jobs"]' : '.dashboard-panel'
       const target = root?.querySelector<HTMLElement>(selector)
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      target?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
       if (focusResortBookings) localStorage.removeItem('sahayak-focus-resort-bookings')
     })
     return () => window.cancelAnimationFrame(frame)
@@ -120,7 +120,10 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
       try {
         if (activeRole === 'Provider') {
           const [provider, jobs] = await Promise.all([
-            dashboardAPI.getProviderProfile().catch(() => null),
+            dashboardAPI.getProviderProfile().catch(cause => {
+              if (cause instanceof Error && cause.message === 'No dashboard profile is available yet.') return null
+              throw cause
+            }),
             requestsAPI.getProviderMine()
           ])
           if (!active) return
@@ -221,8 +224,22 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   if (error && !profile) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-alert" role="alert">{error}</div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Verify phone / sign in</button></div></section>
 
   const current = activeRole ? roleLabels[activeRole] : null
+  useEffect(() => {
+    const handleDashboardBack = (event: PopStateEvent) => {
+      if (event.state?.sahayakDashboardWorkspace === true) {
+        sessionStorage.removeItem('sahayak-active-role')
+        setActiveRole('')
+      }
+    }
+    window.addEventListener('popstate', handleDashboardBack)
+    return () => window.removeEventListener('popstate', handleDashboardBack)
+  }, [])
+
   const chooseWorkspace = (role: Role) => {
     sessionStorage.setItem('sahayak-active-role', role)
+    if (!window.history.state?.sahayakDashboardWorkspace) {
+      window.history.pushState({ ...window.history.state, sahayakDashboardWorkspace: true }, '')
+    }
     setActiveRole(role)
     setError('')
   }
