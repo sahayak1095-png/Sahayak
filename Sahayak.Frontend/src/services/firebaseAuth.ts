@@ -7,6 +7,7 @@ import {
   setPersistence,
   signInWithPhoneNumber,
   signOut,
+  updateProfile,
   type ConfirmationResult,
   type User
 } from 'firebase/auth'
@@ -94,6 +95,13 @@ export async function verifyPhoneCode(code: string) {
 export function getCurrentFirebaseUser() {
   if (!isConfigured || getApps().length === 0) return null
   return getAuth(getApp()).currentUser
+}
+
+export async function updateCurrentFirebaseUserPhoto(photoURL: string) {
+  const user = getCurrentFirebaseUser()
+  if (!user) throw new Error('Please sign in again before updating your profile photo.')
+  await updateProfile(user, { photoURL })
+  await user.reload()
 }
 
 export async function signOutCurrentUser() {
