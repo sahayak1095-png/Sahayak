@@ -189,7 +189,11 @@ export default function AdminPropertyManagementPage() {
 
   useEffect(() => {
     if (!showAddProperty) return
-    const restoreFocus = trapAdminDialogFocus(document.querySelector('.admin-property-edit-dialog'))
+    return trapAdminDialogFocus(document.querySelector('.admin-property-edit-dialog'))
+  }, [showAddProperty])
+
+  useEffect(() => {
+    if (!showAddProperty) return
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented && !savingNewProperty && !uploadingMedia) {
         event.preventDefault()
@@ -198,7 +202,7 @@ export default function AdminPropertyManagementPage() {
       }
     }
     document.addEventListener('keydown', closeOnEscape)
-    return () => { document.removeEventListener('keydown', closeOnEscape); restoreFocus() }
+    return () => document.removeEventListener('keydown', closeOnEscape)
   }, [showAddProperty, savingNewProperty, uploadingMedia])
 
   const counts = useMemo(() => ({
