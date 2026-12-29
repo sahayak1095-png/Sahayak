@@ -110,11 +110,29 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
     return true
   }
 
+  useEffect(() => {
+    const syncWizardHistory = (event: PopStateEvent) => {
+      if (event.state?.sahayakPage === 'request' && Number.isInteger(event.state?.sahayakRequestStep)) {
+        setStep(Math.max(0, Math.min(1, event.state.sahayakRequestStep)))
+        setError('')
+      }
+    }
+    window.addEventListener('popstate', syncWizardHistory)
+    return () => window.removeEventListener('popstate', syncWizardHistory)
+  }, [])
+
   const next = () => {
     if (!validateStep()) return
-    setStep(current => Math.min(1, current + 1))
+    if (step === 0) {
+      window.history.pushState({ ...(window.history.state || {}), sahayakPage: 'request', sahayakRequestStep: 1 }, '')
+      setStep(1)
+    }
   }
-  const back = () => { setError(''); setStep(current => Math.max(0, current - 1)) }
+  const back = () => {
+    setError('')
+    if (step === 1 && window.history.state?.sahayakRequestStep === 1) window.history.back()
+    else setStep(0)
+  }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
