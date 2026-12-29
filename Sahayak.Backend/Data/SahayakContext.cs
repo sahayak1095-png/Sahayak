@@ -71,6 +71,7 @@ public class SahayakContext : DbContext
         modelBuilder.Entity<PropertyPayment>().Property(x => x.Amount).HasPrecision(18, 2);
         modelBuilder.Entity<PropertyPayment>().HasIndex(x => new { x.PropertyListingId, x.CustomerFirebaseUid, x.Purpose, x.Status });
         modelBuilder.Entity<PropertyPayment>().HasIndex(x => x.PropertyVisitId);
+        modelBuilder.Entity<PropertyPayment>().HasIndex(x => x.IdempotencyKey).IsUnique().HasFilter("\"IdempotencyKey\" IS NOT NULL");
         modelBuilder.Entity<PropertyPayment>().HasOne(x => x.PropertyListing).WithMany()
             .HasForeignKey(x => x.PropertyListingId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<PropertyPayment>().HasOne(x => x.PropertyVisit).WithMany()
