@@ -15,7 +15,7 @@ const roleOptions = [
 
 const emptyAddress: SavedAddress = { formattedAddress: '', city: '', houseNumber: '', road: '', neighbourhood: '', suburb: '', district: '', state: '', postcode: '', country: '' }
 
-export default function ProfilePage({ onNavigate }: { onNavigate: (page: string) => void }) {
+export default function ProfilePage({ onNavigate, onLocationChange }: { onNavigate: (page: string) => void; onLocationChange: (location: string) => void }) {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const guestName = (localStorage.getItem('sahayak-guest-name') || '').trim()
@@ -148,7 +148,7 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
       setAddress(saved.savedAddress)
       setAddressDraft({ ...emptyAddress, ...saved.savedAddress })
       localStorage.setItem('sahayak-location-details', JSON.stringify(saved.savedAddress))
-      localStorage.setItem('sahayak-location', city)
+      onLocationChange(city)
       setEditingAddress(false); clearEditorHistory()
       setMessage('Your saved address has been updated.')
     } catch (cause) {
@@ -209,7 +209,7 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
           <div><span className="profile-eyebrow">SAHAYAK ACCOUNT</span><h1>{kn ? 'ನನ್ನ ಪ್ರೊಫೈಲ್' : 'My Profile'}</h1>{guestName && <p className="sahayak-profile-greeting">{kn ? `ನಮಸ್ಕಾರ, ${profile?.displayName || guestName}!` : `Hello, ${profile?.displayName || guestName}!`}</p>}<p>{kn ? 'ನಿಮ್ಮ ಖಾತೆ ಮತ್ತು ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ನಿರ್ವಹಿಸಿ.' : 'Manage your account, roles and contact details.'}</p></div>
           <div className="profile-avatar-wrap">
             {photoUrl ? <img className="profile-avatar profile-avatar-image" src={photoUrl} alt="Profile" /> : <span className="profile-avatar">{(profile?.displayName || getCurrentFirebaseUser()?.phoneNumber || 'S').trim().charAt(0).toUpperCase()}</span>}
-            {!isAdmin && <><input ref={photoInput} className="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => void handlePhoto(event.target.files?.[0])} /><button type="button" className="profile-text-button profile-photo-button" onClick={() => photoInput.current?.click()} disabled={uploadingPhoto}>{uploadingPhoto ? 'Uploading photo…' : photoUrl ? 'Change photo' : 'Add photo'}</button></>}
+            {!isAdmin && <><input ref={photoInput} className="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => void handlePhoto(event.target.files?.[0])} /><button type="button" className="profile-text-button profile-photo-button" onClick={() => photoInput.current?.click()} disabled={uploadingPhoto}>{uploadingPhoto ? <><span className="profile-inline-spinner" aria-hidden="true" /> Uploading…</> : photoUrl ? 'Change photo' : 'Add photo'}</button></>}
           </div>
         </div>
 
@@ -230,7 +230,7 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
                 <div><small>FULL NAME</small>{editingName ? <input className="profile-input" value={name} onChange={event => setName(event.target.value)} minLength={2} maxLength={120} autoComplete="name" aria-label="Full name" /> : <strong>{profile.displayName || 'Not added'}</strong>}</div>
                 <div><small>VERIFIED MOBILE</small><strong>{profile.phone || getCurrentFirebaseUser()?.phoneNumber || 'Not available'}</strong><span className="profile-verified">✓ Verified</span></div>
               </div>
-              {editingName && <div className="profile-actions"><button type="button" className="new-btn new-btn-primary" onClick={saveName} disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</button></div>}
+              {editingName && <div className="profile-actions"><button type="button" className="new-btn new-btn-primary" onClick={saveName} disabled={saving}>{saving ? <><span className="profile-inline-spinner" aria-hidden="true" /> Saving…</> : 'Save changes'}</button></div>}
             </div>
 
             <div className="profile-panel">
@@ -255,7 +255,7 @@ export default function ProfilePage({ onNavigate }: { onNavigate: (page: string)
                     <label>PIN code<input className="profile-input" value={addressDraft.postcode || ''} onChange={event => setAddressDraft(current => ({ ...current, postcode: event.target.value }))} maxLength={20} inputMode="numeric" /></label>
                     <label>Country<input className="profile-input" value={addressDraft.country || ''} onChange={event => setAddressDraft(current => ({ ...current, country: event.target.value }))} maxLength={100} /></label>
                   </div>
-                  <div className="profile-actions"><button type="button" className="new-btn new-btn-primary" onClick={saveAddress} disabled={saving}>{saving ? 'Saving…' : 'Save address'}</button></div>
+                  <div className="profile-actions"><button type="button" className="new-btn new-btn-primary" onClick={saveAddress} disabled={saving}>{saving ? <><span className="profile-inline-spinner" aria-hidden="true" /> Saving…</> : 'Save address'}</button></div>
                 </div>
               ) : (
                 <>
