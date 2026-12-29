@@ -17,6 +17,11 @@ public partial class AddPropertyIdempotencyKeys : Migration
             ADD COLUMN IF NOT EXISTS "IdempotencyKey" character varying(64);
             ALTER TABLE "PropertyPayments"
             ADD COLUMN IF NOT EXISTS "IdempotencyKey" character varying(64);
+            ALTER TABLE "LandBuyerRequirements"
+            ADD COLUMN IF NOT EXISTS "IdempotencyKey" character varying(64);
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_LandBuyerRequirements_IdempotencyKey"
+            ON "LandBuyerRequirements" ("IdempotencyKey")
+            WHERE "IdempotencyKey" IS NOT NULL;
             CREATE UNIQUE INDEX IF NOT EXISTS "IX_PropertyListings_IdempotencyKey"
             ON "PropertyListings" ("IdempotencyKey")
             WHERE "IdempotencyKey" IS NOT NULL;
@@ -30,8 +35,10 @@ public partial class AddPropertyIdempotencyKeys : Migration
     {
         migrationBuilder.Sql("""
             DROP INDEX IF EXISTS "IX_PropertyPayments_IdempotencyKey";
+            DROP INDEX IF EXISTS "IX_LandBuyerRequirements_IdempotencyKey";
             DROP INDEX IF EXISTS "IX_PropertyListings_IdempotencyKey";
             ALTER TABLE "PropertyPayments" DROP COLUMN IF EXISTS "IdempotencyKey";
+            ALTER TABLE "LandBuyerRequirements" DROP COLUMN IF EXISTS "IdempotencyKey";
             ALTER TABLE "PropertyListings" DROP COLUMN IF EXISTS "IdempotencyKey";
             """);
     }
