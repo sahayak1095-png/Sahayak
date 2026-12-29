@@ -166,7 +166,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
       }
       const aiVisualizationImageUrls: string[] = []
       for (const file of selectedAiVisualizations) aiVisualizationImageUrls.push(await uploadPropertyImage(file))
-      const result = await marketplaceAPI.createProperty({ ...form, imageUrls: imageUrls.filter(Boolean), aiVisualizationImageUrls, videos })
+      const result = await marketplaceAPI.createProperty({ ...form, idempotencyKey: submissionKey.current, imageUrls: imageUrls.filter(Boolean), aiVisualizationImageUrls, videos })
       setReference(result.referenceId)
       setMessage(kn ? 'ನಿಮ್ಮ ಆಸ್ತಿ ಪರಿಶೀಲನೆಗೆ ಸಲ್ಲಿಸಲಾಗಿದೆ.' : 'Your property has been submitted for review.')
     } catch (error) {
