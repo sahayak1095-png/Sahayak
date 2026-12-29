@@ -45,6 +45,7 @@ public class PropertyListing
 {
     public int Id { get; set; }
     [Required, MaxLength(30)] public string ReferenceId { get; set; } = string.Empty;
+    [MaxLength(64)] public string? IdempotencyKey { get; set; }
     [Required, MaxLength(128)] public string OwnerFirebaseUid { get; set; } = string.Empty;
     [Required, MaxLength(160)] public string Title { get; set; } = string.Empty;
     [Required, MaxLength(40)] public string PropertyType { get; set; } = string.Empty;
