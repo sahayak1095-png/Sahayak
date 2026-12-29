@@ -413,11 +413,11 @@ export const adminConsoleAPI = {
 
 export const adminAPI = {
   login: async (username: string, password: string): Promise<{ success: boolean; message?: string; token?: string; expiresAt?: string }> => {
-    const response = await fetch(`${API_BASE_URL}/admin-auth/login`, {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/admin-auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password })
-    });
+    }, 20000);
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.message || 'Admin sign-in failed. Please try again.');
     return result;
@@ -633,7 +633,7 @@ export const marketplaceAPI = {
     return response.json();
   },
   getMyProfile: async (): Promise<{ id: number; firebaseUid: string; phone: string; displayName: string; preferredLanguage: string; roles: string[]; savedAddress?: SavedAccountAddress | null }> => {
-    const response = await fetch(`${API_BASE_URL}/marketplace/users/me`, { headers: await authHeaders() });
+    const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/users/me`, { headers: await authHeaders() }, 20000);
     if (response.status === 404) throw new Error('PROFILE_NOT_FOUND');
     if (!response.ok) throw new Error('Unable to load your account profile. Please try again.');
     return response.json();
@@ -644,9 +644,9 @@ export const marketplaceAPI = {
     return response.json();
   },
   saveUser: async (data: { phone: string; displayName: string; preferredLanguage: string; roles: string[] }) => {
-    const response = await fetch(`${API_BASE_URL}/marketplace/users`, {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/users`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
-    });
+    }, 20000);
     if (!response.ok) {
       const body = await response.text();
       let detail = body;
