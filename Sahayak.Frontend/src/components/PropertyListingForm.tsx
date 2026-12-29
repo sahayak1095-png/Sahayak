@@ -35,6 +35,10 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
   }, [step])
   useEffect(() => {
     if (applyingHistoryBack.current) { applyingHistoryBack.current = false; return }
+    // Step zero is already represented by the page's own history entry.
+    // Only add wizard entries for later steps so Back from step one returns
+    // to the page entry, and the next Back leaves the listing form normally.
+    if (step === 0) return
     window.history.pushState({ ...(window.history.state || {}), propertyWizardOwner: submissionKey.current, propertyWizardStep: step }, '', window.location.href)
   }, [step])
   const [selectedPhotos, setSelectedPhotos] = useState<File[]>([])
