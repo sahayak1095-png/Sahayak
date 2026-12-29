@@ -7663,3 +7663,29 @@ body:has(.admin-workspace-content-modal)::before {
 @media (prefers-reduced-motion: reduce) {
   .resort-page *, .resort-page *::before, .resort-page *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+
+/* Profile page refinements: avatar upload, compact address editor and accessible controls. */
+.profile-avatar-wrap { display:flex; flex-direction:column; align-items:center; gap:8px; flex:0 0 auto; }
+.profile-avatar-image { display:block; object-fit:cover; border:2px solid #e5edf6; }
+.profile-photo-input { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; clip-path:inset(50%); }
+.profile-photo-button { min-height:38px; padding:6px 10px; border-radius:9px; }
+.profile-address-form { display:grid; gap:14px; }
+.profile-address-form label { display:grid; gap:6px; color:var(--ink-soft); font-size:12px; font-weight:700; min-width:0; }
+.profile-address-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.profile-address-fields label { min-width:0; }
+.profile-address-textarea { box-sizing:border-box; min-height:88px; resize:vertical; }
+.profile-address-form .profile-actions { margin-top:2px; }
+.profile-input:focus-visible, .profile-add-role select:focus-visible, .profile-text-button:focus-visible, .profile-actions button:focus-visible { outline:3px solid rgba(40,102,199,.35); outline-offset:2px; }
+.profile-photo-button:disabled, .profile-actions button:disabled, .profile-add-role button:disabled { opacity:.65; cursor:wait; }
+@media (max-width:600px) {
+  .profile-heading { align-items:flex-start; gap:12px; }
+  .profile-avatar-wrap { width:72px; }
+  .profile-avatar { width:56px; height:56px; flex-basis:56px; }
+  .profile-avatar-image { width:56px; height:56px; }
+  .profile-address-fields { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .profile-address-form .profile-actions>* { width:100%; justify-content:center; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .profile-shell *, .profile-shell *::before, .profile-shell *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; }
+}
