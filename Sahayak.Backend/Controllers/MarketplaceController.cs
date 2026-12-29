@@ -527,6 +527,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
     public async Task<IActionResult> UpdateAdminProperty(int id, CreatePropertyDto dto)
     {
         if (!IsAdmin) return Forbid();
+        if (dto.ListingType == "Rent" && dto.RentPeriod is not ("Monthly" or "Yearly")) return BadRequest("Choose whether rent is quoted monthly or yearly.");
         if (dto.Price <= 0 || string.IsNullOrWhiteSpace(dto.ContactPhone) ||
             string.IsNullOrWhiteSpace(dto.Title) || string.IsNullOrWhiteSpace(dto.City) ||
             string.IsNullOrWhiteSpace(dto.Locality)) return BadRequest("Complete the required property details.");
