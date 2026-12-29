@@ -239,11 +239,24 @@ export const areasAPI = {
 // Requests API
 export const requestsAPI = {
   create: async (data: CreateServiceRequestDTO): Promise<ServiceRequest> => {
-    const response = await fetch(`${API_BASE_URL}/requests/create`, {
-      method: 'POST',
-      headers: await authHeaders(),
-      body: JSON.stringify(data)
-    });
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20000);
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE_URL}/requests/create`, {
+        method: 'POST',
+        headers: await authHeaders(),
+        body: JSON.stringify(data),
+        signal: controller.signal
+      });
+    } catch (cause) {
+      if (cause instanceof DOMException && cause.name === 'AbortError') {
+        throw new Error('The request is taking longer than expected. Your details are still here—please check your connection and try again.');
+      }
+      throw new Error('Unable to connect to Saha-yak. Check your internet connection and try again.');
+    } finally {
+      window.clearTimeout(timeout);
+    }
     const body = await response.text();
     if (!response.ok) {
       let detail = body;
@@ -641,9 +654,17 @@ export const marketplaceAPI = {
     return response.json();
   },
   applyProvider: async (data: { displayName: string; serviceAreas: string[]; services: string[] }) => {
-    const response = await fetch(`${API_BASE_URL}/marketplace/providers/apply`, {
-      method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
-    });
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20000);
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE_URL}/marketplace/providers/apply`, {
+        method: 'POST', headers: await authHeaders(), body: JSON.stringify(data), signal: controller.signal
+      });
+    } catch (cause) {
+      if (cause instanceof DOMException && cause.name === 'AbortError') throw new Error('The submission is taking longer than expected. Your details are still here—please try again.');
+      throw new Error('Unable to connect to Saha-yak. Check your internet connection and try again.');
+    } finally { window.clearTimeout(timeout); }
     if (!response.ok) {
       const body = await response.text();
       let detail = body;
