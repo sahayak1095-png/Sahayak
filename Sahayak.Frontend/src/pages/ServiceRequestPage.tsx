@@ -112,8 +112,8 @@ export default function ServiceRequestPage({ onNavigate, selectedLocation }: { o
 
   useEffect(() => {
     const syncWizardHistory = (event: PopStateEvent) => {
-      if (event.state?.sahayakPage === 'request' && Number.isInteger(event.state?.sahayakRequestStep)) {
-        setStep(Math.max(0, Math.min(1, event.state.sahayakRequestStep)))
+      if (event.state?.sahayakPage === 'request') {
+        setStep(Number.isInteger(event.state?.sahayakRequestStep) ? Math.max(0, Math.min(1, event.state.sahayakRequestStep)) : 0)
         setError('')
       }
     }
