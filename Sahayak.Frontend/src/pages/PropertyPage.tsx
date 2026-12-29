@@ -261,6 +261,8 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
             } else {
               await marketplaceAPI.requestVisit(selectedListing.id, { idempotencyKey: interestRequestKey.current, firebaseUid: user.uid, name: interestName.trim(), phone: interestPhone, preferredDate: visitDate, preferredTime: visitTime, utcOffsetMinutes: -new Date().getTimezoneOffset(), upiTransactionReference: interestPaymentReference.trim(), paymentScreenshotUrl })
               showToast('₹499 visit payment submitted for Admin verification', 'success')
+              interestRequestScope.current = ''
+              interestRequestKey.current = ''
               setSelectedListing(null)
               onNavigate('dashboard')
             }
