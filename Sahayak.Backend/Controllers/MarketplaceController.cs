@@ -729,6 +729,7 @@ public class PropertyVisitDto
 }
 public class PropertyUnlockPaymentDto
 {
+    [Required, MaxLength(64)] public string IdempotencyKey { get; set; } = string.Empty;
     [Required, MaxLength(120)] public string Name { get; set; } = "";
     [Required, MaxLength(20)] public string Phone { get; set; } = "";
     [Required, MaxLength(100)] public string UpiTransactionReference { get; set; } = "";
