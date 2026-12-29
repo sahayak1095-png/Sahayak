@@ -451,6 +451,11 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
     {
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        var verifiedPhone = User.FindFirst("phone_number")?.Value;
+        var verifiedPhoneDigits = new string((verifiedPhone ?? string.Empty).Where(char.IsDigit).ToArray());
+        var listingPhoneDigits = new string((dto.ContactPhone ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (verifiedPhoneDigits.Length < 10 || listingPhoneDigits.Length < 10 || !verifiedPhoneDigits.EndsWith(listingPhoneDigits[^10..], StringComparison.Ordinal))
+            return BadRequest("The property contact number must match the Firebase-verified seller mobile number.");
         if (!string.IsNullOrWhiteSpace(dto.IdempotencyKey))
         {
             var prior = await db.PropertyListings.AsNoTracking().SingleOrDefaultAsync(x => x.OwnerFirebaseUid == uid && x.IdempotencyKey == dto.IdempotencyKey);
