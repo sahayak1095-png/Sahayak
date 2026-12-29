@@ -65,7 +65,11 @@ public class FamousPlacesController(SahayakContext db) : ControllerBase
         if (!IsAdmin) return Forbid();
         var place = await db.FamousPlaces.FindAsync(id);
         if (place == null) return NotFound();
-        db.FamousPlaces.Remove(place);
+        // Archive instead of hard-delete: EnsureLegacyPlaces uses existing names to
+        // seed built-in destinations, so retaining this row prevents deleted seed
+        // destinations from silently reappearing on the next public browse request.
+        place.Status = "Archived";
+        place.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         return NoContent();
     }
@@ -78,7 +82,15 @@ public class FamousPlacesController(SahayakContext db) : ControllerBase
         if (input.Images.Count > 20) return "Add up to 20 photos per place.";
         if (input.Images.Any(x => string.IsNullOrWhiteSpace(x) || x.Length > 1000)) return "One or more photo URLs are invalid.";
         if (!string.IsNullOrWhiteSpace(input.CoverImageUrl) && !input.Images.Contains(input.CoverImageUrl)) return "Choose the cover photo from the uploaded gallery.";
-        if (!string.IsNullOrWhiteSpace(input.GoogleMapsUrl) && !Uri.TryCreate(input.GoogleMapsUrl, UriKind.Absolute, out _)) return "Enter a valid Google Maps URL.";
+        if (!string.IsNullOrWhiteSpace(input.GoogleMapsUrl))
+        {
+            if (!Uri.TryCreate(input.GoogleMapsUrl, UriKind.Absolute, out var mapUri) || mapUri.Scheme != Uri.UriSchemeHttps)
+                return "Enter a valid HTTPS Google Maps URL.";
+            var host = mapUri.Host.ToLowerInvariant();
+            if (host != "google.com" && !host.EndsWith(".google.com", StringComparison.Ordinal)
+                && host != "maps.app.goo.gl" && host != "goo.gl")
+                return "Use a Google Maps link for this destination.";
+        }
         return null;
     }
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { famousPlacesAPI, type FamousPlace, type FamousPlaceInput } from '../services/api'
 import './admin-famous-places.css'
 
@@ -21,6 +21,7 @@ export default function AdminFamousPlacesPage() {
   const [notice, setNotice] = useState('')
   const [filter, setFilter] = useState('All')
   const [search, setSearch] = useState('')
+  const modalHistoryActive = useRef(false)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -30,9 +31,51 @@ export default function AdminFamousPlacesPage() {
   }, [])
   useEffect(() => { void load() }, [load])
 
+  useEffect(() => {
+    if (!formOpen) return
+    const currentState = window.history.state && typeof window.history.state === 'object' ? window.history.state : {}
+    window.history.pushState({ ...currentState, sahayakPlaceDialog: true }, '')
+    modalHistoryActive.current = true
+    const closeFromHistory = () => {
+      modalHistoryActive.current = false
+      setFormOpen(false)
+      setForm({ ...blank })
+      setEditingId(undefined)
+      setError('')
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        if (modalHistoryActive.current) {
+          modalHistoryActive.current = false
+          window.history.back()
+        }
+        setForm({ ...blank })
+        setEditingId(undefined)
+        setFormOpen(false)
+        setError('')
+      }
+    }
+    window.addEventListener('popstate', closeFromHistory)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('popstate', closeFromHistory)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [formOpen])
+
   const update = <K extends keyof FamousPlaceInput>(key: K, value: FamousPlaceInput[K]) =>
     setForm(current => ({ ...current, [key]: value }))
-  const reset = () => { setForm({ ...blank }); setEditingId(undefined); setFormOpen(false); setError('') }
+  const reset = () => {
+    if (modalHistoryActive.current) {
+      modalHistoryActive.current = false
+      window.history.back()
+    }
+    setForm({ ...blank })
+    setEditingId(undefined)
+    setFormOpen(false)
+    setError('')
+  }
 
   const edit = (item: FamousPlace) => {
     let images: string[] = []
@@ -48,12 +91,14 @@ export default function AdminFamousPlacesPage() {
   }
 
   const addImages = async (files: FileList | null) => {
-    if (!files?.length) return
+    if (!files?.length || uploading) return
+    let uploadedCount = form.images.length
     for (const file of Array.from(files)) {
-      if (form.images.length >= 20) { setError('You can add up to 20 photos per place.'); break }
+      if (uploadedCount >= 20) { setError('You can add up to 20 photos per place.'); break }
       setUploading(file.name); setError('')
       try {
         const url = await famousPlacesAPI.uploadImage(file)
+        uploadedCount += 1
         setForm(current => ({ ...current, images: [...current.images, url], coverImageUrl: current.coverImageUrl || url }))
       } catch (cause) { setError(cause instanceof Error ? cause.message : 'Photo upload failed.') }
       finally { setUploading('') }
@@ -62,6 +107,7 @@ export default function AdminFamousPlacesPage() {
 
   const save = async (event: FormEvent) => {
     event.preventDefault()
+    if (busy || !!uploading) return
     if (form.name.trim().length < 2 || !form.area.trim()) { setError('Enter the place name and area.'); return }
     if (!form.images.length) { setError('Upload at least one place photo.'); return }
     if (!form.coverImageUrl || !form.images.includes(form.coverImageUrl)) { setError('Choose a cover photo from the gallery.'); return }
@@ -76,9 +122,13 @@ export default function AdminFamousPlacesPage() {
   }
 
   const remove = async (item: FamousPlace) => {
-    if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) return
-    try { await famousPlacesAPI.removeAdmin(item.id); setItems(rows => rows.filter(row => row.id !== item.id)); setNotice('Place deleted.') }
-    catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete place.') }
+    if (!window.confirm(`Archive "${item.name}" and remove it from the customer directory? You can edit and republish it later.`)) return
+    setError('')
+    try {
+      await famousPlacesAPI.removeAdmin(item.id)
+      setItems(rows => rows.map(row => row.id === item.id ? { ...row, status: 'Archived' } : row))
+      setNotice('Place archived and hidden from customers.')
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to archive place.') }
   }
 
   const visible = items.filter(item => (filter === 'All' || item.status === filter) &&
@@ -87,18 +137,19 @@ export default function AdminFamousPlacesPage() {
   return <section className="sy-admin-places">
     <div className="sy-admin-places-heading">
       <div><span className="sy-admin-places-kicker">CONTENT MANAGEMENT</span><h2>Famous Places</h2><p>Manage destination photos, descriptions and customer visibility.</p></div>
-      <button className="new-btn new-btn-primary" type="button" onClick={() => { reset(); setFormOpen(true) }}>＋ Add place</button>
+      <button className="new-btn new-btn-primary" type="button" onClick={() => { setForm({ ...blank }); setEditingId(undefined); setError(''); setNotice(''); setFormOpen(true) }}>＋ Add place</button>
     </div>
     <div className="sy-admin-place-stats">
       <article><small>Total places</small><strong>{items.length}</strong></article>
       <article><small>Published</small><strong>{items.filter(x => x.status === 'Published').length}</strong></article>
-      <article><small>Drafts</small><strong>{items.filter(x => x.status !== 'Published').length}</strong></article>
+      <article><small>Drafts</small><strong>{items.filter(x => x.status === 'Draft').length}</strong></article>
+      <article><small>Archived</small><strong>{items.filter(x => x.status === 'Archived').length}</strong></article>
     </div>
     {error && <div className="dashboard-alert" role="alert">{error}</div>}
     {notice && <div className="dashboard-success" role="status">{notice}</div>}
     <div className="sy-admin-place-toolbar">
       <input aria-label="Search places" placeholder="Search by place, area or category…" value={search} onChange={e => setSearch(e.target.value)} />
-      <select aria-label="Filter places" value={filter} onChange={e => setFilter(e.target.value)}><option>All</option><option>Published</option><option>Draft</option></select>
+      <select aria-label="Filter places" value={filter} onChange={e => setFilter(e.target.value)}><option>All</option><option>Published</option><option>Draft</option><option>Archived</option></select>
       <button className="new-btn new-btn-secondary" type="button" onClick={() => void load()} disabled={loading}>↻ Refresh</button>
     </div>
     {loading ? <div className="sy-inline-loading">Loading famous places…</div> : visible.length ? <div className="sy-admin-place-list">
@@ -107,15 +158,15 @@ export default function AdminFamousPlacesPage() {
         try { images = JSON.parse(item.imagesJson || '[]') } catch {}
         return <article className="sy-admin-place-row" key={item.id}>
           <img src={item.coverImageUrl || images[0]} alt="" />
-          <div className="sy-admin-place-info"><div className="sy-admin-place-title"><h3>{item.name}</h3><span className={item.status === 'Published' ? 'is-published' : 'is-draft'}>{item.status}</span></div><p>{item.area} · {item.category}</p><small>{item.isVeryFamous ? '★ Very famous · ' : ''}{images.length} photo(s) · Updated {new Date(item.updatedAt).toLocaleDateString('en-IN')}</small></div>
-          <div className="sy-admin-place-actions"><button type="button" className="new-btn new-btn-secondary" onClick={() => edit(item)}>Edit</button><button type="button" className="new-btn new-btn-secondary" onClick={() => void remove(item)}>Delete</button></div>
+          <div className="sy-admin-place-info"><div className="sy-admin-place-title"><h3>{item.name}</h3><span className={item.status === 'Published' ? 'is-published' : item.status === 'Archived' ? 'is-archived' : 'is-draft'}>{item.status}</span></div><p>{item.area} · {item.category}</p><small>{item.isVeryFamous ? '★ Very famous · ' : ''}{images.length} photo(s) · Updated {new Date(item.updatedAt).toLocaleDateString('en-IN')}</small></div>
+          <div className="sy-admin-place-actions"><button type="button" className="new-btn new-btn-secondary" onClick={() => edit(item)}>Edit</button><button type="button" className="new-btn new-btn-secondary" onClick={() => void remove(item)}>Archive</button></div>
         </article>
       })}
     </div> : <div className="dashboard-empty">No places match this filter.</div>}
 
     {formOpen && <div className="sy-admin-place-overlay" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) reset() }}>
-      <form className="sy-admin-place-dialog" onSubmit={save} aria-label="Famous place details">
-        <div className="sy-admin-place-dialog-head"><div><span>PLACE DETAILS</span><h3>{editingId ? 'Edit famous place' : 'Add famous place'}</h3></div><button type="button" aria-label="Close" onClick={reset}>×</button></div>
+      <form className="sy-admin-place-dialog" onSubmit={save} aria-label="Famous place details" role="dialog" aria-modal="true" aria-labelledby="sy-admin-place-dialog-title">
+        <div className="sy-admin-place-dialog-head"><div><span>PLACE DETAILS</span><h3 id="sy-admin-place-dialog-title">{editingId ? 'Edit famous place' : 'Add famous place'}</h3></div><button type="button" aria-label="Close" onClick={reset}>×</button></div>
         {error && <div className="dashboard-alert" role="alert">{error}</div>}
         <div className="sy-admin-place-form-grid">
           <label>Place name<input required maxLength={160} value={form.name} onChange={e => update('name', e.target.value)} placeholder="e.g. Apsarakonda Falls" /></label>
