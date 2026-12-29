@@ -678,6 +678,15 @@ export const marketplaceAPI = {
     if (!response.ok) throw new Error('Unable to save provider profile');
     return response.json() as Promise<{ id: number; verificationStatus: string; status: string }>;
   },
+  getMyPropertyFavorites: async (): Promise<number[]> => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/properties/favorites`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error('Unable to load saved properties.');
+    return response.json();
+  },
+  setPropertyFavorite: async (id: number, isFavorite: boolean): Promise<void> => {
+    const response = await fetch(`${API_BASE_URL}/marketplace/properties/${id}/favorite`, { method: 'PUT', headers: await authHeaders(), body: JSON.stringify({ isFavorite }) });
+    if (!response.ok) throw new Error('Unable to sync this saved property. Please try again.');
+  },
   getMyProperties: async (): Promise<PropertyListing[]> => {
     const response = await fetch(`${API_BASE_URL}/marketplace/properties/mine`, { headers: await authHeaders() });
     if (!response.ok) throw new Error('Unable to load your property listings');
