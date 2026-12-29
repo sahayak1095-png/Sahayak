@@ -752,7 +752,7 @@ export const marketplaceAPI = {
     if (!response.ok) { const body = await response.json().catch(() => null); throw new Error(body?.detail || body?.message || 'Failed to submit property enquiry. Please try again.'); }
     return response.json();
   },
-  requestVisit: async (id: number, data: { firebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; utcOffsetMinutes: number; upiTransactionReference: string; paymentScreenshotUrl: string }) => {
+  requestVisit: async (id: number, data: { idempotencyKey: string; firebaseUid: string; name: string; phone: string; preferredDate: string; preferredTime: string; utcOffsetMinutes: number; upiTransactionReference: string; paymentScreenshotUrl: string }) => {
     const response = await fetchWithTimeout(`${API_BASE_URL}/marketplace/properties/${id}/visits`, {
       method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
     });
