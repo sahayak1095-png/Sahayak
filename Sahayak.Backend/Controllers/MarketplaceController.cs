@@ -649,6 +649,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         db.PropertyPayments.Add(payment);
         db.AdminNotifications.Add(new AdminNotification { Title = "Property visit payment submitted", Message = $"{v.Name} submitted ₹499 visit payment for {listing.Title} ({listing.ReferenceId}).", Type = "PropertyVisit", RelatedEntityId = v.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
         try { await adminNotifier.SendAsync("Property visit payment submitted", $"{v.Name} submitted ₹499 for a visit to {listing.Title}.", listing.ReferenceId); }
         catch (Exception) { /* Visit, payment and admin inbox record are already committed. */ }
         return Ok(new { v.Id, visitStatus = v.Status, visitPaymentStatus = v.PaymentStatus, v.CreatedAt, paymentStatus = payment.Status });
