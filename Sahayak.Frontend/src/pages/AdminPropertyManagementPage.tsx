@@ -231,6 +231,7 @@ export default function AdminPropertyManagementPage() {
             landAreaUnit,
             city: get(row, 'City'),
             locality: get(row, 'Locality'),
+            address: get(row, 'Address'),
             contactPhone: get(row, 'ContactPhone'),
             status: 'Pending',
             imageUrls: [],
