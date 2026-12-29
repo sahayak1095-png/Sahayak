@@ -249,7 +249,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
             }
             const paymentScreenshotUrl = await marketplaceAPI.uploadPropertyPaymentScreenshot(interestPaymentScreenshot)
             if (interestMode === 'unlock') {
-              await marketplaceAPI.submitPropertyUnlock(selectedListing.id, { name: interestName.trim(), phone: interestPhone, upiTransactionReference: interestPaymentReference.trim(), paymentScreenshotUrl })
+              await marketplaceAPI.submitPropertyUnlock(selectedListing.id, { idempotencyKey: interestRequestKey.current, name: interestName.trim(), phone: interestPhone, upiTransactionReference: interestPaymentReference.trim(), paymentScreenshotUrl })
               showToast('₹49 unlock payment submitted for Admin approval', 'success')
               setSelectedListing(null)
               setReloadKey(value => value + 1)
