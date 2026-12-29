@@ -35,6 +35,7 @@ namespace Sahayak.Backend.Migrations
                     b.Property<string>("Phone").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
                     b.Property<int>("PropertyListingId").HasColumnType("integer");
                     b.Property<int?>("PropertyVisitId").HasColumnType("integer");
+                    b.Property<string>("IdempotencyKey").HasMaxLength(64).HasColumnType("character varying(64)");
                     b.Property<string>("PaymentScreenshotUrl").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
                     b.Property<string>("Purpose").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)");
                     b.Property<string>("ReviewedByFirebaseUid").HasMaxLength(128).HasColumnType("character varying(128)");
