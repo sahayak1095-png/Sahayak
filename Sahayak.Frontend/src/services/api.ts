@@ -454,6 +454,7 @@ export interface PropertyListing {
   title: string;
   propertyType: string;
   listingType: string;
+  rentPeriod?: string | null;
   listedByType?: 'Owner' | 'Agent' | 'Admin' | string;
   description?: string | null;
   price?: number | null;
