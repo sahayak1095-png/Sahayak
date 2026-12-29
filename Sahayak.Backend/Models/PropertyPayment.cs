@@ -7,6 +7,7 @@ public class PropertyPayment
     public int Id { get; set; }
     public int PropertyListingId { get; set; }
     public int? PropertyVisitId { get; set; }
+    [MaxLength(64)] public string? IdempotencyKey { get; set; }
     [Required, MaxLength(128)] public string CustomerFirebaseUid { get; set; } = "";
     [Required, MaxLength(120)] public string CustomerName { get; set; } = "";
     [Required, MaxLength(20)] public string Phone { get; set; } = "";
