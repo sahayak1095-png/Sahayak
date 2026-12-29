@@ -614,6 +614,13 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
 
         // A previous request may have committed the visit/payment but failed while
         // serializing the response. Reuse that submission when the customer retries.
+        if (!Guid.TryParse(dto.IdempotencyKey, out _)) return BadRequest("A valid submission key is required. Please retry the visit payment submission.");
+        var keyedVisitPayment = await db.PropertyPayments.AsNoTracking().SingleOrDefaultAsync(x => x.IdempotencyKey == dto.IdempotencyKey);
+        if (keyedVisitPayment?.PropertyVisitId is int keyedVisitId)
+        {
+            var priorVisit = await db.PropertyVisits.AsNoTracking().SingleOrDefaultAsync(x => x.Id == keyedVisitId);
+            if (priorVisit != null) return Ok(new { priorVisit.Id, visitStatus = priorVisit.Status, visitPaymentStatus = priorVisit.PaymentStatus, priorVisit.CreatedAt, paymentStatus = keyedVisitPayment.Status, alreadySubmitted = true });
+        }
         var transactionReference = dto.UpiTransactionReference.Trim();
         var existingPayment = await db.PropertyPayments.AsNoTracking().FirstOrDefaultAsync(x =>
             x.PropertyListingId == id && x.CustomerFirebaseUid == uid &&
