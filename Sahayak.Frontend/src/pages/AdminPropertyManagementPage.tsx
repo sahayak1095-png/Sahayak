@@ -539,7 +539,7 @@ export default function AdminPropertyManagementPage() {
           })()}
         </div>
         <div className="admin-account-controls"><select aria-label={`Visit status ${item.id}`} value={item.status} disabled={busyId === item.id} onChange={e => void updateVisit(item, e.target.value as 'Requested' | 'Confirmed' | 'Completed' | 'Cancelled')}>{['Requested', 'Confirmed', 'Completed', 'Cancelled'].map(x => <option key={x} disabled={(x === 'Confirmed' || x === 'Completed') && (item.paymentStatus !== 'Payment Approved' || !item.meetupLocation || !item.pickupInstructions || !item.meetupDate || !item.meetupTime)}>{x}</option>)}</select><button type="button" className="new-btn new-btn-secondary" disabled={busyId === item.id || item.status === 'Confirmed' || item.status === 'Completed'} onClick={() => void removeVisit(item)}>Delete</button></div>
-      </article>)}</div> : <div className="dashboard-empty"><b>No property visits requested yet</b><p>Visit requests will appear here.</p></div>}
+      </article>)}</div> : loadErrors.visits ? null : <div className="dashboard-empty"><b>No property visits requested yet</b><p>Visit requests will appear here.</p></div>}
     </> : tab === 'payments' ? <>
       <div className="dashboard-panel-heading"><div><h3>Property payments</h3><p>Verify ₹49 property unlocks and separate ₹499 property visit payments. Access is granted only after approval.</p></div></div>
       {loading ? <p className="dashboard-empty">Loading property payments…</p> : payments.length ? <div className="dashboard-list">{payments.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
