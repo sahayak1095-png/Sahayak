@@ -34,6 +34,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   const [providerStatus, setProviderStatus] = useState('Active')
   const [activeRole, setActiveRole] = useState<Role | ''>('')
   const [loading, setLoading] = useState(true)
+  const [workspaceLoading, setWorkspaceLoading] = useState(false)
+  const [workspaceRetry, setWorkspaceRetry] = useState(0)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -117,6 +119,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     let active = true
     if (!profile || !activeRole) return
     const loadWorkspace = async () => {
+      setWorkspaceLoading(true)
+      setError('')
       try {
         if (activeRole === 'Provider') {
           const [provider, jobs] = await Promise.all([
@@ -163,11 +167,13 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         }
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'Unable to load this workspace.')
+      } finally {
+        if (active) setWorkspaceLoading(false)
       }
     }
     void loadWorkspace()
     return () => { active = false }
-  }, [profile, activeRole])
+  }, [profile, activeRole, workspaceRetry])
 
   const roles = useMemo(() => (profile?.roles || []).filter((role): role is Role => ['Customer', 'Provider', 'Buyer', 'Seller'].includes(role)), [profile])
   useEffect(() => { if (message) showToast(message, 'success') }, [message])
@@ -247,6 +253,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
   }
   const changeWorkspace = () => {
     sessionStorage.removeItem('sahayak-active-role')
+    setError('')
+    setMessage('')
     setActiveRole('')
   }
   const handlePullRefreshEnd = (endY: number) => {
@@ -257,6 +265,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
     else if (activeRole === 'Provider') void refreshProviderJobs()
   }
   if (isAdmin) return <AdminManagementPage />
+  if (workspaceLoading && activeRole) return <section className="new-inner-page"><div className="dashboard-shell"><p>Loading your {activeRole.toLowerCase()} workspace…</p><LoadingSkeleton rows={4} card /></div></section>
   if (!activeRole && profile && roles.length > 0) return <section className="new-inner-page">
     <div className="dashboard-shell dashboard-session-profile-picker">
       <div className="dashboard-heading">
@@ -285,7 +294,7 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
         <div className="dashboard-heading-actions"><div className="dashboard-profile-chip"><span>{(profile?.displayName || 'S').slice(0,1).toUpperCase()}</span><div><b>{profile?.displayName}</b><small>{profile?.phone}</small></div></div>{roles.length > 1 && <button type="button" className="new-btn new-btn-secondary" onClick={changeWorkspace}>Change profile</button>}</div>
       </div>
 
-      {error && <div className="dashboard-alert" role="alert">{error}</div>}
+      {error && <div className="dashboard-alert" role="alert">{error}<button type="button" className="new-btn new-btn-secondary" onClick={() => setWorkspaceRetry(value => value + 1)}>Retry loading</button></div>}
       {message && <div className="dashboard-success" role="status">{message}</div>}
 
       {activeRole === 'Customer' ? <section className="customer-hero">
@@ -376,8 +385,8 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
           <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Assigned property visits</h3><p>Only visits assigned to you reveal the customer's mobile number. Unassigned visits keep it hidden.</p></div></div>
             {agentVisits.length === 0 ? <div className="dashboard-empty"><b>No approved visits available</b><p>Once admin approves a visit payment, it will appear here for responsibility assignment.</p></div> : <div className="dashboard-list">{agentVisits.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.name}</b><small>{x.propertyReference} · Customer mobile: {x.isAssignedToMe && x.phone ? <a href={'tel:' + x.phone}>{x.phone} · Call</a> : <span style={{ color: '#929292' }}>Hidden — not assigned to you</span>}</small><small>Preferred: {x.preferredDate ? new Date(x.preferredDate).toLocaleDateString('en-IN') : 'Date not set'} · {x.preferredTime}</small><small>Visit status: {x.status} · Payment: {x.paymentStatus}</small>{x.meetupLocation && <small>Meetup: {x.meetupLocation}</small>}{x.meetupDate && <small>Confirmed: {new Date(x.meetupDate).toLocaleDateString('en-IN')} · {x.meetupTime}</small>}{x.pickupInstructions && <small>Pickup: {x.pickupInstructions}</small>}{x.meetupMapUrl && <small><a href={x.meetupMapUrl} target="_blank" rel="noreferrer">Open meetup map ↗</a></small>}</div><span className="dashboard-status">{x.isAssignedToMe ? 'Assigned to you' : 'Admin handling'}</span></article>)}</div>}
           </div>
-          <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Unlocked property customers</h3><p>Customers who unlocked details of properties listed under your Seller account.</p></div></div>
-            {agentUnlocks.length === 0 ? <div className="dashboard-empty"><b>No approved unlocks yet</b><p>When a buyer unlocks one of your listings and admin approves payment, their contact will appear here.</p></div> : <div className="dashboard-list">{agentUnlocks.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.customerName}</b><small>{x.propertyReference} · Customer mobile: <a href={'tel:' + x.customerPhone}>{x.customerPhone} · Call</a></small><small>Unlock amount: ₹{Number(x.amount).toLocaleString('en-IN')} · Approved</small><small>Approved on: {new Date(x.createdAt).toLocaleString('en-IN')}</small></div><span className="dashboard-status completed">Unlocked</span></article>)}</div>}
+          <div className="dashboard-panel"><div className="dashboard-panel-heading"><div><h3>Unlocked property customers</h3><p>Approved unlock activity for properties listed under your Seller account. Customer phone numbers remain private.</p></div></div>
+            {agentUnlocks.length === 0 ? <div className="dashboard-empty"><b>No approved unlocks yet</b><p>When a buyer unlocks one of your listings and admin approves payment, their contact will appear here.</p></div> : <div className="dashboard-list">{agentUnlocks.map(x => <article className="dashboard-list-item" key={x.id}><div><b>{x.propertyTitle} · {x.customerName}</b><small>{x.propertyReference} · Customer contact details are kept private.</small><small>Unlock amount: ₹{Number(x.amount).toLocaleString('en-IN')} · Approved</small><small>Approved on: {new Date(x.createdAt).toLocaleString('en-IN')}</small></div><span className="dashboard-status completed">Unlocked</span></article>)}</div>}
           </div>
         </>
       </>}
