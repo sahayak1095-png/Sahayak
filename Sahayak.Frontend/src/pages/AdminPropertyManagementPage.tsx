@@ -19,6 +19,26 @@ function propertyVideos(value?: string): Array<{ url: string; thumbnailUrl: stri
 }
 
 
+
+function trapAdminDialogFocus(dialog: HTMLElement | null): () => void {
+  if (!dialog) return () => {}
+  const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  const selector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1')
+  const focusables = () => Array.from(dialog.querySelectorAll<HTMLElement>(selector)).filter(element => element.offsetParent !== null)
+  ;(focusables()[0] || dialog).focus()
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Tab') return
+    const items = focusables()
+    if (!items.length) { event.preventDefault(); dialog.focus(); return }
+    const first = items[0], last = items[items.length - 1]
+    if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) { event.preventDefault(); last.focus() }
+    else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) { event.preventDefault(); first.focus() }
+  }
+  dialog.addEventListener('keydown', onKeyDown)
+  return () => { dialog.removeEventListener('keydown', onKeyDown); previous?.focus() }
+}
+
 function parseCsvRows(text: string): string[][] {
   const rows: string[][] = []
   let row: string[] = []
@@ -120,6 +140,11 @@ export default function AdminPropertyManagementPage() {
         window.history.back()
       }
     }
+  }, [showAddProperty])
+
+  useEffect(() => {
+    if (!showAddProperty) return
+    return trapAdminDialogFocus(document.querySelector('.admin-property-edit-dialog'))
   }, [showAddProperty])
 
   const counts = useMemo(() => ({
