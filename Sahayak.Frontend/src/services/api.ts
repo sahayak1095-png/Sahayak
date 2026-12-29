@@ -1452,7 +1452,7 @@ export interface SaveActivityInput {
 }
 export const activitiesAPI = {
   browse: async (): Promise<ActivityListing[]> => {
-    const response = await fetch(`${API_BASE_URL}/activities`)
+    const response = await fetchWithTimeout(`${API_BASE_URL}/activities`)
     if (!response.ok) throw new Error('Unable to load activities.')
     return response.json()
   },
@@ -1472,13 +1472,13 @@ export const activitiesAPI = {
     const response = await fetch(`${API_BASE_URL}/activities/admin/${id}`, { method: 'DELETE', headers: await authHeaders() })
     if (!response.ok) throw new Error(await response.text() || 'Unable to delete activity.')
   },
-  book: async (data: { activityListingId: number; customerName: string; phone: string; activityDate: string; slot: string; participants: number }): Promise<ActivityBooking> => {
-    const response = await fetch(`${API_BASE_URL}/activities/bookings`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
+  book: async (data: { activityListingId: number; customerName: string; phone: string; activityDate: string; utcOffsetMinutes: number; slot: string; participants: number }): Promise<ActivityBooking> => {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/activities/bookings`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
     if (!response.ok) throw new Error(await response.text() || 'Unable to submit activity booking.')
     return response.json()
   },
   getMine: async (): Promise<ActivityBooking[]> => {
-    const response = await fetch(`${API_BASE_URL}/activities/bookings/mine`, { headers: await authHeaders() })
+    const response = await fetchWithTimeout(`${API_BASE_URL}/activities/bookings/mine`, { headers: await authHeaders() })
     if (!response.ok) throw new Error(response.status === 401 ? 'Please sign in to view your activity bookings.' : 'Unable to load your activity bookings.')
     return response.json()
   },
