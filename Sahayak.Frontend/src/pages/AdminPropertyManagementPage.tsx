@@ -211,7 +211,7 @@ export default function AdminPropertyManagementPage() {
           const area = Number(get(row, 'LandArea'))
           const sourceUnit = get(row, 'LandAreaUnit').toLowerCase()
           const status = get(row, 'Status')
-          if (!title || !Number.isFinite(price) || price <= 0 || !get(row, 'City') || !get(row, 'Locality') || !get(row, 'ContactPhone')) {
+          if (!title || !Number.isFinite(price) || price <= 0 || !get(row, 'City') || !get(row, 'Locality') || get(row, 'Address').length < 8 || !get(row, 'ContactPhone')) {
             throw new Error('title, positive price, city, locality and contact phone are required')
           }
           if (status.toLowerCase() !== 'pending') throw new Error('CSV status must be Pending for safe review')
