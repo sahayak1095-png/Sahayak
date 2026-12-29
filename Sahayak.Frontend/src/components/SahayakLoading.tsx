@@ -23,7 +23,7 @@ export default function SahayakLoading({
   }
 
   const content = <>
-    <span className="sy-loading-mark" aria-hidden="true">ಸ</span>
+    <span className="sy-loading-mark" aria-hidden="true"><img src="/sahayak-icon.svg" alt="" /></span>
     <span className="sy-loading-message">{message}</span>
     {detail && <span className="sy-loading-detail">{detail}</span>}
     <span className="sy-loading-progress" aria-hidden="true" />
