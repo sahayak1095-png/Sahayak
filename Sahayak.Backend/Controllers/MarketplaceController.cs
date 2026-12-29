@@ -583,11 +583,14 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         if (!await db.PropertyListings.AnyAsync(x => x.Id == id && x.Status == "Published")) return NotFound();
         var listing = await db.PropertyListings.AsNoTracking().SingleAsync(x => x.Id == id);
         var e = new PropertyEnquiry { PropertyListingId = id, EnquirerFirebaseUid = uid, Name = dto.Name, Phone = verifiedPhone!, Message = dto.Message ?? "" };
+        await using var transaction = await db.Database.BeginTransactionAsync();
         db.PropertyEnquiries.Add(e);
         await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification { Title = "New property enquiry", Message = $"{e.Name} enquired about {listing.Title} ({listing.ReferenceId}).", Type = "PropertyEnquiry", RelatedEntityId = e.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await adminNotifier.SendAsync("New property enquiry", $"{e.Name} enquired about {listing.Title}.", listing.ReferenceId);
+        await transaction.CommitAsync();
+        try { await adminNotifier.SendAsync("New property enquiry", $"{e.Name} enquired about {listing.Title}.", listing.ReferenceId); }
+        catch (Exception) { /* The enquiry and admin inbox record are already committed. */ }
         return Ok(new { e.Id, e.Status, e.CreatedAt });
     }
 
