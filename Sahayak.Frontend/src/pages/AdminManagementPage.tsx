@@ -62,6 +62,7 @@ export default function AdminManagementPage() {
   const [section, setSection] = useState<Section>('overview')
   const adminShellRef = useRef<HTMLDivElement>(null)
   const loadInFlightRef = useRef(false)
+  const hasLoadedOnceRef = useRef(false)
   const adminHistoryEntryActiveRef = useRef(false)
   const returnToOverview = useCallback(() => {
     if (adminHistoryEntryActiveRef.current) {
@@ -156,6 +157,7 @@ export default function AdminManagementPage() {
   const [category, setCategory] = useState('All categories')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [lastRefreshed, setLastRefreshed] = useState<Date | null>(null)
   const [busyUid, setBusyUid] = useState('')
   const [error, setError] = useState('')
@@ -165,7 +167,8 @@ export default function AdminManagementPage() {
   const load = useCallback(async () => {
     if (loadInFlightRef.current) return
     loadInFlightRef.current = true
-    if (!lastRefreshed) setLoading(true)
+    if (!hasLoadedOnceRef.current) setLoading(true)
+    setRefreshing(true)
     setError('')
     const labels = ['seller accounts', 'service providers', 'property listings', 'service booking stats', 'registered users', 'reports', 'activity history', 'buyer enquiries', 'event enquiries']
     try {
@@ -194,9 +197,11 @@ export default function AdminManagementPage() {
       setError(cause instanceof Error ? cause.message : 'Unable to load admin dashboard data.')
     } finally {
       loadInFlightRef.current = false
+      hasLoadedOnceRef.current = true
       setLoading(false)
+      setRefreshing(false)
     }
-  }, [lastRefreshed])
+  }, [])
 
   useEffect(() => { void load() }, [load])
 
@@ -302,8 +307,8 @@ export default function AdminManagementPage() {
       {section !== 'overview' && <div className="admin-section-modal-heading"><div><span>ADMIN WORKSPACE</span><h2 id="admin-workspace-dialog-title">{activeSectionLabel}</h2></div><button type="button" className="admin-section-modal-close" aria-label="Back to admin overview" onClick={returnToOverview}>← <span>Back to overview</span></button></div>}
       {error && <div className="dashboard-alert admin-load-alert" role="alert"><span>{error}</span><button type="button" className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading}>Retry</button></div>}
       {section === 'notifications' ? <AdminNotificationsPanel onOpenRecord={(target) => setSection(target as Section)} /> : section === 'resort-payments' ? <AdminResortPaymentsPage /> : section === 'resorts' ? <AdminResortsPage /> : section === 'famous-places' ? <AdminFamousPlacesPage /> : section === 'resort-enquiries' ? <AdminResortEnquiriesPage /> : section === 'event-enquiries' ? <div className="dashboard-panel admin-accounts-panel">
-        <div className="dashboard-panel-heading"><div><h3>Events & Venues enquiries</h3><p>Check the event date with the vendor, then mark availability and set the confirmed booking amount.</p></div><button type="button" className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading}>Refresh</button></div>
-        {eventEnquiries.length === 0 ? <div className="dashboard-empty">No event enquiries yet.</div> : <div className="admin-data-table-wrap"><table className="admin-data-table">
+        <div className="dashboard-panel-heading"><div><h3>Events & Venues enquiries</h3><p>Check the event date with the vendor, then mark availability and set the confirmed booking amount.</p></div><button type="button" className="new-btn new-btn-secondary" onClick={() => void load()} disabled={refreshing}>{refreshing ? 'Refreshing…' : 'Refresh'}</button></div>
+        {loading ? <div className="sy-inline-loading" role="status">Loading event enquiries…</div> : eventEnquiries.length === 0 ? <div className="dashboard-empty">No event enquiries yet.</div> : <div className="admin-data-table-wrap"><table className="admin-data-table">
           <thead><tr><th>Enquiry</th><th>Customer</th><th>Event date & location</th><th>Booking amount</th><th>Status & action</th></tr></thead>
           <tbody>{eventEnquiries.map(item => <tr key={item.id}>
             <td><b>{item.referenceId}</b><small>{item.eventCategory} · {item.eventType}</small><small>{item.guestCount ? item.guestCount + ' guests' : 'Guest count not set'}</small></td>
@@ -314,7 +319,7 @@ export default function AdminManagementPage() {
               <select aria-label={'Update status for ' + item.referenceId} value={item.status} disabled={busyEventId === item.id} onChange={async e => { const status=e.target.value; setBusyEventId(item.id); try { const updated=await eventEnquiriesAPI.updateAdmin(item.id,status,item.confirmedAmount ?? undefined); setEventEnquiries(rows=>rows.map(row=>row.id===item.id?updated:row)); } catch (cause) { setError(cause instanceof Error?cause.message:'Unable to update enquiry.') } finally { setBusyEventId(null) } }}>
                 {['New','Checking availability','Available','Not available','Awaiting payment','Cancelled'].map(s=><option key={s}>{s}</option>)}
               </select>
-              {(item.status === 'New' || item.status === 'Checking availability') && <input aria-label="Confirmed booking amount" type="number" min="1" placeholder="Booking amount ₹" onBlur={async e=>{const amount=Number(e.target.value);if(!amount)return;setBusyEventId(item.id);try{const updated=await eventEnquiriesAPI.updateAdmin(item.id,item.status,amount);setEventEnquiries(rows=>rows.map(row=>row.id===item.id?updated:row));}catch(cause){setError(cause instanceof Error?cause.message:'Unable to save amount.')}finally{setBusyEventId(null)}}}/>}
+              {(item.status === 'New' || item.status === 'Checking availability') && <input aria-label="Confirmed booking amount" type="number" min="1" step="1" disabled={busyEventId === item.id} placeholder="Booking amount ₹" onBlur={async e=>{const amount=Number(e.target.value);if(!Number.isFinite(amount)||amount<=0){if(e.target.value.trim())setError('Enter a valid booking amount greater than zero.');return;}setBusyEventId(item.id);try{const updated=await eventEnquiriesAPI.updateAdmin(item.id,item.status,amount);setEventEnquiries(rows=>rows.map(row=>row.id===item.id?updated:row));}catch(cause){setError(cause instanceof Error?cause.message:'Unable to save amount.')}finally{setBusyEventId(null)}}}/>}
               <button type="button" className="new-btn new-btn-secondary" disabled={busyEventId === item.id || item.status === 'Awaiting payment'} onClick={async () => {
                 if (!window.confirm('Delete event enquiry ' + item.referenceId + '? This cannot be undone.')) return
                 setBusyEventId(item.id)
@@ -404,7 +409,7 @@ export default function AdminManagementPage() {
         </div>
       </> : section === 'buyer-enquiries' ? <>
         <div className="dashboard-panel admin-accounts-panel">
-          <div className="dashboard-panel-heading"><div><h3>Property buyer enquiries</h3><p>{buyerEnquiries.length} requirement(s) submitted through the public buyer form.</p></div><button type="button" className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading}>{loading ? 'Refreshing…' : '↻ Refresh'}</button></div>
+          <div className="dashboard-panel-heading"><div><h3>Property buyer enquiries</h3><p>{buyerEnquiries.length} requirement(s) submitted through the public buyer form.</p></div><button type="button" className="new-btn new-btn-secondary" onClick={() => void load()} disabled={refreshing}>{refreshing ? 'Refreshing…' : '↻ Refresh'}</button></div>
           {loading ? <div className="sy-inline-loading" role="status">Loading buyer enquiries…</div> : buyerEnquiries.length ? <div className="dashboard-list">{buyerEnquiries.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
             <div className="admin-account-main"><span className="admin-account-avatar">⌂</span><div className="admin-account-info">
               <b>{item.name} <small>· {item.referenceId}</small></b>
@@ -468,7 +473,7 @@ export default function AdminManagementPage() {
           <span className="admin-refresh-meta">{lastRefreshed ? `Updated ${lastRefreshed.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : 'Live workspace'}</span>
           <button className="new-btn new-btn-secondary admin-notification-shortcut" type="button" onClick={() => setSection('notifications')}>♢ Notifications {unreadNotifications > 0 && <b>{unreadNotifications}</b>}</button>
           <button className="admin-theme-toggle" type="button" aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={darkMode} onClick={() => setDarkMode(value => !value)}><span>{darkMode ? '☀️' : '◐'}</span><span>{darkMode ? 'Light' : 'Dark'}</span></button>
-          <button type="button" className="new-btn new-btn-secondary" onClick={() => void load()} disabled={loading} aria-busy={loading}>{loading ? 'Refreshing…' : '↻ Refresh data'}</button>
+          <button type="button" className="new-btn new-btn-secondary" onClick={() => void load()} disabled={refreshing} aria-busy={refreshing}>{refreshing ? 'Refreshing…' : '↻ Refresh data'}</button>
           {adminAPI.isSignedIn() && <button className="new-btn new-btn-secondary" type="button" onClick={() => { adminAPI.logout(); sessionStorage.removeItem('sahayak-welcome-session-complete'); localStorage.removeItem('sahayak-welcome-complete'); localStorage.removeItem('sahayak-guest-name'); window.location.assign('/') }}>Sign out</button>}
         </div>
       </div>
