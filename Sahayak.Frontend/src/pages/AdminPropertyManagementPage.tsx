@@ -485,7 +485,7 @@ export default function AdminPropertyManagementPage() {
           {(['Pending', 'All', 'Published', 'Rejected', 'NeedsChanges'] as PropertyFilter[]).map(x => <option key={x} value={x}>{x === 'NeedsChanges' ? 'Needs changes' : x}</option>)}
         </select>
       </div>
-      {loading ? <p className="dashboard-empty">Loading property listings…</p> : visible.length === 0 ? <div className="dashboard-empty"><b>No matching property listings</b><p>Try another status or search.</p></div> :
+      {loading ? <p className="dashboard-empty">Loading property listings…</p> : visible.length === 0 ? error ? null : <div className="dashboard-empty"><b>No matching property listings</b><p>Try another status or search.</p></div> :
         <div className="dashboard-list">{visible.map(item => <article className="dashboard-list-item admin-account-row" key={item.id}>
           <div className="admin-account-main"><span className="admin-account-avatar">⌂</span><div className="admin-account-info">
             <b>{item.title}</b><small>{item.propertyType} · {item.listingType} · {item.locality}, {item.city}</small>
