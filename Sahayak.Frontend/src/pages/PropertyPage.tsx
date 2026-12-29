@@ -39,6 +39,26 @@ function descriptionPoints(value?: string | null): string[] {
     .filter(Boolean)
 }
 
+
+function trapDialogFocus(dialog: HTMLElement | null): () => void {
+  if (!dialog) return () => {}
+  const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  const selector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1')
+  const focusables = () => Array.from(dialog.querySelectorAll<HTMLElement>(selector)).filter(element => element.offsetParent !== null)
+  ;(focusables()[0] || dialog).focus()
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Tab') return
+    const items = focusables()
+    if (!items.length) { event.preventDefault(); dialog.focus(); return }
+    const first = items[0], last = items[items.length - 1]
+    if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) { event.preventDefault(); last.focus() }
+    else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) { event.preventDefault(); first.focus() }
+  }
+  dialog.addEventListener('keydown', onKeyDown)
+  return () => { dialog.removeEventListener('keydown', onKeyDown); previous?.focus() }
+}
+
 const propertyTypes = ['All properties', 'Residential plots', 'Agricultural land', 'Houses', 'Commercial']
 const propertyCards: { icon: VisualIconName; title: string; sub: string; filter: string }[] = [
   { icon: 'land', title: 'Agricultural land', sub: 'Farmland, plantations & investment land', filter: 'Agricultural land' },
@@ -107,6 +127,11 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
     }
   }, [selectedListing])
   useEffect(() => {
+    if (!selectedListing) return
+    return trapDialogFocus(document.querySelector('.property-interest-modal form'))
+  }, [selectedListing])
+
+  useEffect(() => {
     if (!playingVideo) return
     const owner = crypto.randomUUID()
     window.history.pushState({ ...(window.history.state || {}), propertyVideoModal: owner }, '', window.location.href)
@@ -120,6 +145,11 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
       if (window.history.state?.propertyVideoModal === owner) window.history.back()
     }
   }, [playingVideo])
+  useEffect(() => {
+    if (!playingVideo) return
+    return trapDialogFocus(document.querySelector('.property-video-modal-content'))
+  }, [playingVideo])
+
   useEffect(() => {
     if (!selectedListing) { setPaymentSettings(null); return }
     let active = true
