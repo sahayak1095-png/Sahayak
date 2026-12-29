@@ -120,7 +120,7 @@ export default function AdminPropertyManagementPage() {
         window.history.back()
       }
     }
-  }, [showAddProperty, savingNewProperty, uploadingMedia])
+  }, [showAddProperty])
 
   const counts = useMemo(() => ({
     all: items.length,
