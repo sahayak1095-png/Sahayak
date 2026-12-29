@@ -26,6 +26,8 @@ import './welcome-onboarding.css'
 
 function App() {
   const [currentPage, setCurrentPage] = useState(() => adminAPI.isSignedIn() ? 'dashboard' : 'home')
+  const currentPageRef = useRef(currentPage)
+  currentPageRef.current = currentPage
   const [pageHistory, setPageHistory] = useState<string[]>([])
   const [selectedLocation, setSelectedLocation] = useState(() => localStorage.getItem('sahayak-location') || 'Bengaluru')
   const [authReady, setAuthReady] = useState(false)
@@ -89,6 +91,9 @@ function App() {
         setCurrentPage('dashboard')
         return
       }
+      // Wizard steps and dialogs are history entries within the same page.
+      // Keep the page-level stack intact when Back only closes one of those.
+      if (typeof page === 'string' && page === currentPageRef.current) return
       setCurrentPage(typeof page === 'string' ? page : 'home')
       setPageHistory(history => history.slice(0, -1))
     }
