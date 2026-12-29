@@ -333,8 +333,6 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
     {
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
-        var localToday = DateTime.UtcNow.AddMinutes(dto.UtcOffsetMinutes).Date;
-        if (dto.PreferredDate.Date < localToday) return BadRequest("Choose today or a future date for the property visit.");
         var unlocked = await db.PropertyPayments.AnyAsync(x => x.PropertyListingId == id && x.CustomerFirebaseUid == uid && x.Purpose == "Unlock" && x.Status == "Approved");
         if (!unlocked) return StatusCode(StatusCodes.Status403Forbidden, new { message = "Unlock this property for ₹49. Admin approval is required before full details are available." });
         var p = await db.PropertyListings.AsNoTracking().Where(x => x.Id == id && x.Status == "Published")
@@ -602,6 +600,8 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             return BadRequest("Upload a valid visit payment screenshot using the Saha-yak payment proof uploader.");
         var listing = await db.PropertyListings.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.Status == "Published");
         if (listing == null) return NotFound();
+        var localToday = DateTime.UtcNow.AddMinutes(dto.UtcOffsetMinutes).Date;
+        if (dto.PreferredDate.Date < localToday) return BadRequest("Choose today or a future date for the property visit.");
 
         // A previous request may have committed the visit/payment but failed while
         // serializing the response. Reuse that submission when the customer retries.
