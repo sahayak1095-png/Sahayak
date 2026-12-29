@@ -143,21 +143,32 @@ public class DashboardController(SahayakContext db) : ControllerBase
     }
 
     [HttpGet("admin/properties")]
-    public async Task<IActionResult> AdminProperties()
+    public async Task<IActionResult> AdminProperties([FromQuery] int page = 1, [FromQuery] int pageSize = 25,
+        [FromQuery] string? status = null, [FromQuery] string? search = null)
     {
         if (!IsAdmin) return Forbid();
-        var rows = await (from p in db.PropertyListings.AsNoTracking()
-                          join u in db.MarketplaceUsers.AsNoTracking() on p.OwnerFirebaseUid equals u.FirebaseUid into owners
-                          from owner in owners.DefaultIfEmpty()
-                          orderby p.CreatedAt descending
-                          select new
-                          {
-                              p.Id, p.ReferenceId, p.Title, p.PropertyType, p.ListingType, p.RentPeriod, p.ListedByType, p.Price,
-                              p.LandArea, p.LandAreaUnit, p.City, p.Locality, p.Address, p.PinCode, p.ContactPhone, p.Status, p.CreatedAt,
-                              p.ImagesJson, p.VideosJson, p.AiVisualizationImagesJson, p.Description, OwnerName = owner == null ? "Unknown owner" : owner.DisplayName,
-                              OwnerPhone = p.ContactPhone
-                          }).Take(200).ToListAsync();
-        return Ok(rows);
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 10, 50);
+        var query = from p in db.PropertyListings.AsNoTracking()
+                    join u in db.MarketplaceUsers.AsNoTracking() on p.OwnerFirebaseUid equals u.FirebaseUid into owners
+                    from owner in owners.DefaultIfEmpty()
+                    select new { p.Id, p.ReferenceId, p.Title, p.PropertyType, p.ListingType, p.RentPeriod, p.ListedByType, p.Price,
+                        p.LandArea, p.LandAreaUnit, p.City, p.Locality, p.Address, p.PinCode, p.ContactPhone, p.Status, p.CreatedAt,
+                        p.ImagesJson, p.VideosJson, p.AiVisualizationImagesJson, p.Description,
+                        OwnerName = owner == null ? "Unknown owner" : owner.DisplayName, OwnerPhone = p.ContactPhone };
+        if (!string.IsNullOrWhiteSpace(status) && status != "All") query = query.Where(x => x.Status == status);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(x => x.Title.ToLower().Contains(term) || x.ReferenceId.ToLower().Contains(term) ||
+                x.OwnerName.ToLower().Contains(term) || x.OwnerPhone.Contains(term) || x.City.ToLower().Contains(term) || x.Locality.ToLower().Contains(term));
+        }
+        var totalCount = await query.CountAsync();
+        var statusCounts = await db.PropertyListings.AsNoTracking().GroupBy(x => x.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Status, x => x.Count);
+        var items = await query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
+            .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+        return Ok(new { items, page, pageSize, totalCount, totalPages = (int)Math.Ceiling(totalCount / (double)pageSize), statusCounts });
     }
 
     [HttpGet("admin/property-enquiries")]
