@@ -222,14 +222,16 @@ export default function DashboardPage({ onNavigate, selectedLocation }: { onNavi
 
   useEffect(() => {
     const handleDashboardBack = (event: PopStateEvent) => {
-      if (event.state?.sahayakDashboardWorkspace === true) {
+      // The browser restores the previous history entry on Back. When that
+      // entry is still the dashboard route, return to its workspace picker.
+      if (event.state?.sahayakPage === 'dashboard' && activeRole) {
         sessionStorage.removeItem('sahayak-active-role')
         setActiveRole('')
       }
     }
     window.addEventListener('popstate', handleDashboardBack)
     return () => window.removeEventListener('popstate', handleDashboardBack)
-  }, [])
+  }, [activeRole])
 
   if (loading) return <section className="new-inner-page"><div className="dashboard-shell"><p>{kn ? 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…' : 'Loading your Saha-yak account…'}</p><LoadingSkeleton rows={5} card /></div></section>
   if (error && !profile) return <section className="new-inner-page"><div className="dashboard-shell"><div className="dashboard-alert" role="alert">{error}</div><button className="new-btn new-btn-primary" onClick={() => onNavigate('onboarding')}>Verify phone / sign in</button></div></section>
