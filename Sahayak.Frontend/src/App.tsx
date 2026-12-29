@@ -40,7 +40,7 @@ function App() {
   useEffect(() => {
     if (!showBrandIntro) return
     sessionStorage.setItem('sahayak-brand-intro-seen', '1')
-    const timer = window.setTimeout(() => setShowBrandIntro(false), 2000)
+    const timer = window.setTimeout(() => setShowBrandIntro(false), 5000)
     return () => window.clearTimeout(timer)
   }, [showBrandIntro])
 

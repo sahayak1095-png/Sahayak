@@ -692,12 +692,12 @@
 }
 
 
-/* Two-second branded opening on a fresh browser session. */
+/* Five-second branded opening on a fresh browser session. */
 .sahayak-brand-intro {
   position:fixed; inset:0; z-index:10000; display:flex; flex-direction:column;
   align-items:center; justify-content:center; overflow:hidden;
   background:radial-gradient(ellipse at 50% 42%,#173f69 0%,#0a2342 48%,#06172d 100%);
-  color:#fff; animation:sahayak-intro-fade 2s ease forwards;
+  color:#fff; animation:sahayak-intro-fade 5s ease forwards;
 }
 .sahayak-brand-intro-logo {
   position:relative; z-index:2; width:clamp(150px,38vw,220px); aspect-ratio:1;
