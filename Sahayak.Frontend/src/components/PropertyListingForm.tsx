@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { marketplaceAPI, uploadPropertyImage, uploadPropertyVideo, createPropertyVideoThumbnail, formatPropertyArea, type CreatePropertyListingDTO, type PropertyVideoMedia } from '../services/api'
 import { getCurrentFirebaseUser } from '../services/firebaseAuth'
 import { useLanguage } from '../contexts/LanguageContext'
