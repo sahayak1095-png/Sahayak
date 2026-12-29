@@ -159,7 +159,7 @@ function App() {
           {currentPage === 'places' && <PlacesPage selectedLocation={selectedLocation} />}
           {currentPage === 'onboarding' && (authReady ? <NewAccountPage onNavigate={navigate} /> : <SahayakLoading variant="overlay" message="Preparing secure sign-in…" detail="Getting your Saha-yak account ready" />)}
           {currentPage === 'dashboard' && <DashboardPage onNavigate={navigate} selectedLocation={selectedLocation} />}
-          {currentPage === 'profile' && <ProfilePage onNavigate={navigate} />}
+          {currentPage === 'profile' && <ProfilePage onNavigate={navigate} onLocationChange={setSelectedLocation} />}
         </main>
         </Suspense>
         <Footer />
