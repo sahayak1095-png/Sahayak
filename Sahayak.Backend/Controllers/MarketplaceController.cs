@@ -718,6 +718,7 @@ public class PropertyEnquiryDto
 }
 public class PropertyVisitDto
 {
+    [Required, MaxLength(64)] public string IdempotencyKey { get; set; } = string.Empty;
     [Required, MaxLength(120)] public string Name { get; set; } = "";
     [Required, MaxLength(20)] public string Phone { get; set; } = "";
     public DateTime PreferredDate { get; set; }
