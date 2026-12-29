@@ -46,7 +46,14 @@ export default function AdminFamousPlacesPage() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
-        closeDialog()
+        if (modalHistoryActive.current) {
+          modalHistoryActive.current = false
+          window.history.back()
+        }
+        setForm({ ...blank })
+        setEditingId(undefined)
+        setFormOpen(false)
+        setError('')
       }
     }
     window.addEventListener('popstate', closeFromHistory)
