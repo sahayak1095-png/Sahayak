@@ -478,6 +478,7 @@ export interface CreatePropertyListingDTO {
 title: string;
   propertyType: string;
   listingType: string;
+  rentPeriod?: string;
   listedByType?: 'Owner' | 'Agent';
   description?: string;
   price: number;
