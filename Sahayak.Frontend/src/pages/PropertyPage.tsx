@@ -266,6 +266,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               ? 'Could not connect to Saha-yak. Please check your internet connection and try again. Your request has not been confirmed.'
               : cause instanceof Error ? cause.message : 'Unable to submit your request. Please try again.')
           } finally {
+            interestBusyRef.current = false
             setInterestBusy(false)
           }
         }}>
