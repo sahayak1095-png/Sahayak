@@ -381,6 +381,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         if (keyedPayment != null) return Ok(new { keyedPayment.Id, keyedPayment.Status, isUnlocked = keyedPayment.Status == "Approved", alreadySubmitted = true });
         var existing = await db.PropertyPayments.FirstOrDefaultAsync(x => x.PropertyListingId == id && x.CustomerFirebaseUid == uid && x.Purpose == "Unlock");
         if (existing?.Status == "Approved") return Ok(new { existing.Id, existing.Status, isUnlocked = true });
+        await using var transaction = await db.Database.BeginTransactionAsync();
         if (existing == null)
         {
             existing = new PropertyPayment { PropertyListingId = id, CustomerFirebaseUid = uid, Purpose = "Unlock", Amount = 49, CreatedAt = DateTime.UtcNow };
