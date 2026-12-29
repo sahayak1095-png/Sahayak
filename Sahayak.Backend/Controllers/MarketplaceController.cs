@@ -478,7 +478,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         {
             ReferenceId = "SH-" + DateTime.UtcNow.ToString("yyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
             OwnerFirebaseUid = uid, IdempotencyKey = string.IsNullOrWhiteSpace(dto.IdempotencyKey) ? null : dto.IdempotencyKey.Trim(), ListedByType = listedByType, Title = dto.Title, PropertyType = dto.PropertyType, ListingType = dto.ListingType, RentPeriod = dto.ListingType == "Rent" ? dto.RentPeriod : null,
-            Description = dto.Description ?? "", Price = dto.Price, LandArea = dto.LandArea, LandAreaUnit = dto.LandAreaUnit,
+            Description = dto.Description ?? "", Price = dto.Price, LandArea = dto.LandArea, LandAreaUnit = dto.LandAreaUnit, RentPeriod = dto.ListingType == "Rent" ? dto.RentPeriod : null,
             City = dto.City, Locality = dto.Locality, Address = dto.Address ?? "", PinCode = dto.PinCode ?? "",
             Latitude = dto.Latitude, Longitude = dto.Longitude, ContactPhone = dto.ContactPhone,
             ImagesJson = System.Text.Json.JsonSerializer.Serialize(dto.ImageUrls),
