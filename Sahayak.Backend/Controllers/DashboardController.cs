@@ -257,7 +257,7 @@ public class DashboardController(SahayakContext db) : ControllerBase
             .Select(x => new {
                 x.Id, x.PropertyListingId, PropertyTitle = x.PropertyListing.Title,
                 PropertyReference = x.PropertyListing.ReferenceId, x.CustomerName,
-                CustomerPhone = x.Phone, x.Amount, x.Status, x.CreatedAt
+                CustomerPhone = (string?)null, x.Amount, x.Status, x.CreatedAt
             }).ToListAsync();
         return Ok(rows);
     }

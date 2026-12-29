@@ -395,7 +395,8 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification { Title = "Property unlock payment submitted", Message = $"{existing.CustomerName} submitted ₹49 unlock payment for {listing.Title} ({listing.ReferenceId}).", Type = "PropertyPayment", RelatedEntityId = existing.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await adminNotifier.SendAsync("Property unlock payment submitted", $"{existing.CustomerName} submitted ₹49 for {listing.Title}.", listing.ReferenceId);
+        try { await adminNotifier.SendAsync("Property unlock payment submitted", $"{existing.CustomerName} submitted ₹49 for {listing.Title}.", listing.ReferenceId); }
+        catch (Exception) { /* Payment and admin inbox record are already committed. */ }
         return Ok(new { existing.Id, existing.Status, isUnlocked = false });
     }
 
@@ -629,7 +630,8 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         db.PropertyPayments.Add(payment);
         db.AdminNotifications.Add(new AdminNotification { Title = "Property visit payment submitted", Message = $"{v.Name} submitted ₹499 visit payment for {listing.Title} ({listing.ReferenceId}).", Type = "PropertyVisit", RelatedEntityId = v.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        await adminNotifier.SendAsync("Property visit payment submitted", $"{v.Name} submitted ₹499 for a visit to {listing.Title}.", listing.ReferenceId);
+        try { await adminNotifier.SendAsync("Property visit payment submitted", $"{v.Name} submitted ₹499 for a visit to {listing.Title}.", listing.ReferenceId); }
+        catch (Exception) { /* Visit, payment and admin inbox record are already committed. */ }
         return Ok(new { v.Id, visitStatus = v.Status, visitPaymentStatus = v.PaymentStatus, v.CreatedAt, paymentStatus = payment.Status });
     }
 }
@@ -666,12 +668,12 @@ public class CreatePropertyDto
     [Required, MaxLength(20)] public string ListingType { get; set; } = "Sale";
     [MaxLength(20)] public string ListedByType { get; set; } = "Owner";
     [MaxLength(3000)] public string? Description { get; set; }
-    [Range(0, 999999999999)] public decimal Price { get; set; }
+    [Range(typeof(decimal), "0.01", "999999999999")] public decimal Price { get; set; }
     public decimal? LandArea { get; set; }
     public string? LandAreaUnit { get; set; }
     [Required, MaxLength(100)] public string City { get; set; } = "";
     [Required, MaxLength(120)] public string Locality { get; set; } = "";
-    public string? Address { get; set; }
+    [Required, MinLength(8), MaxLength(500)] public string Address { get; set; } = "";
     public string? PinCode { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }

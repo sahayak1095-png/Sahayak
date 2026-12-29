@@ -54,6 +54,9 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [type, setType] = useState(propertyTypes[0])
   // Show published listings across all locations by default; visitors can narrow results with the location filter.
   const [location, setLocation] = useState('All locations')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [listingTypeFilter, setListingTypeFilter] = useState('All')
+  const [sortBy, setSortBy] = useState<'newest' | 'title' | 'area'>('newest')
   const [intent, setIntent] = useState<'buy' | 'sell'>('buy')
   useEffect(() => {
     if (intent !== 'sell') return
@@ -91,7 +94,10 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
     marketplaceAPI.getPropertyPaymentSettings().then(value => { if (active) setPaymentSettings(value) }).catch(() => { if (active) setPaymentSettings(null) })
     return () => { active = false }
   }, [selectedListing, interestMode])
-  const visibleListings = favoritesOnly ? listings.filter(item => favorites.includes(item.id)) : listings
+  const visibleListings = (favoritesOnly ? listings.filter(item => favorites.includes(item.id)) : listings)
+    .filter(item => listingTypeFilter === 'All' || (item.listingType || 'Sale').toLowerCase() === listingTypeFilter.toLowerCase())
+    .filter(item => { const q = searchTerm.trim().toLowerCase(); return !q || [item.title, item.referenceId, item.city, item.locality, item.propertyType].some(value => (value || '').toLowerCase().includes(q)) })
+    .sort((a, b) => sortBy === 'title' ? a.title.localeCompare(b.title) : sortBy === 'area' ? (Number(b.landArea) || 0) - (Number(a.landArea) || 0) : new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
   const toggleFavorite = (id: number) => setFavorites(current => { const next = current.includes(id) ? current.filter(value => value !== id) : [...current, id]; localStorage.setItem('sahayak-favorite-properties', JSON.stringify(next)); showToast(current.includes(id) ? 'Removed from saved properties' : 'Property saved to your favourites', 'success'); return next })
 
   useEffect(() => {
@@ -148,7 +154,12 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           <button type="button" className="new-btn new-btn-secondary" onClick={() => { setLocation('All locations'); setShowingAllLocations(false) }}>{kn ? 'ಎಲ್ಲಾ ಸ್ಥಳಗಳನ್ನು ನೋಡಿ' : 'Browse all locations'}</button>
         </div>}
         {!loading && !loadError && listings.length > 0 && <>
-          <div className="property-favourites-toolbar"><button type="button" className={favoritesOnly ? 'active' : ''} onClick={() => setFavoritesOnly(value => !value)}>♥ {favoritesOnly ? 'Show all properties' : `Saved properties (${favorites.length})`}</button></div>
+          <div className="property-favourites-toolbar property-discovery-toolbar">
+            <label className="property-search-control"><span className="sr-only">Search properties</span><input type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search by property, locality or reference" /></label>
+            <label><span className="sr-only">Listing type</span><select value={listingTypeFilter} onChange={event => setListingTypeFilter(event.target.value)}><option value="All">Buy &amp; Rent</option><option value="Sale">For sale</option><option value="Rent">For rent / lease</option></select></label>
+            <label><span className="sr-only">Sort properties</span><select value={sortBy} onChange={event => setSortBy(event.target.value as typeof sortBy)}><option value="newest">Newest first</option><option value="title">Name A–Z</option><option value="area">Largest area</option></select></label>
+            <button type="button" className={favoritesOnly ? 'active' : ''} onClick={() => setFavoritesOnly(value => !value)}>♥ {favoritesOnly ? 'Show all properties' : `Saved properties (${favorites.length})`}</button>
+          </div>
           {visibleListings.length === 0 ? <div className="property-empty"><h3>No saved properties yet</h3><p>Tap the heart on a listing to save it here.</p></div> : <div className="property-type-grid property-listings-grid">
           {visibleListings.map(item => {
             const canViewDetails = adminView || item.isUnlocked

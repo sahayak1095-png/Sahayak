@@ -57,7 +57,8 @@ public class LandBuyerRequirementsController(SahayakContext db, IAdminNotifier a
         });
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        await adminNotifier.SendAsync("New buyer enquiry", $"{item.Name} submitted a property requirement for {item.LandType} in {item.PreferredLocation}.", item.ReferenceId);
+        try { await adminNotifier.SendAsync("New buyer enquiry", $"{item.Name} submitted a property requirement for {item.LandType} in {item.PreferredLocation}.", item.ReferenceId); }
+        catch (Exception) { /* Enquiry and admin inbox record are already committed. */ }
         return Created("/api/land-buyer-requirements/" + item.Id, new { item.Id, item.ReferenceId, item.Status, item.CreatedAt });
     }
 
