@@ -697,6 +697,7 @@ public class CreatePropertyDto
     [Required, MaxLength(160)] public string Title { get; set; } = "";
     [Required, MaxLength(40)] public string PropertyType { get; set; } = "";
     [Required, MaxLength(20)] public string ListingType { get; set; } = "Sale";
+    [MaxLength(20)] public string? RentPeriod { get; set; }
     [MaxLength(20)] public string ListedByType { get; set; } = "Owner";
     [MaxLength(3000)] public string? Description { get; set; }
     [Range(typeof(decimal), "0.01", "999999999999")] public decimal Price { get; set; }
