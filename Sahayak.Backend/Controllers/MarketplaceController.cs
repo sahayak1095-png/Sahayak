@@ -298,7 +298,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
             var status = paymentStatuses.GetValueOrDefault(x.Id);
             var unlocked = status == "Approved";
             return new {
-                x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.ListedByType, x.City, x.Locality, Status = x.Status, x.CreatedAt,
+                x.Id, x.ReferenceId, x.Title, x.PropertyType, x.ListingType, x.RentPeriod, x.ListedByType, x.City, x.Locality, Status = x.Status, x.CreatedAt,
                 IsUnlocked = unlocked, UnlockStatus = status ?? "Not Started",
                 Description = unlocked ? x.Description : null,
                 Price = unlocked ? x.Price : (decimal?)null,
