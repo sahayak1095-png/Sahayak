@@ -8,6 +8,7 @@ export default function LandBuyerRequirement() {
   const { lang } = useLanguage()
   const kn = lang === 'kn'
   const [open, setOpen] = useState(false)
+  const submissionKey = useRef('')
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
