@@ -91,19 +91,12 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
     }
   }
 
-  const dismiss = () => {
-    if (saving || closing) return
-    sessionStorage.setItem('sahayak-welcome-session-complete', 'true')
-    setClosing(true)
-    closeTimer.current = window.setTimeout(() => setOpen(false), 320)
-  }
 
   return createPortal(
     <div className={`sahayak-welcome-backdrop${closing ? ' is-closing' : ''}`} onAnimationEnd={event => {
       if (event.target === event.currentTarget && closing) setOpen(false)
     }}>
       <section className={`sahayak-welcome-card${success ? ' is-success' : ''}`} role="dialog" aria-modal="true" aria-labelledby="sahayak-welcome-title" aria-describedby="sahayak-welcome-description">
-        {!success && <button type="button" className="sahayak-welcome-dismiss" onClick={dismiss} aria-label="Close welcome popup">×</button>}
         <div className="sahayak-welcome-brand">
           <span className="sahayak-welcome-mark" aria-hidden="true">ಸ</span>
           <span><strong>Saha-yak</strong><small>Discover · Connect · Grow</small></span>
@@ -152,7 +145,6 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
               <span aria-hidden="true">{saving ? '…' : '→'}</span>
             </button>
             <p className="sahayak-welcome-note">Just two details. No phone number, email or GPS permission needed.</p>
-            <button type="button" className="sahayak-welcome-skip" onClick={dismiss} disabled={saving}>Maybe later</button>
           </form>
         )}
       </section>
