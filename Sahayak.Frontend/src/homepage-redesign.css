@@ -805,3 +805,57 @@
   .sy-home-redesign .live-update-card-content h3 { font-size: 15px; }
   .sy-home-redesign .live-update-card-content p { -webkit-line-clamp: 2; font-size: 12px; }
 }
+
+
+/* Home page resilience: keep photo cards readable if a remote background image fails. */
+.sy-home-redesign .sy-home-hero-art,
+.sy-home-redesign .hero-photo-panel,
+.sy-home-redesign .module-card.module-services,
+.sy-home-redesign .module-card.module-property,
+.sy-home-redesign .module-card.module-stays,
+.sy-home-redesign .module-card.module-events,
+.sy-home-redesign .module-card.module-places,
+.sy-home-redesign .module-card.module-activities { background-color: #294967; }
+
+.sy-home-redesign .module-card:active,
+.sy-home-redesign .sy-explore-card:active { transform: translateY(0) scale(.99); }
+
+.sy-home-redesign .module-card:focus-visible,
+.sy-home-redesign .sy-explore-card:focus-visible,
+.sy-home-redesign .live-update-link:focus-visible {
+  outline: 3px solid #f0b84e;
+  outline-offset: 3px;
+}
+
+.sy-home-redesign .sy-live-updates-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 18px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 20px;
+  border: 1px solid #dce7f2;
+  border-radius: 16px;
+  background: #f5f8fc;
+  color: #52647a;
+  text-align: center;
+}
+.sy-home-redesign .sy-live-updates-error p { margin: 0; font-size: 14px; line-height: 1.5; }
+.sy-home-redesign .sy-live-updates-error button {
+  min-height: 42px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #174f86;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sy-home-redesign .sy-live-updates-error button:hover { background: #0d3764; }
+@media (max-width: 480px) {
+  .sy-home-redesign .sy-live-updates-error { align-items: stretch; padding: 15px; text-align: left; }
+  .sy-home-redesign .sy-live-updates-error button { width: 100%; }
+}
