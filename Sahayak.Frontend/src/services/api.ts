@@ -1403,19 +1403,24 @@ export interface EventEnquiry {
 }
 export interface CreateEventEnquiry {
   name: string; phone: string; eventCategory: string; eventType: string;
-  eventDate: string; eventTime: string; location: string; guestCount?: number;
+  eventDate: string; eventTime: string; utcOffsetMinutes: number; location: string; guestCount?: number;
   budget?: number; details: string;
 }
 export const eventEnquiriesAPI = {
   create: async (data: CreateEventEnquiry): Promise<EventEnquiry> => {
-    const response = await fetch(`${API_BASE_URL}/events/enquiries`, {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/events/enquiries`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
     });
     if (!response.ok) throw new Error(await response.text() || 'Unable to submit event enquiry.');
     return response.json();
   },
+  getMine: async (): Promise<EventEnquiry[]> => {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/events/enquiries/mine`, { headers: await authHeaders() });
+    if (!response.ok) throw new Error(response.status === 401 ? 'Please sign in again to view event enquiries.' : 'Unable to load event enquiries.');
+    return response.json();
+  },
   getAdmin: async (): Promise<EventEnquiry[]> => {
-    const response = await fetch(`${API_BASE_URL}/events/enquiries/admin`, { headers: await authHeaders() });
+    const response = await fetchWithTimeout(`${API_BASE_URL}/events/enquiries/admin`, { headers: await authHeaders() });
     if (!response.ok) throw new Error(response.status === 403 ? 'Administrator access is required.' : 'Unable to load event enquiries.');
     return response.json();
   },
@@ -1427,7 +1432,7 @@ export const eventEnquiriesAPI = {
     return response.json();
   },
   removeAdmin: async (id: number): Promise<void> => {
-    const response = await fetch(`${API_BASE_URL}/events/enquiries/admin/${id}`, { method: 'DELETE', headers: await authHeaders() });
+    const response = await fetchWithTimeout(`${API_BASE_URL}/events/enquiries/admin/${id}`, { method: 'DELETE', headers: await authHeaders() });
     if (!response.ok) throw new Error(await response.text() || 'Unable to delete event enquiry.');
   }
 };
