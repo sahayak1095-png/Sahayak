@@ -131,6 +131,7 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
                 eventType: String(data.get('stayType') || 'Any stay'),
                 eventDate: checkIn, eventTime: 'Flexible', location,
                 guestCount: Number(guests), budget: budget ? Number(budget) : undefined,
+                utcOffsetMinutes: -new Date().getTimezoneOffset(),
                 details: 'Stay enquiry. Check-out: ' + checkOut + '. Rooms: ' + rooms + '. Requirements: ' + details
               })
               setGeneralEnquiryMessage('Your stay enquiry was submitted. Our team will contact you. Reference: ' + result.referenceId)
