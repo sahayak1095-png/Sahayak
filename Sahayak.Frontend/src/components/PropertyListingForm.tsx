@@ -103,7 +103,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
     setUploadProgress({})
   }
   const [form, setForm] = useState<CreatePropertyListingDTO>({
-    title: '', propertyType: 'Agricultural land', listingType: 'Sale', listedByType: 'Owner', price: 0,
+    title: '', propertyType: 'Agricultural land', listingType: 'Sale', rentPeriod: 'Monthly', listedByType: 'Owner', price: 0,
     landAreaUnit: 'gunta', city: defaultCity, locality: '',
     contactPhone: getCurrentFirebaseUser()?.phoneNumber?.replace(/\D/g, '').slice(-10) || '',
     description: ''
