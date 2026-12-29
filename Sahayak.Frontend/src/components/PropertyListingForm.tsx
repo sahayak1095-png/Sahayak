@@ -249,7 +249,7 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
           <label className="property-wizard-field"><span>{kn ? 'ನಗರ / ಊರು' : 'City / town'} *</span><input required value={form.city} onChange={e => update('city', e.target.value)} /></label>
           <label className="property-wizard-field"><span>{kn ? 'ಗ್ರಾಮ / ಪ್ರದೇಶ' : 'Village / locality'} *</span><input required value={form.locality} onChange={e => update('locality', e.target.value)} /></label>
           <label className="property-wizard-field"><span>{kn ? 'ಪಿನ್ ಕೋಡ್' : 'PIN code'}</span><input inputMode="numeric" maxLength={6} value={form.pinCode || ''} onChange={e => update('pinCode', e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6 digits" /></label>
-          <label className="property-wizard-field"><span>{kn ? 'ಪೂರ್ಣ ವಿಳಾಸ (ಐಚ್ಛಿಕ)' : 'Full address (optional)'}</span><input value={form.address || ''} onChange={e => update('address', e.target.value)} /></label>
+          <label className="property-wizard-field"><span>{kn ? 'ಪೂರ್ಣ ವಿಳಾಸ (ಕಡ್ಡಾಯ)' : 'Full address (required)'}</span><input value={form.address || ''} onChange={e => update('address', e.target.value)} /></label>
         </div>
         <div className="property-location-tip"><span>📍</span><p>{kn ? 'ನಿಖರವಾದ ಪ್ರದೇಶ ಮತ್ತು ಗ್ರಾಮದ ಹೆಸರನ್ನು ನೀಡಿ. ಸಾರ್ವಜನಿಕ ಪಟ್ಟಿಯಲ್ಲಿ ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ.' : 'Enter the actual village name here (for example, Karki or Aghanashini). Add a smaller locality/area in the same field if applicable; keep the town/city separate.'}</p></div>
       </div>}
