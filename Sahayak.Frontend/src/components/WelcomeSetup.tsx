@@ -47,6 +47,12 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
 
   useEffect(() => {
     if (!open) return
+    // Move focus to the dialog itself without opening the mobile keyboard automatically.
+    cardRef.current?.focus({ preventScroll: true })
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
@@ -124,7 +130,7 @@ export default function WelcomeSetup({ selectedLocation, onLocationChange }: Pro
     <div className={`sahayak-welcome-backdrop${closing ? ' is-closing' : ''}`} onAnimationEnd={event => {
       if (event.target === event.currentTarget && closing) setOpen(false)
     }}>
-      <section ref={cardRef} onKeyDown={handleDialogKeyDown} className={`sahayak-welcome-card${success ? ' is-success' : ''}`} role="dialog" aria-modal="true" aria-busy={saving} aria-labelledby="sahayak-welcome-title" aria-describedby="sahayak-welcome-description">
+      <section ref={cardRef} onKeyDown={handleDialogKeyDown} className={`sahayak-welcome-card${success ? ' is-success' : ''}`} role="dialog" aria-modal="true" aria-busy={saving} tabIndex={-1} aria-labelledby="sahayak-welcome-title" aria-describedby="sahayak-welcome-description">
         <div className="sahayak-welcome-brand">
           <span className="sahayak-welcome-mark" aria-hidden="true">ಸ</span>
           <span><strong>Saha-yak</strong><small>Discover · Connect · Grow</small></span>
