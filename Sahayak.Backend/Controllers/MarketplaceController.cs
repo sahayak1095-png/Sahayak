@@ -683,6 +683,7 @@ public class ModerateMarketplaceAccountDto
 }
 public class CreatePropertyDto
 {
+    [MaxLength(64)] public string? IdempotencyKey { get; set; }
     [Required, MaxLength(160)] public string Title { get; set; } = "";
     [Required, MaxLength(40)] public string PropertyType { get; set; } = "";
     [Required, MaxLength(20)] public string ListingType { get; set; } = "Sale";
