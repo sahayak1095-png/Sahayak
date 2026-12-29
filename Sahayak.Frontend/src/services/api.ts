@@ -533,7 +533,7 @@ export interface AgentPropertyVisit {
 }
 export interface AgentPropertyUnlock {
   id: number; propertyListingId: number; propertyTitle: string; propertyReference: string;
-  customerName: string; customerPhone: string; amount: number; status: string; createdAt: string;
+  customerName: string; customerPhone: string | null; amount: number; status: string; createdAt: string;
 }
 
 export interface AdminServiceCategory {
