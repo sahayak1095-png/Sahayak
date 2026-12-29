@@ -6614,3 +6614,158 @@ footer {
   .provider-job-card { grid-template-columns: minmax(0, 1fr); }
   .provider-job-card .admin-account-controls { justify-content: flex-start; }
 }
+
+
+/* Admin console desktop refinement: keep navigation readable and the working area balanced. */
+@media (min-width: 981px) {
+  .admin-management-shell {
+    box-sizing: border-box;
+    width: min(calc(100% - 48px), 1440px);
+    max-width: 1440px;
+    padding: 30px 0 56px;
+  }
+  .admin-management-shell .admin-topbar {
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 22px;
+  }
+  .admin-management-shell .admin-topbar > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .admin-management-shell .admin-heading-actions {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    align-items: center;
+    max-width: 58%;
+    gap: 9px;
+  }
+  .admin-management-shell .admin-refresh-meta {
+    white-space: nowrap;
+  }
+  .admin-management-shell .admin-command-banner {
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, .85fr);
+    min-height: 190px;
+    margin-bottom: 22px;
+  }
+  .admin-management-shell .admin-workspace-layout {
+    display: grid;
+    grid-template-columns: minmax(220px, 248px) minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+  }
+  .admin-management-shell .admin-navigation {
+    position: sticky;
+    top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    max-height: calc(100dvh - 32px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 3px;
+    scrollbar-width: thin;
+  }
+  .admin-management-shell .admin-navigation-group {
+    min-width: 0;
+    padding: 11px;
+  }
+  .admin-management-shell .admin-navigation-group h2 {
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .admin-management-shell .admin-navigation-group button {
+    min-height: 40px;
+    gap: 8px;
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+  .admin-management-shell .admin-navigation-group button > span:nth-child(2) {
+    white-space: normal;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .admin-management-shell .admin-workspace-content {
+    min-width: 0;
+    width: 100%;
+  }
+  .admin-management-shell .admin-overview-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 14px;
+  }
+  .admin-management-shell .admin-count-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 12px;
+  }
+  .admin-management-shell .dashboard-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+  .admin-management-shell .dashboard-card p {
+    flex: 1 1 auto;
+    line-height: 1.5;
+  }
+  .admin-management-shell .dashboard-card .new-btn {
+    margin-top: 8px;
+  }
+  .admin-management-shell .admin-overview-actions {
+    margin-top: 18px;
+    padding: 20px 22px;
+  }
+  .admin-management-shell .admin-accounts-panel {
+    min-width: 0;
+    padding: 18px;
+  }
+  .admin-management-shell .admin-data-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .admin-management-shell .admin-data-table {
+    min-width: 720px;
+  }
+  .admin-management-shell .admin-workspace-content-modal {
+    width: min(calc(100vw - 48px), 1120px);
+    max-width: 1120px;
+    max-height: min(90dvh, 920px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (min-width: 981px) and (max-width: 1180px) {
+  .admin-management-shell .admin-workspace-layout {
+    grid-template-columns: 218px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .admin-management-shell .admin-heading-actions {
+    max-width: 62%;
+  }
+  .admin-management-shell .admin-count-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 981px) and (max-width: 1100px) {
+  .admin-management-shell .admin-topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .admin-management-shell .admin-heading-actions {
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-management-shell .dashboard-card,
+  .admin-management-shell .admin-command-banner,
+  .admin-management-shell .admin-command-spark {
+    animation: none !important;
+    transition: none !important;
+  }
+}
