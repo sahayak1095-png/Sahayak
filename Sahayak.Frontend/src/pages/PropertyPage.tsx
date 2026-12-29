@@ -90,6 +90,34 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [videoPlaybackError, setVideoPlaybackError] = useState(false)
   const [failedImageUrls, setFailedImageUrls] = useState<string[]>([])
   useEffect(() => {
+    if (!selectedListing) return
+    const owner = crypto.randomUUID()
+    window.history.pushState({ ...(window.history.state || {}), propertyInterestModal: owner }, '', window.location.href)
+    const closeOnBack = () => setSelectedListing(null)
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !interestBusy) { if (window.history.state?.propertyInterestModal === owner) window.history.back(); else setSelectedListing(null) } }
+    window.addEventListener('popstate', closeOnBack)
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      window.removeEventListener('popstate', closeOnBack)
+      window.removeEventListener('keydown', closeOnEscape)
+      if (window.history.state?.propertyInterestModal === owner) window.history.back()
+    }
+  }, [selectedListing, interestBusy])
+  useEffect(() => {
+    if (!playingVideo) return
+    const owner = crypto.randomUUID()
+    window.history.pushState({ ...(window.history.state || {}), propertyVideoModal: owner }, '', window.location.href)
+    const closeOnBack = () => setPlayingVideo(null)
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') { if (window.history.state?.propertyVideoModal === owner) window.history.back(); else setPlayingVideo(null) } }
+    window.addEventListener('popstate', closeOnBack)
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      window.removeEventListener('popstate', closeOnBack)
+      window.removeEventListener('keydown', closeOnEscape)
+      if (window.history.state?.propertyVideoModal === owner) window.history.back()
+    }
+  }, [playingVideo])
+  useEffect(() => {
     if (!selectedListing) { setPaymentSettings(null); return }
     let active = true
     marketplaceAPI.getPropertyPaymentSettings().then(value => { if (active) setPaymentSettings(value) }).catch(() => { if (active) setPaymentSettings(null) })
