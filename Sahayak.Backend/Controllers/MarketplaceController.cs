@@ -632,6 +632,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
                 return Ok(new { existingVisit.Id, visitStatus = existingVisit.Status, visitPaymentStatus = existingVisit.PaymentStatus, existingVisit.CreatedAt, paymentStatus = existingPayment.Status, alreadySubmitted = true });
         }
 
+        await using var transaction = await db.Database.BeginTransactionAsync();
         var v = new PropertyVisit
         {
             PropertyListingId = id, VisitorFirebaseUid = uid, Name = dto.Name, Phone = verifiedPhone!,
