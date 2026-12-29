@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Saha-yak">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Saha-yak</title>
   <defs>
     <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0f3d39"/>
@@ -6,5 +7,6 @@
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#brand)"/>
-  <text x="256" y="354" text-anchor="middle" font-family="Noto Sans Kannada, sans-serif" font-size="310" font-weight="700" fill="#f2a93b">ಸ</text>
+  <!-- Kannada letter "ಸ" drawn as vector paths so it renders on every device without a local Kannada font. -->
+  <path fill="#f2a93b" transform="translate(81 448) scale(.48 -.48)" d="M30 426V552H464Q518 552 540 556Q562 560 572 567Q586 575 590 586Q594 597 594 613Q594 641 580 667Q566 693 540 723L650 788Q699 728 716.5 682Q734 636 734 586Q734 563 725.5 531.5Q717 500 690 475Q662 450 618.5 438Q575 426 496 426ZM389 268Q351 268 331 289Q311 310 311 341Q311 373 332.5 394.5Q354 416 389 416Q424 416 445.5 394.5Q467 373 467 341Q467 310 446 289Q425 268 389 268ZM518 -12Q439 -12 387 23.5Q335 59 284 126Q262 156 248.5 169Q235 182 219 182Q197 182 185.5 168Q174 154 174 133Q174 105 185 81.5Q196 58 215 28L88 -24Q63 9 46 55Q29 101 29 138Q29 213 75.5 260Q122 307 213 307Q267 307 312 280.5Q357 254 406 188Q430 156 456.5 135.5Q483 115 516 115Q588 115 588 199Q588 231 575 270Q562 309 535 346L665 399Q700 352 717 299Q734 246 734 192Q734 92 678.5 40Q623 -12 518 -12Z"/>
 </svg>
