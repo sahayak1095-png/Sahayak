@@ -400,6 +400,7 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
         await db.SaveChangesAsync();
         db.AdminNotifications.Add(new AdminNotification { Title = "Property unlock payment submitted", Message = $"{existing.CustomerName} submitted ₹49 unlock payment for {listing.Title} ({listing.ReferenceId}).", Type = "PropertyPayment", RelatedEntityId = existing.Id, ReferenceId = listing.ReferenceId, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
         try { await adminNotifier.SendAsync("Property unlock payment submitted", $"{existing.CustomerName} submitted ₹49 for {listing.Title}.", listing.ReferenceId); }
         catch (Exception) { /* Payment and admin inbox record are already committed. */ }
         return Ok(new { existing.Id, existing.Status, isUnlocked = false });
