@@ -6225,7 +6225,7 @@ footer {
 .activity-page .activity-gallery-thumbnails button.active { border: 2px solid #2363a6; }
 .activity-page .activity-gallery-thumbnails img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .activity-page .activity-description-toggle { align-self: flex-start; border: 0; padding: 0; background: transparent; color: #1e5f9f; font-weight: 700; cursor: pointer; }
-.activity-page .activity-booking-dialog .sahayak-modal { max-height: min(88dvh, 760px); overflow-y: auto; }
+.activity-booking-dialog { max-height: min(88dvh, 760px); overflow-y: auto; }
 .activity-page .activity-booking-intro { grid-column: 1 / -1; margin: 0; color: #526579; }
 .activity-page .activity-total { display: flex; justify-content: space-between; align-items: center; padding: 11px 13px; border-radius: 10px; background: #f2f7fc; color: #244c73; }
 .activity-page :where(button, a, input, select):focus-visible { outline: 3px solid #78aee0; outline-offset: 2px; }
@@ -6235,9 +6235,9 @@ footer {
   .activity-page .activity-card .resort-listing-copy { padding: 13px; gap: 8px; }
   .activity-page .activity-hero-actions { align-items: stretch; flex-direction: column; }
   .activity-page .activity-hero-actions .new-btn { width: 100%; }
-  .activity-page .activity-booking-dialog { width: calc(100vw - 20px); max-width: 520px; max-height: 88dvh; overflow-y: auto; }
-  .activity-page .activity-booking-dialog .resort-enquiry-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
-  .activity-page .activity-booking-dialog .resort-enquiry-wide { grid-column: 1; }
-  .activity-page .activity-booking-dialog :where(input, select, button) { min-height: 44px; }
+  .activity-booking-dialog { width: calc(100vw - 20px); max-width: 520px; max-height: 88dvh; overflow-y: auto; }
+  .activity-booking-dialog .resort-enquiry-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .activity-booking-dialog .resort-enquiry-wide { grid-column: 1; }
+  .activity-booking-dialog :where(input, select, button) { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .activity-page *, .activity-page *::before, .activity-page *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
