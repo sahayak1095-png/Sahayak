@@ -225,6 +225,7 @@ export default function AdminPropertyManagementPage() {
             title,
             propertyType: /agricultural/i.test(get(row, 'PropertyType')) ? 'Agricultural land' : 'Residential plots',
             listingType: get(row, 'ListingType') || 'Sale',
+            rentPeriod: get(row, 'RentPeriod') || 'Monthly',
             description,
             price,
             landArea,
