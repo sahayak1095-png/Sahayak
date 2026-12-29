@@ -306,7 +306,7 @@ public class CreateResortListingDto
     [MaxLength(3000)] public string? Description { get; set; }
     [Required, MaxLength(160)] public string City { get; set; } = "";
     [Required, MaxLength(160)] public string Locality { get; set; } = "";
-    [MaxLength(500)] public string? Address { get; set; }
+    [Required, MinLength(8), MaxLength(500)] public string Address { get; set; } = "";
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
     public List<string> ImageUrls { get; set; } = new();

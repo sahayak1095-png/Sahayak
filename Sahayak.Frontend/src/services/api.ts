@@ -5,6 +5,22 @@ const normalizedApiBaseUrl = rawApiBaseUrl
   ? rawApiBaseUrl.replace(/\/+$|\/api$/, '')
   : defaultApiBaseUrl;
 const API_BASE_URL = `${normalizedApiBaseUrl}/api`;
+
+async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}, timeoutMs = 20000): Promise<Response> {
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const response = await fetch(input, { ...init, signal: controller.signal })
+    return response
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw new Error('The request is taking longer than expected. Please try again. Your details have not been cleared.')
+    if (error instanceof TypeError) throw new Error('Could not reach Saha-yak. Check your internet connection and try again.')
+    throw error
+  } finally {
+    window.clearTimeout(timeout)
+  }
+}
+
 const ADMIN_TOKEN_KEY = 'sahayak-admin-token';
 const ADMIN_TOKEN_EXPIRY_KEY = 'sahayak-admin-token-expires-at';
 
@@ -239,24 +255,11 @@ export const areasAPI = {
 // Requests API
 export const requestsAPI = {
   create: async (data: CreateServiceRequestDTO): Promise<ServiceRequest> => {
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 20000);
-    let response: Response;
-    try {
-      response = await fetch(`${API_BASE_URL}/requests/create`, {
-        method: 'POST',
-        headers: await authHeaders(),
-        body: JSON.stringify(data),
-        signal: controller.signal
-      });
-    } catch (cause) {
-      if (cause instanceof DOMException && cause.name === 'AbortError') {
-        throw new Error('The request is taking longer than expected. Your details are still here—please check your connection and try again.');
-      }
-      throw new Error('Unable to connect to Saha-yak. Check your internet connection and try again.');
-    } finally {
-      window.clearTimeout(timeout);
-    }
+    const response = await fetch(`${API_BASE_URL}/requests/create`, {
+      method: 'POST',
+      headers: await authHeaders(),
+      body: JSON.stringify(data)
+    });
     const body = await response.text();
     if (!response.ok) {
       let detail = body;
@@ -654,17 +657,9 @@ export const marketplaceAPI = {
     return response.json();
   },
   applyProvider: async (data: { displayName: string; serviceAreas: string[]; services: string[] }) => {
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 20000);
-    let response: Response;
-    try {
-      response = await fetch(`${API_BASE_URL}/marketplace/providers/apply`, {
-        method: 'POST', headers: await authHeaders(), body: JSON.stringify(data), signal: controller.signal
-      });
-    } catch (cause) {
-      if (cause instanceof DOMException && cause.name === 'AbortError') throw new Error('The submission is taking longer than expected. Your details are still here—please try again.');
-      throw new Error('Unable to connect to Saha-yak. Check your internet connection and try again.');
-    } finally { window.clearTimeout(timeout); }
+    const response = await fetch(`${API_BASE_URL}/marketplace/providers/apply`, {
+      method: 'POST', headers: await authHeaders(), body: JSON.stringify(data)
+    });
     if (!response.ok) {
       const body = await response.text();
       let detail = body;
@@ -1221,12 +1216,12 @@ export const resortsAPI = {
     if (filters.city) params.set('city', filters.city)
     if (filters.type) params.set('type', filters.type)
     if (filters.search) params.set('search', filters.search)
-    const response = await fetch(`${API_BASE_URL}/resorts?${params.toString()}`)
+    const response = await fetchWithTimeout(`${API_BASE_URL}/resorts?${params.toString()}`)
     if (!response.ok) throw new Error('Unable to load resorts and stays.')
     return response.json()
   },
   submitOwner: async (data: { name: string; accommodationType: string; description: string; city: string; locality: string; address: string; imageUrls: string[]; amenities: string[]; advancePercentage: number }): Promise<{ id: number; referenceId: string; status: string }> => {
-    const response = await fetch(`${API_BASE_URL}/resorts`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
+    const response = await fetchWithTimeout(`${API_BASE_URL}/resorts`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
     if (!response.ok) throw new Error(await response.text() || 'Unable to submit resort for review.')
     return response.json()
   },
@@ -1240,7 +1235,7 @@ export const resortsAPI = {
     return ticket.publicUrl
   },
   addOwnerUnit: async (id: number, data: { name: string; unitType: string; description: string; maxGuests: number; totalUnits: number; basePricePerNight: number; imageUrls: string[] }) => {
-    const response = await fetch(`${API_BASE_URL}/resorts/${id}/units`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
+    const response = await fetchWithTimeout(`${API_BASE_URL}/resorts/${id}/units`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
     if (!response.ok) throw new Error(await response.text() || 'Unable to add room details.')
     return response.json()
   },
@@ -1315,7 +1310,7 @@ export interface ResortBooking {
 export interface ResortPaymentSettings { payeeName: string; upiId: string; qrImageUrl: string; }
 export const resortBookingsAPI = {
   paymentSettings: async (): Promise<ResortPaymentSettings> => {
-    const response = await fetch(`${API_BASE_URL}/resort-bookings/payment-settings`)
+    const response = await fetchWithTimeout(`${API_BASE_URL}/resort-bookings/payment-settings`)
     if (!response.ok) throw new Error('Unable to load resort payment settings.')
     return response.json()
   },
@@ -1325,12 +1320,12 @@ export const resortBookingsAPI = {
     return response.json()
   },
   create: async (data: { resortListingId: number; accommodationUnitId: number; customerName: string; phone: string; checkIn: string; checkOut: string; quantity: number; adults: number; children: number }): Promise<ResortBooking> => {
-    const response = await fetch(`${API_BASE_URL}/resort-bookings`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
+    const response = await fetchWithTimeout(`${API_BASE_URL}/resort-bookings`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
     if (!response.ok) throw new Error(await response.text() || 'Unable to create booking.')
     return response.json()
   },
   submitPayment: async (id: number, data: { upiTransactionReference: string; paymentScreenshotUrl?: string }): Promise<ResortBooking> => {
-    const response = await fetch(`${API_BASE_URL}/resort-bookings/${id}/payment`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
+    const response = await fetchWithTimeout(`${API_BASE_URL}/resort-bookings/${id}/payment`, { method: 'POST', headers: await authHeaders(), body: JSON.stringify(data) })
     if (!response.ok) throw new Error(await response.text() || 'Unable to submit payment.')
     return response.json()
   },
@@ -1378,7 +1373,7 @@ export interface CreateResortEnquiry {
 }
 export const resortEnquiriesAPI = {
   create: async (data: CreateResortEnquiry): Promise<Pick<ResortEnquiry, 'id' | 'referenceId' | 'status' | 'createdAt'>> => {
-    const response = await fetch(`${API_BASE_URL}/resorts/enquiries`, {
+    const response = await fetchWithTimeout(`${API_BASE_URL}/resorts/enquiries`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data)
     });
     if (!response.ok) throw new Error(await response.text() || 'Unable to submit resort enquiry.');
