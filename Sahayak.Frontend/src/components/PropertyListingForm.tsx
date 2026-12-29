@@ -18,6 +18,25 @@ export default function PropertyListingForm({ onNavigate, defaultCity = 'Kumta' 
   const [message, setMessage] = useState('')
   const [reference, setReference] = useState('')
   const [step, setStep] = useState(0)
+  const submissionKey = useRef(crypto.randomUUID())
+  const applyingHistoryBack = useRef(false)
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      if (event.state?.propertyWizardOwner === submissionKey.current) {
+        applyingHistoryBack.current = true
+        setStep(Number.isInteger(event.state.propertyWizardStep) ? event.state.propertyWizardStep : 0)
+      } else if (step > 0) {
+        applyingHistoryBack.current = true
+        setStep(0)
+      }
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [step])
+  useEffect(() => {
+    if (applyingHistoryBack.current) { applyingHistoryBack.current = false; return }
+    window.history.pushState({ ...(window.history.state || {}), propertyWizardOwner: submissionKey.current, propertyWizardStep: step }, '', window.location.href)
+  }, [step])
   const [selectedPhotos, setSelectedPhotos] = useState<File[]>([])
   const [selectedAiVisualizations, setSelectedAiVisualizations] = useState<File[]>([])
   const [aiVisualizationPreviews, setAiVisualizationPreviews] = useState<string[]>([])
