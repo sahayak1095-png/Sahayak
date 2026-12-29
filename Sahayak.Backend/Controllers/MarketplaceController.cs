@@ -702,6 +702,7 @@ public class PropertyVisitDto
     [Required, MaxLength(120)] public string Name { get; set; } = "";
     [Required, MaxLength(20)] public string Phone { get; set; } = "";
     public DateTime PreferredDate { get; set; }
+    [Range(-840, 840)] public int UtcOffsetMinutes { get; set; }
     [Required, MaxLength(40)] public string PreferredTime { get; set; } = "";
     [Required, MaxLength(100)] public string UpiTransactionReference { get; set; } = "";
     [Required, MaxLength(1000)] public string PaymentScreenshotUrl { get; set; } = "";
