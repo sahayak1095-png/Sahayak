@@ -189,8 +189,17 @@ export default function AdminPropertyManagementPage() {
 
   useEffect(() => {
     if (!showAddProperty) return
-    return trapAdminDialogFocus(document.querySelector('.admin-property-edit-dialog'))
-  }, [showAddProperty])
+    const restoreFocus = trapAdminDialogFocus(document.querySelector('.admin-property-edit-dialog'))
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented && !savingNewProperty && !uploadingMedia) {
+        event.preventDefault()
+        setShowAddProperty(false)
+        setEditingPropertyId(null)
+      }
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => { document.removeEventListener('keydown', closeOnEscape); restoreFocus() }
+  }, [showAddProperty, savingNewProperty, uploadingMedia])
 
   const counts = useMemo(() => ({
     all: Object.values(propertyStatusCounts).reduce((sum, count) => sum + count, 0),
@@ -206,6 +215,7 @@ export default function AdminPropertyManagementPage() {
     try {
       await dashboardAPI.moderateProperty(item.id, status)
       setItems(current => current.map(x => x.id === item.id ? { ...x, status } : x))
+      setPropertyStatusCounts(current => ({ ...current, [item.status]: Math.max(0, (current[item.status] || 0) - 1), [status]: (current[status] || 0) + 1 }))
       setNotice(`${item.referenceId} updated to ${status}.`)
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to update this listing.') }
     finally { setBusyId(null) }
@@ -244,10 +254,14 @@ export default function AdminPropertyManagementPage() {
 
   const uploadPropertyPhotos = async (files: FileList | null) => {
     if (!files?.length) return
+    const selected = Array.from(files)
+    if (selected.some(file => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))) { setError('Use JPG, PNG or WebP property photos only.'); return }
+    if (selected.some(file => file.size > 8 * 1024 * 1024)) { setError('Each property photo must be 8 MB or smaller.'); return }
+    if ((newProperty.imageUrls || []).length + selected.length > 8) { setError('A property can have up to 8 photos. Remove a photo before adding more.'); return }
     setUploadingMedia(true); setMediaProgress(0); setError('')
     try {
       const uploaded: string[] = []
-      for (const file of Array.from(files)) uploaded.push(await resortsAPI.uploadAdminMedia(file, setMediaProgress))
+      for (const file of selected) uploaded.push(await resortsAPI.uploadAdminMedia(file, setMediaProgress))
       setNewProperty(value => ({ ...value, imageUrls: [...(value.imageUrls || []), ...uploaded] }))
       setNotice(`${uploaded.length} property photo(s) uploaded.`)
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to upload property photos.') }
@@ -324,11 +338,15 @@ export default function AdminPropertyManagementPage() {
 
   const uploadAiVisualizationPhotos = async (files: FileList | null) => {
     if (!files?.length) return
+    const selected = Array.from(files)
+    if (selected.some(file => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))) { setError('Use JPG, PNG or WebP AI visualization images only.'); return }
+    if (selected.some(file => file.size > 8 * 1024 * 1024)) { setError('Each AI visualization image must be 8 MB or smaller.'); return }
+    if ((newProperty.aiVisualizationImageUrls || []).length + selected.length > 4) { setError('A property can have up to 4 AI visualization images.'); return }
     setUploadingMedia(true); setMediaProgress(0); setError('')
     try {
       const uploaded: string[] = []
-      for (const file of Array.from(files)) uploaded.push(await resortsAPI.uploadAdminMedia(file, setMediaProgress))
-      setNewProperty(value => ({ ...value, aiVisualizationImageUrls: [...(value.aiVisualizationImageUrls || []), ...uploaded].slice(0, 4) }))
+      for (const file of selected) uploaded.push(await resortsAPI.uploadAdminMedia(file, setMediaProgress))
+      setNewProperty(value => ({ ...value, aiVisualizationImageUrls: [...(value.aiVisualizationImageUrls || []), ...uploaded] }))
       setNotice(`${uploaded.length} AI visualization image(s) uploaded.`)
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to upload AI visualization images.') }
     finally { setUploadingMedia(false); setMediaProgress(0) }
@@ -336,17 +354,20 @@ export default function AdminPropertyManagementPage() {
 
   const uploadPropertyVideos = async (files: FileList | null) => {
     if (!files?.length) return
+    const selected = Array.from(files)
+    if (selected.some(file => file.type !== 'video/mp4' && !file.name.toLowerCase().endsWith('.mp4'))) { setError('Please select MP4 videos only.'); return }
+    if (selected.some(file => file.size > 100 * 1024 * 1024)) { setError('Each property video must be 100 MB or smaller.'); return }
+    if ((newProperty.videos || []).length + selected.length > 4) { setError('A property can have up to 4 videos. Remove a video before adding more.'); return }
     setUploadingMedia(true); setMediaProgress(0); setError('')
     try {
       const uploaded: PropertyVideoMedia[] = []
-      for (const file of Array.from(files)) {
-        if (file.type !== 'video/mp4') throw new Error('Please select MP4 videos only.')
+      for (const file of selected) {
         const videoUrl = await resortsAPI.uploadAdminMedia(file, setMediaProgress)
         const thumbnailFile = await createPropertyVideoThumbnail(file)
         const thumbnailUrl = await resortsAPI.uploadAdminMedia(thumbnailFile)
         uploaded.push({ url: videoUrl, thumbnailUrl })
       }
-      setNewProperty(value => ({ ...value, videos: [...(value.videos || []), ...uploaded].slice(0, 4) }))
+      setNewProperty(value => ({ ...value, videos: [...(value.videos || []), ...uploaded] }))
       setNotice(`${uploaded.length} property video(s) uploaded.`)
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to upload property videos.') }
     finally { setUploadingMedia(false); setMediaProgress(0) }
@@ -378,7 +399,13 @@ export default function AdminPropertyManagementPage() {
   const removeListing = async (item: AdminPropertyListing) => {
     if (!window.confirm('Delete property ' + item.referenceId + '? Related enquiries and visit records will also be removed.')) return
     setBusyId(item.id); setError(''); setNotice('')
-    try { await dashboardAPI.removeAdminProperty(item.id); setItems(rows => rows.filter(row => row.id !== item.id)); setNotice('Property listing deleted.') }
+    try {
+      await dashboardAPI.removeAdminProperty(item.id)
+      setItems(rows => rows.filter(row => row.id !== item.id))
+      setPropertyTotalCount(count => Math.max(0, count - 1))
+      setPropertyStatusCounts(current => ({ ...current, [item.status]: Math.max(0, (current[item.status] || 0) - 1) }))
+      setNotice('Property listing deleted.')
+    }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to delete property listing.') }
     finally { setBusyId(null) }
   }
@@ -500,8 +527,10 @@ export default function AdminPropertyManagementPage() {
       <div className="admin-account-actions"><button type="submit" className="new-btn new-btn-primary" disabled={savingNewProperty || uploadingMedia}>{savingNewProperty ? 'Saving…' : editingPropertyId ? 'Save changes' : 'Create property'}</button><button type="button" className="new-btn new-btn-secondary" onClick={() => { setShowAddProperty(false); setEditingPropertyId(null) }}>Cancel</button></div>
         </form>
       </section>
-    </div> : <form className="property-listing-form" onSubmit={createProperty}>
-      <h3>Add property directly</h3><p>Add complete property details, photos and videos before publishing.</p>
+    </div> : <div className="admin-property-edit-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !savingNewProperty && !uploadingMedia) { setShowAddProperty(false); setEditingPropertyId(null) } }}>
+      <section className="admin-property-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-property-edit-title">
+        <div className="admin-property-edit-heading"><div><span>PROPERTY LISTING</span><h3 id="admin-property-edit-title">Add property directly</h3><p>Add complete property details, photos and videos before publishing.</p></div><button type="button" aria-label="Close add property" disabled={savingNewProperty || uploadingMedia} onClick={() => { setShowAddProperty(false); setEditingPropertyId(null) }}>×</button></div>
+      <form className="property-listing-form admin-property-edit-form" onSubmit={createProperty}>
       <div className="property-area-inputs">
         <label className="property-wizard-field"><span>Listing title *</span><input required minLength={3} maxLength={160} value={newProperty.title} onChange={e => setNewProperty(v => ({ ...v, title: e.target.value }))} /></label>
         <label className="property-wizard-field"><span>Property type *</span><select value={newProperty.propertyType} onChange={e => setNewProperty(v => ({ ...v, propertyType: e.target.value }))}><option>Agricultural land</option><option>Residential plots</option><option>Houses</option><option>Commercial</option></select></label>
@@ -533,8 +562,10 @@ export default function AdminPropertyManagementPage() {
       {(newProperty.videos || []).length > 0 && <div className="admin-property-review-videos">{(newProperty.videos || []).map(video => <span key={video.url}><video src={video.url} poster={video.thumbnailUrl} controls preload="metadata" /><button type="button" onClick={() => removePropertyVideo(video.url)}>Remove</button></span>)}</div>}
       {uploadingMedia && <small role="status">Uploading media… {mediaProgress}%</small>}
       <label className="property-wizard-field"><span>Publish status</span><select value={newProperty.status || 'Published'} onChange={e => setNewProperty(v => ({ ...v, status: e.target.value }))}><option value="Published">Publish now</option><option value="Pending">Save as pending</option>{editingPropertyId && newProperty.status === 'Rejected' && <option value="Rejected">Rejected</option>}{editingPropertyId && newProperty.status === 'NeedsChanges' && <option value="NeedsChanges">Needs changes</option>}</select></label>
-      <div className="admin-account-actions"><button type="submit" className="new-btn new-btn-primary" disabled={savingNewProperty || uploadingMedia}>{savingNewProperty ? 'Saving…' : 'Create property'}</button><button type="button" className="new-btn new-btn-secondary" onClick={() => { setShowAddProperty(false); setEditingPropertyId(null) }}>Cancel</button></div>
-    </form>)}
+      <div className="admin-account-actions"><button type="submit" className="new-btn new-btn-primary" disabled={savingNewProperty || uploadingMedia}>{savingNewProperty ? 'Saving…' : 'Create property'}</button><button type="button" className="new-btn new-btn-secondary" disabled={savingNewProperty || uploadingMedia} onClick={() => { setShowAddProperty(false); setEditingPropertyId(null) }}>Cancel</button></div>
+      </form>
+      </section>
+    </div>)}
     <div className="admin-property-tabs" role="tablist" aria-label="Property management sections">
       <button type="button" id="admin-property-tab-listings" aria-controls="admin-property-panel" role="tab" tabIndex={tab === 'listings' ? 0 : -1} aria-selected={tab === 'listings'} className={tab === 'listings' ? 'active' : ''} onClick={() => setTab('listings')}>Listings <span>{items.length}</span></button>
       <button type="button" id="admin-property-tab-enquiries" aria-controls="admin-property-panel" role="tab" tabIndex={tab === 'enquiries' ? 0 : -1} aria-selected={tab === 'enquiries'} className={tab === 'enquiries' ? 'active' : ''} onClick={() => setTab('enquiries')}>Enquiries <span>{enquiries.length}</span></button>
