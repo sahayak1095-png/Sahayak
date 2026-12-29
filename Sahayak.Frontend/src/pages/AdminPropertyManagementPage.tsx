@@ -75,7 +75,7 @@ export default function AdminPropertyManagementPage() {
   })
 
   const load = useCallback(async () => {
-    setLoading(true); setError('')
+    setLoading(true); setError(''); setLoadErrors({})
     try {
       const [propertyRows, enquiryRows, visitRows, paymentRows, requirementRows, agentRows] = await Promise.allSettled([
         dashboardAPI.getAdminProperties(),
