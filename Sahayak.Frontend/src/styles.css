@@ -6614,3 +6614,47 @@ footer {
   .provider-job-card { grid-template-columns: minmax(0, 1fr); }
   .provider-job-card .admin-account-controls { justify-content: flex-start; }
 }
+
+
+/* Account onboarding: balanced desktop width, compact form spacing and clear busy states. */
+.account-page .account-hero { padding-block: clamp(30px, 5vh, 58px) clamp(36px, 6vh, 68px); }
+.account-page .account-container {
+  width: min(100%, 1080px);
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 58px);
+}
+.account-page .account-card { min-width: 0; padding: clamp(20px, 2.4vw, 28px); }
+.account-page .account-step, .account-page .account-summary > div { min-width: 0; }
+.account-page .account-summary strong, .account-page .account-step p { overflow-wrap: anywhere; }
+.account-page :where(input, button):focus-visible { outline: 3px solid rgba(25,112,198,.35); outline-offset: 2px; }
+.account-page button:disabled { opacity: .62; cursor: wait; transform: none; }
+.account-page .account-error { overflow-wrap: anywhere; }
+@media (max-width: 900px) { .account-page .account-container { grid-template-columns: minmax(0,1fr); } .account-page .account-intro { max-width: 620px; } }
+@media (max-width: 560px) {
+  .account-page .account-hero { padding: 22px 12px max(28px,env(safe-area-inset-bottom)); }
+  .account-page .account-container { gap: 18px; }
+  .account-page .account-intro h1 { font-size: clamp(29px,8vw,35px); }
+  .account-page .account-card { padding: 17px 15px 18px; }
+  .account-page .account-actions { gap: 8px; margin-top: 18px; }
+  .account-page .account-actions > button { min-height: 44px; }
+  .account-page .account-role-choice { align-items: flex-start; }
+}
+@media (max-width: 360px) {
+  .account-page .account-card { padding-inline: 12px; }
+  .account-page .account-login-switch button { font-size: 11px; }
+  .account-page .account-choice-copy small { font-size: 9px; }
+}
+@media (max-height: 650px) and (min-width: 561px) {
+  .account-page .account-hero { padding-block: 24px 30px; }
+  .account-page .account-intro h1 { margin-block: 14px 10px; }
+  .account-page .account-trust { margin-top: 16px; }
+  .account-page .account-progress { margin-bottom: 18px; }
+  .account-page .account-actions { margin-top: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-page *, .account-page *::before, .account-page *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important; transition-duration: .01ms !important;
+  }
+  .account-page .account-choice:hover, .account-page .account-next:hover { transform: none !important; }
+}
