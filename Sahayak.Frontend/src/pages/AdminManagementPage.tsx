@@ -55,8 +55,13 @@ const adminNavigation: { title: string; items: { section: Section; label: string
 export default function AdminManagementPage() {
   const [section, setSection] = useState<Section>('overview')
   const adminShellRef = useRef<HTMLDivElement>(null)
+  const adminHistoryEntryActiveRef = useRef(false)
   const returnToOverview = useCallback(() => {
-    setSection('overview')
+    if (adminHistoryEntryActiveRef.current) {
+      window.history.back()
+    } else {
+      setSection('overview')
+    }
     window.requestAnimationFrame(() => {
       const shell = adminShellRef.current
       if (!shell) return
@@ -64,6 +69,34 @@ export default function AdminManagementPage() {
       window.scrollTo({ top: Math.max(0, top), behavior: 'instant' })
     })
   }, [])
+
+  // Keep the focused admin workspace in browser history so browser/Android Back
+  // closes the section first instead of unexpectedly leaving the admin console.
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      const state = event.state as { __sahayakAdminWorkspace?: boolean; __sahayakAdminSection?: Section } | null
+      const hasAdminSection = Boolean(state?.__sahayakAdminWorkspace && state.__sahayakAdminSection)
+      adminHistoryEntryActiveRef.current = hasAdminSection
+      setSection(hasAdminSection ? state!.__sahayakAdminSection! : 'overview')
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  useEffect(() => {
+    if (section === 'overview') return
+    const historyState = {
+      ...(window.history.state && typeof window.history.state === 'object' ? window.history.state : {}),
+      __sahayakAdminWorkspace: true,
+      __sahayakAdminSection: section
+    }
+    if (adminHistoryEntryActiveRef.current) {
+      window.history.replaceState(historyState, '', window.location.href)
+    } else {
+      window.history.pushState(historyState, '', window.location.href)
+      adminHistoryEntryActiveRef.current = true
+    }
+  }, [section])
   const activeSectionLabel = adminNavigation.flatMap(group => group.items).find(item => item.section === section)?.label ?? 'Admin workspace'
   useEffect(() => {
     if (section === 'overview') return

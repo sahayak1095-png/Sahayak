@@ -46,6 +46,8 @@ public class DashboardController(SahayakContext db) : ControllerBase
         var profile = await db.ServiceProviderProfiles.SingleOrDefaultAsync(x => x.FirebaseUid == uid);
         if (profile == null) return NotFound("Save your provider profile first.");
         if (profile.Status == "Suspended") return Forbid();
+        if (dto.IsAvailable && (profile.VerificationStatus != "Verified" || profile.Status != "Active"))
+            return BadRequest("Your provider profile must be verified and active before you can become available.");
         profile.IsAvailable = dto.IsAvailable;
         profile.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
