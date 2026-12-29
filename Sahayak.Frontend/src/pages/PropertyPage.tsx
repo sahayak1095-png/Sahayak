@@ -95,7 +95,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
     const owner = crypto.randomUUID()
     window.history.pushState({ ...(window.history.state || {}), propertyInterestModal: owner }, '', window.location.href)
     const closeOnBack = () => setSelectedListing(null)
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !interestBusy) { if (window.history.state?.propertyInterestModal === owner) window.history.back(); else setSelectedListing(null) } }
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !interestBusyRef.current) { if (window.history.state?.propertyInterestModal === owner) window.history.back(); else setSelectedListing(null) } }
     window.addEventListener('popstate', closeOnBack)
     window.addEventListener('keydown', closeOnEscape)
     return () => {
