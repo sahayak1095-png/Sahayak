@@ -445,6 +445,11 @@ public class MarketplaceController(SahayakContext db, IAdminNotifier adminNotifi
     {
         var uid = FirebaseUid;
         if (string.IsNullOrWhiteSpace(uid)) return Unauthorized();
+        if (!string.IsNullOrWhiteSpace(dto.IdempotencyKey))
+        {
+            var prior = await db.PropertyListings.AsNoTracking().SingleOrDefaultAsync(x => x.OwnerFirebaseUid == uid && x.IdempotencyKey == dto.IdempotencyKey);
+            if (prior != null) return Ok(new { prior.Id, prior.ReferenceId, prior.Status, alreadySubmitted = true });
+        }
         var owner = await db.MarketplaceUsers.SingleOrDefaultAsync(x => x.FirebaseUid == uid);
         var canListProperty = await db.MarketplaceUserRoles.AnyAsync(x =>
             x.User.FirebaseUid == uid && (x.Role == "Seller" || x.Role == "Agent"));
