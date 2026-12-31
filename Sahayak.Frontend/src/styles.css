@@ -6800,3 +6800,38 @@ footer {
     max-height: 124px;
   }
 }
+
+
+/* Render each AI-generated property image at full card width. Avoid a two-column
+   thumbnail grid or fixed image height that makes generated images look cut in half. */
+.property-page .property-listing-card .property-gallery.property-gallery-ai-preview {
+  display: block;
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  overflow: visible !important;
+}
+.property-page .property-gallery-ai-preview .property-ai-visualization-gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  overflow: visible;
+}
+.property-page .property-gallery-ai-preview .property-ai-visualization-gallery img {
+  display: block;
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto;
+  object-fit: contain !important;
+  object-position: center;
+  border-radius: 8px;
+  background: #fff;
+}
