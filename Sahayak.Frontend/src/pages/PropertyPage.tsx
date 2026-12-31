@@ -274,6 +274,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
                 
                 {item.landArea ? <span><VisualIcon name="land" size={13} /><b>{formatPropertyArea(item.landArea, item.landAreaUnit)}</b></span> : null}
                 </div>
+                </div>
               </div>
               {canViewDetails && item.price != null && <strong className="property-listing-price"><span className="property-price-caption">Asking price</span><span className="property-price-value">₹{Number(item.price).toLocaleString('en-IN')}</span></strong>}
               <div className="property-card-meta"><span>{item.listingType === 'Rent' ? `For rent · ${item.rentPeriod || 'period to be confirmed'}` : 'For sale'}</span><small>Ref: {item.referenceId}</small></div>
