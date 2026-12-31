@@ -83,14 +83,6 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
 
       <ResortOwnerSubmission onNavigate={onNavigate} />
 
-      <section aria-label="Resorts and stays" style={{width:'min(1180px, calc(100% - 28px))',margin:'20px auto 8px'}}>
-        <button type="button" className="resort-experience-strip" onClick={() => document.getElementById('resort-stays-listings')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} style={{display:'flex',alignItems:'center',gap:12,minWidth:0,width:'100%',textAlign:'left',cursor:'pointer'}}>
-          <span className="resort-experience-icon"><VisualIcon name="building" size={24} /></span>
-          <span style={{display:'grid',gap:4,minWidth:0,flex:1}}><strong>{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು ಮತ್ತು ವಾಸ್ತವ್ಯಗಳು' : 'Resorts & Stays'}</strong><small>{kn ? 'ರೆಸಾರ್ಟ್, ಹೋಂಸ್ಟೇ, ಕಾಟೇಜ್ ಮತ್ತು ವಿಲ್ಲಾಗಳು' : 'Resorts, homestays, cottages and villas'}</small></span>
-          <b aria-hidden="true">↓</b>
-        </button>
-      </section>
-
       <section id="resort-stays-listings" className="new-inner-section resort-results-section" style={{scrollMarginTop:100}}>
         <div className="new-results-heading">
           <div><span className="new-eyebrow"><i />{kn ? 'ರೆಸಾರ್ಟ್‌ಗಳು ಮತ್ತು ವಾಸ್ತವ್ಯಗಳು' : 'RESORTS & STAYS'}</span><h2>{kn ? 'ನಿಮ್ಮ ಪ್ರಯಾಣಕ್ಕೆ ಸರಿಯಾದ ಸ್ಥಳ' : 'Find your perfect stay.'}</h2></div>
