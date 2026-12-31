@@ -50,13 +50,14 @@ export default function ResortPage({ selectedLocation, onNavigate }: ResortPageP
     let active = true
     setLoading(true)
     setError('')
-    // Show every admin-published stay by default; location is used only when the customer searches.
-    resortsAPI.browse({ city: selectedLocation && selectedLocation !== 'All' ? selectedLocation : undefined, type, search })
+    // The global selected location is informational here; show all published stays.
+    // Customers can narrow results explicitly with the resort-page search field.
+    resortsAPI.browse({ type, search })
       .then(rows => { if (active) setItems(rows) })
       .catch(err => { if (active) setError(err instanceof Error ? err.message : 'Unable to load stays right now.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [type, search, selectedLocation, reloadKey])
+  }, [type, search, reloadKey])
 
   const visibleItems = items
 
