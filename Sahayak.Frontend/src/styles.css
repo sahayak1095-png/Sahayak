@@ -7477,3 +7477,78 @@ footer {
   height: auto !important;
   object-fit: contain !important;
 }
+
+
+/* Mobile property card fix: keep the AI illustration caption in normal document
+   flow so it cannot cover the location badge or property facts below the image. */
+.property-page .property-listing-card .property-gallery.property-gallery-ai-preview {
+  position: relative !important;
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  overflow: visible !important;
+}
+.property-page .property-listing-card .property-gallery-ai-preview .property-ai-visualization-gallery {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+.property-page .property-listing-card .property-gallery-ai-preview .property-ai-visualization-gallery > .property-image-open {
+  display: block !important;
+  position: relative !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+.property-page .property-listing-card .property-gallery-ai-preview .property-ai-visualization-gallery > .property-image-open img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+.property-page .property-listing-card .property-gallery-ai-preview .property-ai-visualization-label {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 7px 0 0 !important;
+  padding: 0 2px !important;
+  transform: none !important;
+  z-index: auto !important;
+  background: transparent !important;
+  color: #53657b !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+}
+.property-page .property-listings-grid .property-listing-card .property-card-summary {
+  position: relative !important;
+  min-width: 0 !important;
+  margin-top: 4px !important;
+  padding-top: 2px !important;
+}
+.property-page .property-listings-grid .property-card-summary .property-location-badge {
+  position: static !important;
+  margin: 0 0 2px !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+}
+@media (max-width: 700px) {
+  .property-page .property-listings-grid .property-listing-card .property-card-main {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  .property-page .property-listings-grid .property-listing-card .property-card-summary {
+    margin-top: 2px !important;
+  }
+}
