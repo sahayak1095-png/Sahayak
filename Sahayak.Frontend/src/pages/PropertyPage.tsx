@@ -128,6 +128,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const galleryTouchStartX = useRef<number | null>(null)
   const [playingVideo, setPlayingVideo] = useState<PropertyVideoItem | null>(null)
   const [imageViewer, setImageViewer] = useState<{ images: string[]; index: number; title: string } | null>(null)
+  const imageViewerOpen = imageViewer !== null
   const [videoPlaybackError, setVideoPlaybackError] = useState(false)
   const [failedImageUrls, setFailedImageUrls] = useState<string[]>([])
   useEffect(() => {
@@ -150,7 +151,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   }, [selectedListing])
 
   useEffect(() => {
-    if (!imageViewer) return
+    if (!imageViewerOpen) return
     const owner = crypto.randomUUID()
     window.history.pushState({ ...(window.history.state || {}), propertyImageViewer: owner }, '', window.location.href)
     const closeOnBack = () => setImageViewer(null)
@@ -169,7 +170,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
       window.removeEventListener('keydown', closeOnEscape)
       if (window.history.state?.propertyImageViewer === owner) window.history.back()
     }
-  }, [imageViewer])
+  }, [imageViewerOpen])
   useEffect(() => {
     if (!playingVideo) return
     const owner = crypto.randomUUID()
