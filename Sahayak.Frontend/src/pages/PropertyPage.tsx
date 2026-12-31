@@ -127,6 +127,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
   const [galleryIndex, setGalleryIndex] = useState<Record<number, number>>({})
   const galleryTouchStartX = useRef<number | null>(null)
   const [playingVideo, setPlayingVideo] = useState<PropertyVideoItem | null>(null)
+  const [imageViewer, setImageViewer] = useState<{ images: string[]; index: number; title: string } | null>(null)
   const [videoPlaybackError, setVideoPlaybackError] = useState(false)
   const [failedImageUrls, setFailedImageUrls] = useState<string[]>([])
   useEffect(() => {
@@ -148,6 +149,27 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
     return trapDialogFocus(document.querySelector('.property-interest-modal form'))
   }, [selectedListing])
 
+  useEffect(() => {
+    if (!imageViewer) return
+    const owner = crypto.randomUUID()
+    window.history.pushState({ ...(window.history.state || {}), propertyImageViewer: owner }, '', window.location.href)
+    const closeOnBack = () => setImageViewer(null)
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (window.history.state?.propertyImageViewer === owner) window.history.back()
+        else setImageViewer(null)
+      }
+      if (event.key === 'ArrowRight') setImageViewer(current => current ? { ...current, index: (current.index + 1) % current.images.length } : current)
+      if (event.key === 'ArrowLeft') setImageViewer(current => current ? { ...current, index: (current.index + current.images.length - 1) % current.images.length } : current)
+    }
+    window.addEventListener('popstate', closeOnBack)
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      window.removeEventListener('popstate', closeOnBack)
+      window.removeEventListener('keydown', closeOnEscape)
+      if (window.history.state?.propertyImageViewer === owner) window.history.back()
+    }
+  }, [imageViewer])
   useEffect(() => {
     if (!playingVideo) return
     const owner = crypto.randomUUID()
@@ -252,7 +274,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
               <div className="property-card-main">
                 <div className="property-card-media">
               <div className={`property-gallery ${!canViewDetails ? 'property-gallery-locked' : ''} ${!canViewDetails && aiVisualizations.length > 0 ? 'property-gallery-ai-preview' : ''}`} onTouchStart={event => { galleryTouchStartX.current = event.changedTouches[0]?.clientX ?? null }} onTouchEnd={event => { const start = galleryTouchStartX.current; const end = event.changedTouches[0]?.clientX; galleryTouchStartX.current = null; if (canViewDetails && photos.length > 1 && start != null && end != null && Math.abs(end - start) > 40) setGalleryIndex(current => ({ ...current, [item.id]: ((current[item.id] || 0) + (end < start ? 1 : photos.length - 1)) % photos.length })) }}>
-                {!canViewDetails && aiVisualizations.length > 0 ? <div className="property-ai-visualization-gallery">{aiVisualizations.map((src, index) => <img key={src + index} src={src} alt={"AI visualization of " + item.title} loading="lazy" />)}<span className="property-ai-visualization-label">AI Visualization · Illustrative image</span></div> : canViewDetails && photos.length > 0 ? <><MediaImage src={photos[activePhoto]} alt={item.title} fallbackLabel="Property photo unavailable" onError={() => setFailedImageUrls(current => current.includes(photos[activePhoto]) ? current : [...current, photos[activePhoto]])} />{photos.length > 1 && <div className="property-gallery-controls"><button type="button" aria-label="Previous photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + photos.length - 1) % photos.length }))}>‹</button><span>{activePhoto + 1}/{photos.length}</span><button type="button" aria-label="Next photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + 1) % photos.length }))}>›</button></div>}</> : !canViewDetails ? <div className="property-gallery-placeholder property-locked-preview"><VisualIcon name="shield" size={34} /><b>Property photos are locked</b><span>Unlock for ₹49 to view photos and videos</span></div> : <div className="property-gallery-placeholder" aria-label="Property image unavailable"><VisualIcon name="home" size={34} /><span>Property photo unavailable</span></div>}
+                {!canViewDetails && aiVisualizations.length > 0 ? <div className="property-ai-visualization-gallery">{aiVisualizations.map((src, index) => <button type="button" className="property-image-open" key={src + index} aria-label={"Open AI visualization " + (index + 1) + " for " + item.title} onClick={() => setImageViewer({ images: aiVisualizations, index, title: item.title })}><img src={src} alt={"AI visualization of " + item.title} loading="lazy" /></button>)}<span className="property-ai-visualization-label">AI Visualization · Illustrative image</span></div> : canViewDetails && photos.length > 0 ? <><button type="button" className="property-image-open property-main-image-open" aria-label={"Open property photos for " + item.title} onClick={() => setImageViewer({ images: photos, index: activePhoto, title: item.title })}><MediaImage src={photos[activePhoto]} alt={item.title} fallbackLabel="Property photo unavailable" onError={() => setFailedImageUrls(current => current.includes(photos[activePhoto]) ? current : [...current, photos[activePhoto]])} /></button>{photos.length > 1 && <div className="property-gallery-controls"><button type="button" aria-label="Previous photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + photos.length - 1) % photos.length }))}>‹</button><span>{activePhoto + 1}/{photos.length}</span><button type="button" aria-label="Next photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + 1) % photos.length }))}>›</button></div>}</> : !canViewDetails ? <div className="property-gallery-placeholder property-locked-preview"><VisualIcon name="shield" size={34} /><b>Property photos are locked</b><span>Unlock for ₹49 to view photos and videos</span></div> : <div className="property-gallery-placeholder" aria-label="Property image unavailable"><VisualIcon name="home" size={34} /><span>Property photo unavailable</span></div>}
                 <button type="button" className={`property-favourite-button ${favorites.includes(item.id) ? 'saved' : ''}`} aria-label={favorites.includes(item.id) ? 'Remove saved property' : 'Save property'} onClick={() => toggleFavorite(item.id)}>{favorites.includes(item.id) ? '♥' : '♡'}</button>
               </div>
               {canViewDetails && videos.length > 0 && <div className="property-video-gallery" aria-label={item.title + ' property videos'}>
@@ -276,7 +298,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
                 </div>
                 </div>
               </div>
-              {canViewDetails && item.price != null && <strong className="property-listing-price"><span className="property-price-caption">Asking price</span><span className="property-price-value">₹{Number(item.price).toLocaleString('en-IN')}</span></strong>}
+              {item.price != null && <strong className="property-listing-price"><span className="property-price-caption">Asking price</span><span className="property-price-value">₹{Number(item.price).toLocaleString('en-IN')}</span></strong>}
               <div className="property-card-meta"><span>{item.listingType === 'Rent' ? `For rent · ${item.rentPeriod || 'period to be confirmed'}` : 'For sale'}</span><small>Ref: {item.referenceId}</small></div>
               {item.unlockStatus === 'Pending' && <div className="property-unlock-pending-tag" role="status"><span aria-hidden="true">◷</span><span><b>Unlock payment submitted</b><small>Pending for Admin approval</small></span></div>}{canViewDetails ? <><div className="property-description-badges" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "5px" }} aria-label="Property description highlights">{(descriptionPoints(item.description).length ? descriptionPoints(item.description) : ['The seller has not added a detailed description yet.']).slice(0, 4).map((detail, index) => <span className="property-description-badge" key={index} style={{ gridColumn: detail.length > 26 ? "1 / -1" : "auto", minWidth: 0, fontSize: "12px", padding: "5px 8px", overflowWrap: "anywhere" }}>{detail}</span>)}</div><details className="property-card-details"><summary>Read full description</summary><div className="property-description-badges property-description-badges-full" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "5px" }}>{(descriptionPoints(item.description).length ? descriptionPoints(item.description) : ['The seller has not added a detailed description yet.']).map((detail, index) => <span className="property-description-badge" key={index} style={{ gridColumn: detail.length > 26 ? "1 / -1" : "auto", minWidth: 0, fontSize: "12px", padding: "5px 8px", overflowWrap: "anywhere" }}>{detail}</span>)}</div></details></> : null}
               <div className="property-card-actions">
@@ -366,6 +388,15 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
           </div>
         </div>}
       </section>
+      {imageViewer && <div className="property-image-viewer" role="dialog" aria-modal="true" aria-label={imageViewer.title + ' photo viewer'} onClick={() => setImageViewer(null)}>
+        <div className="property-image-viewer-content" onClick={event => event.stopPropagation()}>
+          <button type="button" className="property-image-viewer-close" onClick={() => setImageViewer(null)} aria-label="Close image viewer">×</button>
+          {imageViewer.images.length > 1 && <button type="button" className="property-image-viewer-nav previous" aria-label="Previous image" onClick={() => setImageViewer(current => current ? { ...current, index: (current.index + current.images.length - 1) % current.images.length } : current)}>‹</button>}
+          <img src={imageViewer.images[imageViewer.index]} alt={imageViewer.title + ' photo ' + (imageViewer.index + 1)} />
+          {imageViewer.images.length > 1 && <button type="button" className="property-image-viewer-nav next" aria-label="Next image" onClick={() => setImageViewer(current => current ? { ...current, index: (current.index + 1) % current.images.length } : current)}>›</button>}
+          <div className="property-image-viewer-caption">{imageViewer.title}{imageViewer.images.length > 1 ? ' · ' + (imageViewer.index + 1) + ' / ' + imageViewer.images.length : ''}</div>
+        </div>
+      </div>}
       {playingVideo && <div className="property-video-modal" role="dialog" aria-modal="true" aria-label="Property video player" onClick={() => setPlayingVideo(null)}>
         <div className="property-video-modal-content" onClick={event => event.stopPropagation()}>
           <button type="button" className="property-video-modal-close" onClick={() => setPlayingVideo(null)} aria-label="Close video">×</button>
