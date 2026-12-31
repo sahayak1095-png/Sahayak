@@ -7449,3 +7449,31 @@ footer {
     transform: none;
   }
 }
+
+
+/* Fix single-image AI property previews: never leave an empty second grid column. */
+.property-page .property-listing-card .property-gallery.property-gallery-ai-preview {
+  display: block !important;
+  width: 100% !important;
+}
+.property-page .property-listing-card .property-gallery.property-gallery-ai-preview .property-ai-visualization-gallery {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.property-page .property-listing-card .property-gallery.property-gallery-ai-preview .property-ai-visualization-gallery > .property-image-open {
+  display: block !important;
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+.property-page .property-listing-card .property-gallery.property-gallery-ai-preview .property-ai-visualization-gallery > .property-image-open img {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
