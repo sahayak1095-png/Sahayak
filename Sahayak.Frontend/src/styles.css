@@ -6837,7 +6837,7 @@ footer {
 }
 
 
-/* Keep the property name visible beside its preview image on every screen. */
+/* Keep the property name visible beside its preview image on desktop and mobile. */
 .property-page .property-listings-grid .property-listing-card .property-card-main {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
