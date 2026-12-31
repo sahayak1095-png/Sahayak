@@ -6672,3 +6672,14 @@ footer {
 .event-success-content p { overflow-wrap:anywhere; color:var(--ink-soft); line-height:1.6; }
 @media(max-width:620px) { .events-category-action { min-height:40px; padding:8px 10px; } .events-service-card { min-width:0; } }
 @media(prefers-reduced-motion:reduce) { .events-category-action { transition:none; } }
+
+
+/* Mobile wordmark emphasis without changing the header's measured layout. */
+@media (max-width: 720px) {
+  .nav > .brand .brand-name {
+    display: inline-block;
+    transform: scale(1.12);
+    transform-origin: left center;
+    white-space: nowrap;
+  }
+}
