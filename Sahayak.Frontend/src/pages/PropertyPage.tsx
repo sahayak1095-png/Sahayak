@@ -249,6 +249,8 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
             const videos = listingVideos(item.videosJson)
             const activePhoto = photos.length ? (galleryIndex[item.id] || 0) % photos.length : 0
             return <article className="property-type-card property-listing-card" key={item.id}>
+              <div className="property-card-main">
+                <div className="property-card-media">
               <div className={`property-gallery ${!canViewDetails ? 'property-gallery-locked' : ''} ${!canViewDetails && aiVisualizations.length > 0 ? 'property-gallery-ai-preview' : ''}`} onTouchStart={event => { galleryTouchStartX.current = event.changedTouches[0]?.clientX ?? null }} onTouchEnd={event => { const start = galleryTouchStartX.current; const end = event.changedTouches[0]?.clientX; galleryTouchStartX.current = null; if (canViewDetails && photos.length > 1 && start != null && end != null && Math.abs(end - start) > 40) setGalleryIndex(current => ({ ...current, [item.id]: ((current[item.id] || 0) + (end < start ? 1 : photos.length - 1)) % photos.length })) }}>
                 {!canViewDetails && aiVisualizations.length > 0 ? <div className="property-ai-visualization-gallery">{aiVisualizations.map((src, index) => <img key={src + index} src={src} alt={"AI visualization of " + item.title} loading="lazy" />)}<span className="property-ai-visualization-label">AI Visualization · Illustrative image</span></div> : canViewDetails && photos.length > 0 ? <><MediaImage src={photos[activePhoto]} alt={item.title} fallbackLabel="Property photo unavailable" onError={() => setFailedImageUrls(current => current.includes(photos[activePhoto]) ? current : [...current, photos[activePhoto]])} />{photos.length > 1 && <div className="property-gallery-controls"><button type="button" aria-label="Previous photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + photos.length - 1) % photos.length }))}>‹</button><span>{activePhoto + 1}/{photos.length}</span><button type="button" aria-label="Next photo" onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: (activePhoto + 1) % photos.length }))}>›</button></div>}</> : !canViewDetails ? <div className="property-gallery-placeholder property-locked-preview"><VisualIcon name="shield" size={34} /><b>Property photos are locked</b><span>Unlock for ₹49 to view photos and videos</span></div> : <div className="property-gallery-placeholder" aria-label="Property image unavailable"><VisualIcon name="home" size={34} /><span>Property photo unavailable</span></div>}
                 <button type="button" className={`property-favourite-button ${favorites.includes(item.id) ? 'saved' : ''}`} aria-label={favorites.includes(item.id) ? 'Remove saved property' : 'Save property'} onClick={() => toggleFavorite(item.id)}>{favorites.includes(item.id) ? '♥' : '♡'}</button>
@@ -260,6 +262,8 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
                 </button>)}
               </div>}
               {canViewDetails && photos.length > 1 && <div className="property-gallery-thumbnails" aria-label={item.title + ' photo thumbnails'}>{photos.slice(0, 5).map((photo, index) => <button type="button" key={photo + index} className={index === activePhoto ? 'active' : ''} aria-label={'Show property photo ' + (index + 1)} aria-pressed={index === activePhoto} onClick={() => setGalleryIndex(current => ({ ...current, [item.id]: index }))}><MediaImage src={photo} alt="" fallbackLabel="Photo unavailable" /></button>)}{photos.length > 5 && <span>+{photos.length - 5}</span>}</div>}
+                </div>
+                <div className="property-card-summary">
               <div className="property-card-heading">
                 <b>{item.title}</b>
                 <span className={'property-listed-by-tag property-listed-by-' + (item.listedByType || 'Owner').toLowerCase()}>{item.listedByType === 'Admin' ? 'Listed by Elite Properties' : item.listedByType === 'Agent' ? 'Listed by Agent' : 'Listed by Owner'}</span>
@@ -269,6 +273,7 @@ export default function PropertyPage({ onNavigate, selectedLocation }: PropertyP
                 <span><VisualIcon name={/land|farm|agri/i.test(item.propertyType) ? 'land' : /plot|commercial/i.test(item.propertyType) ? 'building' : 'home'} size={13} /><b>{item.propertyType}</b></span>
                 
                 {item.landArea ? <span><VisualIcon name="land" size={13} /><b>{formatPropertyArea(item.landArea, item.landAreaUnit)}</b></span> : null}
+                </div>
               </div>
               {canViewDetails && item.price != null && <strong className="property-listing-price"><span className="property-price-caption">Asking price</span><span className="property-price-value">₹{Number(item.price).toLocaleString('en-IN')}</span></strong>}
               <div className="property-card-meta"><span>{item.listingType === 'Rent' ? `For rent · ${item.rentPeriod || 'period to be confirmed'}` : 'For sale'}</span><small>Ref: {item.referenceId}</small></div>
