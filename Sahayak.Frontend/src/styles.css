@@ -7180,6 +7180,5 @@ footer {
   .property-page .property-image-viewer-content > img { max-width: 100%; max-height: calc(100dvh - 132px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 }
 
-/* Remove the property listing filter controls and category filter tiles from the visitor page. */
-.property-page .property-discovery-toolbar,
-.property-page .property-category-grid { display: none !important; }
+/* Hide only the first four discovery filters; keep Saved Properties and category cards. */
+.property-page .property-discovery-toolbar > label { display: none !important; }
