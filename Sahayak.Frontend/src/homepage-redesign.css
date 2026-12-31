@@ -1017,3 +1017,21 @@
   background-position: center 46%;
   background-size: cover;
 }
+
+
+/* Final homepage image overrides.
+   Keep these at the end so older category-card declarations cannot restore stale photos. */
+.sy-home-redesign .module-card.module-services {
+  background-image:
+    linear-gradient(180deg, rgba(7,34,61,.16) 0%, rgba(7,34,61,.82) 100%),
+    url('https://storage.googleapis.com/content-assistant-images-persistent/close-up-of-a-modern-electrical-panel-with-circuit-breakers-and-tools-emphasizing-residential-electrical-upgrades-0335b7a5-4322-405f-8bad-d11646866630.webp');
+  background-position: center 48%;
+  background-size: cover;
+}
+.sy-home-redesign .module-card.module-property {
+  background-image:
+    linear-gradient(180deg, rgba(7,34,61,.14) 0%, rgba(7,34,61,.76) 100%),
+    url('https://images.unsplash.com/photo-1774697443203-0f54409d1613?auto=format&fit=crop&fm=jpg&q=85&w=1600');
+  background-position: center 52%;
+  background-size: cover;
+}
