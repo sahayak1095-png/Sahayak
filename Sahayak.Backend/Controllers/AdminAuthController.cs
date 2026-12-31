@@ -21,8 +21,7 @@ public sealed class AdminAuthController : ControllerBase
     [HttpPost("login")]
     public IActionResult Login([FromBody] AdminLoginRequest request, ILogger<AdminAuthController> logger)
     {
-        // Render values are sometimes pasted with surrounding whitespace/newlines. Normalize
-        // configuration only; never log or return the credential material itself.
+        // Normalize pasted Render values without ever logging credential material.
         var configuredUsername = Environment.GetEnvironmentVariable("ADMIN_USERNAME")?.Trim();
         var configuredPasswordHash = Environment.GetEnvironmentVariable("ADMIN_PASSWORD_HASH")?.Trim();
         var signingSecret = Environment.GetEnvironmentVariable("ADMIN_JWT_SECRET")?.Trim();
@@ -90,33 +89,19 @@ public sealed class AdminAuthController : ControllerBase
     {
         try
         {
-            var parts = encodedHash.Split('
-    {
-        try
-        {
             var parts = encodedHash.Split('$');
             if (parts.Length != 4 || parts[0] != "pbkdf2-sha256" ||
                 !int.TryParse(parts[1], out var iterations) || iterations < 100000 || iterations > 1000000)
                 return false;
-            var salt = Convert.FromBase64String(parts[2]);
-            var expected = Convert.FromBase64String(parts[3]);
-            if (salt.Length < 16 || expected.Length != 32) return false;
-            var actual = Rfc2898DeriveBytes.Pbkdf2(
-                supplied, salt, iterations, HashAlgorithmName.SHA256, expected.Length);
-            return CryptographicOperations.FixedTimeEquals(actual, expected);
-        }
-        catch (FormatException) { return false; }
-    }
-}
-);
-            if (parts.Length != 4 || parts[0] != "pbkdf2-sha256" ||
-                !int.TryParse(parts[1], out var iterations) || iterations < 100000 || iterations > 1000000)
-                return false;
+
             var salt = Convert.FromBase64String(parts[2]);
             var expected = Convert.FromBase64String(parts[3]);
             return salt.Length >= 16 && expected.Length == 32;
         }
-        catch (FormatException) { return false; }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 
     // Format: pbkdf2-sha256$iterations$base64-salt$base64-hash
@@ -128,13 +113,18 @@ public sealed class AdminAuthController : ControllerBase
             if (parts.Length != 4 || parts[0] != "pbkdf2-sha256" ||
                 !int.TryParse(parts[1], out var iterations) || iterations < 100000 || iterations > 1000000)
                 return false;
+
             var salt = Convert.FromBase64String(parts[2]);
             var expected = Convert.FromBase64String(parts[3]);
             if (salt.Length < 16 || expected.Length != 32) return false;
+
             var actual = Rfc2898DeriveBytes.Pbkdf2(
                 supplied, salt, iterations, HashAlgorithmName.SHA256, expected.Length);
             return CryptographicOperations.FixedTimeEquals(actual, expected);
         }
-        catch (FormatException) { return false; }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 }
