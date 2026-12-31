@@ -6760,3 +6760,43 @@ footer {
   .property-page .property-ai-visualization-gallery img { height: 112px; }
   .property-page .property-location-badge { font-size: 10px; padding: 4px 8px; }
 }
+
+
+/* Locked property previews: let generated images determine the media height so
+   the 16:9 card frame cannot crop their top or bottom. Keep the teaser compact. */
+.property-page .property-listing-card .property-gallery-ai-preview {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+  overflow: hidden;
+  padding: 7px;
+  background: #f3f6fa;
+}
+.property-page .property-gallery-ai-preview .property-ai-visualization-gallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+}
+.property-page .property-gallery-ai-preview .property-ai-visualization-gallery img {
+  width: 100%;
+  height: 148px;
+  min-height: 0;
+  max-height: 148px;
+  object-fit: contain;
+  object-position: center;
+  background: #fff;
+}
+.property-page .property-gallery-ai-preview .property-ai-visualization-label {
+  margin-top: 1px;
+}
+.property-page .property-listing-card .property-price-locked,
+.property-page .property-listing-card .property-locked-details {
+  display: none !important;
+}
+@media (max-width: 420px) {
+  .property-page .property-gallery-ai-preview .property-ai-visualization-gallery img {
+    height: 124px;
+    max-height: 124px;
+  }
+}
