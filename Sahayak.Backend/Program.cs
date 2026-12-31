@@ -150,7 +150,8 @@ builder.Services.AddHostedService<Sahayak.Backend.Services.PropertyMediaCleanupS
 
 
 var firebaseProjectId = builder.Configuration["Firebase:ProjectId"] ?? Environment.GetEnvironmentVariable("FIREBASE_PROJECT_ID");
-var adminJwtSecret = Environment.GetEnvironmentVariable("ADMIN_JWT_SECRET");
+// Match the normalization used by AdminAuthController so signing and validation use identical key bytes.
+var adminJwtSecret = Environment.GetEnvironmentVariable("ADMIN_JWT_SECRET")?.Trim();
 const string AdminIssuer = "https://saha-yak.in/admin";
 const string AdminAudience = "sahayak-admin";
 builder.Services.AddAuthentication(options =>
